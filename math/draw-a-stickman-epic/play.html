@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="./">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Draw a Stickman: EPIC</title>
+<link rel="stylesheet" href="../../css/loading.css" data-game-loading>
+<script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+<style>
+
+  html, body { margin: 0; height: 100%; background: #07090c; color: #d6dfeb; overflow: hidden;
+    font: 13px/1.5 ui-sans-serif, "Segoe UI", system-ui, sans-serif; }
+  #app { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+  #shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }
+  #main { flex: 1 1 0; display: flex; min-height: 0; min-width: 0; }
+  #stage { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: center;
+    justify-content: center; background: #000; overflow: hidden; position: relative; }
+  #theCanvas { background: #000; display: block; touch-action: none; outline: none;
+    cursor: crosshair; flex: 0 0 auto; }
+
+  #bar, #logpanel { display: none !important; }
+
+  #redecSplash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; background: #07090c; color: #e7eef7;
+    transition: opacity .7s ease; }
+  #redecSplash .tag { font: 500 12px/1 ui-sans-serif, "Segoe UI", system-ui, sans-serif;
+    color: #6d7f95; letter-spacing: .22em; text-transform: uppercase; }
+  #redecSplash .bar { width: 264px; max-width: 70vw; height: 4px; background: #18202b;
+    border-radius: 999px; overflow: hidden; }
+  #redecSplash .bar i { display: block; height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #e4912a, #f7c15a); transition: width .28s ease; }
+  #redecSplash .pct { font: 11px/1 ui-monospace, ui-sans-serif, system-ui, sans-serif;
+    color: #7d90a8; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+  #redecSplash .sub { font-size: 12px; color: #55677c; }
+  #redecSplash.gone { opacity: 0; pointer-events: none; }
+  #redecSplash.bad .sub { color: #e0776d; }
+  #redecSplash.bad .bar i { background: #e0776d; width: 100% !important; }
+
+</style>
+</head>
+<body>
+
+<div id="redecSplash" data-native-loader>
+  <div class="tag">Draw a Stickman: EPIC</div>
+  <div class="bar"><i id="redecBarFill"></i></div>
+  <div class="pct" id="redecPct">0%</div>
+  <div class="sub" id="redecSplashSub">loading…</div>
+</div>
+<div id="app"></div>
+
+<script>window.__REDEC_RELEASE__ = { title: "Draw a Stickman: EPIC" };</script>
+<script>
+
+(function () {
+  'use strict';
+
+  var cfg = window.__REDEC_RELEASE__ || {};
+  var MAGIC = 'REDEC1\n';
+  var base = new URL('.', location.href).href;
+
+  var basePath = decodeURIComponent(new URL(base).pathname);
+
+  var pageOrigin = location.protocol === 'file:' ? 'file://' : location.origin;
+
+  var docBaseHref = document.baseURI || location.href;
+  var docBase = new URL('.', docBaseHref).href;
+  var docBasePath = decodeURIComponent(new URL(docBase).pathname);
+  var docBaseOrigin = new URL(docBase).protocol === 'file:' ? 'file://' : new URL(docBase).origin;
+
+  if (docBase !== base) {
+    try {
+      Object.defineProperty(document, 'baseURI', {
+        configurable: true,
+        get: function () { return base; }
+      });
+      window.__REDEC_DOC_BASE__ = docBase;
+      trace('base href ' + docBase + ' pinned to ' + base);
+    } catch (e) {  }
+  }
+  var files = new Map();
+  var blobs = new Map();
+  var engine = null;
+  var splash = document.getElementById('redecSplash');
+  var splashSub = document.getElementById('redecSplashSub');
+  var barFill = document.getElementById('redecBarFill');
+  var pctEl = document.getElementById('redecPct');
+  var booted = false;
+  var traceOn = /(^|[?&])trace\b/.test(location.search);
+  var ONLY_HTTP = 'game.redec not found - build the one-file layout, or put the parts next to the page or under the base href';
+  var traceLeft = 80;
+
+  function trace(msg, key) {
+    if (!traceOn || traceLeft-- <= 0) return;
+    if (key && /^_framework\/.*\.dll$/.test(key)) return;
+    console.log('[redec] ' + msg);
+  }
+
+  function fail(msg) {
+    if (splashSub) splashSub.textContent = 'failed: ' + msg;
+    if (splash) splash.classList.add('bad');
+    window.ubichiGameError?.(msg?.message || String(msg));
+    console.error('[redec] ' + msg);
+  }
+
+  function progress(pct, label) {
+    if (label) window.ubichiGameProgress?.(label);
+    if (barFill) barFill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+    if (label && splashSub) splashSub.textContent = label;
+  }
+
+  function keyIn(u, origin, prefix) {
+    if (!u) return null;
+    var o = u.protocol === 'file:' ? 'file://' : u.origin;
+    if (o !== origin) return null;
+    var p = decodeURIComponent(u.pathname);
+    return p.indexOf(prefix) === 0 ? p.slice(prefix.length) : null;
+  }
+
+  function keyOf(url) {
+    var s = String(url);
+    try {
+      var k;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(s)) {
+
+        var abs = new URL(s, location.href);
+        k = keyIn(abs, pageOrigin, basePath);
+        if (k === null) k = keyIn(abs, docBaseOrigin, docBasePath);
+        return k;
+      }
+
+      k = keyIn(new URL(s, location.href), pageOrigin, basePath);
+      if (k === null && docBaseHref !== location.href) {
+        k = keyIn(new URL(s, docBaseHref), docBaseOrigin, docBasePath);
+      }
+      return k;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function pageUrl(name) {
+    return new URL(String(name), base).href;
+  }
+
+  function payloadUrls(name) {
+    var list = [pageUrl(name)];
+    var alt = docBaseHref !== location.href ? new URL(String(name), docBaseHref).href : null;
+    if (alt && alt !== list[0]) list.push(alt);
+    return list;
+  }
+
+  async function fetchPayload(name) {
+    var urls = payloadUrls(name);
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var r = await (nativeFetch || fetch)(urls[i]);
+        if (r.ok) return r;
+      } catch (e) {  }
+    }
+    return null;
+  }
+
+  function alias(key) {
+    if (key === 'blazor.boot.json' || key === 'dotnet.js' ||
+        key === 'dotnet.native.js' || key === 'dotnet.runtime.js') {
+      return '_framework/' + key;
+    }
+    return key;
+  }
+
+  function pick(key) {
+    key = alias(key);
+    if (!key) return null;
+    if (files.has(key)) return key;
+    var m = /\.(br|gz)$/.exec(key);
+    if (m) {
+      var raw = key.slice(0, -m[0].length);
+      if (files.has(raw)) return raw;
+    }
+    return null;
+  }
+
+  function mimeOf(key) {
+    var ext = (key.split('.').pop() || '').toLowerCase();
+    if (ext === 'wasm') return 'application/wasm';
+    if (ext === 'js' || ext === 'mjs') return 'text/javascript';
+    if (ext === 'json') return 'application/json';
+    if (ext === 'html' || ext === 'htm') return 'text/html';
+    if (ext === 'css') return 'text/css';
+    if (ext === 'png') return 'image/png';
+    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+    if (ext === 'gif') return 'image/gif';
+    if (ext === 'svg') return 'image/svg+xml';
+    if (ext === 'ogg') return 'audio/ogg';
+    if (ext === 'mp3') return 'audio/mpeg';
+    if (ext === 'wav') return 'audio/wav';
+    if (ext === 'dat') return 'application/octet-stream';
+    return 'application/octet-stream';
+  }
+
+  function bodyFor(key) {
+    var f = pick(key);
+    if (!f) return null;
+    if (/blazor\.boot\.json$/.test(f)) return rewriteBootJson(files.get(f));
+    return files.get(f);
+  }
+
+  function rewriteBootJson(bytes) {
+    try {
+      var json = JSON.parse(new TextDecoder().decode(bytes));
+      var res = json.resources || {};
+      ['jsModuleNative', 'jsModuleRuntime'].forEach(function (slot) {
+        var map = res[slot];
+        if (!map) return;
+        Object.keys(map).forEach(function (name) {
+          var url = moduleUrl('_framework/' + name);
+          if (!url) return;
+          map[url] = map[name];
+          delete map[name];
+        });
+      });
+      return new TextEncoder().encode(JSON.stringify(json));
+    } catch (e) {
+      return bytes;
+    }
+  }
+
+  function respond(bytes, type) {
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': type,
+        'Content-Length': String(bytes.byteLength || bytes.length || 0)
+      }
+    });
+  }
+
+  var nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (input, init) {
+    var raw = typeof input === 'string' ? input : (input && input.url) || String(input);
+
+    var url = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : pageUrl(raw);
+    var key = keyOf(url);
+    var body = bodyFor(key);
+    trace('fetch ' + (body ? 'hit ' : 'MISS ') + String(key || url).slice(0, 120), key);
+    if (body) return Promise.resolve(respond(body, mimeOf(pick(key) || key)));
+    if (key && /dotnet\.native\.wasm$/.test(key) && engine) {
+      return Promise.resolve(respond(engine, 'application/wasm'));
+    }
+    if (nativeFetch) return nativeFetch(url, init);
+    return Promise.reject(new Error('no fetch for ' + url));
+  };
+
+  function RedeXHR() {
+    this.readyState = 0;
+    this.status = 0;
+    this.statusText = '';
+    this.response = null;
+    this.responseText = '';
+    this.responseType = '';
+    this.responseURL = '';
+    this.onreadystatechange = null;
+    this.onload = null;
+    this.onerror = null;
+    this.onabort = null;
+    this.ontimeout = null;
+    this.onloadend = null;
+    this.withCredentials = false;
+    this.timeout = 0;
+    this._headers = {};
+  }
+  RedeXHR.prototype.open = function (method, url, async) {
+    this._method = String(method || 'GET').toUpperCase();
+    this._url = url;
+    this._async = async !== false;
+    this.readyState = 1;
+    this._fire('readystatechange');
+  };
+  RedeXHR.prototype.setRequestHeader = function (name, value) {
+    this._headers[name] = value;
+  };
+  RedeXHR.prototype.getResponseHeader = function (name) {
+    return this._respHeaders ? this._respHeaders[String(name).toLowerCase()] || null : null;
+  };
+  RedeXHR.prototype.getAllResponseHeaders = function () {
+    return '';
+  };
+  RedeXHR.prototype.overrideMimeType = function () {};
+  RedeXHR.prototype.abort = function () {
+    this._aborted = true;
+    this._fire('abort');
+    this._fire('loadend');
+  };
+  RedeXHR.prototype._fire = function (name) {
+    var fn = this['on' + name];
+    if (typeof fn === 'function') {
+      try { fn.call(this, { type: name, target: this }); } catch (e) { console.error(e); }
+    }
+    var ev = this['on' + name];
+    void ev;
+  };
+
+  function latin1(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 8192) {
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    }
+    return out;
+  }
+
+  RedeXHR.prototype._complete = function (body, key) {
+    var type = mimeOf(pick(key) || key || '');
+    this.status = body ? 200 : 404;
+    this.statusText = body ? 'OK' : 'Not Found';
+    this.responseURL = new URL(this._url, location.href).href;
+    this._respHeaders = { 'content-type': type };
+    if (body) {
+      if (this.responseType === 'arraybuffer') {
+        this.response = body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength);
+      } else if (this.responseType === 'blob') {
+        this.response = new Blob([body], { type: type });
+      } else if (this.responseType === 'json') {
+        try { this.response = JSON.parse(new TextDecoder().decode(body)); } catch (e) { this.response = null; }
+      } else {
+        this.responseText = latin1(body);
+        this.response = this.responseText;
+      }
+    }
+    this.readyState = 4;
+    this._fire('readystatechange');
+    this._fire(body ? 'load' : 'error');
+    this._fire('loadend');
+  };
+
+  RedeXHR.prototype.send = function () {
+    var self = this;
+    if (!this._async) {
+
+      if (this._aborted) return;
+      var key = keyOf(this._url);
+      var body = bodyFor(key);
+      trace('xhr(sync) ' + (body ? 'hit ' : 'MISS ') + String(key || this._url).slice(0, 120), key);
+      if (!body && key && /dotnet\.native\.wasm$/.test(key)) body = engine;
+      this._complete(body, key);
+      return;
+    }
+    setTimeout(function () {
+      if (self._aborted) return;
+      var key = keyOf(self._url);
+      var body = bodyFor(key);
+      trace('xhr ' + (body ? 'hit ' : 'MISS ') + String(key || self._url).slice(0, 120) + ' type=' + self.responseType, key);
+      if (!body && key && /dotnet\.native\.wasm$/.test(key)) body = engine;
+      self._complete(body, key);
+    }, 0);
+  };
+  window.XMLHttpRequest = RedeXHR;
+
+  var IMPORT_CALL = /\bimport\(([A-Za-z_$][\w$]*)\)/g;
+  function wrapImports(text) {
+    return text.replace(IMPORT_CALL, 'import(window.__REDEC_MODULE($1))');
+  }
+
+  function moduleUrl(path) {
+    if (blobs.has(path)) return blobs.get(path);
+    if (!files.has(path)) return null;
+    var text = new TextDecoder().decode(files.get(path));
+
+    text = text.split('import.meta.url').join(JSON.stringify(base + '_framework/'));
+    text = wrapImports(text);
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+    blobs.set(path, url);
+    return url;
+  }
+
+  window.__REDEC_MODULE = function (url) {
+    var key = keyOf(url);
+    if (key) {
+      if (/dotnet\.native\.js$/.test(key)) return moduleUrl('_framework/dotnet.native.js') || url;
+      if (/dotnet\.runtime\.js$/.test(key)) return moduleUrl('_framework/dotnet.runtime.js') || url;
+      if (/dotnet\.js$/.test(key)) return moduleUrl('_framework/dotnet.js') || url;
+    }
+    return url;
+  };
+
+  window.__REDEC_IMPORT__ = function (spec) {
+    try {
+      return import(window.__REDEC_MODULE(spec));
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  };
+
+  function runScript(path) {
+    var data = files.get(path);
+    if (!data) throw new Error('missing script ' + path);
+    var s = document.createElement('script');
+    s.text = new TextDecoder().decode(data);
+    if (/blazor\.webassembly\.js$/.test(path)) {
+
+      s.text = wrapImports(s.text);
+      s.setAttribute('autostart', 'false');
+    }
+    document.head.appendChild(s);
+  }
+
+  function ready() {
+    if (booted) return;
+    booted = true;
+    progress(100, 'ready');
+    window.ubichiGameReady?.();
+    if (!splash) return;
+    setTimeout(function () {
+      splash.classList.add('gone');
+      setTimeout(function () { splash.remove(); }, 900);
+    }, 900);
+  }
+
+  function watch() {
+    var timer = setInterval(function () {
+      if (window.__redecShellReady) {
+        clearInterval(timer);
+        ready();
+      }
+    }, 200);
+
+    setTimeout(function () { if (!booted) { clearInterval(timer); fail(new Error('Game startup timed out. Retry.')); } }, 90000);
+  }
+
+  function b64Bytes(text, onProgress) {
+    text = String(text || '').replace(/\s+/g, '');
+    if (!text) return null;
+    var step = 1 << 23;
+    var out = new Uint8Array(Math.floor((text.length * 3) / 4));
+    var at = 0;
+    for (var i = 0; i < text.length; i += step) {
+      var bin = atob(text.slice(i, Math.min(i + step, text.length)));
+      for (var j = 0; j < bin.length; j++) out[at++] = bin.charCodeAt(j);
+      if (onProgress) onProgress(i + step, text.length);
+    }
+    return at === out.length ? out : out.subarray(0, at);
+  }
+
+  async function loadArchive() {
+    var inline = document.getElementById('redecArchive');
+    if (inline) {
+      var emb = b64Bytes(inline.textContent, function (done, total) {
+        progress(4 + Math.round((done / total) * 7), 'unpacking archive…');
+      });
+      if (!emb || !emb.length) throw new Error('embedded archive is empty');
+      return { bytes: emb, parts: 0 };
+    }
+    var whole = await fetchPayload('game.redec');
+    if (whole) return { bytes: new Uint8Array(await whole.arrayBuffer()), parts: 1 };
+    var chunks = [], total = 0;
+    for (var i = 1; i <= 512; i++) {
+      var r = await fetchPayload('game.redec.part' + i);
+      if (!r) break;
+      var b = new Uint8Array(await r.arrayBuffer());
+      if (!b.byteLength) break;
+      chunks.push(b);
+      total += b.byteLength;
+      progress(4 + Math.min(6, i), 'loading game.redec.part' + i + '…');
+    }
+    if (!chunks.length) throw new Error(ONLY_HTTP + ' (' + payloadUrls('game.redec').join(' , ') + ')');
+    var out = new Uint8Array(total), at = 0;
+    for (var c = 0; c < chunks.length; c++) {
+      out.set(chunks[c], at);
+      at += chunks[c].byteLength;
+    }
+    return { bytes: out, parts: chunks.length };
+  }
+
+  (async function boot() {
+    try {
+      progress(4, 'loading game.redec…');
+      var archive = await loadArchive();
+      progress(12, archive.parts > 1 ? 'merging ' + archive.parts + ' parts…' : 'unpacking game data…');
+      var stream = new Blob([archive.bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      var raw = await new Response(stream).arrayBuffer();
+      var bytes = new Uint8Array(raw);
+      var dec = new TextDecoder();
+      if (dec.decode(bytes.subarray(0, MAGIC.length)) !== MAGIC) {
+        throw new Error('not a .redec container');
+      }
+      var view = new DataView(raw);
+      var manifestLen = view.getUint32(MAGIC.length, true);
+      var manifest = JSON.parse(dec.decode(bytes.subarray(MAGIC.length + 4, MAGIC.length + 4 + manifestLen)));
+      var dataStart = MAGIC.length + 4 + manifestLen;
+      (manifest.files || []).forEach(function (f) {
+        files.set(f.p, bytes.subarray(dataStart + f.o, dataStart + f.o + f.s));
+      });
+      progress(45, 'loading engine…');
+      var inlineWasm = document.getElementById('redecEngine');
+      if (inlineWasm) {
+        engine = b64Bytes(inlineWasm.textContent) || new Uint8Array(0);
+        if (!engine.length) throw new Error('embedded engine is empty');
+      } else {
+        var wasm = await fetchPayload('redec.wasm');
+        if (!wasm) throw new Error('redec.wasm not found (' + payloadUrls('redec.wasm').join(' , ') + ')');
+        engine = new Uint8Array(await wasm.arrayBuffer());
+      }
+      progress(60, 'starting engine…');
+
+      var scripts = manifest.scripts && manifest.scripts.length ? manifest.scripts : [
+        '_framework/blazor.webassembly.js'
+      ];
+      for (var i = 0; i < scripts.length; i++) {
+        var key = scripts[i];
+        if (!pick(key)) continue;
+        if (/blazor\.webassembly\.js$/.test(key)) continue;
+        runScript(pick(key));
+      }
+      var blazor = scripts.filter(function (s) { return /blazor\.webassembly\.js$/.test(s); })[0] ||
+        '_framework/blazor.webassembly.js';
+      if (!pick(blazor)) throw new Error('missing blazor.webassembly.js');
+      runScript(pick(blazor));
+      progress(72, 'starting game…');
+      if (window.Blazor && Blazor.start) {
+        await Blazor.start();
+      }
+      progress(85, 'starting game…');
+
+      watch();
+    } catch (e) {
+      fail(e && e.message ? e.message : String(e));
+    }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html data-port="wheres-my-water" lang="en"><head>
+<script src="../../js/audio.js"></script>
+<script src="../../js/status.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10191b"><title>Where’s My Water?</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#ddd;font:14px/1.5 Arial,sans-serif}
+#wrap{width:100%;height:100%;height:100dvh;display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:min(100vw,56.25vh);height:min(100vh,177.77778vw);width:min(100vw,56.25dvh);height:min(100dvh,177.77778vw);background:#000;outline:0;touch-action:none}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:2}#loading[hidden]{display:none}.loader{text-align:center;max-width:min(340px,80vw)}
+.spinner{width:28px;height:28px;margin:auto;border:2px solid #333;border-top-color:#ddd;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#progress,#status,#retry{display:none}.error .spinner{display:none}.error #status{display:block}.error #retry{display:inline-block}button{font:inherit;color:#ddd;background:#111;border:1px solid #444;padding:6px 16px;cursor:pointer}
+</style></head><body>
+<div id="wrap"><canvas id="canvas" width="720" height="1280" tabindex="0" aria-label="Where’s My Water? game" oncontextmenu="event.preventDefault()"></canvas></div>
+<div id="loading"><div class="loader"><div class="spinner" role="status" aria-label="Loading"></div><progress id="progress" max="1" value="0" aria-label="Loading game"></progress><p id="status" role="status">Loading…</p><button id="retry" hidden onclick="location.reload()">Try again</button></div></div>
+<output id="runtime-metrics" hidden></output>
+<script>
+var canvas=document.getElementById('canvas'),debug=new URLSearchParams(location.search).has('debug');
+function addLog(t){if(debug)console.log(t);}
+var crashed=false;
+function crash(error){window.ubichiPortError(error);if(crashed)return;crashed=true;document.getElementById('loading').hidden=false;document.getElementById('loading').classList.add('error');document.getElementById('status').textContent='The game stopped. Reload to try again; your saved progress is kept.';document.getElementById('retry').hidden=false;}
+var Module={canvas:canvas,print:addLog,printErr:addLog,setStatus:function(){},onAbort:crash};
+window.addEventListener('error',function(e){crash(e.error||e.message);});
+window.addEventListener('unhandledrejection',function(e){crash(e.reason);});
+var pxW=720,pxH=1280;
+  /* ---- input: pointer (mouse+touch unified) and keyboard -> exported C. Coords are mapped to surface pixels.
+   * Action codes match the Android/Titan native: 0 down, 1 up, 3 move. */
+  function sendPointer(action, e, id) {
+    var rect = canvas.getBoundingClientRect();
+    var sx = pxW / (rect.width || 1), sy = pxH / (rect.height || 1);
+    var x = Math.round((e.clientX - rect.left) * sx), y = Math.round((e.clientY - rect.top) * sy);
+    try { if (Module._arecomp_input_pointer) Module._arecomp_input_pointer(action, x, y, androidPointerId(id)); } catch (err) {}
+  }
+  var pointerIds=new Map();
+  function androidPointerId(browserId){
+    if(pointerIds.has(browserId))return pointerIds.get(browserId);
+    for(var i=0;i<10;i++)if(!Array.from(pointerIds.values()).includes(i)){pointerIds.set(browserId,i);return i;}
+    return -1;
+  }
+  var downId = -1;
+  canvas.addEventListener('pointerdown', function (e) { canvas.focus(); downId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} sendPointer(0, e, e.pointerId); e.preventDefault(); });
+  var pendingMoves=new Map(), moveScheduled=false;
+  function flushMoves(){moveScheduled=false;pendingMoves.forEach(function(e,id){sendPointer(3,e,id);});pendingMoves.clear();}
+  canvas.addEventListener('pointermove',function(e){
+    if(e.pointerId===downId||e.pressure>0||e.buttons){pendingMoves.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY});if(!moveScheduled){moveScheduled=true;requestAnimationFrame(flushMoves);}}
+  });
+  function up(e) { if(pendingMoves.has(e.pointerId)){sendPointer(3,pendingMoves.get(e.pointerId),e.pointerId);pendingMoves.delete(e.pointerId);} if (e.pointerId === downId) downId = -1; sendPointer(1, e, e.pointerId); pointerIds.delete(e.pointerId); }
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('keydown', function (e) { if(e.key==='Backspace'||e.key==='Escape')e.preventDefault(); try { if (Module._arecomp_input_key) Module._arecomp_input_key(1, e.keyCode); } catch (x) {} });
+  canvas.addEventListener('keyup', function (e) { try { if (Module._arecomp_input_key) Module._arecomp_input_key(0, e.keyCode); } catch (x) {} });
+  canvas.style.touchAction = 'none';
+
+document.addEventListener('visibilitychange',function(){
+ if(Module._wmw_pause)Module._wmw_pause(document.hidden?1:0);
+ if(document.hidden&&Module.FS)Module.FS.syncfs(false,function(e){if(e)addLog(e);});
+});
+setInterval(function(){if(Module.FS&&Module._wmw_frame_count)Module.FS.syncfs(false,function(e){if(e)addLog(e);});},15000);
+// The original FMOD mixer produces the PCM. The worklet only transports it to the device.
+(function(){
+ var rate=0,ctx=null,node=null,gesture=false,starting=false,state=null,ring=null,write=0,read=0;
+ var capacity=32768,target=8192; // 341 ms at the original 24 kHz, bounded to 256 KiB stereo PCM.
+ var stats=Module.wmwAudioStats={transport:'waiting',underrunFrames:0,producedFrames:0,queuedFrames:0};
+ Module.wmwAudioConfig=function(r){rate=r;if(gesture)unlock();};
+ async function unlock(){
+  gesture=true;if(!rate||starting)return;
+  if(ctx){await ctx.resume();return;}
+  starting=true;
+  try{
+   ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:rate,latencyHint:'interactive'});
+   await ctx.audioWorklet.addModule('audio-worklet.js');
+   var shared=typeof SharedArrayBuffer!=='undefined'&&self.crossOriginIsolated;
+   var buffer=shared?new SharedArrayBuffer(64+capacity*2*4):null;
+   if(buffer){state=new Int32Array(buffer,0,16);ring=new Float32Array(buffer,64);}
+   node=new AudioWorkletNode(ctx,'wmw-pcm',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{buffer:buffer,capacity:capacity,rate:rate,prime:2048}});
+   node.port.onmessage=function(e){if(e.data.type==='stats'){read=e.data.read;stats.underrunFrames=e.data.underruns;}};
+   node.connect(ctx.destination);stats.transport=shared?'AudioWorklet shared ring':'AudioWorklet message ring';
+   await ctx.resume();
+  }catch(e){addLog(e);document.getElementById('status').textContent='Audio could not start. Reload in a browser with Web Audio support.';}
+  starting=false;
+ }
+ canvas.addEventListener('pointerdown',unlock);canvas.addEventListener('keydown',unlock);
+ Module.wmwAudioNeed=function(){
+  if(!node||ctx.state!=='running')return 0;
+  var used=state?(Atomics.load(state,1)-Atomics.load(state,0))>>>0:write-read;
+  stats.queuedFrames=used;if(state)stats.underrunFrames=Atomics.load(state,2)>>>0;
+  return Math.max(0,target-used);
+ };
+ Module.wmwAudioPush=function(p,n){
+  var samples=new Int16Array(HEAP16.buffer,p,n*2);
+  if(state){
+   var at=Atomics.load(state,1)>>>0,used=(at-Atomics.load(state,0))>>>0;
+   if(n>capacity-used)throw Error('Audio buffer overflow');
+   for(var i=0;i<n;i++){var q=((at+i)%capacity)*2;ring[q]=samples[i*2]/32768;ring[q+1]=samples[i*2+1]/32768;}
+   Atomics.store(state,1,(at+n)|0);
+  }else{
+   var chunk=new Float32Array(n*2);for(var i=0;i<n*2;i++)chunk[i]=samples[i]/32768;
+   node.port.postMessage({type:'pcm',samples:chunk},[chunk.buffer]);write+=n;
+  }
+  stats.producedFrames+=n;
+ };
+ document.addEventListener('visibilitychange',function(){
+  if(!ctx)return;
+  if(document.hidden){ctx.suspend();if(state)Atomics.store(state,0,Atomics.load(state,1));node.port.postMessage({type:'reset'});read=write;}
+  else if(gesture)ctx.resume();
+ });
+})();
+var metric={maxFrameGapMs:0,longestTaskMs:0,frames:0,fps:0},previous=performance.now(),lastSample=previous,lastFrames=0;
+function frameMetric(t){metric.maxFrameGapMs=Math.max(metric.maxFrameGapMs,t-previous);previous=t;requestAnimationFrame(frameMetric);}requestAnimationFrame(frameMetric);
+try{new PerformanceObserver(function(list){for(var e of list.getEntries())metric.longestTaskMs=Math.max(metric.longestTaskMs,e.duration);}).observe({type:'longtask',buffered:true});}catch(e){}
+setInterval(function(){
+ var frames=Module._wmw_frame_count?Module._wmw_frame_count():0,now=performance.now();
+ metric.frames=frames;metric.fps=(frames-lastFrames)*1000/(now-lastSample);lastFrames=frames;lastSample=now;
+ if(frames>3&&!crashed)document.getElementById('loading').hidden=true;
+ document.getElementById('runtime-metrics').textContent=JSON.stringify({audio:Module.wmwAudioStats,render:metric,wasmBytes:typeof HEAPU8!=='undefined'?HEAPU8.byteLength:0,jsBytes:performance.memory?performance.memory.usedJSHeapSize:null,browser:navigator.userAgent,logicalCores:navigator.hardwareConcurrency||null,deviceMemoryGB:navigator.deviceMemory||null});
+},1000);
+</script>
+<script src="payload-loader.js"></script>
+</body></html>

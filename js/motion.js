@@ -1,0 +1,121 @@
+import { setupMaterialEffects } from './effects.js';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let readMotionSetting = () => true;
+function motionEnabled() {
+  return readMotionSetting() && !reducedMotion.matches;
+}
+export function updateSelectionIndicators(animate = true) {
+  for (const group of document.querySelectorAll(".site-nav, .lesson-filters")) {
+    if (group.classList.contains('is-swiping')) continue;
+    if (!group.offsetWidth) continue;
+    const button = group.querySelector('[aria-current="page"], [aria-pressed="true"]');
+    if (!button) continue;
+    const target = button.querySelector('.nav-icon') || button;
+    const nested = target !== button;
+    const skipAnimation =
+      !animate || !motionEnabled() || !group.classList.contains('has-indicator');
+    if (skipAnimation) group.classList.add('no-selection-motion');
+    group.style.setProperty(
+      '--selection-x',
+      `${button.offsetLeft + (nested ? target.offsetLeft : 0)}px`,
+    );
+    group.style.setProperty(
+      '--selection-y',
+      `${button.offsetTop + (nested ? target.offsetTop : 0)}px`,
+    );
+    group.style.setProperty('--selection-width', `${target.offsetWidth}px`);
+    group.style.setProperty('--selection-height', `${target.offsetHeight}px`);
+    group.classList.add('has-indicator');
+    if (skipAnimation) {
+      group.getBoundingClientRect();
+      group.classList.remove('no-selection-motion');
+    }
+  }
+}
+const hoverGroups = [
+  [".lesson-filters", 'button'],
+  ['.player-actions', 'button'],
+  ['.segmented-control', 'button'],
+  ['.data-buttons', 'button'],
+];
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+function attachHover(group, itemSelector, surfaceSelector) {
+  if (group.querySelector(':scope > .hover-indicator')) return;
+  const indicator = document.createElement('span');
+  indicator.className = 'hover-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  group.classList.add('hover-group');
+  group.append(indicator);
+  let active = null;
+  function place(item, instant) {
+    const surface = (surfaceSelector && item.querySelector(surfaceSelector)) || item;
+    const box = group.getBoundingClientRect();
+    const rect = surface.getBoundingClientRect();
+    const radius = getComputedStyle(surface).borderTopLeftRadius;
+    indicator.classList.toggle('is-placing', instant);
+    indicator.style.setProperty('--hover-x', `${rect.left - box.left - group.clientLeft}px`);
+    indicator.style.setProperty('--hover-y', `${rect.top - box.top - group.clientTop}px`);
+    indicator.style.setProperty('--hover-width', `${rect.width}px`);
+    indicator.style.setProperty('--hover-height', `${rect.height}px`);
+    indicator.style.setProperty(
+      '--hover-radius',
+      parseFloat(radius) >= Math.min(rect.width, rect.height) / 2 ? '999px' : radius,
+    );
+    if (instant) {
+      indicator.getBoundingClientRect();
+      indicator.classList.remove('is-placing');
+    }
+  }
+  function show(item) {
+    if (item === active) return;
+    const instant = !active || !motionEnabled();
+    if (!active) {
+      indicator.classList.add('is-placing');
+      indicator.style.transition = 'none';
+      place(item, true);
+      indicator.getBoundingClientRect();
+      indicator.style.transition = '';
+    } else place(item, instant);
+    active = item;
+    indicator.classList.add('is-visible');
+  }
+  function hide() {
+    active = null;
+    indicator.classList.remove('is-visible', 'is-pressed');
+  }
+  group.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse' || !finePointer.matches) return;
+    const item = event.target.closest?.(itemSelector);
+    if (!item || !group.contains(item) || item.disabled) return;
+    show(item);
+  });
+  group.addEventListener('pointerout', (event) => {
+    if (event.relatedTarget && group.contains(event.relatedTarget)) {
+      const item = event.relatedTarget.closest?.(itemSelector);
+      if (item && group.contains(item)) return;
+    }
+    hide();
+  });
+  group.addEventListener('pointerdown', () => {
+    if (active) indicator.classList.add('is-pressed');
+  });
+  group.addEventListener('pointerup', () => indicator.classList.remove('is-pressed'));
+  group.addEventListener('click', () => {
+    if (active) requestAnimationFrame(() => active && place(active, false));
+  });
+  window.addEventListener('resize', hide);
+  window.addEventListener('scroll', () => active && place(active, true), { passive: true });
+}
+export function setupHover(root = document) {
+  for (const [selector, item, surface] of hoverGroups) {
+    for (const group of root.querySelectorAll(selector)) attachHover(group, item, surface);
+  }
+}
+export function setupMotion(readSetting) {
+  readMotionSetting = readSetting;
+  setupHover();
+  setupMaterialEffects(readSetting);
+  window.addEventListener('resize', () => updateSelectionIndicators(false));
+  reducedMotion.addEventListener('change', () => updateSelectionIndicators(false));
+  document.fonts?.ready.then(() => updateSelectionIndicators(false));
+}

@@ -1,0 +1,8 @@
+Liberation Fonts 2.1.5
+https://github.com/liberationfonts/liberation-fonts
+SIL Open Font License 1.1; see LICENSE.
+Original, unmodified TrueType fonts packaged for Wine.
+
+Selawik 1.01: https://github.com/microsoft/Selawik (SIL OFL 1.1; LICENSE-Selawik.txt).
+Noto Sans Symbols 2: https://github.com/google/fonts/tree/main/ofl/notosanssymbols2 (SIL OFL 1.1; LICENSE-NotoSymbols.txt).
+All font binaries unmodified.

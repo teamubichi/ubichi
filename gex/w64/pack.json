@@ -1,0 +1,130 @@
+{
+ "build": "b5f0c68628eb",
+ "files": {
+  "/gex/gex-wgpu-replay.deferred.wasm": {
+   "size": 10037853,
+   "zsize": 1603744,
+   "h": "5cad9ac5f97aa12c"
+  },
+  "/gex/gex-wgpu-replay.js": {
+   "size": 139140,
+   "zsize": 31864,
+   "h": "f2ad0598c3304da4"
+  },
+  "/gex/gex-wgpu-replay.wasm": {
+   "size": 9629722,
+   "zsize": 1931015,
+   "h": "4ca2f812cef4e1d4"
+  },
+  "/gex/gex_browser.shared.wasm": {
+   "size": 6615932,
+   "zsize": 1414146,
+   "h": "6ca4b8fd1a6b4784"
+  },
+  "/gex/gex_browser.x86.m64.shared.wasm": {
+   "size": 7237993,
+   "zsize": 1462925,
+   "h": "e5fe1f4c06456984"
+  },
+  "/gex/gex_browser.x86.shared.wasm": {
+   "size": 6773484,
+   "zsize": 1446093,
+   "h": "8e23ccc027d0fb5e"
+  },
+  "/gex/gex_kernel.wasm": {
+   "size": 1170309,
+   "zsize": 275945,
+   "h": "8db400f0a385c369"
+  },
+  "/gex/gex_kernel.x86.wasm": {
+   "size": 1170222,
+   "zsize": 275836,
+   "h": "498da8d93c6244ec"
+  },
+  "/project/build/web/pieces/86f7e82bfa5c50ee6c04cf8e97ef83a3": {
+   "size": 464299,
+   "zsize": 96322,
+   "h": "86f7e82bfa5c50ee"
+  },
+  "/project/build/web/pieces/4dafaa4c853abbe8872ada111dba683b": {
+   "size": 3540516,
+   "zsize": 756219,
+   "h": "4dafaa4c853abbe8"
+  },
+  "/project/build/web/pieces/7611038a176768a51b09178b98fd57f5": {
+   "size": 950789,
+   "zsize": 199472,
+   "h": "7611038a176768a5"
+  },
+  "/project/build/web/pieces/29654702ae9d42dd315fb44754550d6f": {
+   "size": 1160419,
+   "zsize": 311912,
+   "h": "29654702ae9d42dd"
+  },
+  "/project/build/web/pieces/d2f34a7b778a975e8dd1a70aa34ff110": {
+   "size": 1153694,
+   "zsize": 311327,
+   "h": "d2f34a7b778a975e"
+  },
+  "/project/build/web/pieces/d8cc9a1fc55e977c7eda627f9eeb2fce": {
+   "size": 2138886,
+   "zsize": 471426,
+   "h": "d8cc9a1fc55e977c"
+  },
+  "/project/build/web/pieces/c714461de235a19d53041614d227cb10": {
+   "size": 3050402,
+   "zsize": 642934,
+   "h": "c714461de235a19d"
+  },
+  "/project/build/web/pieces/2930b49a047a977b7aca3af002ddc480": {
+   "size": 535946,
+   "zsize": 117459,
+   "h": "2930b49a047a977b"
+  },
+  "/project/build/web/pieces/13fcc06f040c6ce62bc4281d787474f0": {
+   "size": 2617809,
+   "zsize": 378215,
+   "h": "13fcc06f040c6ce6"
+  },
+  "/project/build/web/pieces/58a930eb7ffd6de1f8e49649cefbf2aa": {
+   "size": 15484335,
+   "zsize": 2893001,
+   "h": "58a930eb7ffd6de1"
+  },
+  "/project/build/web/pieces/589038c0298c9f76243cbb4dea65ddcd": {
+   "size": 11409257,
+   "zsize": 573169,
+   "h": "589038c0298c9f76"
+  },
+  "/project/build/web/pieces/bbf30d65e05b6c6a683af07229b1f50a": {
+   "size": 1629802,
+   "zsize": 326470,
+   "h": "bbf30d65e05b6c6a"
+  },
+  "/project/build/web/pieces/5243950527266571de8319881e05a3c6": {
+   "size": 11869630,
+   "zsize": 2870221,
+   "h": "5243950527266571"
+  },
+  "/project/build/web/pieces/264dcadd72f974fb3298d6d118b4fdd2": {
+   "size": 3675307,
+   "zsize": 707810,
+   "h": "264dcadd72f974fb"
+  },
+  "/project/build/web/pieces/252f7f5da399861ffb71ef8d3cc1c738": {
+   "size": 13271627,
+   "zsize": 2026481,
+   "h": "252f7f5da399861f"
+  },
+  "/project/build/web/pieces/e96a4fbe773632d02853cb9d25a2b00c": {
+   "size": 9677974,
+   "zsize": 1258744,
+   "h": "e96a4fbe773632d0"
+  },
+  "/project/build/web/rootfs.tar": {
+   "size": 1146880,
+   "zsize": 20631,
+   "h": "f4b7e532e4476004"
+  }
+ }
+}

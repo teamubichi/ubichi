@@ -1,0 +1,197 @@
+<!doctype html>
+<html data-port="your-only-move-is-hustle">
+<head>
+<script src="../../js/audio.js"></script>
+<script src="../../js/status.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Only Move Is HUSTLE</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0b0e}
+body{height:100dvh}
+#canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0a0b0e;z-index:2}
+#loading[hidden]{display:none}
+#loading.started{background:transparent;pointer-events:none}
+#loading.started .spinner{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:22px;height:22px}
+.spinner{width:30px;height:30px;border:2px solid #343538;border-top-color:#ddd;border-radius:50%;animation:spin .8s linear infinite;will-change:transform}
+#error{color:#ddd;font:14px sans-serif;text-align:center;padding:24px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<div id="loading" role="status" aria-label="Loading game"><div class="spinner"></div><div id="error" hidden></div></div>
+<script>
+
+var canvas=document.getElementById('canvas');
+var loading=document.getElementById('loading');
+var runtimeReady=false,failed=false,pxW=1,pxH=1,downId=-1;
+var lightDevice=matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+function fitCanvas(){
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  var scale=Math.min(lightDevice?1:(devicePixelRatio||1),(lightDevice?1280:1920)/Math.max(1,w),(lightDevice?720:1080)/Math.max(1,h));
+  pxW=Math.max(1,Math.round(w*scale));pxH=Math.max(1,Math.round(h*scale));
+  try{if(canvas.width!==pxW)canvas.width=pxW;if(canvas.height!==pxH)canvas.height=pxH;}catch(e){}
+  if(runtimeReady&&Module._arecomp_resize)Module._arecomp_resize(pxW,pxH);
+}
+fitCanvas();
+var resizeTimer;
+addEventListener('resize',function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(fitCanvas,100);});
+function pointer(action,e){
+  if(!runtimeReady||e.isPrimary===false)return;
+  var rect=canvas.getBoundingClientRect();
+  Module._arecomp_input_pointer(action,Math.round((e.clientX-rect.left)*pxW/(rect.width||1)),Math.round((e.clientY-rect.top)*pxH/(rect.height||1)),0);
+}
+canvas.addEventListener('pointerdown',function(e){if(e.isPrimary===false)return;canvas.focus();downId=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(x){}pointer(0,e);e.preventDefault();});
+canvas.addEventListener('pointermove',function(e){if(e.pointerId===downId||e.buttons||e.pressure>0)pointer(3,e);});
+function release(e){if(downId===e.pointerId)downId=-1;pointer(1,e);}
+canvas.addEventListener('pointerup',release);
+canvas.addEventListener('pointercancel',release);
+canvas.addEventListener('keydown',function(e){if(runtimeReady)Module._arecomp_input_key(1,e.keyCode);if([9,32,37,38,39,40].indexOf(e.keyCode)>=0)e.preventDefault();});
+canvas.addEventListener('keyup',function(e){if(runtimeReady)Module._arecomp_input_key(0,e.keyCode);});
+function failure(message){window.ubichiPortError(message);
+  if(failed)return;failed=true;loading.hidden=false;
+  loading.classList.remove('started');
+  loading.querySelector('.spinner').hidden=true;
+  var error=document.getElementById('error');error.hidden=false;error.textContent='Unable to load the game. Refresh to retry.';
+}
+addEventListener('error',failure);
+addEventListener('unhandledrejection',failure);
+var Module={
+  canvas:canvas,
+  print:function(){},
+  printErr:function(){},
+  onAbort:failure,
+  onRuntimeInitialized:function(){runtimeReady=true;fitCanvas();loading.classList.add('started');},
+  preRun:[function(){
+    ENV.ARECOMP_QUIET='1';
+    ENV.ARECOMP_COMPACT_MEMORY='1';
+    if(canvas.transferControlToOffscreen)ENV.ARECOMP_WORKER_GL='1';
+    Module.networkBridge=false;
+  }]
+};
+function persist(){if(Module.FS&&Module.FS.syncfs)Module.FS.syncfs(false,function(){});}
+addEventListener('pagehide',persist);
+document.addEventListener('visibilitychange',function(){
+  if(Module._arecomp_set_page_active)Module._arecomp_set_page_active(document.visibilityState!=='hidden');
+  var audio=window.__arAudio;
+  if(audio&&audio.ctx){if(document.visibilityState==='hidden')audio.ctx.suspend().catch(function(){});else audio.ctx.resume().catch(function(){});}
+  if(document.visibilityState==='hidden')persist();
+});
+setInterval(persist,10000);
+var readyCheck=setInterval(function(){
+  if(!runtimeReady||failed||!Module.FS)return;
+  try{if(Module.FS.analyzePath('/tmp/browser-ready').exists){loading.hidden=true;clearInterval(readyCheck);}}catch(e){}
+},100);
+(async function(){
+  var root=new URL('.',document.currentScript.src||document.baseURI);
+  var loading=document.getElementById('loading');
+  var progress=0,total=1;
+  var abort=new AbortController();
+  function fail(message){
+    abort.abort();
+    window.gameLoadingError=message;
+    if(typeof failure==='function')failure(message);
+  }
+  async function isolate(){
+    if(self.crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined')return true;
+    if(!self.isSecureContext||!navigator.serviceWorker)throw new Error('Open this game over HTTPS in an up-to-date browser.');
+    await navigator.serviceWorker.register(new URL('coi-sw.js',root));
+    await navigator.serviceWorker.ready;
+    var key='isolation-reload:'+root.pathname;
+    if(!navigator.serviceWorker.controller){
+      await new Promise(function(resolve){
+        navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});
+        if(navigator.serviceWorker.controller)resolve();
+      });
+    }
+    if(sessionStorage.getItem(key))throw new Error('This host must allow cross-origin isolation for the game.');
+    sessionStorage.setItem(key,'1');
+    location.reload();
+    return false;
+  }
+  function status(bytes){
+    progress+=bytes;
+    loading.setAttribute('aria-label','Loading game '+Math.min(100,Math.floor(progress*100/total))+'%');
+  }
+  function hex(buffer){return Array.from(new Uint8Array(buffer),function(b){return b.toString(16).padStart(2,'0');}).join('');}
+  async function checkedPart(part){
+    for(var attempt=0;attempt<3;attempt++){
+      try{
+        var url=new URL(part.name,root);
+        var response=await fetch(url,{signal:abort.signal,cache:attempt?'reload':'default'});
+        if(!response.ok)throw new Error('A game file is missing: '+part.name);
+        var buffer=await response.arrayBuffer();
+        if(buffer.byteLength!==part.size||hex(await crypto.subtle.digest('SHA-256',buffer))!==part.sha256)throw new Error('A game file is damaged: '+part.name);
+        status(buffer.byteLength);
+        return new Uint8Array(buffer);
+      }catch(error){
+        if(abort.signal.aborted||attempt===2)throw error;
+        await new Promise(function(resolve){setTimeout(resolve,300*(attempt+1));});
+      }
+    }
+  }
+  function payload(file){
+    var index=0;
+    var source=new ReadableStream({
+      async pull(controller){
+        try{
+          if(index===file.parts.length){controller.close();return;}
+          controller.enqueue(await checkedPart(file.parts[index++]));
+        }catch(error){controller.error(error);}
+      }
+    },{highWaterMark:0});
+    var decoded=file.encoding==='gzip'?source.pipeThrough(new DecompressionStream('gzip')):source;
+    var bytes=0;
+    return decoded.pipeThrough(new TransformStream({
+      transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>file.size)throw new Error('Game file size is incorrect.');controller.enqueue(chunk);},
+      flush(){if(bytes!==file.size)throw new Error('Game file is incomplete.');}
+    }));
+  }
+  async function dataFile(file){
+    var result=new Uint8Array(file.size),offset=0;
+    var reader=payload(file).getReader();
+    while(true){var value=await reader.read();if(value.done)break;result.set(value.value,offset);offset+=value.value.byteLength;}
+    return result.buffer;
+  }
+  try{
+    if(!await isolate())return;
+    if(typeof DecompressionStream==='undefined'||!crypto.subtle||!WebAssembly.compileStreaming)throw new Error('Update your browser to load this game.');
+    var response=await fetch(new URL('manifest.json',root),{signal:abort.signal});
+    if(!response.ok)throw new Error('The game manifest is missing. Upload every file in this folder.');
+    var manifest=await response.json();
+    if(manifest.version!==1||!manifest.files||!manifest.files.wasm||!manifest.files.data)throw new Error('The game manifest is invalid.');
+    var names=new Set();
+    for(var file of Object.values(manifest.files)){
+      if(!Number.isSafeInteger(file.size)||file.size<1||file.size>536870912||!Array.isArray(file.parts)||!file.parts.length)throw new Error('The game manifest is invalid.');
+      for(var part of file.parts){
+        if(!/^[a-zA-Z0-9._-]+$/.test(part.name)||!Number.isInteger(part.size)||part.size<1||part.size>20000000||!/^[0-9a-f]{64}$/.test(part.sha256)||names.has(part.name))throw new Error('The game manifest is invalid.');
+        names.add(part.name);
+      }
+    }
+    total=Object.values(manifest.files).reduce(function(sum,file){return sum+file.parts.reduce(function(n,part){return n+part.size;},0);},0);
+    var modulePromise=WebAssembly.compileStreaming(new Response(payload(manifest.files.wasm),{headers:{'Content-Type':'application/wasm'}}));
+    modulePromise.catch(function(error){fail(error.message);});
+    var data=await dataFile(manifest.files.data);
+    var wasmModule=await modulePromise;
+    Module.getPreloadedPackage=function(name,size){
+      if(size!==data.byteLength)throw new Error('Game data version does not match.');
+      var result=data;data=null;return result;
+    };
+    Module.instantiateWasm=function(imports,receive){
+      WebAssembly.instantiate(wasmModule,imports).then(function(instance){receive(instance,wasmModule);wasmModule=null;}).catch(function(error){fail(error.message);});
+      return {};
+    };
+    var script=document.createElement('script');
+    script.src=new URL('index.js',root);
+    if(manifest.program_sha256){var hash=manifest.program_sha256.match(/../g).map(function(byte){return String.fromCharCode(parseInt(byte,16));}).join('');script.integrity='sha256-'+btoa(hash);script.crossOrigin='anonymous';}
+    script.onerror=function(){fail('The game program is missing. Upload every file in this folder.');};
+    document.body.appendChild(script);
+  }catch(error){fail(error.message);}
+})();
+
+</script>
+</body>
+</html>

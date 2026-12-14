@@ -1,0 +1,15 @@
+{
+ "build": "7d49f9e10d4e",
+ "kind": "wine64",
+ "filesystem": "memory",
+ "features_off": [],
+ "units": 2,
+ "download": 16082853,
+ "unpacked": 68994292,
+ "lazy": {
+  "files": 5934,
+  "bytes": 550002364,
+  "rest": 69479159
+ },
+ "cold": 1140
+}

@@ -1,0 +1,11 @@
+{
+  "upstream": "https://github.com/MercuryWorkshop/scramjet/tree/5910487",
+  "changes": [
+    "Renamed runtime globals, classes, variables, DOM markers, API keys, database names and channel identifiers to science.",
+    "Renamed served JavaScript and WASM files. WASM import/export names do not contain the old project name."
+  ],
+  "license": "AGPL-3.0-only",
+  "version": "3.0.0-alpha.1",
+  "build": "5910487",
+  "release": "https://github.com/MercuryWorkshop/scramjet/releases/tag/latest"
+}

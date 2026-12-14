@@ -1,0 +1,224 @@
+{
+  "source": "https://stellite.games/gex-runtime/w64/project/build/web/rest.bin",
+  "frameSize": 8388608,
+  "logicalSize": 718916096,
+  "bundles": [
+    {
+      "first": 0,
+      "end": 58720256,
+      "path": "rest-bundles/0000.bin",
+      "bytes": 9032914,
+      "sha256": "ce77bc5dc3a52f4ea226bb3d6836bc83c5e63a916bedc9db6c040002187003de"
+    },
+    {
+      "first": 58720256,
+      "end": 67108864,
+      "path": "rest-bundles/0001.bin",
+      "bytes": 204707,
+      "sha256": "0e3be71fdaf06e5716d92e8c919fbb3a802ae7efd950f68b45d8d42c7b0963dd"
+    },
+    {
+      "first": 67108864,
+      "end": 176160768,
+      "path": "rest-bundles/0002.bin",
+      "bytes": 13978083,
+      "sha256": "a1cb28e4a2ccb0ea063bd10e375a023d896c9aeb0ad06c3fc97054d6d7353809"
+    },
+    {
+      "first": 176160768,
+      "end": 192937984,
+      "path": "rest-bundles/0003.bin",
+      "bytes": 1096297,
+      "sha256": "41b515e677256038362a46dbd5c8089f9dfdf45180a0b98104fb291a4db9b6e7"
+    },
+    {
+      "first": 192937984,
+      "end": 218103808,
+      "path": "rest-bundles/0004.bin",
+      "bytes": 3644283,
+      "sha256": "117362a8df268c958b866b4dd33b6795b814991fb8e1a465eba4260c39d2814e"
+    },
+    {
+      "first": 218103808,
+      "end": 226492416,
+      "path": "rest-bundles/0005.bin",
+      "bytes": 484086,
+      "sha256": "bbddf3edf9ea30fd2e6483df7b7e1ad1817be2cb8ae2d560f193de0506246936"
+    },
+    {
+      "first": 226492416,
+      "end": 285212672,
+      "path": "rest-bundles/0006.bin",
+      "bytes": 11681438,
+      "sha256": "08a27dd3842785d90debf2c4500008ce83fb88a0c3401a739011df009f503a8b"
+    },
+    {
+      "first": 285212672,
+      "end": 293601280,
+      "path": "rest-bundles/0007.bin",
+      "bytes": 1899404,
+      "sha256": "5e3f8b31a11e5138caae7f29b7dfd33a5c25919e36933dbd07bb4c0e876bfabc"
+    },
+    {
+      "first": 293601280,
+      "end": 301989888,
+      "path": "rest-bundles/0008.bin",
+      "bytes": 59159,
+      "sha256": "cb48a748a2e3a9fa54a18a32a0a557f036720b3dcf65aa6da72b876fd162a18f"
+    },
+    {
+      "first": 301989888,
+      "end": 310378496,
+      "path": "rest-bundles/0009.bin",
+      "bytes": 1600083,
+      "sha256": "55f48500219b2a00b00fc19676c82f2ced29fff51ce098848ce0edbf37e1145e"
+    },
+    {
+      "first": 310378496,
+      "end": 343932928,
+      "path": "rest-bundles/0010.bin",
+      "bytes": 8293869,
+      "sha256": "4be3293ef0650a24c679c9774b219ba44beb0d1269098fe6ef6e0f93000c1358"
+    },
+    {
+      "first": 343932928,
+      "end": 352321536,
+      "path": "rest-bundles/0011.bin",
+      "bytes": 1469743,
+      "sha256": "189417a1553b0dbac343423ccae463b525549a25b6625f9617381047f2a4eb16"
+    },
+    {
+      "first": 352321536,
+      "end": 377487360,
+      "path": "rest-bundles/0012.bin",
+      "bytes": 5403651,
+      "sha256": "f0b66211b148481b82697a338a107b99b092cc496818c6ad9aa0897156e1c4b2"
+    },
+    {
+      "first": 377487360,
+      "end": 385875968,
+      "path": "rest-bundles/0013.bin",
+      "bytes": 1373905,
+      "sha256": "37c4d35e507b9e3a60fa901f63d30e65dd0bc33c3c866f128dc1d28c43975cf0"
+    },
+    {
+      "first": 385875968,
+      "end": 436207616,
+      "path": "rest-bundles/0014.bin",
+      "bytes": 11797320,
+      "sha256": "13e45cdf7f6181bc0ea0ae12b6eb199e22eae8abe1536da0b7f2ff69a8e7f835"
+    },
+    {
+      "first": 436207616,
+      "end": 444596224,
+      "path": "rest-bundles/0015.bin",
+      "bytes": 1966842,
+      "sha256": "36527f1a84f9265928135a8ed2d7e9c6c96b3048ba29fda08855b9f91d24a92c"
+    },
+    {
+      "first": 444596224,
+      "end": 461373440,
+      "path": "rest-bundles/0016.bin",
+      "bytes": 3518609,
+      "sha256": "9176e984bcc88d58cca2baa4773ffc19649fc6a6723fb7a4ddd5fb039ca46ce0"
+    },
+    {
+      "first": 461373440,
+      "end": 469762048,
+      "path": "rest-bundles/0017.bin",
+      "bytes": 1329850,
+      "sha256": "75187353de8ec1cf976cfcaaad1bf6cd6ce47dab387c26e6bd4ecd2e515ea652"
+    },
+    {
+      "first": 469762048,
+      "end": 478150656,
+      "path": "rest-bundles/0018.bin",
+      "bytes": 1846770,
+      "sha256": "06c24c9b49ef7c31691f23c5fa8a33c8c22a5db6bef66a41e9748e196e6546d5"
+    },
+    {
+      "first": 478150656,
+      "end": 486539264,
+      "path": "rest-bundles/0019.bin",
+      "bytes": 1284318,
+      "sha256": "9558fb6da82ad73a1a5356aded7a02c5595ebd49a4cbd71cf983e7f32156f18e"
+    },
+    {
+      "first": 486539264,
+      "end": 494927872,
+      "path": "rest-bundles/0020.bin",
+      "bytes": 1402155,
+      "sha256": "30028260d97da6eef53e063b13f65c1fe6440514172775e4db123d59df1585e2"
+    },
+    {
+      "first": 494927872,
+      "end": 528482304,
+      "path": "rest-bundles/0021.bin",
+      "bytes": 8843768,
+      "sha256": "5c569e806ad601c249f8e0a1e4bb82e303d73f8b8e23626a3bfa7b3a047a3f0a"
+    },
+    {
+      "first": 528482304,
+      "end": 536870912,
+      "path": "rest-bundles/0022.bin",
+      "bytes": 212042,
+      "sha256": "4e3db7b24ea863e4cf61beffb2f0237a30830bd3201c13a0a4183e1d095fa4ce"
+    },
+    {
+      "first": 536870912,
+      "end": 553648128,
+      "path": "rest-bundles/0023.bin",
+      "bytes": 2372523,
+      "sha256": "97db530c2a163cb867640ef5159de129c92104094d8314d231e5adcaa7f66dcf"
+    },
+    {
+      "first": 553648128,
+      "end": 562036736,
+      "path": "rest-bundles/0024.bin",
+      "bytes": 377,
+      "sha256": "be1b6ab43716ee401be99b5db9c92abac61dc8cf71c676d351574bf161ef8f33"
+    },
+    {
+      "first": 562036736,
+      "end": 570425344,
+      "path": "rest-bundles/0025.bin",
+      "bytes": 2298139,
+      "sha256": "a621673fcda961b3c723e60c99f482eabe59b7edeee2fd5529f2bd9fca54aea4"
+    },
+    {
+      "first": 570425344,
+      "end": 578813952,
+      "path": "rest-bundles/0026.bin",
+      "bytes": 378,
+      "sha256": "e37595add3a2a088399622107c94e30ad84c00e9644122279f69174550efa4e9"
+    },
+    {
+      "first": 578813952,
+      "end": 587202560,
+      "path": "rest-bundles/0027.bin",
+      "bytes": 1404728,
+      "sha256": "869df81cfa8fb9c26967a89eaf1f0876cb50bea119915654d97871cdd078086e"
+    },
+    {
+      "first": 587202560,
+      "end": 696254464,
+      "path": "rest-bundles/0028.bin",
+      "bytes": 14429299,
+      "sha256": "6c9d9ca25e39d6aeeb7241591593a5c22adc2741e01797587d5117427c7d26df"
+    },
+    {
+      "first": 696254464,
+      "end": 704643072,
+      "path": "rest-bundles/0029.bin",
+      "bytes": 490093,
+      "sha256": "1b7251c618126a9efc90f4ec4cacc59e7acaed36eb4576d5a9ffcf8f092b870c"
+    },
+    {
+      "first": 704643072,
+      "end": 718916096,
+      "path": "rest-bundles/0030.bin",
+      "bytes": 1868535,
+      "sha256": "fb07de7b522dd7d3f2d2391de28272639379085286238f47dfa78efa14fe0634"
+    }
+  ]
+}

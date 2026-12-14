@@ -1,0 +1,4 @@
+Original SVG flags from lipis/flag-icons v7.5.0.
+https://github.com/lipis/flag-icons/tree/v7.5.0/flags/4x3
+MIT license; copyright Panayiotis Lipiridis. See LICENSE.
+Flags are visual cues for the language picker; language names identify each language.

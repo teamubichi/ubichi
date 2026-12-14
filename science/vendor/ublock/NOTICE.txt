@@ -1,0 +1,9 @@
+uBlock Origin Core 0.1.30, Raymond Hill and contributors, GPL-3.0-or-later.
+Source: https://github.com/gorhill/uBlock
+Package: https://registry.npmjs.org/@gorhill/ubo-core/-/ubo-core-0.1.30.tgz
+
+Modified index.js to use the bundled public suffix JSON directly and browser-native TextEncoder/TextDecoder. Node filesystem and optional WASM initialization removed. Original engine sources and licenses retained alongside this notice. Compiled engine: ../ublock-engine.js. Rebuild with science/build.mjs.
+
+EasyList and EasyPrivacy snapshots downloaded from https://easylist.to/easylist/easylist.txt and https://easylist.to/easylist/easyprivacy.txt on 2026-11-30. Their notices remain in the files. Update by replacing those files; no external filter downloads at runtime.
+
+Prepared network filters in ../study-filters.bin are a gzip-compressed engine snapshot of the same EasyList and EasyPrivacy files. Rebuild with node science/filters.mjs, or with the full science build after changing engine sources. Original filter notices and source lists remain here.

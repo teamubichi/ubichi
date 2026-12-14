@@ -1,0 +1,100 @@
+[
+  {
+    "id": "khan",
+    "name": "Khan Academy",
+    "url": "https://www.khanacademy.org/",
+    "title": "Khan Academy",
+    "icon": "khan.ico"
+  },
+  {
+    "id": "ixl",
+    "name": "IXL",
+    "url": "https://www.ixl.com/",
+    "title": "IXL | Math, Language Arts, Science, Social Studies, and Spanish",
+    "icon": "ixl.ico"
+  },
+  {
+    "id": "classroom",
+    "name": "Google Classroom",
+    "url": "https://classroom.google.com/",
+    "title": "Google Classroom",
+    "icon": "classroom.png"
+  },
+  {
+    "id": "canvas",
+    "name": "Canvas",
+    "url": "https://canvas.instructure.com/",
+    "title": "Canvas",
+    "icon": "canvas.ico"
+  },
+  {
+    "id": "desmos",
+    "name": "Desmos",
+    "url": "https://www.desmos.com/",
+    "title": "Desmos",
+    "icon": "desmos.ico"
+  },
+  {
+    "id": "geogebra",
+    "name": "GeoGebra",
+    "url": "https://www.geogebra.org/",
+    "title": "GeoGebra",
+    "icon": "geogebra.ico"
+  },
+  {
+    "id": "quizlet",
+    "name": "Quizlet",
+    "url": "https://quizlet.com/",
+    "title": "Quizlet",
+    "icon": "quizlet.png"
+  },
+  {
+    "id": "blooket",
+    "name": "Blooket",
+    "url": "https://www.blooket.com/",
+    "title": "Blooket",
+    "icon": "blooket.png"
+  },
+  {
+    "id": "kahoot",
+    "name": "Kahoot!",
+    "url": "https://kahoot.com/",
+    "title": "Kahoot!",
+    "icon": "kahoot.svg"
+  },
+  {
+    "id": "duolingo",
+    "name": "Duolingo",
+    "url": "https://www.duolingo.com/",
+    "title": "Duolingo",
+    "icon": "duolingo.png"
+  },
+  {
+    "id": "ck12",
+    "name": "CK-12",
+    "url": "https://www.ck12.org/",
+    "title": "CK-12",
+    "icon": "ck12.png"
+  },
+  {
+    "id": "code",
+    "name": "Code.org",
+    "url": "https://code.org/",
+    "title": "Code.org",
+    "icon": "code.svg"
+  },
+  {
+    "id": "scratch",
+    "name": "Scratch",
+    "url": "https://scratch.mit.edu/",
+    "title": "Scratch",
+    "icon": "scratch.ico"
+  },
+  {
+    "id": "powerschool",
+    "name": "PowerSchool",
+    "url": "https://www.powerschool.com/",
+    "title": "Student and Parent Sign In",
+    "icon": "powerschool.png"
+  }
+]

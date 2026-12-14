@@ -1,0 +1,357 @@
+{
+  "kind": "wine64",
+  "d3d": false,
+  "xattrs": {
+    "/pfx/.update-timestamp": {
+      "user.DOSATTRIB": "0x0"
+    },
+    "/pfx/drive_c/Program Files/7-Zip/7z.dll.wasm": {
+      "user.DOSATTRIB": "0x2"
+    },
+    "/pfx/drive_c/Program Files/7-Zip/7zFM.exe.wasm": {
+      "user.DOSATTRIB": "0x2"
+    },
+    "/pfx/drive_c/Program Files/7-Zip/7zG.exe.wasm": {
+      "user.DOSATTRIB": "0x2"
+    },
+    "/pfx/drive_c/Program Files/7-Zip/7zz.exe.wasm": {
+      "user.DOSATTRIB": "0x2"
+    },
+    "/pfx/drive_c/Program Files/Dillo/dillo.exe.wasm": {
+      "user.DOSATTRIB": "0x2"
+    },
+    "/pfx/drive_c/Program Files/Notepad++/notepad++.exe.wasm": {
+      "user.DOSATTRIB": "0x2"
+    },
+    "/pfx/drive_c/windemo/agent.exe.wasm": {
+      "user.DOSATTRIB": "0x2"
+    }
+  },
+  "exe": "/w64/lib/wine/x86_64-unix/wine",
+  "argv": [
+    "C:\\windows\\explorer.exe",
+    "/desktop=shell",
+    "cmd.exe",
+    "/k",
+    "start",
+    "C:\\windemo\\agent.exe",
+    "&",
+    "start",
+    "explorer.exe",
+    "C:\\users\\gex\\Desktop"
+  ],
+  "env": [
+    "WINEPREFIX=/pfx",
+    "WINEDEBUG=err+all,fixme-all",
+    "XDG_RUNTIME_DIR=/tmp",
+    "WAYLAND_DISPLAY=wayland-0",
+    "USER=gex",
+    "HOME=/home/gex",
+    "WINEGEX_DOOR=1",
+    "WINEGEX_WOW64=1",
+    "WINEGEX_FIT_DESKTOP=1",
+    "WINEDLLOVERRIDES=mscoree=;mshtml=",
+    "GEX_WINE_PREFIX=/wine",
+    "GEX_WIN_STRICT=1",
+    "WINEGEX_NO_WINEBOOT=1"
+  ],
+  "cwd": "/pfx/drive_c/users/gex",
+  "mtimes": true,
+  "size": "1280x813",
+  "title": "Desktop",
+  "title_seconds": 38.256,
+  "params": {
+    "cold": "1",
+    "lazy": "/project/build/web/lazy.json",
+    "pieces": "/project/build/web/pieces.json",
+    "cgen": "0",
+    "restFrames": {
+      "directory": "rest-frames/",
+      "ranges": [
+        [
+          0,
+          1562971
+        ],
+        [
+          1562971,
+          1545186
+        ],
+        [
+          3108157,
+          1643878
+        ],
+        [
+          4752035,
+          1883635
+        ],
+        [
+          6635670,
+          366593
+        ],
+        [
+          7002263,
+          2256902
+        ],
+        [
+          9259165,
+          1871139
+        ],
+        [
+          11130304,
+          1893876
+        ],
+        [
+          13024180,
+          1634053
+        ],
+        [
+          14658233,
+          267909
+        ],
+        [
+          14926142,
+          2021109
+        ],
+        [
+          16947251,
+          1907035
+        ],
+        [
+          18854286,
+          1690750
+        ],
+        [
+          20545036,
+          1662041
+        ],
+        [
+          22207077,
+          1937869
+        ],
+        [
+          24144946,
+          359232
+        ],
+        [
+          24504178,
+          1408264
+        ],
+        [
+          25912442,
+          1305638
+        ],
+        [
+          27218080,
+          971749
+        ],
+        [
+          28189829,
+          3344317
+        ],
+        [
+          31534146,
+          479856
+        ],
+        [
+          32014002,
+          203547
+        ],
+        [
+          32217549,
+          705940
+        ],
+        [
+          32923489,
+          729655
+        ],
+        [
+          33653144,
+          1426418
+        ],
+        [
+          35079562,
+          885197
+        ],
+        [
+          35964759,
+          1169352
+        ],
+        [
+          37134111,
+          204060
+        ],
+        [
+          37338171,
+          1041049
+        ],
+        [
+          38379220,
+          453959
+        ],
+        [
+          38833179,
+          513174
+        ],
+        [
+          39346353,
+          1513804
+        ],
+        [
+          40860157,
+          1426125
+        ],
+        [
+          42286282,
+          1080980
+        ],
+        [
+          43367262,
+          764619
+        ],
+        [
+          44131881,
+          974820
+        ],
+        [
+          45106701,
+          966927
+        ],
+        [
+          46073628,
+          1444955
+        ],
+        [
+          47518583,
+          138875
+        ],
+        [
+          47657458,
+          487187
+        ],
+        [
+          48144645,
+          1211161
+        ],
+        [
+          49355806,
+          674134
+        ],
+        [
+          50029940,
+          847684
+        ],
+        [
+          50877624,
+          527000
+        ],
+        [
+          51404624,
+          332947
+        ],
+        [
+          51737571,
+          238681
+        ],
+        [
+          51976252,
+          663697
+        ],
+        [
+          52639949,
+          828677
+        ],
+        [
+          53468626,
+          1302080
+        ],
+        [
+          54770706,
+          993374
+        ],
+        [
+          55764080,
+          961498
+        ],
+        [
+          56725578,
+          528315
+        ],
+        [
+          57253893,
+          482469
+        ],
+        [
+          57736362,
+          683081
+        ],
+        [
+          58419443,
+          824696
+        ],
+        [
+          59244139,
+          934428
+        ],
+        [
+          60178567,
+          658791
+        ],
+        [
+          60837358,
+          799705
+        ],
+        [
+          61637063,
+          528110
+        ],
+        [
+          62165173,
+          492634
+        ],
+        [
+          62657807,
+          376
+        ],
+        [
+          62658183,
+          492383
+        ],
+        [
+          63150566,
+          1137184
+        ],
+        [
+          64287750,
+          227487
+        ],
+        [
+          64515237,
+          166305
+        ],
+        [
+          64681542,
+          3496967
+        ],
+        [
+          68178509,
+          1300628
+        ],
+        [
+          69479137,
+          22
+        ]
+      ]
+    }
+  },
+  "features_off": [],
+  "units": [],
+  "bundle": {
+    "split": true,
+    "read": 326,
+    "lazy": 5934,
+    "lazy_bytes": 550002364
+  },
+  "start": {
+    "filesystem": "memory"
+  }
+}

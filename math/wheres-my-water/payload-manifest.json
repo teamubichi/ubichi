@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "part_limit": 20000000,
+  "entry": {
+    "file": "index.js",
+    "sha256": "be296376af5caeca32ec44e41a0999e9137ce685c70ce142199b7e600d8807b1"
+  },
+  "payloads": [
+    {
+      "name": "index.data",
+      "bytes": 177303215,
+      "parts": [
+        {
+          "order": 1,
+          "file": "index.data.part001",
+          "bytes": 20000000,
+          "sha256": "f272e492013d774ffe2c984dee24185fe01cadf2a4004c22e3b1de368d3395a2"
+        },
+        {
+          "order": 2,
+          "file": "index.data.part002",
+          "bytes": 20000000,
+          "sha256": "cef1babfeaa2dffcc0db8816769e168556978c9ecb3675da00ea98500d5928d4"
+        },
+        {
+          "order": 3,
+          "file": "index.data.part003",
+          "bytes": 20000000,
+          "sha256": "b025be24f81585d6db9a19836469805cbb322521f260081d873c3c4effb725ed"
+        },
+        {
+          "order": 4,
+          "file": "index.data.part004",
+          "bytes": 20000000,
+          "sha256": "d4194960739321b702900347c01314bb11b9b62b888ed28e3aa399903f781daa"
+        },
+        {
+          "order": 5,
+          "file": "index.data.part005",
+          "bytes": 20000000,
+          "sha256": "5588885c62b787e8744b7dc4af387dd737702b190a99d38abb05949586ea9eb1"
+        },
+        {
+          "order": 6,
+          "file": "index.data.part006",
+          "bytes": 20000000,
+          "sha256": "4b50978b90b0f648c0ae72567b6fa7f9b243af4a83f5158adebe2b9db4213f27"
+        },
+        {
+          "order": 7,
+          "file": "index.data.part007",
+          "bytes": 20000000,
+          "sha256": "02b5d1e0c324e411dcf89212ddc0869dea74878bf4e195331a918bfe803dc66a"
+        },
+        {
+          "order": 8,
+          "file": "index.data.part008",
+          "bytes": 20000000,
+          "sha256": "3133d8796a6c779fff0cf4bb9f3afb9e66d985b1ab88f98630a402fb07aac85c"
+        },
+        {
+          "order": 9,
+          "file": "index.data.part009",
+          "bytes": 17303215,
+          "sha256": "f9cec4c162a712f9dd62013572866519400bd878aac0ca623a4e89e9de3b4497"
+        }
+      ]
+    },
+    {
+      "name": "index.wasm",
+      "bytes": 33332559,
+      "parts": [
+        {
+          "order": 1,
+          "file": "index.wasm.part001",
+          "bytes": 20000000,
+          "sha256": "489a63db62d4f9254f01e053aeca3b26511280f781af551cf1c1f9e2ff2a6c91"
+        },
+        {
+          "order": 2,
+          "file": "index.wasm.part002",
+          "bytes": 13332559,
+          "sha256": "358b455e6f968eed9dfe46fb2b22a9b430c59e7c65ac0b72cde3dd9a0586e834"
+        }
+      ]
+    }
+  ]
+}

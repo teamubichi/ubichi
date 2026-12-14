@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#293f7d">
+<link id="game-icon" rel="icon">
+<title>Block Blast! · port by dudeluther</title>
+<link rel="stylesheet" href="../../css/loading.css" data-game-loading>
+<script src="../../js/audio.js"></script>
+<script src="../../js/status.js"></script>
+
+<style>
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#18274e;
+  font-family:Arial,sans-serif;
+}
+body {
+  display:flex;
+  justify-content:center;
+}
+#GameDiv {
+  width:100%;
+  height:100%;
+  background:#3e5594;
+}
+canvas {
+  display:block;
+  touch-action:none;
+}
+#splash {
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-content:center;
+  color:white;
+  text-align:center;
+  background:#293f7d;
+}
+#splash h1 {
+  font-size:38px;
+  margin:0 0 24px;
+  color:#ffd154;
+}
+.progress-bar {
+  height:8px;
+  width:240px;
+  background:#182953;
+  border-radius:6px;
+  overflow:hidden;
+}
+.progress-bar span {
+  display:block;
+  height:100%;
+  width:0;
+  background:#ffb83c;
+}
+#status {
+  font-size:13px;
+  color:#d4dcfa;
+  margin-top:16px;
+}
+#fatal {
+  display:none;
+  position:fixed;
+  inset:20px;
+  z-index:20;
+  background:#19264e;
+  color:#fff;
+  padding:24px;
+  white-space:pre-wrap;
+  overflow:auto;
+}
+</style>
+</head>
+
+<body>
+<div id="GameDiv">
+  <canvas id="GameCanvas" tabindex="0"></canvas>
+</div>
+
+<div id="splash" data-native-loader>
+  <h1>Block Blast!</h1>
+  <div class="progress-bar"><span></span></div>
+  <div id="status">Loading the game…</div>
+</div>
+
+<pre id="fatal"></pre>
+
+<script>
+window.BLOCK_BLAST_ASSET_BASE =
+  "./assets/";
+
+</script>
+
+<script>
+(() => {
+  const configuredBase = window.BLOCK_BLAST_ASSET_BASE;
+  const assetBase = configuredBase
+    ? new URL(configuredBase.replace(/\/?$/, "/"), location.href).href
+    : null;
+
+  const assetURL = path =>
+    assetBase ? new URL(path, assetBase).href : path;
+
+  let pointerType = "mouse";
+
+  window.addEventListener(
+    "pointerdown",
+    event => {
+      pointerType = event.pointerType;
+    },
+    true
+  );
+
+  function installMouseDragging() {
+    const prototype =
+      window.__require("BlocksProducerTouch").default.prototype;
+
+    if (prototype._portMouseDragging) return;
+    prototype._portMouseDragging = true;
+
+    const start = prototype.onTouchStart;
+    const move = prototype.onTouchMove;
+    const lift = prototype.performTapShift;
+    const adjust = prototype.changeSelectItemPos;
+
+    function align(controller, item) {
+      const parent = item.parent;
+
+      const pointer = parent.convertToNodeSpaceAR(
+        controller._portPointerWorld
+      );
+
+      const grabbed = parent.convertToNodeSpaceAR(
+        item.convertToWorldSpaceAR(controller._portGrabLocal)
+      );
+
+      item.setPosition(
+        item.x + pointer.x - grabbed.x,
+        item.y + pointer.y - grabbed.y
+      );
+
+      controller._targetPosX = item.x;
+      controller._targetPosY = item.y;
+    }
+
+    prototype.onTouchStart = function(event) {
+      this._portMouseDrag = pointerType !== "touch";
+      this._portPointerWorld = event.getLocation();
+      this._portGrabLocal = null;
+
+      const result = start.call(this, event);
+      const item = this._selectItem;
+
+      if (this._portMouseDrag && item) {
+        this._portGrabLocal ||=
+          item.convertToNodeSpaceAR(this._portPointerWorld);
+
+        this.stopTapShiftTween();
+        item.scaleX = item.scaleY = 1;
+        align(this, item);
+      }
+
+      return result;
+    };
+
+    prototype.performTapShift = function(item, y) {
+      if (!this._portMouseDrag) {
+        return lift.call(this, item, y);
+      }
+
+      this._portGrabLocal =
+        item.convertToNodeSpaceAR(this._portPointerWorld);
+
+      item.scaleX = item.scaleY = 1;
+      align(this, item);
+    };
+
+    prototype.onTouchMove = function(event) {
+      if (this._portMouseDrag) {
+        this._portPointerWorld = event.getLocation();
+      }
+
+      return move.call(this, event);
+    };
+
+    prototype.changeSelectItemPos = function(item) {
+      if (!this._portMouseDrag || !this._portGrabLocal) {
+        return adjust.call(this, item);
+      }
+
+      align(this, item);
+    };
+  }
+
+  const offlineResponse = URL.createObjectURL(
+    new Blob(['{"experimentDataMap":{}}'], {
+      type: "application/json"
+    })
+  );
+
+  const open = XMLHttpRequest.prototype.open;
+
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    const target = new URL(url, location.href);
+
+    const isAsset =
+      assetBase && target.href.startsWith(assetBase);
+
+    if (target.origin !== location.origin && !isAsset) {
+      url = offlineResponse;
+      method = "GET";
+    }
+
+    return open.call(this, method, url, ...rest);
+  };
+
+  async function loadManifest() {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch(assetURL("port-manifest.json"));
+        if (response.ok) {
+          const manifest = await response.json();
+          if (manifest?.bundleVersions) return manifest;
+        } else if (response.status < 500) break;
+      } catch {}
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+    }
+    throw new Error("Could not load game data. Try again.");
+  }
+
+  window.startBrowserPort = async () => {
+    const manifest = await loadManifest();
+
+    const settings = window._CCSettings;
+    settings.platform = "web-mobile";
+    settings.server = "";
+    settings.remoteBundles = [];
+
+    settings.jsList = settings.jsList.filter(
+      path => path !== "assets/libs/macro.editor.d41d8.js"
+    );
+
+    Object.assign(settings.bundleVers, manifest.bundleVersions);
+
+    const load = cc.assetManager.loadBundle.bind(cc.assetManager);
+    if (assetBase) {
+      const loadScript =
+        cc.assetManager.loadScript.bind(cc.assetManager);
+
+      cc.assetManager.loadScript = (urls, ...args) => {
+        const list = Array.isArray(urls) ? urls : [urls];
+
+        return loadScript(
+          list.map(url =>
+            url.startsWith("src/") ? assetURL(url) : url
+          ),
+          ...args
+        );
+      };
+    }
+
+    cc.assetManager.loadBundle = (name, options, callback) => {
+      if (/^https?:/.test(name) && name.includes("/remote/")) {
+        name = name.split("/").filter(Boolean).pop();
+      }
+
+      if (typeof options === "function") {
+        callback = options;
+        options = {};
+      }
+
+      options = { ...options };
+
+      if (manifest.bundleVersions[name]) {
+        options.version = manifest.bundleVersions[name];
+      }
+
+      const bundleName = name;
+
+      if (assetBase && !/^https?:/.test(name)) {
+        name = assetURL(name);
+      }
+
+      return load(name, options, (error, bundle) => {
+        if (!error && bundleName === "main") {
+          window.storage.setItem("intoModeChoice", true);
+          installMouseDragging();
+        }
+        callback?.(error, bundle);
+      });
+    };
+
+    cc.macro.ENABLE_WEBGL_ANTIALIAS = false;
+    cc.view._maxPixelRatio = Math.min(1, 1920 / Math.max(innerWidth, innerHeight));
+
+    let nextMenuCheck = 0;
+    cc.director.on(cc.Director.EVENT_AFTER_UPDATE, () => {
+      const now = performance.now();
+      if (now < nextMenuCheck) return;
+      nextMenuCheck = now + 250;
+      const group = cc.find("persist/uiLayer/homePage/btn_layout");
+      const credit = group?.getChildByName("GameLobbyAddMoreGame");
+
+      if (!credit || credit._portLinked) return;
+      credit._portLinked = true;
+
+      const layout = group.getComponent(cc.Layout);
+      if (layout) layout.enabled = false;
+
+      const journey = group.getChildByName("btn_JourneyLoading");
+      const classic = group.getChildByName("btn_Classics");
+
+      if (journey) journey.y = 5;
+      if (classic) classic.y = -167;
+      credit.y = -339;
+
+      const community = cc.instantiate(credit);
+      community.name = "WasmRipLink";
+      community.parent = group;
+      community.y = -511;
+
+      function link(node, url) {
+        node.off("click");
+        node.getComponent(cc.Button).clickEvents = [];
+
+        node.on("click", () => {
+          window.open(url, "_blank", "noopener,noreferrer");
+        });
+
+        for (const child of node.children) {
+          child.active = false;
+        }
+      }
+
+      link(credit, "https://github.com/dudeluther");
+      link(community, "https://dsc.gg/wasmrip");
+
+      cc.assetManager.loadRemote(
+        assetURL("wasm-button.png"),
+        { ext: ".png" },
+        (error, texture) => {
+          if (!error && cc.isValid(community)) {
+            community.getComponent(cc.Sprite).spriteFrame =
+              new cc.SpriteFrame(texture);
+          }
+        }
+      );
+    });
+
+    cc.director.once(cc.Director.EVENT_AFTER_SCENE_LAUNCH, () => {
+      document.getElementById("splash").style.display = "none";
+      window.ubichiGameReady();
+    });
+    window.boot();
+  };
+
+  window.addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (window.storage) {
+          location.reload();
+        }
+      }
+    },
+    true
+  );
+})();
+</script>
+
+<script>
+(async () => {
+  const base = new URL(
+    window.BLOCK_BLAST_ASSET_BASE.replace(/\/?$/, "/"),
+    location.href
+  );
+
+  document.getElementById("game-icon").href = new URL("icon.png", base);
+
+  async function loadScript(path) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = new URL(path, base);
+      script.onload = resolve;
+
+      script.onerror = () => {
+        reject(new Error("Could not load game data."));
+      };
+
+      document.head.appendChild(script);
+    });
+  }
+
+  for (const file of [
+    "engine/cocos2d-js.js",
+    "src/settings.ca6e3.js",
+    "boot.js"
+  ]) {
+    await loadScript(file);
+  }
+
+  await window.startBrowserPort();
+})().catch(error => {
+  const element = document.getElementById("fatal");
+
+  element.textContent = "Game loading failed. Try again.";
+  window.ubichiGameError(element.textContent);
+
+  element.style.display = "block";
+  console.error(error);
+});
+</script>
+</body>
+</html>

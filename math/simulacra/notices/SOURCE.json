@@ -1,0 +1,42 @@
+[
+  {
+    "file": "FloatingDecimal.java",
+    "source": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-14.0.0_r1/ojluni/src/main/java/jdk/internal/math/FloatingDecimal.java?format=TEXT",
+    "sourceSha256": "8c95a03aa620280cabc43e6996042ebbb7e8c430377f107000219c573b553b03",
+    "localSha256": "9431036d11b353ac3a299292cfa016bef225842c72bada245f31d4f9f2e536ea",
+    "change": "package namespace only; original algorithm"
+  },
+  {
+    "file": "FDBigInteger.java",
+    "source": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-14.0.0_r1/ojluni/src/main/java/jdk/internal/math/FDBigInteger.java?format=TEXT",
+    "sourceSha256": "d07434810841cf5c585ac6c1a770fa1ce8e3ae44bada2395ab12b51d6f7d1119",
+    "localSha256": "073ec561a2040b90e33145f78f1b224304484053f596de246bdf03dd23dce77c",
+    "change": "package namespace only; original algorithm"
+  },
+  {
+    "file": "FloatConsts.java",
+    "source": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-14.0.0_r1/ojluni/src/main/java/jdk/internal/math/FloatConsts.java?format=TEXT",
+    "sourceSha256": "9c8643464722f011a954688e976098092c3f89f52e9486511cb147c5a4468f9e",
+    "localSha256": "698945b410f9703a662716c33fa3846a141fc4c70c406d187385a1158c1f858e",
+    "change": "package namespace only; original algorithm"
+  },
+  {
+    "file": "DoubleConsts.java",
+    "source": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-14.0.0_r1/ojluni/src/main/java/jdk/internal/math/DoubleConsts.java?format=TEXT",
+    "sourceSha256": "0b8a5765e373a046dec1ce1a520699d3759e9b9a2491238248b4106d4870cd4a",
+    "localSha256": "ab9590e8330dedc0ec8ba174ee81780dcd16df84308d334a801692dd87c2722f",
+    "change": "package namespace only; original algorithm"
+  },
+  {
+    "file": "AOSP-LICENSE",
+    "source": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-14.0.0_r1/LICENSE?format=TEXT",
+    "sourceSha256": "067d8f7f645efe1131a9df13aa80ec2910d4ff898f9b14d337443a4202d56ab6",
+    "change": "none"
+  },
+  {
+    "file": "AOSP-NOTICE",
+    "source": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-14.0.0_r1/NOTICE?format=TEXT",
+    "sourceSha256": "ded3eab76e881c8c18ab9e4ed9e888b1afcac41435913930f88f8188cecb2e8f",
+    "change": "none"
+  }
+]

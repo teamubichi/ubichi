@@ -1,0 +1,9 @@
+Mediabunny 1.66.7, copyright Vanilagy and contributors, MPL-2.0.
+The JavaScript bundle is unmodified from the official npm package.
+Full license: runtime/dex/vendor/mediabunny/LICENSE.
+Corresponding source: notices/mediabunny-1.66.7-corresponding-source.tar.gz.
+Upstream complete package: https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz
+Upstream project: https://github.com/Vanilagy/mediabunny
+Bundle SHA-256: d531d133181dd8e93b36dff812f6a308a543b2833f1cd3a820b9e4015fe2f1ab
+The archive retains the pinned package's unmodified src, package.json,
+LICENSE and README.md. Integration source is separate browser compatibility code.

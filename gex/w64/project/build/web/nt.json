@@ -1,0 +1,49 @@
+{
+  "kind": "wine64",
+  "d3d": false,
+  "xattrs": {},
+  "exe": "/wine/lib/wine/x86_64-unix/wine",
+  "argv": [
+    "C:\\windows\\notepad.exe"
+  ],
+  "env": [
+    "WINEPREFIX=/pfx",
+    "WINEGEX_WOW64=1",
+    "WINEDEBUG=err+all,fixme-all",
+    "XDG_RUNTIME_DIR=/tmp",
+    "WAYLAND_DISPLAY=wayland-0",
+    "GEX_WINE_PREFIX=/wine",
+    "GEX_WIN_STRICT=1",
+    "USER=gex",
+    "LOGNAME=gex"
+  ],
+  "cwd": "/g",
+  "mtimes": true,
+  "size": "1024x768",
+  "title": "Untitled - Notepad",
+  "title_seconds": 63.483,
+  "params": {
+    "cgen": "1",
+    "lazy": "/project/build/web/lazy.json",
+    "pieces": "/project/build/web/pieces.json"
+  },
+  "features_off": [],
+  "units": [
+    {
+      "key": "7c041942b579c21e058ffb94009b51829ff1c8c3dc86f5a8eafe792685b88cd7",
+      "path": "[the trampolines]",
+      "at": 61.37,
+      "base": "0x3f0000"
+    }
+  ],
+  "bundle": {
+    "split": true,
+    "read": 295,
+    "lazy": 10908,
+    "lazy_bytes": 1037238138
+  },
+  "start": {
+    "filesystem": "memory"
+  },
+  "persistBase": "project/build/web/persist-base.json"
+}

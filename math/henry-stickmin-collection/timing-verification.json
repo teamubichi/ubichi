@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-05T07:23:15.982Z",
+  "issue": "Animation speed changes after choices",
+  "cause": "Audio stream skew used SWF header rate instead of active Stage.frameRate",
+  "fix": "Use active player frame rate in the inlined audio synchronization calculation in both runtime binaries",
+  "gamePartsUnchanged": 33,
+  "releaseContainsProbes": false,
+  "observations": [
+    {
+      "chapter": "Fleeing the Complex",
+      "choice": "Boost Up",
+      "requestedFps": 24,
+      "beforeMeasuredFps": 29.96,
+      "afterMeasuredFps": 24,
+      "nativeAfterFps": 23.988,
+      "passed": true
+    },
+    {
+      "chapter": "Escaping the Prison",
+      "choice": "Rocket Launcher; failure; Retry",
+      "requestedFps": 30,
+      "afterMeasuredFps": 29.77,
+      "nativeAfterFps": 29.97,
+      "passed": true
+    },
+    {
+      "area": "Release runtime",
+      "result": "Original startup rendered from content-hashed release runtime without diagnostics; no browser console errors."
+    }
+  ],
+  "limits": [
+    "Checks cover selected choices and animations, not every route."
+  ],
+  "runtimeChanges": [
+    {
+      "name": "ruffle_web_bg.QDRSAAAZ.wasm",
+      "outputName": "ruffle_web_bg.timing-73bf12c7889a.wasm",
+      "index": 1138,
+      "fixed": true,
+      "probe": false,
+      "stageRateOffset": 320,
+      "accumulatorOffset": 328,
+      "edits": 1,
+      "modifiedFunctions": 1,
+      "originalSha256": "ab23c8d226603425f4f4b620aa035c64df46dba9e8149e7e33ef54e0a25547cb",
+      "sha256": "73bf12c7889a646ac857aa9f3e23bbf96bb8c6e0e2f473e60db74594662c99ed"
+    },
+    {
+      "name": "ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm",
+      "outputName": "ruffle_web-wasm_mvp_bg.timing-66f63445d9d4.wasm",
+      "index": 1120,
+      "fixed": true,
+      "probe": false,
+      "stageRateOffset": 320,
+      "accumulatorOffset": 328,
+      "edits": 1,
+      "modifiedFunctions": 1,
+      "originalSha256": "070f9859d2ebe421388cc437ccf950fe98c344850ba91faf340730a00e14df44",
+      "sha256": "66f63445d9d43e044d438310394f669bc8dda642f95e22b8623852613a45d67d"
+    }
+  ]
+}

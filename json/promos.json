@@ -1,0 +1,218 @@
+[
+  {
+    "code": "UBICHI",
+    "credits": 10000
+  },
+  {
+    "code": "UBICHI50K",
+    "credits": 50000
+  },
+  {
+    "code": "JAMES STEGALL",
+    "player": {
+      "name": "James Stegall",
+      "position": 4,
+      "age": 22,
+      "look": {
+        "skin": 2,
+        "face_x": 0,
+        "face_y": 0
+      }
+    }
+  },
+  {
+    "code": "JIMMY SAHUR",
+    "player": {
+      "name": "Jimmy Sahur",
+      "position": 1,
+      "age": 23,
+      "look": {
+        "skin": 0,
+        "face_x": 6,
+        "face_y": 7
+      }
+    }
+  },
+  {
+    "code": "CHRISTOPHER BOSWELL",
+    "player": {
+      "name": "Christopher Boswell",
+      "position": 10,
+      "age": 27,
+      "look": {
+        "skin": 2,
+        "face_x": 4,
+        "face_y": 2
+      }
+    }
+  },
+  {
+    "code": "JERRY STEGALL",
+    "player": {
+      "name": "Jerry Stegall",
+      "position": 2,
+      "age": 22,
+      "look": {
+        "skin": 0,
+        "face_x": 3,
+        "face_y": 3
+      }
+    }
+  },
+  {
+    "code": "BRYSON WILLIAMS",
+    "player": {
+      "name": "Bryson Williams",
+      "position": 2,
+      "age": 21,
+      "look": {
+        "skin": 0,
+        "face_x": 2,
+        "face_y": 1
+      }
+    }
+  },
+  {
+    "code": "JAVONTE WILLIAMS",
+    "player": {
+      "name": "Javonte Williams",
+      "position": 2,
+      "age": 26,
+      "look": {
+        "skin": 0,
+        "face_x": 3,
+        "face_y": 1
+      }
+    }
+  },
+  {
+    "code": "TANK MERCER",
+    "player": {
+      "name": "Tank Mercer",
+      "position": 3,
+      "age": 24,
+      "look": {
+        "skin": 0,
+        "face_x": 6,
+        "face_y": 3
+      }
+    }
+  },
+  {
+    "code": "ZEKE VANTOR",
+    "player": {
+      "name": "Zeke Vantor",
+      "position": 1,
+      "age": 23,
+      "look": {
+        "skin": 0,
+        "face_x": 1,
+        "face_y": 4
+      }
+    }
+  },
+  {
+    "code": "DIDDY LITTLE",
+    "player": {
+      "name": "Diddy Little",
+      "position": 10,
+      "age": 25,
+      "look": {
+        "skin": 2,
+        "face_x": 0,
+        "face_y": 1
+      }
+    }
+  },
+  {
+    "code": "LEBRON JAMES",
+    "player": {
+      "name": "LeBron James",
+      "position": 1,
+      "age": 24,
+      "look": {
+        "skin": 0,
+        "face_x": 3,
+        "face_y": 0
+      }
+    }
+  },
+  {
+    "code": "CHAD POWERS",
+    "player": {
+      "name": "Chad Powers",
+      "position": 1,
+      "age": 25,
+      "look": {
+        "skin": 2,
+        "face_x": 4,
+        "face_y": 1
+      }
+    }
+  },
+  {
+    "code": "BRIAN DAWKINS",
+    "player": {
+      "name": "Brian Dawkins",
+      "position": 8,
+      "age": 27,
+      "look": {
+        "skin": 0,
+        "face_x": 0,
+        "face_y": 3
+      }
+    }
+  },
+  {
+    "code": "CAM LITTLE",
+    "player": {
+      "name": "Cam Little",
+      "position": 10,
+      "age": 23,
+      "look": {
+        "skin": 1,
+        "face_x": 3,
+        "face_y": 0
+      }
+    }
+  },
+  {
+    "code": "RAY LEWIS",
+    "player": {
+      "name": "Ray Lewis",
+      "position": 7,
+      "age": 28,
+      "look": {
+        "skin": 0,
+        "face_x": 6,
+        "face_y": 1
+      }
+    }
+  },
+  {
+    "code": "JAMES HARRISON",
+    "player": {
+      "name": "James Harrison",
+      "position": 7,
+      "age": 29,
+      "look": {
+        "skin": 0,
+        "face_x": 6,
+        "face_y": 3
+      }
+    }
+  },
+  {
+    "code": "AARON DONALD",
+    "player": {
+      "name": "Aaron Donald",
+      "position": 6,
+      "age": 27,
+      "look": {
+        "skin": 0,
+        "face_x": 1,
+        "face_y": 5
+      }
+    }
+  }
+]

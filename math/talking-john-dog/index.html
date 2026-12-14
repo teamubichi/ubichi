@@ -1,0 +1,219 @@
+<!doctype html>
+<html data-port="talking-john-dog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talking John Dog</title>
+<script src="../../js/audio.js"></script>
+<script src="../../js/status.js"></script>
+<style>
+html,body,#wrap,#game-area{margin:0;height:100%;overflow:hidden;background:#000}
+#game-area{display:flex;align-items:center;justify-content:center}
+canvas{flex:none;outline:0}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="game-area"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+
+</div>
+<div hidden id="status"></div>
+<progress hidden max="341404712"></progress>
+<script>
+  var canvas = document.getElementById('canvas');
+  function addLog(t) {
+    if(String(t).startsWith('[arecomp] image loaded at ') && !Module.portSerializedImageReleased){
+      try{FS.unlink('/image.bin');Module.portSerializedImageReleased=true;}catch(error){console.warn('Could not release serialized image buffer',error);}
+    }
+  }
+  var cssW = 1, cssH = 1, pxW = 1, pxH = 1, sentSurfaceSize = false;
+  function fitCanvas() {          /* real pixel size, so the game sees the right surface size */
+    // Portrait tablet surface (3:4), fitted without cropping or stretching.
+    var area = document.getElementById('game-area');
+    var height = Math.min(area.clientHeight, area.clientWidth * 4 / 3);
+    canvas.style.height = height + 'px';
+    canvas.style.width = (height * 3 / 4) + 'px';
+    cssW = canvas.clientWidth; cssH = canvas.clientHeight;
+    // Keep Android's surface stable while the browser scales the tablet.
+    // Resizing the native Unity surface during capture can stall its render thread.
+    pxW = 900; pxH = 1200;
+    try { if(canvas.width!==pxW)canvas.width=pxW; if(canvas.height!==pxH)canvas.height=pxH; } catch (e) {}
+    try { if (Module.portRuntimeInitialized && !sentSurfaceSize && Module._arecomp_resize) {Module._arecomp_resize(pxW, pxH);sentSurfaceSize=true;} } catch (e) {}
+  }
+  fitCanvas();
+  var rzT;
+  window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(fitCanvas, 150); });
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitCanvas).observe(document.getElementById('game-area'));
+
+  /* ---- input: pointer (mouse+touch unified) and keyboard -> exported C. Coords are mapped to surface pixels.
+   * Action codes match the Android/Titan native: 0 down, 1 up, 3 move. */
+  function sendPointer(action, e, id) {
+    var rect = canvas.getBoundingClientRect();
+    var sx = pxW / (rect.width || 1), sy = pxH / (rect.height || 1);
+    var x = Math.round((e.clientX - rect.left) * sx), y = Math.round((e.clientY - rect.top) * sy);
+    try { if (Module._arecomp_input_pointer) Module._arecomp_input_pointer(action, x, y, id | 0); } catch (err) {}
+  }
+  var downId = -1;
+  document.addEventListener('pointerdown', function () { if (Module.portAudioResume) Module.portAudioResume(); }, true);
+  document.addEventListener('keydown', function () { if (Module.portAudioResume) Module.portAudioResume(); }, true);
+  // Unity's Android bridge represents one contact. Ignore unrelated releases.
+  var lastPoint,heldKeys=new Set();
+  function releasePointer(e){
+    if(downId===-1 || (e && e.pointerId!==downId))return;
+    var id=downId;downId=-1;
+    sendPointer(1,e&&e.type==='pointerup'?e:lastPoint,id);
+    if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+  }
+  canvas.addEventListener('pointerdown',function(e){
+    if(!Module.portPersistenceReady||e.button!==0||downId!==-1)return;
+    canvas.focus({preventScroll:true});downId=e.pointerId;lastPoint=e;
+    try{canvas.setPointerCapture(downId);}catch(ignore){}
+    sendPointer(0,e,downId);e.preventDefault();
+  });
+  canvas.addEventListener('pointermove',function(e){
+    if(e.pointerId!==downId)return;
+    if(e.pointerType==='mouse'&&!(e.buttons&1)){releasePointer();return;}
+    lastPoint=e;sendPointer(3,e,downId);
+  });
+  window.addEventListener('pointerup',releasePointer,true);
+  window.addEventListener('pointercancel',releasePointer,true);
+  canvas.addEventListener('lostpointercapture',releasePointer);
+  function releaseInput(){
+    releasePointer();
+    for(var key of heldKeys)Module._arecomp_input_key(0,key);
+    heldKeys.clear();
+  }
+  window.addEventListener('blur',releaseInput);
+  canvas.addEventListener('blur',releaseInput);
+  window.addEventListener('pagehide',releaseInput);
+  function androidKey(e) {
+    var keys = {Escape:4, Enter:66, NumpadEnter:66, Space:62, Backspace:67, Tab:61,
+      ArrowUp:19, ArrowDown:20, ArrowLeft:21, ArrowRight:22,
+      ShiftLeft:59, ShiftRight:60, ControlLeft:113, ControlRight:114};
+    if (keys[e.code] !== undefined) return keys[e.code];
+    if (/^Key[A-Z]$/.test(e.code)) return 29 + e.code.charCodeAt(3) - 65;
+    if (/^Digit[0-9]$/.test(e.code)) return 7 + Number(e.code.slice(-1));
+    return 0;
+  }
+  function sendKey(down, e) { var key = androidKey(e); if (!key||!Module.portPersistenceReady) return;
+    if(down)heldKeys.add(key);else heldKeys.delete(key);
+    try { if (Module._arecomp_input_key) Module._arecomp_input_key(down, key); } catch (x) {} e.preventDefault(); }
+  canvas.addEventListener('keydown', function (e) { sendKey(1, e); });
+  canvas.addEventListener('keyup', function (e) { sendKey(0, e); });
+  document.addEventListener('visibilitychange', function () {
+    if(document.hidden)releaseInput();
+    if (Module.portPersistenceReady && Module._arecomp_input_key) Module._arecomp_input_key(document.hidden ? 0 : 1, -1);
+    if (!document.hidden && Module.portAudioResume) Module.portAudioResume();
+  });
+  canvas.style.touchAction = 'none';
+  if (typeof SharedArrayBuffer === 'undefined' || !self.crossOriginIsolated)
+    addLog('[web] note: this page is not cross-origin isolated, so a build with threads cannot start. Open it with ' +
+           'the PLAY button of AndroidRecomp (its server sends the COOP/COEP headers threads need).');
+  var crashed = false;
+  function crash(what) {
+    if(crashed||Module.portDisposing)return;
+    crashed=true;
+    addLog('[web] Fatal error: '+what);
+    if(Module.portLoadingUI)Module.portLoadingUI.fail(String(what));
+    try { if (Module._arecomp_dump_recent) Module._arecomp_dump_recent(); } catch (e) {}
+    
+  }
+  function browserError(what){
+    if(Module.portDisposing||crashed)return;
+    addLog('[web] Browser error: '+what);
+    // A rejected browser promise need not interrupt the original game.
+    // Confirm a stall in the foreground before blocking input.
+    if(!Module.portPersistenceReady)return;
+    var frame=Number(Module._arecomp_frame_count());
+    setTimeout(function(){
+      if(!crashed&&!Module.portDisposing&&!document.hidden&&document.hasFocus()&&
+         frame===Number(Module._arecomp_frame_count()))crash(what);
+    },8000);
+  }
+  window.addEventListener('error',function(e){browserError((e.error&&e.error.stack)||e.message);});
+  window.addEventListener('unhandledrejection',function(e){browserError((e.reason&&e.reason.stack)||String(e.reason));});
+  var Module = {
+    canvas: canvas,
+    onRuntimeInitialized: function () {
+      Module.portRuntimeInitialized=true;
+      fitCanvas();
+      if (Module._arecomp_jni_event_mode) Module._arecomp_jni_event_mode(new URL(location.href).searchParams.get('jniEvents') === '0' ? 0 : 1);
+      var apk = FS.lookupPath('/data/app/com.kauf.talking.baum.TalkingJohnDogandSoundboard/base.apk').node.contents;
+      if(apk && apk.compressedData){
+        if(Module.portLZ4AssetCount!==934)throw new Error('Original compressed asset catalog is incomplete');
+        addLog('[assets] Mounted all 934 original assets through bounded LZ4 chunk reads');
+        fitCanvas();document.getElementById('status').textContent='';return;
+      }
+      if (!(apk instanceof Uint8Array)) throw new Error('Original APK is not available as a byte view');
+      var view = new DataView(apk.buffer, apk.byteOffset, apk.byteLength);
+      var decoder = new TextDecoder(), offset = 0, count = 0;
+      while (offset + 30 <= apk.length && view.getUint32(offset, true) === 0x04034b50) {
+        var method = view.getUint16(offset + 8, true);
+        var size = view.getUint32(offset + 18, true);
+        var nameBytes = view.getUint16(offset + 26, true), extraBytes = view.getUint16(offset + 28, true);
+        var start = offset + 30 + nameBytes + extraBytes;
+        var name = decoder.decode(apk.subarray(offset + 30, offset + 30 + nameBytes));
+        if (method !== 0 || start + size > apk.length) throw new Error('Invalid stored asset archive entry: ' + name);
+        if (name.startsWith('assets/') && !name.endsWith('/')) {
+          var target = '/' + name;
+          FS.mkdirTree(target.slice(0, target.lastIndexOf('/')));
+          if (!FS.analyzePath(target).exists) FS.createDataFile(target, null, apk.subarray(start, start + size), true, false, true);
+          count++;
+        }
+        offset = start + size;
+      }
+      if (count !== 934) throw new Error('Original asset mount incomplete: ' + count + '/934 files');
+      addLog('[assets] Mounted all ' + count + ' original assets from stored APK byte views');
+      fitCanvas(); document.getElementById('status').textContent = '';
+    },
+    setStatus: function (text) { document.getElementById('status').textContent = text ? 'Loading…' : ''; },
+    print: function (t) { addLog(t); },
+    printErr: function (t) { addLog(t); },
+    onAbort: function (w) { crash('abort: ' + w); },
+  };
+  var saveBusy=false,savePending=false;
+  function syncProgress(){
+    if(!Module.portPersistenceReady)return;
+    if(saveBusy){savePending=true;return;}
+    saveBusy=true;FS.syncfs(false,function(error){saveBusy=false;if(error){console.error('Could not save progress',error);document.getElementById('status').textContent='Could not save progress. Keep this tab open and retry.';}if(savePending){savePending=false;syncProgress();}});
+  }
+  setInterval(syncProgress,5000);
+  window.addEventListener('pagehide',syncProgress);
+  /* Closing/reloading must release the original runtime's active host roots
+   * before a replacement instance starts. Otherwise microphone callbacks and
+   * pthread workers can retain the old shared heap through navigation. */
+  window.addEventListener('pagehide',function(event){
+    if(event.persisted || Module.portDisposing)return;
+    Module.portDisposing=true;
+    try{if(typeof PThread!=='undefined')PThread.terminateAllThreads();}catch(error){console.warn('Worker shutdown:',error);}
+    var contexts=new Set();
+    if(typeof ARMic!=='undefined'){
+      if(ARMic.node){ARMic.node.onaudioprocess=null;ARMic.node.disconnect();}
+      if(ARMic.source)ARMic.source.disconnect();
+      if(ARMic.stream)ARMic.stream.getTracks().forEach(function(track){track.stop();});
+      if(ARMic.context)contexts.add(ARMic.context);
+      ARMic.node=ARMic.source=ARMic.stream=ARMic.samples=null;
+    }
+    if(typeof ARAudio!=='undefined' && ARAudio.context)contexts.add(ARAudio.context);
+    contexts.forEach(function(context){if(context.state!=='closed')context.close().catch(function(){});});
+    if(typeof ARNet!=='undefined' && ARNet.socket){ARNet.socket.onopen=ARNet.socket.onmessage=ARNet.socket.onerror=ARNet.socket.onclose=null;ARNet.socket.close();ARNet.socket=null;ARNet.pending={};}
+    try{if(typeof GLctx!=='undefined' && GLctx){var extension=GLctx.getExtension('WEBGL_lose_context');if(extension)extension.loseContext();}}catch(error){}
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden)syncProgress();});
+  /* heartbeat: says whether frames keep coming (if the tab freezes, the last log line is where it got stuck) */
+  var lastFrames = -1, still = 0;
+  setInterval(function () {
+    if (crashed || Module.portDisposing || !Module.portPersistenceReady || !Module._arecomp_frame_count) return;
+    var f; try { f = Module._arecomp_frame_count(); } catch (e) { return; }   /* not ready yet */
+    document.title = 'Talking John Dog';
+    if (f === lastFrames && f > 0) { if (++still === 5) addLog('[web] no new frame for 5 s (frame ' + f + ')'); }
+    else still = 0;
+    lastFrames = f;
+  }, 1000);
+</script>
+<script>
+  Module.portLoadingUI = {fail: window.ubichiPortError, status: Module.setStatus};
+</script>
+<script async type="text/javascript" src="index.js"></script>
+</body>
+</html>

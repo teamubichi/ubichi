@@ -1,0 +1,17 @@
+{
+  "name": "ubichi-science-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:library": "node library.mjs",
+    "build:toolbar": "node build.mjs --toolbar-only",
+    "build:filters": "node filters.mjs",
+    "build:motion": "node motion.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "m3-svelte": "7.3.0",
+    "svelte": "5.59.2"
+  }
+}

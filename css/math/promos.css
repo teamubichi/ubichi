@@ -1,0 +1,142 @@
+@font-face {
+  font-family: 'Google Sans Flex Rounded';
+  src: url('../../assets/sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+.promo-button,
+.promo-dialog {
+  font-family: 'Google Sans Flex Rounded', Arial, sans-serif;
+  color: #f5ebf1;
+}
+
+.promo-button {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 10;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #262229e8;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.promo-dialog {
+  width: min(340px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 24px;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: #262229;
+  color-scheme: dark;
+  touch-action: pan-y;
+}
+
+.promo-dialog::backdrop {
+  background: #000000a0;
+}
+
+.promo-form {
+  display: grid;
+  gap: 10px;
+}
+
+.promo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.promo-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 550;
+}
+
+.promo-dialog button,
+.promo-dialog input,
+.promo-dialog select {
+  font: inherit;
+  color: inherit;
+}
+
+.promo-dialog input,
+.promo-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #19171c;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+  touch-action: manipulation;
+}
+
+.promo-dialog label,
+.promo-status {
+  font-size: 13px;
+  color: #c4b4bf;
+}
+
+.promo-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.promo-close svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.promo-redeem {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #f1afcf;
+  color: #37212d !important;
+  cursor: pointer;
+}
+
+.promo-redeem:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.promo-status {
+  margin: 2px 0;
+  line-height: 1.5;
+}
+
+.promo-status:empty {
+  display: none;
+}
+
+.promo-dialog :focus-visible,
+.promo-button:focus-visible {
+  outline: 2px solid #f1afcf;
+  outline-offset: 3px;
+}
+.promo-open {
+  touch-action: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+  -webkit-touch-callout: default;
+}

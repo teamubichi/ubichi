@@ -1,0 +1,90 @@
+{
+ "build": "7d49f9e10d4e",
+ "files": {
+  "/project/build/web/pieces/12a7718f1160c7582e8a10d784e2bcaf": {
+   "size": 1131021,
+   "zsize": 339308,
+   "h": "12a7718f1160c758"
+  },
+  "/project/build/web/pieces/6c332e75cf185fe01df20222b5745edf": {
+   "size": 2978702,
+   "zsize": 762107,
+   "h": "6c332e75cf185fe0"
+  },
+  "/project/build/web/pieces/f26b8d1e2e75f65717d1a0d0d47b5dd7": {
+   "size": 887172,
+   "zsize": 280798,
+   "h": "f26b8d1e2e75f657"
+  },
+  "/project/build/web/pieces/1206912ef2b31a18e46aed1fb1b8609c": {
+   "size": 438262,
+   "zsize": 130720,
+   "h": "1206912ef2b31a18"
+  },
+  "/project/build/web/pieces/9f0a40a743e428efbfb045d59378eda7": {
+   "size": 379224,
+   "zsize": 61382,
+   "h": "9f0a40a743e428ef"
+  },
+  "/project/build/web/pieces/7c70657120f7e4d86f88eb2e3806f662": {
+   "size": 1145627,
+   "zsize": 360475,
+   "h": "7c70657120f7e4d8"
+  },
+  "/project/build/web/pieces/562a39717152a40d4308c98fd6f728e9": {
+   "size": 1900330,
+   "zsize": 370954,
+   "h": "562a39717152a40d"
+  },
+  "/project/build/web/pieces/d1676bb9682efc59fb5ef3bc87a30d0b": {
+   "size": 2791230,
+   "zsize": 796266,
+   "h": "d1676bb9682efc59"
+  },
+  "/project/build/web/pieces/e6adb499f8bd430a4aa7d1a6b04cf8bd": {
+   "size": 2894621,
+   "zsize": 101493,
+   "h": "e6adb499f8bd430a"
+  },
+  "/project/build/web/pieces/74276284812e8ab9b46069e6097c6d1b": {
+   "size": 7340344,
+   "zsize": 2093795,
+   "h": "74276284812e8ab9"
+  },
+  "/project/build/web/pieces/350eb5ea8b390bb7c170b9441086a27e": {
+   "size": 8716805,
+   "zsize": 1433626,
+   "h": "350eb5ea8b390bb7"
+  },
+  "/project/build/web/pieces/26bfabe78271b0811f9f38ed3b1eb5fc": {
+   "size": 2479708,
+   "zsize": 652454,
+   "h": "26bfabe78271b081"
+  },
+  "/project/build/web/pieces/d0ebc8ca8334347f8d65a5e64254ffc1": {
+   "size": 3217783,
+   "zsize": 2267588,
+   "h": "d0ebc8ca8334347f"
+  },
+  "/project/build/web/pieces/b9b8851bf77a11d335bfea3e11b7ddad": {
+   "size": 11208965,
+   "zsize": 2849395,
+   "h": "b9b8851bf77a11d3"
+  },
+  "/project/build/web/pieces/3528d07c9acb8eddf27cefd826ef8b16": {
+   "size": 10148527,
+   "zsize": 1311668,
+   "h": "3528d07c9acb8edd"
+  },
+  "/project/build/web/pieces/c37bad98c34b9806de1ed3959268939d": {
+   "size": 10353655,
+   "zsize": 1608457,
+   "h": "c37bad98c34b9806"
+  },
+  "/project/build/web/rootfs.tar": {
+   "size": 327680,
+   "zsize": 7731,
+   "h": "0f25897b876ac999"
+  }
+ }
+}

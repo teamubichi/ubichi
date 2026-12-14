@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pocket Mortys</title>
+    <link rel="stylesheet" href="../../css/loading.css" data-game-loading />
+    <script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #080c11;
+      }
+      #canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="0"></canvas>
+    <script>
+      (() => {
+        const canvas = document.getElementById('canvas');
+        for (const name of ['requestFullscreen', 'webkitRequestFullscreen']) {
+          if (Element.prototype[name]) Element.prototype[name] = () => Promise.resolve();
+        }
+        document.addEventListener('keydown', (event) => {
+          if (
+            document.activeElement === canvas &&
+            ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)
+          )
+            event.preventDefault();
+        });
+        const config = {
+          dataUrl: 'Build/WebBuild.data',
+          frameworkUrl: 'Build/WebBuild.framework.js',
+          codeUrl: 'Build/WebBuild.wasm',
+          streamingAssetsUrl: 'StreamingAssets',
+          companyName: 'PocketMortysLocal',
+          productName: 'Pocket Mortys',
+          productVersion: '2.0.3',
+          matchWebGLToCanvasSize: true,
+          showBanner: (message, type) => {
+            if (type === 'error') window.ubichiGameError?.(message);
+            else console.warn(message);
+          },
+        };
+        const script = document.createElement('script');
+        script.src = 'Build/WebBuild.loader.js';
+        script.onload = () =>
+          createUnityInstance(canvas, config, (progress) =>
+            window.ubichiGameProgress?.(`Loading ${Math.round(progress * 100)}%`),
+          ).then(
+            (instance) => {
+              window.unityInstance = instance;
+              window.ubichiGameReady?.();
+              canvas.focus();
+            },
+            (error) => window.ubichiGameError?.(String(error)),
+          );
+        document.body.append(script);
+      })();
+    </script>
+  </body>
+</html>

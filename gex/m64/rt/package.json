@@ -1,0 +1,27 @@
+{
+  "name": "@gexemu/runtime",
+  "version": "1.0.0",
+  "description": "Linux programs in the browser: a kernel, the programs it runs, and their files",
+  "license": "AGPL-3.0-only",
+  "repository": { "type": "git", "url": "git+https://github.com/HeyPuter/gex.git", "directory": "page/runtime" },
+  "homepage": "https://github.com/HeyPuter/gex/tree/master/page/runtime#readme",
+  "bugs": "https://github.com/HeyPuter/gex/issues",
+  "keywords": ["linux", "wasm", "webassembly", "browser", "kernel", "x86-64", "aarch64", "wine", "wayland", "x11"],
+  "files": ["*.mjs", "*.js", "*.wasm", "*.xkm", "*.d.ts", "README.md", "LICENSE", "NOTICE", "THIRD-PARTY"],
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.mjs" },
+    "./fs": { "types": "./fs.d.ts", "default": "./fs.mjs" },
+    "./windows/host": { "types": "./windows-host.d.ts", "default": "./windows-host.mjs" },
+    "./windows/single": { "types": "./windows-single.d.ts", "default": "./windows-single.mjs" },
+    "./windows/compositor": { "types": "./windows-compositor.d.ts", "default": "./windows-compositor.mjs" },
+    "./net/wisp": { "types": "./net-wisp.d.ts", "default": "./net-wisp.mjs" },
+    "./audio": { "types": "./audio.d.ts", "default": "./audio.mjs" },
+    "./drop": { "types": "./drop.d.ts", "default": "./drop.mjs" },
+    "./gl": { "types": "./gl.d.ts", "default": "./gl.mjs" },
+    "./input": { "types": "./input.d.ts", "default": "./input.mjs" },
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "sideEffects": false
+}

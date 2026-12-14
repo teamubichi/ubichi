@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ubichi</title>
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="../../css/loading.css" data-game-loading />
+    <script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+    <script src="../../js/unity-game.js" defer></script>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="0"></canvas>
+    <script type="application/json" id="game-config">
+      {
+        "loaderUrl": "Build/MiSide.loader.js",
+        "dataUrl": "Build/MiSide.data",
+        "codeUrl": "Build/MiSide.wasm",
+        "frameworkUrl": "Build/MiSide.framework.js",
+        "companyName": "AIHASTO",
+        "productName": "MiSide",
+        "productVersion": "1.13",
+        "splitFiles": {
+          "Build/MiSide.data": 6,
+          "Build/MiSide.wasm": 2
+        }
+      }
+    </script>
+  </body>
+</html>

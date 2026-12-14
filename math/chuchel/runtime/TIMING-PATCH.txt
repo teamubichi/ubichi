@@ -1,0 +1,33 @@
+Ruffle 0.8.0 - Henry Stickmin stage/audio synchronization correction
+Applied 2026-12-05.
+
+The original audio skew calculation divides the stream clip's elapsed frames
+by its SWF file header rate. The collection sets Stage.frameRate dynamically:
+the file rate and active stage rate can differ (24 versus 30 fps).
+This incorrectly accelerates or slows animations while synchronizing streams.
+
+The modified WebAssembly binaries use the active player/stage frame rate in
+that calculation. No frame rate is forced.
+
+Stall recovery update: elapsed time passed to timeline and timer updates is
+limited to one original movie-frame duration per display update. Fractional
+frame remainder is preserved, so normal 24/30 fps pacing is unchanged. Large
+positive audio drift (100 ms or more) uses Ruffle's existing stream restart/
+seek path instead of accelerating the whole scene to catch up. Negative drift
+retains the original restart threshold. This prevents a host stall from being
+repaid as a batch of skipped animation frames.
+
+Only Player::tick is modified; all other runtime functions are byte-identical.
+Both the SIMD and compatibility (MVP) binaries receive the same correction.
+
+Source locations:
+https://github.com/ruffle-rs/ruffle/blob/v0.8.0/core/src/backend/audio.rs
+AudioManager::audio_skew_time: use active Stage.frameRate instead of
+clip.movie().frame_rate().
+https://github.com/ruffle-rs/ruffle/blob/v0.8.0/core/src/player.rs
+Player::tick: pass its active self.frame_rate to the audio skew calculation.
+
+Original Ruffle licenses are included alongside this file.
+Artwork, sound samples, and animation timeline tags are unchanged. The separate
+ActionScript lifecycle compatibility patches stop outgoing scene timelines,
+serialize scene replacement and prevent duplicate chapter startup.

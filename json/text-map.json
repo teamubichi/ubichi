@@ -1,0 +1,5 @@
+{
+  "plain": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+  "encoded": "NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm5678901234",
+  "font": "assets/reading.woff2"
+}

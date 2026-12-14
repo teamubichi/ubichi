@@ -1,0 +1,36 @@
+THE HENRY STICKMIN COLLECTION - WEB EDITION
+
+Upload this folder's contents to an HTTPS static website host, keeping
+index.html at the entry point and preserving parts/ and runtime/ paths.
+Open the website URL in a browser supported by Ruffle/WebAssembly/WebGL.
+Players do not need a Windows launcher, executable or installed runtime.
+Opening index.html directly with file:// is unsupported: the game assembler
+uses a service worker and requires HTTPS (or localhost for development).
+Serve .wasm as application/wasm and .js as JavaScript. Missing assets must
+return 404 rather than being rewritten to index.html.
+
+All assets are included locally. There are 33 checksummed game parts, each
+at most 20,000,000 bytes; they combine automatically in the browser.
+The black loading screen shows download progress, then preparation time.
+The original title screen starts automatically, without an extra Start button.
+
+This release includes cutscene recovery and single-instance fixes:
+- Stalls no longer become a batch of fast-forwarded animation frames.
+- Page, chapter and scene startup are guarded against duplicate/reentrant calls.
+- Outgoing scene timelines are stopped before replacement.
+- Original 24/30 fps timing and the prior audio synchronization correction remain.
+- Developer menus, test buttons, FPS overlays and inspector hooks are removed.
+
+All six games and map paths are unlocked by default. The port credit
+"port by jillzebo @ ubichi" appears only in the original title/menu scene.
+Original artwork, sound samples and animation timeline tags are preserved.
+The runtime is Ruffle 0.8.0 with browser compatibility corrections. Selected
+interactions and stall recovery were tested, not every route and ending.
+A host stall can still cause a brief pause. Steam integration is unavailable.
+
+Keep index.html, app.js, sw.js, manifests and build-info.json updateable.
+Content-hashed game parts may be cached permanently.
+Ruffle licenses: runtime/LICENSE_MIT and runtime/LICENSE_APACHE.
+Runtime correction details: runtime/TIMING-PATCH.txt.
+Site packaging: payloads use pack.json and parts/*.bin. Keep this folder under
+math/ and upload the full static site, including its root worker.js.

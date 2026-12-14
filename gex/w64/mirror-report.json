@@ -1,0 +1,19 @@
+{
+  "downloaded": 77,
+  "bytes": 140511260,
+  "missing": [
+    "c.wasm",
+    "assets/kernel-worker.js",
+    "gex/st/gex-wgpu-replay.js",
+    "assets/worker.mjs",
+    "assets/Xwayland.mjs",
+    "assets/gexhostwl.wasm",
+    "assets/Xwayland.wasm",
+    "assets/gex-wgpu-replay.js",
+    "assets/gex-wgpu-replay.wasm",
+    "assets/gex-wgpu-replay.deferred.wasm",
+    "gex/gex-wgpu-replay.js",
+    "gex/aero/dwm-parts.json",
+    "assets/zstddec.wasm"
+  ]
+}

@@ -1,0 +1,198 @@
+import './i18n.js';
+import './text-map.js';
+import './panic.js';
+import './controls.js';
+import './tabs.js';
+import { setupMotion, updateSelectionIndicators } from './motion.js';
+import { applyCursor } from './cursor.js';
+import { setupTooltip } from './tooltip.js';
+import './mma.js';
+import { setupAutocomplete } from './autocomplete.js';
+import { setupSmoothScroll } from './scroll.js';
+import { setupPageTransitions } from './pages.js';
+import { createPageIndicator } from './indicator.js';
+import { setupTrackpadNavigation } from './swipes.js';
+const { getSettings, refreshSettings, searchEngines } = window.ubichiPreferences;
+const scrolling = setupSmoothScroll(getSettings);
+const pageTransitions = setupPageTransitions(getSettings, createPageIndicator);
+const navigation = { page: document.documentElement.dataset.page };
+let lessonsModule;
+let settingsModule;
+let pendingScienceQuery = '';
+let pageRequest = 0;
+let scienceReady;
+let swipeReady;
+document.querySelector('.site-nav').addEventListener('click', event => {
+  const button = event.target.closest('button[data-page]');
+  if (button) navigate({ page: button.dataset.page });
+});
+const hideTooltip = setupTooltip(document.querySelector('.site-nav'));
+setupTrackpadNavigation({
+  getPage: () => history.state?.page || document.documentElement.dataset.page,
+  navigate: page => navigate({ page }),
+  busy: () => pageTransitions.running || history.state?.page !== document.documentElement.dataset.page,
+  prepare: page => {
+    const promise = preparePage(page);
+    swipeReady = { page, promise };
+    return promise;
+  },
+  drag: (page, distance) => pageTransitions.drag(page, distance),
+  cancel: () => { swipeReady = undefined; return pageTransitions.cancelDrag(); },
+  frames: [document.getElementById('science-shell')],
+});
+async function preparePage(page) {
+  let module;
+  if (page === "lessons" || page === "lesson") {
+    lessonsModule ||= import("./lessons.js").catch(error => { lessonsModule = undefined; throw error; });
+    module = await lessonsModule;
+    if (page === "lessons") {
+      if (module.prepareLibrary) await module.prepareLibrary();
+      else module.enterLessons();
+    }
+  }
+  if (page === 'settings') {
+    settingsModule ||= import('./settings.js').catch(error => { settingsModule = undefined; throw error; });
+    await settingsModule;
+  }
+  if (page === 'science') await prepareScience();
+  return module;
+}
+async function showPage() {
+  const request = ++pageRequest;
+  const requested = history.state?.page || document.documentElement.dataset.page;
+  const page = ['home', "lessons", 'science', 'settings', "lesson"].includes(requested) ? requested : 'home';
+  const preparation = swipeReady?.page === page ? swipeReady.promise : preparePage(page);
+  swipeReady = undefined;
+  let module;
+  try { module = await preparation; } catch {
+    if (request === pageRequest) {
+      history.replaceState({ page: document.documentElement.dataset.page }, '');
+      window.ubichiPreferences.showNotice('This page could not load. Try again.');
+    }
+    return;
+  }
+  if (request !== pageRequest) return;
+  const transition = pageTransitions.change(page, () => {
+    document.documentElement.dataset.page = page;
+    scrolling.update();
+    if (getSettings().rememberPage && page !== "lesson")
+      window.ubichiPreferences.saveStorage('ubichi:last-page', page);
+    document.body.classList.toggle('is-playing', page === "lesson");
+    document.getElementById('main').hidden = page === "lesson";
+    for (const section of document.querySelectorAll('#main > .page-view'))
+      section.hidden = section.id !== `view-${page}`;
+    navigation.page = page === "lesson" ? "lessons" : page;
+    for (const button of document.querySelectorAll('.site-nav button[data-page]')) {
+      if (button.dataset.page === navigation.page) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    scrolling.reset();
+  });
+  updateSelectionIndicators();
+  if (page !== "lesson")
+    lessonsModule?.then((module) => {
+      if (history.state?.page !== "lesson") module.closePlayer();
+    });
+  if (page === "lesson") module.enterLessons();
+  await transition;
+  if (request !== pageRequest) return;
+  if (page === 'science') openScience();
+  if (page !== 'science') { try { document.getElementById('science-shell').contentWindow?.ubichiPreferences?.refreshSettings(); } catch {} }
+  updateSelectionIndicators(false);
+}
+function navigate({ page, gameId: lessonId, replace = false }) {
+  hideTooltip();
+  if (history.state?.page === page && history.state?.gameId === lessonId) return;
+  const state = { page };
+  if (lessonId) {
+    state.gameId = lessonId;
+    state.fromGames = history.state?.page === "lessons";
+  }
+  history[replace ? 'replaceState' : 'pushState'](state, '');
+  return showPage();
+}
+function applySettings() {
+  const settings = getSettings();
+  scrolling.update();
+  const form = document.getElementById('home-search-form');
+  form.action = 'science/';
+  form.target = settings.searchNewTab ? '_blank' : '_self';
+  form.rel = 'noopener';
+  applyCursor(settings);
+  const background = getComputedStyle(document.documentElement)
+    .getPropertyValue('--background')
+    .trim();
+  if (background) document.querySelector('meta[name="theme-color"]').content = background;
+  updateSelectionIndicators(false);
+}
+window.addEventListener('ubichi:navigate', (event) => navigate(event.detail));
+window.addEventListener('message', event => {
+  if (event.origin === location.origin && event.source === window.parent && event.data?.source === 'ubichi-shell' && event.data.type === 'error') window.ubichiPreferences.showNotice(event.data.text);
+});
+window.addEventListener('popstate', showPage);
+window.addEventListener('ubichi:settings-change', applySettings);
+window.addEventListener('storage', (event) => {
+  if (event.key === null || event.key === 'ubichi:settings') refreshSettings();
+});
+window.addEventListener('pageshow', refreshSettings);
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  document.getElementById('main').focus();
+});
+history.replaceState(
+  history.state || { page: document.documentElement.dataset.page },
+  '',
+  location.pathname,
+);
+setupMotion(() => getSettings().motion);
+applySettings();
+const queuedLesson = sessionStorage.getItem('ubichi:launch-game');
+sessionStorage.removeItem('ubichi:launch-game');
+const queuedSearch = sessionStorage.getItem('ubichi:science-search');
+if (queuedLesson) history.replaceState({ page: "lesson", gameId: queuedLesson }, '');
+if (history.state?.page === "lesson") sessionStorage.removeItem('ubichi:science-search');
+else if (queuedSearch) history.replaceState({ page: 'science' }, '');
+showPage();
+if (queuedSearch && history.state?.page === 'science') openScience(queuedSearch);
+const homeSearch = document.getElementById('home-search');
+const homeForm = homeSearch.form;
+setupAutocomplete(homeSearch, () => homeForm.requestSubmit());
+homeForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const query = homeSearch.value.trim();
+  if (!query) return;
+  if (getSettings().searchNewTab) {
+    const next = window.open('about:blank', '_blank');
+    if (next) { next.sessionStorage.setItem('ubichi:science-search', query); next.location.replace(location.pathname); next.opener = null; }
+  } else { navigate({ page: 'science' }); openScience(query); }
+});
+function openScience(query) {
+  const frame = document.getElementById('science-shell');
+  if (query) pendingScienceQuery = query;
+  if (!frame.getAttribute('src')) frame.src = 'science/';
+  if (pendingScienceQuery && document.documentElement.dataset.page === 'science' && !pageTransitions.running) {
+    try {
+      if (typeof frame.contentWindow.scienceOpenPage === 'function') {
+        frame.contentWindow.scienceOpenPage(pendingScienceQuery);
+        pendingScienceQuery = '';
+      }
+    } catch {}
+  }
+}
+function prepareScience() {
+  scienceReady ||= new Promise(resolve => {
+    const frame = document.getElementById('science-shell');
+    let timer;
+    const ready = () => { clearTimeout(timer); frame.removeEventListener('load', ready); resolve(); };
+    frame.addEventListener('load', ready);
+    timer = setTimeout(ready, 800);
+    if (!frame.getAttribute('src')) frame.src = 'science/';
+    else { try { if (typeof frame.contentWindow.scienceOpenPage === 'function') ready(); } catch {} }
+  });
+  return scienceReady;
+}
+document.getElementById('science-shell').addEventListener('load', () => openScience());
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.source !== document.getElementById('science-shell').contentWindow) return;
+  if (event.data?.source === 'ubichi-science' && event.data.type === 'navigate') navigate({ page: event.data.page });
+});

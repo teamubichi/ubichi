@@ -1,0 +1,20 @@
+@font-face {
+  font-family: 'Google Sans Flex Rounded';
+  src: url('../assets/sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #19171c;
+  color: #c4b4bf;
+  font:
+    15px 'Google Sans Flex Rounded',
+    sans-serif;
+  text-align: center;
+}

@@ -1,0 +1,77 @@
+<!doctype html><html data-port="beach-buggy-racing" lang="en"><head>
+<script src="../../js/audio.js"></script>
+<script src="../../js/status.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Beach Buggy Racing</title><link rel="icon" href="data:,"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0c0f}canvas{position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}#loading{pointer-events:none;z-index:2;background:#0b0c0f}</style></head><body><canvas id="canvas" tabindex="0"></canvas><canvas id="loading" aria-label="Loading"></canvas><script>
+const canvas=document.getElementById('canvas'),loading=document.getElementById('loading'),ink=loading.getContext('2d');
+const credit='port by swabbed @ ubichi';
+let ready=false,failed=false,runtimeReady=false,pxW=1,pxH=1,resizeTimer,trace=[],lastFrames=0,lastTime=performance.now();
+function fit(){const d=devicePixelRatio||1;pxW=Math.max(1,Math.round(innerWidth*d));pxH=Math.max(1,Math.round(innerHeight*d));canvas.width=pxW;canvas.height=pxH;loading.width=pxW;loading.height=pxH;if(runtimeReady&&typeof Module!=='undefined'&&Module._arecomp_resize)Module._arecomp_resize(pxW,pxH);if(ready)drawCredit();else drawLoadingCredit();}
+function drawCredit(){const d=devicePixelRatio||1;ink.setTransform(d,0,0,d,0,0);ink.clearRect(0,0,innerWidth,innerHeight);ink.font='12px system-ui,sans-serif';ink.textAlign='center';ink.fillStyle='rgba(255,255,255,.84)';ink.shadowColor='rgba(0,0,0,.8)';ink.shadowBlur=3;ink.fillText(credit,innerWidth/2,67);ink.shadowBlur=0;}
+function drawLoadingCredit(){const d=devicePixelRatio||1;ink.setTransform(d,0,0,d,0,0);ink.font='13px system-ui,sans-serif';ink.textAlign='center';ink.fillStyle='rgba(255,255,255,.72)';ink.fillText(credit,innerWidth/2,innerHeight/2+55);}
+function animate(t){if(!ready&&runtimeReady&&Module._arecomp_scene_ready?.()){ready=true;loading.style.background='transparent';loading.dataset.ready='true';drawCredit();return;}if(ready)return;const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;ink.setTransform(d,0,0,d,0,0);ink.clearRect(w/2-23,h/2-23,46,46);if(failed){ink.font='13px system-ui,sans-serif';ink.textAlign='center';ink.fillStyle='#f2f2f3';ink.fillText('Unable to load. Refresh to retry.',w/2,h/2-16);return;}const a=t*.003;ink.lineWidth=2;ink.strokeStyle='rgba(255,255,255,.12)';ink.beginPath();ink.arc(w/2,h/2,17,0,Math.PI*2);ink.stroke();ink.strokeStyle='#f2f2f3';ink.lineCap='round';ink.beginPath();ink.arc(w/2,h/2,17,a,a+Math.PI*.65);ink.stroke();requestAnimationFrame(animate);}
+let logOff=new URLSearchParams(location.search).get('diagnostics')!=='1';
+function log(t){trace.push(String(t));if(trace.length>200)trace.shift();}
+window.getPortDiagnostics=()=>trace.join("\n");
+setInterval(()=>{if(trace.length&&!logOff){const batch=trace.join('\n')+'\n';trace=[];fetch(new URL('runtime-log',location.href),{method:'POST',body:batch}).then(r=>{if(r.status===404||r.status===405||r.status===501)logOff=true;}).catch(()=>{logOff=true;});}if(ready){const n=Module.originalPresentedFrames??Module._arecomp_frame_count?.()??0,t=performance.now();const fps=(n-lastFrames)*1000/(t-lastTime);lastFrames=n;lastTime=t;document.title='Beach Buggy Racing · '+Math.round(fps)+' FPS';}else{lastFrames=Module.originalPresentedFrames??0;lastTime=performance.now();}},1000);
+window.addEventListener('error',()=>{if(!ready)failed=true;});window.addEventListener('unhandledrejection',()=>{if(!ready)failed=true;});
+const build='b19be093b780779c';
+var Module={canvas,print:log,printErr:log,locateFile:p=>p,onAbort:error=>{failed=true;window.ubichiPortError(error);},onRuntimeInitialized:()=>{runtimeReady=true;}};
+const active=new Set();function pointer(a,e){const r=canvas.getBoundingClientRect();Module._arecomp_input_pointer?.(a,Math.round((e.clientX-r.left)*pxW/r.width),Math.round((e.clientY-r.top)*pxH/r.height),e.pointerId);}
+canvas.addEventListener('pointerdown',e=>{canvas.focus();active.add(e.pointerId);canvas.setPointerCapture(e.pointerId);pointer(0,e);e.preventDefault();});canvas.addEventListener('pointermove',e=>{if(active.has(e.pointerId))pointer(3,e);});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,e=>{active.delete(e.pointerId);pointer(1,e);});canvas.addEventListener('keydown',e=>{Module._arecomp_input_key?.(1,e.keyCode);e.preventDefault();});canvas.addEventListener('keyup',e=>{Module._arecomp_input_key?.(0,e.keyCode);e.preventDefault();});canvas.addEventListener('contextmenu',e=>e.preventDefault());window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(fit,100);});fit();requestAnimationFrame(animate);
+let started=false;
+async function prepareParts(){
+const response=await fetch('payload-manifest.json');
+if(!response.ok)throw Error('Missing game files');
+const manifest=await response.json(),payloads=new Map();
+if(manifest.format!==1||manifest.part_limit!==20000000||manifest.payloads.length!==2)throw Error('Invalid game manifest');
+const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
+const { streamWasm } = await import('../../js/verified.js');
+for(const payload of manifest.payloads){
+if(payload.name==='index.wasm'){Module.instantiateWasm=streamWasm(payload,(loaded,total)=>parent.postMessage({source:'ubichi-game',type:'progress',text:Math.floor(loaded/total*100)+'%'},location.origin),error=>{failed=true;window.ubichiPortError(error);});continue;}
+if(!['index.data','index.wasm'].includes(payload.name)||payloads.has(payload.name)||!Number.isSafeInteger(payload.bytes)||payload.bytes<1||payload.bytes>1000000000)throw Error('Invalid game payload');
+const dest=new Uint8Array(payload.bytes);let offset=0;
+for(let i=0;i<payload.parts.length;i++){
+const part=payload.parts[i];
+if(part.order!==i+1||!Number.isSafeInteger(part.bytes)||part.bytes<1||part.bytes>20000000||!/^[\w.-]+$/.test(part.file)||!/^[0-9a-f]{64}$/.test(part.sha256)||offset+part.bytes>dest.length)throw Error('Invalid game part');
+let lastError;
+for(let attempt=0;attempt<3;attempt++){
+try{
+const response=await fetch(part.file,{cache:attempt?'reload':'default'});
+if(!response.ok)throw Error('Missing game part');
+const bytes=new Uint8Array(await response.arrayBuffer());
+if(bytes.length!==part.bytes||hex(await crypto.subtle.digest('SHA-256',bytes))!==part.sha256)throw Error('Damaged game part');
+dest.set(bytes,offset);lastError=null;break;
+}catch(error){lastError=error;}
+}
+if(lastError)throw lastError;
+offset+=part.bytes;parent.postMessage({source:'ubichi-game',type:'progress',text:Math.floor(offset/dest.length*100)+'%'},location.origin);
+}
+if(offset!==dest.length)throw Error('Incomplete game files');
+payloads.set(payload.name,dest);
+}
+Module.getPreloadedPackage=(name,size)=>{const data=payloads.get('index.data');if(!data||data.byteLength!==size)throw Error('Invalid game data');payloads.delete('index.data');return data.buffer;};
+const initialized=Module.onRuntimeInitialized;
+Module.onRuntimeInitialized=()=>{delete Module.wasmBinary;if(typeof wasmBinary!=='undefined')wasmBinary=undefined;if(initialized)initialized();};
+return manifest.entry.sha256;
+}
+async function startGame(){
+if(started)return;started=true;
+try{
+const hash=await prepareParts(),s=document.createElement('script');s.async=true;s.src='index.js';
+s.integrity='sha256-'+btoa(hash.match(/../g).map(n=>String.fromCharCode(parseInt(n,16))).join(''));s.crossOrigin='anonymous';
+s.onerror=()=>{failed=true;window.ubichiPortError('Missing launcher');};document.body.appendChild(s);
+}catch(error){failed=true;window.ubichiPortError(error);}
+}
+function boot(){
+if(crossOriginIsolated||!('serviceWorker'in navigator)||!isSecureContext){startGame();return;}
+const fallback=setTimeout(startGame,5000);
+navigator.serviceWorker.register('coi-sw.js').then(()=>navigator.serviceWorker.ready).then(()=>new Promise(res=>{
+if(navigator.serviceWorker.controller||crossOriginIsolated){res();return;}
+const t=setTimeout(res,1000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(t);res();},{once:true});
+})).then(()=>{
+if(crossOriginIsolated){clearTimeout(fallback);startGame();}
+else if(navigator.serviceWorker.controller&&!sessionStorage.getItem('isolationRetryV2')){clearTimeout(fallback);sessionStorage.setItem('isolationRetryV2','1');location.reload();}
+else if(sessionStorage.getItem('isolationRetryV2')){clearTimeout(fallback);startGame();}
+else{sessionStorage.setItem('isolationRetryV2','1');location.reload();}
+}).catch(()=>{clearTimeout(fallback);startGame();});}
+boot();
+</script><template><script async type="text/javascript" src="index.js"></script></template></body></html>

@@ -1,0 +1,71 @@
+@font-face {
+  font-family: 'Google Sans Flex Rounded';
+  src: url('../assets/sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+[data-native-loader] { display: none !important; }
+.lesson-loader {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--background, #19171c);
+  color: var(--text, #f5ebf1);
+  font-family: 'Google Sans Flex Rounded', sans-serif;
+  text-align: center;
+}
+.lesson-loader > * { flex-shrink: 0; }
+.standalone-loader { position: fixed; inset: 0; z-index: 2147483646; }
+.loading-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 3px solid var(--container, #44313e);
+  border-top-color: var(--accent, #f1afcf);
+  border-radius: 50%;
+  animation: loading-spin 800ms linear infinite;
+  will-change: transform;
+}
+@keyframes loading-spin { to { transform: rotate(360deg); } }
+.lesson-loader .loading-name {
+  max-width: 100%;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+.lesson-loader .loading-status {
+  max-width: 320px;
+  margin: 0;
+  color: var(--muted, #c4b4bf);
+  font-size: 14px;
+  line-height: 20px;
+}
+.lesson-loader .loading-actions { display: flex; gap: 8px; }
+.lesson-loader .loading-actions:not(:has(button:not([hidden]))) { display: none; }
+.lesson-loader button {
+  min-height: 40px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent, #f1afcf);
+  color: var(--on-accent, #37212d);
+  font: inherit;
+  font-size: 14px;
+  cursor: var(--cursor-pointer, pointer);
+}
+.lesson-loader button:focus-visible { outline: 2px solid var(--accent, #f1afcf); outline-offset: 2px; }
+.lesson-loader .loading-skip { background: var(--container, #44313e); color: var(--text, #f5ebf1); }
+.lesson-loader.has-error .loading-spinner,
+.lesson-loader[hidden], .lesson-loader [hidden] { display: none !important; }
+.reduce-motion .loading-spinner { animation: none; }
+@media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }

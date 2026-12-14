@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ubichi</title>
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="../../css/loading.css" data-game-loading />
+    <script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+    <link rel="icon" href="assets/app.ico" />
+    <link rel="prefetch" id="mountainsrc" href="assets/mountain.png" />
+    <script src="cfg.js"></script>
+    <script src="data.js"></script>
+    <script type="module" src="game.js"></script>
+    <style>
+      body > main,
+      .game,
+      canvascontainer {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      canvascontainer > div {
+        display: none !important;
+      }
+      canvascontainer canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #loading-textt {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading-textt"></div>
+  </body>
+</html>

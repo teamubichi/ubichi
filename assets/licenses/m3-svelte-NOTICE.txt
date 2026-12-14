@@ -1,0 +1,10 @@
+Source: https://github.com/KTibow/m3-svelte
+Used under Apache-2.0. Full upstream dual-license text is in m3-svelte.txt.
+
+Dropdown styles in css/styles.css adapt Menu.svelte and Select.svelte for the existing JavaScript listbox, SVG arrow, popover transitions, theme variables and reduced-motion support.
+
+science/components/MaterialButton.svelte adapts Button.svelte. Changes: local TypeScript types, standard CSS color functions, fixed density values, and removal of unused build macros and the layer side-effect import. The component is compiled with Svelte into science/toolbar.js; its MIT runtime notice is in svelte.txt.
+
+Library controls use m3-svelte 7.3.0 Checkbox, Switch, and ConnectedButtons from the published npm package. They are bundled with Svelte 5 in js/vendor/controls.js. Component CSS custom color functions are compiled to color-mix; existing site colors are supplied through CSS variables.
+
+js/vendor/effects.js and .css bundle the published m3-svelte 7.3.0 ripple layer and container transitions. Local integration adds site reduced-motion support, pointer cancellation, optional SMIL calls, and ripple cleanup. Ripple noise filters are removed and their release fade lasts 240ms. Background transition elements use remove() so they can render in a top-layer portal. Container transitions are limited to opening and closing collection contents; dialogs use native showModal(). Source components remain installed under science/node_modules for rebuilding with science/motion.mjs.

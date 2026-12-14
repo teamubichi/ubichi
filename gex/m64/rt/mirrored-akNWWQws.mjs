@@ -1,0 +1,1 @@
+function e(e,t,n,r){e.single.wl={dom:!0,...n,attach:async(n,i)=>{let a=await e.rt.openWaylandMirror({wl:t,post:(e,t)=>n.post({wl:{fn:e,args:t}}),onDesktop:r,say:t=>e.say(`${t}\n`)});return i.add(e=>{e.ev===`wl-mirror`?a.apply(e.update):e.ev===`wl-drop`&&a.compositor.dropMemory(e.token)}),a}}}export{e as t};

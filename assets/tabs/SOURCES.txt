@@ -1,0 +1,36 @@
+Site favicons, downloaded without modification on 2026-12-02.
+Brand marks belong to their respective owners.
+
+google.ico: https://www.google.com/favicon.ico
+ixl.ico: https://www.ixl.com/favicon.ico
+blooket.png: https://www.google.com/s2/favicons?domain=blooket.com&sz=64
+powerschool.png: https://www.google.com/s2/favicons?domain=powerschool.com&sz=64
+The PNG files are cached site favicons; the origin sites blocked direct downloads.
+
+
+Dropdown icon: Google Material Symbols Rounded keyboard_arrow_down, unmodified path.
+https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/keyboard_arrow_down/materialsymbolsrounded/keyboard_arrow_down_24px.svg
+Full icon license: ../licenses/material-icons-LICENSE.txt
+
+Proxy tools use Google Material Symbols Rounded bookmark, bookmark_added, more_horiz and content_copy, with unmodified paths from google/material-design-icons.
+
+Pause: Google Material Symbols Rounded, https://github.com/google/material-design-icons/blob/master/symbols/web/pause/materialsymbolsrounded/pause_24px.svg
+
+Educational presets, downloaded without modification on 2026-12-03:
+khan.ico: https://www.khanacademy.org/favicon.ico
+classroom: original icon unavailable; using the existing site icon.
+canvas.ico: https://canvas.instructure.com/favicon.ico
+desmos.ico: https://www.desmos.com/favicon.ico
+geogebra.ico: https://www.geogebra.org/favicon.ico
+quizlet: original icon unavailable; using the existing site icon.
+kahoot.svg: https://kahoot.com/wp-content/themes/kahoot2017/assets/img/favicon/favicon.svg
+duolingo: original icon unavailable; using the existing site icon.
+ck12: original icon unavailable; using the existing site icon.
+code.svg: https://code.org/_next/static/media/favicon-codeai.c4fb742b.svg
+scratch.ico: https://scratch.mit.edu/favicon.ico
+classroom.png: https://www.google.com/s2/favicons?domain=classroom.google.com&sz=64
+quizlet.png: https://www.google.com/s2/favicons?domain=quizlet.com&sz=64
+duolingo.png: https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64
+ck12.png: https://www.google.com/s2/favicons?domain=www.ck12.org&sz=64
+
+ubichi.png: supplied by the site owner from Downloads/ubichi.png, copied unchanged.

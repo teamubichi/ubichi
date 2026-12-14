@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>The Escapists 2</title>
+<link rel="stylesheet" href="../../css/loading.css" data-game-loading>
+<script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+     <script>
+      var FILES_URL = new URL("./", location.href).href.replace(/\/$/, "");
+      var baseOverride = new URLSearchParams(location.search).get("base");
+      if (baseOverride) FILES_URL = baseOverride;
+      FILES_URL = FILES_URL.replace(/\/+$/, "");
+      window.filesReady = Promise.resolve(FILES_URL);
+
+      (function () {
+        var stylesheet = document.createElement("link");
+        stylesheet.rel = "stylesheet";
+        stylesheet.href = FILES_URL + "/TemplateData/style.css";
+        document.head.appendChild(stylesheet);
+      })();
+    </script>
+    <script>
+      window.__portRepo = (function () {
+        var base = null, manifest = null;
+        var origFetch = window.fetch.bind(window);
+        var WAITS = [0, 1000, 2000, 4000, 8000, 15000];
+
+        function relFor(url) {
+          if (!base || !url) return null;
+          url = String(url);
+          if (url.indexOf(base + "/") !== 0) return null;
+          return decodeURIComponent(url.slice(base.length + 1).split("?")[0].split("#")[0]);
+        }
+        function urlFor(rel) {
+          return base + "/" + rel.split("/").map(encodeURIComponent).join("/");
+        }
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+        async function readAll(r, onBytes) {
+          var total = +(r.headers.get("Content-Length") || 0);
+          if (!onBytes || !r.body) return await r.arrayBuffer();
+          var reader = r.body.getReader(), chunks = [], loaded = 0;
+          for (;;) {
+            var c = await reader.read();
+            if (c.done) break;
+            chunks.push(c.value);
+            loaded += c.value.byteLength;
+            onBytes(loaded, total || loaded);
+          }
+          var out = new Uint8Array(loaded), off = 0;
+          for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+          return out.buffer;
+        }
+        async function fetchOne(url, what, onBytes, priority) {
+          var lastErr;
+          for (var attempt = 0; attempt < WAITS.length; attempt++) {
+            if (WAITS[attempt]) await sleep(WAITS[attempt]);
+            var u = attempt >= 2 ? url + (url.indexOf("?") < 0 ? "?" : "&") + "retry=" + attempt + "-" + Date.now() : url;
+            try {
+              var r = await origFetch(u, priority ? { priority: priority } : undefined);
+              if (r.ok) return await readAll(r, onBytes);
+              lastErr = new Error("status " + r.status + " for " + url);
+              if (r.status !== 404 && r.status !== 408 && r.status !== 429 && r.status < 500) break;
+            } catch (err) {
+              lastErr = err;
+            }
+            if (attempt < WAITS.length - 1) console.warn("[repo] retrying " + (what || url) + " (" + lastErr.message + ")");
+          }
+          throw lastErr;
+        }
+
+        async function fetchFile(rel, hooks) {
+          hooks = hooks || {};
+          var e = manifest && manifest[rel];
+          if (!e || !(e.partCount > 1)) {
+            var whole = await fetchOne(urlFor(rel), rel, hooks.onProgress && function (loaded, total) {
+              hooks.onProgress(loaded, e && e.totalSize ? e.totalSize : total);
+            }, hooks.priority);
+            if (hooks.onProgress) hooks.onProgress(whole.byteLength, whole.byteLength);
+            return whole;
+          }
+          var parts = new Array(e.partCount), loaded = 0, next = 0;
+          async function worker() {
+            while (next < e.partCount) {
+              var i = next++;
+              var partRel = rel + ".part" + String(i).padStart(3, "0");
+              if (hooks.onPart) hooks.onPart(partRel, "start");
+              try {
+                parts[i] = await fetchOne(urlFor(partRel), partRel, null, hooks.priority);
+              } catch (err) {
+                if (hooks.onPart) hooks.onPart(partRel, "error");
+                throw err;
+              }
+              if (hooks.onPart) hooks.onPart(partRel, "done", parts[i].byteLength);
+              loaded += parts[i].byteLength;
+              if (hooks.onProgress) hooks.onProgress(loaded, e.totalSize);
+            }
+          }
+          var ws = [];
+          for (var w = 0; w < Math.min(4, e.partCount); w++) ws.push(worker());
+          await Promise.all(ws);
+          var out = new Uint8Array(e.totalSize), off = 0;
+          for (var k = 0; k < parts.length; k++) { out.set(new Uint8Array(parts[k]), off); off += parts[k].byteLength; }
+          return out.buffer;
+        }
+
+        var TYPES = { ogg: "audio/ogg", mp4: "video/mp4", json: "application/json", js: "application/javascript", wasm: "application/wasm" };
+        function typeFor(rel) { var m = /\.([a-z0-9]+)$/i.exec(rel); return (m && TYPES[m[1].toLowerCase()]) || "application/octet-stream"; }
+
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : input && input.url;
+          var rel = relFor(url);
+          if (rel === null || (init && init.method && String(init.method).toUpperCase() !== "GET")) return origFetch(input, init);
+          return fetchFile(rel).then(function (buf) {
+            return new Response(buf, { status: 200, headers: { "Content-Type": typeFor(rel), "Content-Length": String(buf.byteLength) } });
+          });
+        };
+
+        function define(o, k, v) { Object.defineProperty(o, k, { value: v, configurable: true }); }
+        var P = XMLHttpRequest.prototype, xOpen = P.open, xSend = P.send;
+        P.open = function (method, url) {
+          this.__portRel = String(method).toUpperCase() === "GET" ? relFor(url) : null;
+          this.__portUrl = url;
+          return xOpen.apply(this, arguments);
+        };
+        P.send = function () {
+          var rel = this.__portRel;
+          if (rel === null || rel === undefined) return xSend.apply(this, arguments);
+          var x = this;
+          fetchFile(rel, { onProgress: function (loaded, total) {
+            x.dispatchEvent(new ProgressEvent("progress", { lengthComputable: true, loaded: loaded, total: total }));
+          } }).then(function (buf) {
+            var n = buf.byteLength;
+            var body = x.responseType === "blob" ? new Blob([buf]) : x.responseType === "" || x.responseType === "text" ? new TextDecoder().decode(buf) : x.responseType === "json" ? JSON.parse(new TextDecoder().decode(buf)) : buf;
+            define(x, "readyState", 4);
+            define(x, "status", 200);
+            define(x, "statusText", "OK");
+            define(x, "response", body);
+            define(x, "responseURL", String(x.__portUrl));
+            if (typeof body === "string") define(x, "responseText", body);
+            x.getAllResponseHeaders = function () { return "content-length: " + n + "\r\ncontent-type: " + typeFor(rel) + "\r\n"; };
+            x.getResponseHeader = function (h) { h = String(h).toLowerCase(); return h === "content-length" ? String(n) : h === "content-type" ? typeFor(rel) : null; };
+            x.dispatchEvent(new Event("readystatechange"));
+            x.dispatchEvent(new ProgressEvent("load", { lengthComputable: true, loaded: n, total: n }));
+            x.dispatchEvent(new ProgressEvent("loadend", { lengthComputable: true, loaded: n, total: n }));
+          }, function (err) {
+            console.error("[repo] " + rel + ": " + err.message);
+            define(x, "readyState", 4);
+            define(x, "status", 0);
+            x.dispatchEvent(new Event("readystatechange"));
+            x.dispatchEvent(new ProgressEvent("error"));
+            x.dispatchEvent(new ProgressEvent("loadend"));
+          });
+        };
+
+        var blobUrls = {};
+        function mediaUrl(rel, priority) {
+          return blobUrls[rel] || (blobUrls[rel] = fetchFile(rel, { priority: priority }).then(function (buf) {
+            return URL.createObjectURL(new Blob([buf], { type: typeFor(rel) }));
+          }, function (err) { delete blobUrls[rel]; throw err; }));
+        }
+        var srcDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+        Object.defineProperty(HTMLMediaElement.prototype, "src", {
+          configurable: true,
+          get: srcDesc.get,
+          set: function (v) {
+            var rel = relFor(v);
+            this.__portSrc = v;
+            if (rel === null) return srcDesc.set.call(this, v);
+            var el = this;
+            mediaUrl(rel).then(function (blobUrl) {
+              if (el.__portSrc === v) srcDesc.set.call(el, blobUrl);
+            }, function (err) {
+              console.error("[repo] " + rel + ": " + err.message);
+              if (el.__portSrc === v) srcDesc.set.call(el, v);
+            });
+          }
+        });
+
+        return {
+          init: function (b) { base = b; },
+          setManifest: function (m) { manifest = m; },
+          prefetch: function (rel) { if (manifest && manifest[rel]) mediaUrl(rel, "low").catch(function () {}); },
+          fetchFile: fetchFile
+        };
+      })();
+    </script>
+    <script>
+(function () {
+  'use strict';
+  var SAMPLES = 0x80A9, SAMPLE_BUFFERS = 0x80A8;
+  var msaaSeen = false;
+  [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) {
+    if (!C) return;
+    var p = C.prototype;
+    var rsm = p.renderbufferStorageMultisample;
+    if (rsm) {
+      p.renderbufferStorageMultisample = function (target, samples) {
+        if (samples > 0) { msaaSeen = true; (window.__portGLFixMSAA = window.__portGLFixMSAA || []).push([samples, arguments[2], arguments[3], arguments[4], Math.round(performance.now()), new Error().stack.split(String.fromCharCode(10)).slice(2, 7).join(' | ')]); }
+        return rsm.apply(this, arguments);
+      };
+    }
+    var getParameter = p.getParameter;
+    p.getParameter = function (pname) {
+      if ((pname === SAMPLES || pname === SAMPLE_BUFFERS) && !msaaSeen) {
+        if (this.__portAA === undefined) {
+          var a = this.getContextAttributes();
+          this.__portAA = !!(a && a.antialias);
+        }
+        if (!this.__portAA) { window.__portGLFixSkipped = (window.__portGLFixSkipped || 0) + 1; return 0; }
+      }
+      if (pname === SAMPLES || pname === SAMPLE_BUFFERS) { var k = (this.canvas && this.canvas.id) + ':aa=' + this.__portAA + ':msaa=' + msaaSeen; (window.__portGLFixPass = window.__portGLFixPass || {})[k] = (window.__portGLFixPass[k] || 0) + 1; }
+      return getParameter.apply(this, arguments);
+    };
+  });
+})();
+
+    </script>
+    <script>
+(function () {
+  'use strict';
+  var NOTCH = { 0: 100, 1: 3, 2: 1 };
+  var IDLE_MS = 300;
+  var acc = { x: 0, y: 0, mode: 0, t: 0 };
+
+  function forward(canvas, e, dx, dy) {
+    var ev = new WheelEvent('wheel', {
+      bubbles: true, cancelable: true, deltaMode: acc.mode, deltaX: dx, deltaY: dy, deltaZ: 0,
+      clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY,
+      ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey
+    });
+    ev._portScroll = true;
+    canvas.dispatchEvent(ev);
+  }
+
+  window.addEventListener('wheel', function (e) {
+    var canvas = document.querySelector('#unity-canvas');
+    if (!canvas || e.target !== canvas || e._portScroll) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var unit = e.deltaMode === 1 ? 1 / 3 : e.deltaMode === 2 ? 1 : 1 / 100;
+    var w = window.__portWheel || (window.__portWheel = { x: 0, y: 0 });
+    if (performance.now() - (window.__portWheelRead || 0) > 500) { w.x = 0; w.y = 0; }
+    w.x += e.deltaX * unit;
+    w.y -= e.deltaY * unit;
+    if (e.timeStamp - acc.t > IDLE_MS || e.deltaMode !== acc.mode) { acc.x = 0; acc.y = 0; acc.mode = e.deltaMode; }
+    acc.t = e.timeStamp;
+    if (acc.x * e.deltaX < 0) acc.x = 0;
+    if (acc.y * e.deltaY < 0) acc.y = 0;
+    acc.x += e.deltaX; acc.y += e.deltaY;
+    var step = NOTCH[acc.mode] || 100;
+    for (var n = 0; n < 5; n++) {
+      var dx = 0, dy = 0;
+      if (Math.abs(acc.x) >= step) { dx = Math.sign(acc.x) * step; acc.x -= dx; }
+      if (Math.abs(acc.y) >= step) { dy = Math.sign(acc.y) * step; acc.y -= dy; }
+      if (!dx && !dy) break;
+      forward(canvas, e, dx, dy);
+    }
+  }, { capture: true, passive: false });
+})();
+
+    </script>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        background: #111;
+      }
+      #unity-container, #unity-canvas {
+        width: 100vw !important;
+        height: 100vh !important;
+        display: block;
+      }
+      * {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      #unity-canvas { -webkit-user-drag: none; }
+
+      #boot-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #111;
+        overflow: hidden;
+        color: #e8e8e8;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+        font: 14px 'Comic Sans MS', 'Comic Sans', cursive;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      #boot-overlay.hidden { display: none; }
+
+      #boot-title {
+        font-size: 20px;
+        letter-spacing: 1px;
+        opacity: 0.9;
+        margin-bottom: 4px;
+      }
+
+      #boot-log {
+        width: min(480px, 90vw);
+        max-height: 45vh;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: #333 transparent;
+      }
+      #boot-log::-webkit-scrollbar { width: 4px; }
+      #boot-log::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+
+      .log-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0.55;
+        transition: opacity 0.15s;
+      }
+      .log-line.pending { opacity: 1; }
+      .log-line.error { opacity: 1; color: #ff6b6b; }
+      .log-line.done { opacity: 0.45; }
+
+      .log-name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .log-pct {
+        min-width: 42px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .log-size {
+        min-width: 58px;
+        text-align: right;
+        opacity: 0.7;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-overlay" data-native-loader>
+      <div id="boot-title">The Escapists 2</div>
+      <div id="boot-log"></div>
+    </div>
+
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading-bar" data-native-loader style="display:none">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-webgl-logo"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">The Escapists 2</div>
+      </div>
+    </div>
+
+    <script>
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var warningBanner = document.querySelector("#unity-warning");
+      var unityInstanceRef = null;
+
+      var bootOverlay = document.querySelector("#boot-overlay");
+      var bootLog = document.querySelector("#boot-log");
+
+      var logLines = {};
+
+      function shouldLog(key) {
+        return key.indexOf(".data") !== -1 || key.indexOf(".wasm") !== -1;
+      }
+
+      function logStart(key) {
+        if (!shouldLog(key)) return;
+        var line = document.createElement("div");
+        line.className = "log-line pending";
+        line.innerHTML =
+          '<span class="log-name"></span>' +
+          '<span class="log-pct">0%</span>' +
+          '<span class="log-size"></span>';
+        line.querySelector(".log-name").textContent = key;
+        bootLog.appendChild(line);
+        logLines[key] = {
+          el: line,
+          pctEl: line.querySelector(".log-pct"),
+          sizeEl: line.querySelector(".log-size")
+        };
+        bootLog.scrollTop = bootLog.scrollHeight;
+      }
+
+      function logProgress(key, frac) {
+        var entry = logLines[key];
+        if (!entry) return;
+        var p = Math.round(Math.min(frac, 1) * 100);
+        entry.pctEl.textContent = p + "%";
+      }
+
+      function logDone(key, bytes) {
+        if (!shouldLog(key)) return;
+        var entry = logLines[key];
+        if (!entry) return;
+        entry.el.className = "log-line done";
+        entry.pctEl.textContent = "100%";
+        if (typeof bytes === "number") {
+          entry.sizeEl.textContent = formatBytes(bytes);
+        }
+        bootLog.scrollTop = bootLog.scrollHeight;
+      }
+
+      function logError(key) {
+        if (!shouldLog(key)) return;
+        var entry = logLines[key];
+        if (!entry) return;
+        entry.el.className = "log-line error";
+        entry.pctEl.textContent = "fail";
+        entry.sizeEl.textContent = "";
+      }
+
+      function formatBytes(n) {
+        if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
+        if (n >= 1024) return (n / 1024).toFixed(0) + " KB";
+        return n + " B";
+      }
+
+      document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+      document.addEventListener("dragstart", function(e) { e.preventDefault(); });
+
+      function unityShowBanner(msg, type) {
+        if (type === "error") window.ubichiGameError?.(msg);
+        if (/Content-Type|application[/]wasm/i.test(msg)) {
+          console.warn("[suppressed banner] " + msg);
+          return;
+        }
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var progressWeights = { data: 0.40, wasm: 0.40, framework: 0.05, instantiate: 0.15 };
+      var progressState = { data: 0, wasm: 0, framework: 0, instantiate: 0 };
+      function updateOverallProgress() {
+        var total =
+          progressState.data * progressWeights.data +
+          progressState.wasm * progressWeights.wasm +
+          progressState.framework * progressWeights.framework +
+          progressState.instantiate * progressWeights.instantiate;
+        progressBarFull.style.width = (100 * total) + "%";
+        window.ubichiGameProgress?.("Loading " + Math.round(100 * total) + "%");
+      }
+
+      var DATA_FILENAME = "Build/WebGL.data.gz";
+      var CODE_FILENAME = "Build/WebGL.wasm.gz";
+      var FRAMEWORK_FILENAME = "Build/WebGL.framework.js.gz";
+      var LOADER_FILENAME = "Build/WebGL.loader.js";
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      async function resolveAssetUrl(filename, manifest, mimeType, onProgress) {
+        var entry = manifest[filename];
+        if (!entry) throw new Error(filename + " missing from manifest.json");
+        var split = entry.partCount > 1;
+        if (!split) logStart(filename);
+        var buf;
+        try {
+          buf = await window.__portRepo.fetchFile(filename, {
+            onProgress: function(loaded, total) {
+              if (!split) logProgress(filename, loaded / total);
+              if (onProgress) onProgress(loaded / total);
+            },
+            onPart: function(part, state, bytes) {
+              if (state === "start") logStart(part);
+              else if (state === "done") logDone(part, bytes);
+              else logError(part);
+            }
+          });
+        } catch (err) {
+          if (!split) logError(filename);
+          throw err;
+        }
+        if (!split) logDone(filename, buf.byteLength);
+        if (onProgress) onProgress(1);
+        var blob = new Blob([buf]);
+        var head = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+        if (entry.gzip && head[0] === 0x1f && head[1] === 0x8b) {
+          blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+        }
+        return URL.createObjectURL(mimeType ? new Blob([blob], { type: mimeType }) : blob);
+      }
+
+      async function boot() {
+        try {
+          var buildUrl = await window.filesReady;
+
+          window.__portRepo.init(buildUrl);
+          var manifest = JSON.parse(new TextDecoder().decode(await window.__portRepo.fetchFile("manifest.json")));
+          window.__portRepo.setManifest(manifest);
+          Object.keys(manifest).forEach(function(rel) {
+
+          });
+
+          var config = {
+            streamingAssetsUrl: buildUrl + "/StreamingAssets",
+            companyName: "Team17",
+            productName: "The Escapists 2",
+            productVersion: "1.0.0",
+            showBanner: unityShowBanner,
+          };
+
+          var [dataUrl, codeUrl, frameworkUrl] = await Promise.all([
+            resolveAssetUrl(DATA_FILENAME, manifest, null, function(p) {
+              progressState.data = p;
+              updateOverallProgress();
+            }),
+            resolveAssetUrl(CODE_FILENAME, manifest, "application/wasm", function(p) {
+              progressState.wasm = p;
+              updateOverallProgress();
+            }),
+            resolveAssetUrl(FRAMEWORK_FILENAME, manifest, "application/javascript", function(p) {
+              progressState.framework = p;
+              updateOverallProgress();
+            }),
+          ]);
+
+          config.dataUrl = dataUrl;
+          config.codeUrl = codeUrl;
+          config.frameworkUrl = frameworkUrl;
+
+          var loaderBuf = await window.__portRepo.fetchFile(LOADER_FILENAME);
+          var script = document.createElement("script");
+          script.src = URL.createObjectURL(new Blob([loaderBuf], { type: "application/javascript" }));
+          script.onload = () => {
+            createUnityInstance(canvas, config, (progress) => {
+              progressState.instantiate = progress;
+              updateOverallProgress();
+            }).then((unityInstance) => {
+              unityInstanceRef = unityInstance;
+              window.unityInstance = unityInstance;
+              window.ubichiGameReady?.();
+              bootOverlay.classList.add("hidden");
+              fullscreenButton.onclick = () => {
+                unityInstance.SetFullscreen(1);
+              };
+              if (config.dataUrl.startsWith("blob:")) URL.revokeObjectURL(config.dataUrl);
+              if (config.codeUrl.startsWith("blob:")) URL.revokeObjectURL(config.codeUrl);
+              if (config.frameworkUrl.startsWith("blob:")) URL.revokeObjectURL(config.frameworkUrl);
+
+              canvas.focus();
+            }).catch((message) => {
+              window.ubichiGameError?.(message);
+            });
+          };
+          document.body.appendChild(script);
+
+        } catch (err) {
+          unityShowBanner("Failed to load game assets: " + err.message, "error");
+          console.error(err);
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>

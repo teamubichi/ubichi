@@ -1,0 +1,482 @@
+[
+  {
+    "id": "simulacra",
+    "name": "SIMULACRA",
+    "url": "math/simulacra/index.html",
+    "cover": "math/simulacra/cover.webp",
+    "card": "math/simulacra/card.webp",
+    "loader": true
+  },
+  {
+    "id": "megabonk",
+    "name": "Megabonk",
+    "url": "math/megabonk/index.html",
+    "cover": "math/megabonk/cover.webp",
+    "card": "math/megabonk/card.webp",
+    "loader": true,
+    "jspi": true,
+    "packed": true
+  },
+  {
+    "id": "shrek-kart",
+    "name": "Shrek Kart",
+    "url": "math/shrek-kart/index.html",
+    "cover": "math/shrek-kart/cover.webp",
+    "card": "math/shrek-kart/card.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "beach-buggy-racing",
+    "name": "Beach Buggy Racing",
+    "url": "math/beach-buggy-racing/index.html",
+    "cover": "math/beach-buggy-racing/cover.webp",
+    "card": "math/beach-buggy-racing/card.webp",
+    "loader": true,
+    "developer": "Vector Unit",
+    "packed": true
+  },
+  {
+    "id": "bitlife",
+    "name": "BitLife",
+    "url": "math/bitlife/index.html",
+    "cover": "math/bitlife/cover.webp",
+    "card": "math/bitlife/card.webp",
+    "loader": true,
+    "developer": "Candywriter",
+    "packed": true
+  },
+  {
+    "id": "chuchel",
+    "name": "CHUCHEL",
+    "url": "math/chuchel/index.html",
+    "cover": "math/chuchel/cover.webp",
+    "card": "math/chuchel/card.webp",
+    "loader": true,
+    "developer": "Amanita Design",
+    "packed": true
+  },
+  {
+    "id": "henry-stickmin-collection",
+    "name": "The Henry Stickmin Collection",
+    "url": "math/henry-stickmin-collection/index.html",
+    "cover": "math/henry-stickmin-collection/cover.webp",
+    "card": "math/henry-stickmin-collection/card.webp",
+    "loader": true,
+    "developer": "PuffballsUnited / Innersloth",
+    "packed": true
+  },
+  {
+    "id": "minion-rush",
+    "name": "Minion Rush",
+    "url": "math/minion-rush/index.html",
+    "cover": "math/minion-rush/cover.webp",
+    "card": "math/minion-rush/card.webp",
+    "loader": true,
+    "developer": "Gameloft",
+    "packed": true
+  },
+  {
+    "id": "my-talking-tom",
+    "name": "My Talking Tom",
+    "url": "math/my-talking-tom/index.html",
+    "cover": "math/my-talking-tom/cover.webp",
+    "card": "math/my-talking-tom/card.webp",
+    "loader": true,
+    "developer": "Outfit7",
+    "packed": true
+  },
+  {
+    "id": "talking-john-dog",
+    "name": "Talking John Dog",
+    "url": "math/talking-john-dog/index.html",
+    "cover": "math/talking-john-dog/cover.webp",
+    "card": "math/talking-john-dog/card.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "wheres-my-water",
+    "name": "Where’s My Water?",
+    "url": "math/wheres-my-water/index.html",
+    "cover": "math/wheres-my-water/cover.webp",
+    "card": "math/wheres-my-water/card.webp",
+    "loader": true,
+    "developer": "Disney",
+    "packed": true
+  },
+  {
+    "id": "your-only-move-is-hustle",
+    "name": "Your Only Move Is HUSTLE",
+    "url": "math/your-only-move-is-hustle/index.html",
+    "cover": "math/your-only-move-is-hustle/cover.webp",
+    "card": "math/your-only-move-is-hustle/card.webp",
+    "loader": true,
+    "developer": "Ivy Sly",
+    "packed": true
+  },
+  {
+    "id": "pocket-mortys",
+    "name": "Pocket Mortys",
+    "url": "math/pocket-mortys/play.html",
+    "cover": "math/pocket-mortys/cover.webp",
+    "loader": true,
+    "card": "math/pocket-mortys/card.webp"
+  },
+  {
+    "id": "retro-bowl",
+    "name": "Retro Bowl",
+    "url": "math/retro-bowl/index.html",
+    "cover": "math/retro-bowl/cover.webp",
+    "loader": true,
+    "card": "math/retro-bowl/card.webp"
+  },
+  {
+    "id": "retro-bowl-college",
+    "name": "Retro Bowl College",
+    "url": "math/retro-bowl-college/index.html",
+    "cover": "math/retro-bowl-college/cover.webp",
+    "loader": true,
+    "card": "math/retro-bowl-college/card.webp"
+  },
+  {
+    "id": "smash-hit",
+    "name": "Smash Hit",
+    "url": "math/smash-hit/play.html",
+    "cover": "math/smash-hit/cover.webp",
+    "loader": true,
+    "card": "math/smash-hit/card.webp"
+  },
+  {
+    "id": "block-blast",
+    "name": "Block Blast",
+    "url": "math/block-blast/play.html",
+    "cover": "math/block-blast/cover.webp",
+    "loader": true,
+    "card": "math/block-blast/card.webp"
+  },
+  {
+    "id": "btd6",
+    "name": "Bloons TD 6",
+    "url": "math/btd6/play.html",
+    "cover": "math/btd6/cover.webp",
+    "loader": true,
+    "card": "math/btd6/card.webp"
+  },
+  {
+    "id": "octodad",
+    "name": "Octodad: Dadliest Catch",
+    "url": "math/octodad/play.html",
+    "cover": "math/octodad/cover.webp",
+    "loader": true,
+    "jspi": true,
+    "card": "math/octodad/card.webp"
+  },
+  {
+    "id": "hello-neighbor",
+    "name": "Hello Neighbor Alpha 1",
+    "url": "math/hello-neighbor/play.html",
+    "cover": "math/hello-neighbor/cover.webp",
+    "loader": true,
+    "jspi": true,
+    "card": "math/hello-neighbor/card.webp"
+  },
+  {
+    "id": "rhythia",
+    "name": "Rhythia",
+    "url": "math/rhythia/play.html",
+    "cover": "math/rhythia/cover.webp",
+    "loader": true,
+    "card": "math/rhythia/card.webp"
+  },
+  {
+    "id": "msm",
+    "name": "My Singing Monsters",
+    "url": "math/msm/play.html",
+    "cover": "math/msm/cover.webp",
+    "loader": true,
+    "card": "math/msm/card.webp"
+  },
+  {
+    "id": "ddlc",
+    "name": "Doki Doki Literature Club",
+    "url": "math/ddlc/play.html",
+    "cover": "math/ddlc/cover.webp",
+    "loader": true,
+    "card": "math/ddlc/card.webp"
+  },
+  {
+    "id": "draw-a-stickman-epic",
+    "name": "Draw a Stickman: EPIC",
+    "url": "math/draw-a-stickman-epic/play.html",
+    "cover": "math/draw-a-stickman-epic/cover.webp",
+    "loader": true,
+    "card": "math/draw-a-stickman-epic/card.webp"
+  },
+  {
+    "id": "escapists2",
+    "name": "The Escapists 2",
+    "url": "math/escapists2/play.html",
+    "cover": "math/escapists2/cover.webp",
+    "loader": true,
+    "card": "math/escapists2/card.webp"
+  },
+  {
+    "id": "rocket-league",
+    "name": "Rocket League",
+    "url": "math/rocket-league/play.html",
+    "cover": "math/rocket-league/cover.webp",
+    "loader": true,
+    "card": "math/rocket-league/card.webp"
+  },
+  {
+    "id": "hcr",
+    "name": "Hill Climb Racing",
+    "url": "math/hcr/play.html",
+    "cover": "math/hcr/cover.webp",
+    "loader": true,
+    "jspi": true,
+    "card": "math/hcr/card.webp"
+  },
+  {
+    "id": "bpac",
+    "name": "Brotato",
+    "url": "math/bpac/play.html",
+    "cover": "math/bpac/cover.webp",
+    "loader": true,
+    "card": "math/bpac/card.webp"
+  },
+  {
+    "id": "ting-wd",
+    "name": "There Is No Game: Wrong Dimension",
+    "url": "math/ting-wd/play.html",
+    "cover": "math/ting-wd/cover.webp",
+    "loader": true,
+    "card": "math/ting-wd/card.webp"
+  },
+  {
+    "id": "plauge",
+    "name": "Plague Inc: Evolved",
+    "url": "math/plauge/play.html",
+    "cover": "math/plauge/cover.webp",
+    "loader": true,
+    "card": "math/plauge/card.webp"
+  },
+  {
+    "id": "oneshot-wme",
+    "name": "OneShot: World Machine Edition",
+    "url": "math/oneshot-wme/play.html",
+    "cover": "math/oneshot-wme/cover.webp",
+    "loader": true,
+    "card": "math/oneshot-wme/card.webp"
+  },
+  {
+    "id": "ksp",
+    "name": "Kerbal Space Program",
+    "url": "math/ksp/play.html",
+    "cover": "math/ksp/cover.webp",
+    "loader": true,
+    "card": "math/ksp/card.webp"
+  },
+  {
+    "id": "BATIM",
+    "name": "Bendy and the Ink Machine",
+    "url": "math/BATIM/play.html",
+    "cover": "math/BATIM/cover.webp",
+    "loader": true,
+    "card": "math/BATIM/card.webp"
+  },
+  {
+    "id": "amongus",
+    "name": "Among Us",
+    "url": "math/amongus/play.html",
+    "cover": "math/amongus/cover.webp",
+    "loader": true,
+    "card": "math/amongus/card.webp"
+  },
+  {
+    "id": "cuphead",
+    "name": "Cuphead",
+    "url": "math/cuphead/play.html",
+    "cover": "math/cuphead/cover.webp",
+    "loader": true,
+    "card": "math/cuphead/card.webp"
+  },
+  {
+    "id": "lethal",
+    "name": "Lethal Company",
+    "url": "math/lethal/play.html",
+    "cover": "math/lethal/cover.webp",
+    "loader": true,
+    "card": "math/lethal/card.webp"
+  },
+  {
+    "id": "rimworld",
+    "name": "RimWorld",
+    "url": "math/rimworld/play.html",
+    "cover": "math/rimworld/cover.webp",
+    "loader": true,
+    "card": "math/rimworld/card.webp"
+  },
+  {
+    "id": "mouthwashing",
+    "name": "Mouthwashing",
+    "url": "math/mouthwashing/play.html",
+    "cover": "math/mouthwashing/cover.webp",
+    "loader": true,
+    "card": "math/mouthwashing/card.webp"
+  },
+  {
+    "id": "stanley",
+    "name": "The Stanley Parable: Ultra Deluxe",
+    "url": "math/stanley/play.html",
+    "cover": "math/stanley/cover.webp",
+    "loader": true,
+    "card": "math/stanley/card.webp"
+  },
+  {
+    "id": "meccha-chameleon",
+    "name": "Meccha Chameleon",
+    "url": "math/meccha-chameleon/play.html",
+    "cover": "math/meccha-chameleon/cover.webp",
+    "loader": true,
+    "jspi": true,
+    "card": "math/meccha-chameleon/card.webp"
+  },
+  {
+    "id": "ddlc-plus",
+    "name": "Doki Doki Literature Club Plus!",
+    "url": "math/ddlc-plus/play.html",
+    "cover": "math/ddlc-plus/cover.webp",
+    "card": "math/ddlc-plus/card.webp",
+    "loader": true
+  },
+  {
+    "id": "balatro",
+    "name": "Balatro",
+    "url": "math/balatro/play.html",
+    "cover": "math/balatro/cover.webp",
+    "loader": true,
+    "card": "math/balatro/card.webp"
+  },
+  {
+    "id": "geometry-dash",
+    "name": "Geometry Dash",
+    "url": "math/geometry-dash/play.html",
+    "cover": "math/geometry-dash/cover.webp",
+    "loader": true,
+    "card": "math/geometry-dash/card.webp"
+  },
+  {
+    "id": "moto-x3m",
+    "name": "Moto X3M",
+    "url": "math/moto-x3m/play.html",
+    "cover": "math/moto-x3m/cover.webp",
+    "loader": true,
+    "card": "math/moto-x3m/card.webp"
+  },
+  {
+    "id": "terraria",
+    "name": "Terraria",
+    "url": "math/terraria/play.html",
+    "cover": "math/terraria/cover.webp",
+    "loader": true,
+    "card": "math/terraria/card.webp"
+  },
+  {
+    "id": "miside",
+    "name": "MiSide",
+    "url": "math/miside/play.html",
+    "cover": "math/miside/cover.webp",
+    "loader": true,
+    "card": "math/miside/card.webp"
+  },
+  {
+    "id": "nubby-s-number-factory",
+    "name": "Nubby's Number Factory",
+    "url": "math/nubby-s-number-factory/play.html",
+    "cover": "math/nubby-s-number-factory/cover.webp",
+    "loader": true,
+    "card": "math/nubby-s-number-factory/card.webp"
+  },
+  {
+    "id": "crossy-road",
+    "name": "Crossy Road",
+    "url": "math/crossy-road/play.html",
+    "cover": "math/crossy-road/cover.webp",
+    "loader": true,
+    "card": "math/crossy-road/card.webp"
+  },
+  {
+    "id": "1-on-1-soccer",
+    "name": "1 On 1 Soccer",
+    "url": "math/1-on-1-soccer/play.html",
+    "cover": "math/1-on-1-soccer/cover.webp",
+    "loader": true,
+    "card": "math/1-on-1-soccer/card.webp"
+  },
+  {
+    "id": "celeste",
+    "name": "Celeste",
+    "url": "math/celeste/play.html",
+    "cover": "math/celeste/cover.webp",
+    "card": "math/celeste/card.webp",
+    "loader": true
+  },
+  {
+    "id": "hollow-knight",
+    "name": "Hollow Knight",
+    "url": "math/hollow-knight/play.html",
+    "cover": "math/hollow-knight/cover.webp",
+    "card": "math/hollow-knight/card.webp",
+    "loader": true
+  },
+  {
+    "id": "needy-streamer-overload",
+    "name": "NEEDY STREAMER OVERLOAD",
+    "url": "math/needy-streamer-overload/play.html",
+    "cover": "math/needy-streamer-overload/cover.webp",
+    "card": "math/needy-streamer-overload/card.webp",
+    "loader": true
+  },
+  {
+    "id": "omori",
+    "name": "OMORI",
+    "url": "math/omori/play.html",
+    "cover": "math/omori/card.webp",
+    "card": "math/omori/card.webp",
+    "loader": true
+  },
+  {
+    "id": "class-of-09",
+    "name": "Class of '09",
+    "url": "math/class-of-09/play.html",
+    "cover": "math/class-of-09/cover.webp",
+    "card": "math/class-of-09/card.webp",
+    "loader": true
+  },
+  {
+    "id": "yandere-simulator",
+    "name": "Yandere Simulator",
+    "url": "math/yandere-simulator/play.html",
+    "cover": "math/yandere-simulator/cover.webp",
+    "card": "math/yandere-simulator/card.webp",
+    "loader": true
+  },
+  {
+    "id": "class-of-09-re-up",
+    "name": "Class of '09: The Re-Up",
+    "url": "math/class-of-09-re-up/play.html",
+    "cover": "math/class-of-09-re-up/cover.webp",
+    "card": "math/class-of-09-re-up/card.webp",
+    "loader": true
+  },
+  {
+    "id": "class-of-09-flip-side",
+    "name": "Class of '09: The Flip Side",
+    "url": "math/class-of-09-flip-side/play.html",
+    "cover": "math/class-of-09-flip-side/cover.webp",
+    "card": "math/class-of-09-flip-side/card.webp",
+    "loader": true
+  }
+]

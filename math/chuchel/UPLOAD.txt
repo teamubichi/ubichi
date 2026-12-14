@@ -1,0 +1,25 @@
+CHUCHEL static browser build
+
+Upload the CONTENTS of this folder to the root of your GitHub Pages site.
+Keep index.html, app.js, sw.js, the manifests, runtime/, parts/, and game asset
+folders in their existing relative locations. Include the empty .nojekyll file;
+the game uses asset folders whose names begin with an underscore.
+Serve the site over HTTPS. No Python server, backend, build step, or npm install
+is required on GitHub Pages. Opening index.html through file:// is unsupported.
+The numbered payload parts are at most 20,000,000 bytes each and are fetched and
+verified automatically by the browser loader.
+
+Port credit: port by swabbed @ ubichi
+
+CURRENT LIMITATIONS
+This is the current development build, not a fully validated release. Desktop
+Chromium gameplay reached levels 1 and 2 in a ten-minute interactive test.
+Performance was below the original 60 FPS target. Later SoundTransform/TweenMax
+errors remain unresolved. The user's iPhone Safari 26.5 produced audio with a
+white screen; that rendering problem has NOT been fixed or verified away.
+The loader is intentionally plain, and no CHUCHEL Sans.otf file was found in the
+supplied APK; an embedded Verdana font was found in its SWF.
+Phone diagnostics and the local diagnostic endpoint are excluded from this dist.
+
+Site packaging: payloads use pack.json and parts/*.bin. Keep this folder under
+math/ and upload the full static site, including its root worker.js.

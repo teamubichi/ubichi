@@ -1,0 +1,31 @@
+Translations for the ubichi interface
+
+The JSON dictionaries are hosted with the site. Visitors do not send text to a
+translation service and do not download a machine translation model.
+
+Site-specific messages were initially translated with Meta NLLB-200 distilled
+600M, revision 9e63a771e9ec358ef812d2ea149d97e16d5f8cee of the CTranslate2
+conversion by mydubber-org. Navigation wording was reviewed separately.
+https://huggingface.co/facebook/nllb-200-distilled-600M
+https://huggingface.co/mydubber-org/nllb-200-distilled-600M-ct2-int8
+
+Common interface labels in ui-labels.json are adapted from these projects:
+
+Excalidraw, revision 6515c7d22aae3a65a3d2906e35896a0e7ad61672
+https://github.com/excalidraw/excalidraw/tree/6515c7d22aae3a65a3d2906e35896a0e7ad61672/packages/excalidraw/locales
+MIT license, Copyright Excalidraw. See assets/licenses/excalidraw-MIT.txt.
+
+draw.io, revision 87d742c0a2dd2b730fac6a19d1896434367b6dbd
+https://github.com/jgraph/drawio/tree/87d742c0a2dd2b730fac6a19d1896434367b6dbd/src/main/webapp/resources
+Apache License 2.0, Copyright JGraph Ltd. See assets/licenses/drawio-LICENSE.txt.
+
+Matching labels were extracted by their English text, property escapes were
+decoded, and directional control characters were removed. Site-specific labels
+and reviewed navigation wording take precedence over the source projects.
+
+Original flag SVGs are from flag-icons v7.5.0; see assets/flags/SOURCES.txt and
+assets/flags/LICENSE. Flags are country cues alongside explicit language names.
+
+Translation scope: ubichi navigation, settings, library dialogs, loading states,
+accessibility labels and application messages. Third-party game content,
+external websites, game titles, filenames and user-authored names are preserved.

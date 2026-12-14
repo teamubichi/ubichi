@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ubichi</title>
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="../../css/loading.css" data-game-loading />
+    <script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+    <script src="../../js/unity-game.js" defer></script>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="0"></canvas>
+    <script type="application/json" id="game-config">{
+  "loaderUrl": "Build/hktruffled.loader.js",
+  "dataUrl": "Build/hktruffled.data",
+  "codeUrl": "Build/hktruffled.wasm",
+  "frameworkUrl": "Build/hktruffled.framework.js",
+  "companyName": "Team Cherry",
+  "productName": "Hollow Knight",
+  "splitFiles": {
+    "Build/hktruffled.data": 45,
+    "Build/hktruffled.wasm": 2
+  }
+}</script>
+  </body>
+</html>

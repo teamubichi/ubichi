@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "part_size_limit": 20000000,
+  "program_sha256": "8ca24ef54c819a5475787b85cea8d9b8c21fb94209a46ff9c2e9323fe8d22c45",
+  "files": {
+    "wasm": {
+      "size": 117890593,
+      "sha256": "a821baf47e2c26eac765ee0c7e49bb1cc51a8aedf2aff82a2d68db9c97e2ca44",
+      "encoding": "gzip",
+      "parts": [
+        {
+          "name": "wasm.part001",
+          "size": 20000000,
+          "sha256": "07982338bb4eaa806aeb058989d65f93fc6c01ccf5c80bde3d8e1a2ea2874e10"
+        },
+        {
+          "name": "wasm.part002",
+          "size": 2148962,
+          "sha256": "788263abb17b719632eae5fc60c6ff4dfc33cb9edd9bae840bdb8d056aae51e4"
+        }
+      ]
+    },
+    "data": {
+      "size": 56686198,
+      "sha256": "fbcd2809e5a2a99d28721dfdb37ebdf7b3758308ab3de42cc2af52adc271b63c",
+      "encoding": "gzip",
+      "parts": [
+        {
+          "name": "data.part001",
+          "size": 20000000,
+          "sha256": "8d7a64b1b353cb9bf2e7e461d4d23c3de768bed890b53061bf1f2f70d0f16b44"
+        },
+        {
+          "name": "data.part002",
+          "size": 4347334,
+          "sha256": "29d33a0af3c80ad5ed80fa2ba60c8dfc798652c3df04c8884e273926b02354f9"
+        }
+      ]
+    }
+  },
+  "build": "06716f9917a6bb90"
+}

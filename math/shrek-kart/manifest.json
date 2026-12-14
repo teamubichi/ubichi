@@ -1,0 +1,993 @@
+{
+ "apkSHA256": "73891a8c265b1b20b0bd6f00c1eee405e9fda75fb4fe44ef8d45c2d7b5984876",
+ "sounds": [
+  "sfx_amb_forest_loop.ogg",
+  "sfx_amb_geyser.ogg",
+  "sfx_amb_pirate_ship.ogg",
+  "sfx_amb_swamp.ogg",
+  "sfx_amb_waves_sea_loop.ogg",
+  "sfx_fountain_amb_loop.ogg",
+  "sfx_merlin_spell_firework.ogg",
+  "sfx_sheep_amb_loop.ogg",
+  "sfx_tree_rolling_loop.ogg",
+  "sfx_arena_wind.ogg",
+  "sfx_bats_1.ogg",
+  "sfx_bus_old_carriage_loop.ogg",
+  "sfx_flame_burst_1.ogg",
+  "sfx_lava_flow_loop.ogg",
+  "sfx_train_incoming.ogg",
+  "sfx_kart_flip.ogg",
+  "sfx_window_break.ogg",
+  "sfx_barrel_fly_loop.ogg",
+  "sfx_monkey_drum.ogg",
+  "sfx_monkey_scream.ogg",
+  "sfx_palm_tree_release.ogg",
+  "sfx_seagull_amb.ogg",
+  "sfx_shark_spawn.ogg",
+  "sfx_witch.ogg",
+  "sfx_hit_dinosaur.ogg",
+  "sfx_amb_potion_factory_loop.ogg",
+  "sfx_amb_potion_factory_tunnel_loop.ogg",
+  "sfx_boost_layer.ogg",
+  "sfx_engine_onhigh.ogg",
+  "sfx_engine_onmid.ogg",
+  "sfx_engine_rev.ogg",
+  "sfx_kart_idle.ogg",
+  "sfx_kart_2_kart_impact.ogg",
+  "sfx_kart_burn.ogg",
+  "sfx_kart_fall.ogg",
+  "sfx_kart_impact_scenery.ogg",
+  "sfx_kart_splash.ogg",
+  "sfx_chiken_hit.ogg",
+  "sfx_powerup_identify_bees.ogg",
+  "sfx_powerup_identify_big_onion.ogg",
+  "sfx_powerup_identify_comet.ogg",
+  "sfx_powerup_identify_energy_brew.ogg",
+  "sfx_powerup_identify_gunpowder_barrel.ogg",
+  "sfx_powerup_identify_moo_surprise.ogg",
+  "sfx_powerup_identify_pumpkin.ogg",
+  "sfx_powerup_identify_shielding_potion.ogg",
+  "sfx_powerup_identify_speed_elixir.ogg",
+  "sfx_powerup_identify_take_a_break.ogg",
+  "sfx_powerup_lottery_loop.ogg",
+  "sfx_powerup_pickup.ogg",
+  "sfx_powerup_activate_big_onion.ogg",
+  "sfx_powerup_activate_moo_surprise.ogg",
+  "sfx_powerup_activate_pumpkin.ogg",
+  "sfx_powerup_activate_speed_elixir.ogg",
+  "sfx_powerup_activate_take_a_break.ogg",
+  "sfx_angry_bees.ogg",
+  "sfx_gunpowder_barrel_drop.ogg",
+  "sfx_gunpowder_barrel_explosion.ogg",
+  "sfx_gunpowder_barrel_fuse.ogg",
+  "sfx_hit_big_onion.ogg",
+  "sfx_pumpkin_hit.ogg",
+  "sfx_powerup_activate_comet_start.ogg",
+  "sfx_powerup_activate_comet_loop.ogg",
+  "sfx_powerup_activate_comet_end.ogg",
+  "sfx_powerup_activate_shielding_potion_start.ogg",
+  "sfx_powerup_activate_shielding_potion_loop.ogg",
+  "sfx_take_a_break_start.ogg",
+  "sfx_take_a_break_loop.ogg",
+  "sfx_take_a_break_end.ogg",
+  "sfx_powerup_activate_tornado.ogg",
+  "sfx_hit_brick_wall.ogg",
+  "sfx_hit_by_ghost.ogg",
+  "sfx_ability_not_avail.ogg",
+  "sfx_ability_recharged.ogg",
+  "sfx_ability_activate_break_wind.ogg",
+  "sfx_ability_activate_cannon.ogg",
+  "sfx_ability_activate_brick_wall.ogg",
+  "sfx_ability_activate_hit_and_run.ogg",
+  "sfx_ability_activate_huff_puff.ogg",
+  "sfx_ability_activate_hat_trick.ogg",
+  "sfx_ability_activate_ghost.ogg",
+  "sfx_ability_activate_ghost_end.ogg",
+  "sfx_ability_activate_trick.ogg",
+  "sfx_brake_short.ogg",
+  "sfx_grass_skid.ogg",
+  "sfx_offroad_grass_loop.ogg",
+  "sfx_offroad_water_loop.ogg",
+  "sfx_offroad_wood_loop.ogg",
+  "sfx_offroad_woodplanks_in_out.ogg",
+  "sfx_sand_skid.ogg",
+  "sfx_menu_back.ogg",
+  "sfx_menu_browse.ogg",
+  "sfx_menu_confirm.ogg",
+  "sfx_character_confirm.ogg",
+  "sfx_counter_321.ogg",
+  "sfx_counter_go.ogg",
+  "sfx_jingle_last_lap.ogg",
+  "sfx_accelerator_band.ogg",
+  "sfx_kart_jump.ogg",
+  "sfx_kart_jump_land.ogg",
+  "sfx_player_hit.ogg",
+  "sfx_score_down.ogg",
+  "sfx_score_up.ogg",
+  "bgm_merlins_land.ogg",
+  "bgm_pirates_island.ogg",
+  "bgm_worcester.ogg",
+  "bgm_swamp.ogg",
+  "bgm_gingerbread.ogg",
+  "bgm_farfaraway.ogg",
+  "bgm_mount_grimm.ogg",
+  "bgm_potion_factory.ogg",
+  "bgm_arena.ogg",
+  "bgm_witches_wasteland.ogg",
+  "bgm_lose.ogg",
+  "bgm_title_instrumental.ogg",
+  "bgm_win.ogg"
+ ],
+ "assets": {
+  "bytes": 73623080,
+  "files": {
+   "shrekkarting/sub_title_image.mp3": [
+    0,
+    11063
+   ],
+   "shrekkarting/scripts.bar": [
+    11063,
+    62048
+   ],
+   "shrekkarting/igp_hud_sprite.bsprite": [
+    73111,
+    1801
+   ],
+   "shrekkarting/font_info_sprite.bsprite": [
+    74912,
+    2791
+   ],
+   "shrekkarting/font_hud_kr_sprite.bsprite": [
+    77703,
+    10981
+   ],
+   "shrekkarting/font_info_image.mp3": [
+    88684,
+    10382
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_comet_end.ogg": [
+    99066,
+    15964
+   ],
+   "shrekkarting/sounds/sfx_score_down.ogg": [
+    115030,
+    5677
+   ],
+   "shrekkarting/sounds/bgm_lose.ogg": [
+    120707,
+    224526
+   ],
+   "shrekkarting/sounds/sfx_boost_layer.ogg": [
+    345233,
+    10393
+   ],
+   "shrekkarting/sounds/sfx_bats_2.ogg": [
+    355626,
+    23138
+   ],
+   "shrekkarting/sounds/bgm_potion_factory.ogg": [
+    378764,
+    924895
+   ],
+   "shrekkarting/sounds/sfx_take_a_break_end.ogg": [
+    1303659,
+    13529
+   ],
+   "shrekkarting/sounds/sfx_kart_burn.ogg": [
+    1317188,
+    17356
+   ],
+   "shrekkarting/sounds/sfx_menu_confirm.ogg": [
+    1334544,
+    9011
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_big_onion.ogg": [
+    1343555,
+    13445
+   ],
+   "shrekkarting/sounds/sfx_window_break.ogg": [
+    1357000,
+    11594
+   ],
+   "shrekkarting/sounds/bgm_swamp.ogg": [
+    1368594,
+    1087115
+   ],
+   "shrekkarting/sounds/sfx_bus_old_carriage_loop.ogg": [
+    2455709,
+    26954
+   ],
+   "shrekkarting/sounds/sfx_amb_potion_factory_tunnel_loop.ogg": [
+    2482663,
+    35854
+   ],
+   "shrekkarting/sounds/sfx_lava_flow_loop.ogg": [
+    2518517,
+    28579
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_tornado.ogg": [
+    2547096,
+    21812
+   ],
+   "shrekkarting/sounds/bgm_arena.ogg": [
+    2568908,
+    815613
+   ],
+   "shrekkarting/sounds/sfx_offroad_grass_loop.ogg": [
+    3384521,
+    12227
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_shielding_potion_start.ogg": [
+    3396748,
+    17003
+   ],
+   "shrekkarting/sounds/sfx_powerup_lottery_loop.ogg": [
+    3413751,
+    5777
+   ],
+   "shrekkarting/sounds/sfx_brake_short.ogg": [
+    3419528,
+    6621
+   ],
+   "shrekkarting/sounds/sfx_kart_idle2high.ogg": [
+    3426149,
+    20754
+   ],
+   "shrekkarting/sounds/sfx_menu_back.ogg": [
+    3446903,
+    5442
+   ],
+   "shrekkarting/sounds/sfx_kart_jump.ogg": [
+    3452345,
+    14256
+   ],
+   "shrekkarting/sounds/sfx_engine_onmid.ogg": [
+    3466601,
+    5005
+   ],
+   "shrekkarting/sounds/sfx_gunpowder_barrel_fuse.ogg": [
+    3471606,
+    25062
+   ],
+   "shrekkarting/sounds/sfx_monkey_drum.ogg": [
+    3496668,
+    9054
+   ],
+   "shrekkarting/sounds/sfx_grass_skid.ogg": [
+    3505722,
+    14449
+   ],
+   "shrekkarting/sounds/sfx_powerup_pickup.ogg": [
+    3520171,
+    14461
+   ],
+   "shrekkarting/sounds/sfx_kart_idle.ogg": [
+    3534632,
+    23588
+   ],
+   "shrekkarting/sounds/sfx_gunpowder_barrel_drop.ogg": [
+    3558220,
+    30688
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_cannon.ogg": [
+    3588908,
+    10000
+   ],
+   "shrekkarting/sounds/sfx_ability_recharged.ogg": [
+    3598908,
+    7358
+   ],
+   "shrekkarting/sounds/sfx_hit_dinosaur.ogg": [
+    3606266,
+    7392
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_shielding_potion_loop.ogg": [
+    3613658,
+    8888
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_speed_elixir.ogg": [
+    3622546,
+    12792
+   ],
+   "shrekkarting/sounds/sfx_engine_rev.ogg": [
+    3635338,
+    6112
+   ],
+   "shrekkarting/sounds/sfx_kart_high_loop.ogg": [
+    3641450,
+    10157
+   ],
+   "shrekkarting/sounds/sfx_counter_go.ogg": [
+    3651607,
+    9007
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_energy_brew.ogg": [
+    3660614,
+    16221
+   ],
+   "shrekkarting/sounds/sfx_witch.ogg": [
+    3676835,
+    21549
+   ],
+   "shrekkarting/sounds/sfx_menu_browse.ogg": [
+    3698384,
+    4925
+   ],
+   "shrekkarting/sounds/sfx_train_loop.ogg": [
+    3703309,
+    8259
+   ],
+   "shrekkarting/sounds/sfx_kart_idle_loop.ogg": [
+    3711568,
+    8339
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_ghost_end.ogg": [
+    3719907,
+    13787
+   ],
+   "shrekkarting/sounds/sfx_flame_burst_2.ogg": [
+    3733694,
+    11852
+   ],
+   "shrekkarting/sounds/sfx_kart_fall.ogg": [
+    3745546,
+    14859
+   ],
+   "shrekkarting/sounds/sfx_score_up.ogg": [
+    3760405,
+    5786
+   ],
+   "shrekkarting/sounds/sfx_fountain_amb_loop.ogg": [
+    3766191,
+    24259
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_claw.ogg": [
+    3790450,
+    7781
+   ],
+   "shrekkarting/sounds/sfx_hit_brick_wall.ogg": [
+    3798231,
+    11685
+   ],
+   "shrekkarting/sounds/sfx_tree_rolling_loop.ogg": [
+    3809916,
+    25177
+   ],
+   "shrekkarting/sounds/sfx_bats_1.ogg": [
+    3835093,
+    23493
+   ],
+   "shrekkarting/sounds/sfx_angry_bees.ogg": [
+    3858586,
+    58096
+   ],
+   "shrekkarting/sounds/sfx_kart_flip.ogg": [
+    3916682,
+    9829
+   ],
+   "shrekkarting/sounds/sfx_hit_by_ghost.ogg": [
+    3926511,
+    29199
+   ],
+   "shrekkarting/sounds/bgm_merlins_land.ogg": [
+    3955710,
+    1196880
+   ],
+   "shrekkarting/sounds/sfx_kart_jump_land.ogg": [
+    5152590,
+    9554
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_comet_loop.ogg": [
+    5162144,
+    31321
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_moo_surprise.ogg": [
+    5193465,
+    19766
+   ],
+   "shrekkarting/sounds/sfx_chicken_hit.ogg": [
+    5213231,
+    15985
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_ghost.ogg": [
+    5229216,
+    16872
+   ],
+   "shrekkarting/sounds/bgm_witches_wasteland.ogg": [
+    5246088,
+    889916
+   ],
+   "shrekkarting/sounds/sfx_merlin_spell_firework.ogg": [
+    6136004,
+    21122
+   ],
+   "shrekkarting/sounds/sfx_amb_waves_sea_loop.ogg": [
+    6157126,
+    53316
+   ],
+   "shrekkarting/sounds/bgm_farfaraway.ogg": [
+    6210442,
+    1166018
+   ],
+   "shrekkarting/sounds/sfx_character_confirm.ogg": [
+    7376460,
+    9607
+   ],
+   "shrekkarting/sounds/sfx_amb_swamp.ogg": [
+    7386067,
+    98748
+   ],
+   "shrekkarting/sounds/sfx_train_incoming.ogg": [
+    7484815,
+    23537
+   ],
+   "shrekkarting/sounds/sfx_pumpkin_hit.ogg": [
+    7508352,
+    24541
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_pumpkin.ogg": [
+    7532893,
+    14679
+   ],
+   "shrekkarting/sounds/sfx_counter_321.ogg": [
+    7547572,
+    7135
+   ],
+   "shrekkarting/sounds/bgm_title_instrumental.ogg": [
+    7554707,
+    828841
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_comet.ogg": [
+    8383548,
+    19177
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_pumpkin.ogg": [
+    8402725,
+    12162
+   ],
+   "shrekkarting/sounds/sfx_jingle_last_lap.ogg": [
+    8414887,
+    30359
+   ],
+   "shrekkarting/sounds/sfx_kart_high_loop_long.ogg": [
+    8445246,
+    90329
+   ],
+   "shrekkarting/sounds/sfx_sand_skid.ogg": [
+    8535575,
+    10935
+   ],
+   "shrekkarting/sounds/sfx_seagull_amb.ogg": [
+    8546510,
+    41414
+   ],
+   "shrekkarting/sounds/bgm_gingerbread.ogg": [
+    8587924,
+    965377
+   ],
+   "shrekkarting/sounds/bgm_title.ogg": [
+    9553301,
+    794612
+   ],
+   "shrekkarting/sounds/sfx_engine_onhigh.ogg": [
+    10347913,
+    6304
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_gunpowder_barrel.ogg": [
+    10354217,
+    18722
+   ],
+   "shrekkarting/sounds/sfx_sheep_amb_loop.ogg": [
+    10372939,
+    29000
+   ],
+   "shrekkarting/sounds/sfx_accelerator_band.ogg": [
+    10401939,
+    9466
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_brick_wall.ogg": [
+    10411405,
+    13703
+   ],
+   "shrekkarting/sounds/sfx_shark_spawn.ogg": [
+    10425108,
+    12095
+   ],
+   "shrekkarting/sounds/sfx_barrel_fly_loop.ogg": [
+    10437203,
+    8513
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_break_wind.ogg": [
+    10445716,
+    7447
+   ],
+   "shrekkarting/sounds/sfx_take_a_break_loop.ogg": [
+    10453163,
+    15141
+   ],
+   "shrekkarting/sounds/sfx_kart_high2idle.ogg": [
+    10468304,
+    20612
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_take_a_break.ogg": [
+    10488916,
+    18577
+   ],
+   "shrekkarting/sounds/bgm_worcester.ogg": [
+    10507493,
+    1128202
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_hit_and_run.ogg": [
+    11635695,
+    10612
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_punch.ogg": [
+    11646307,
+    7235
+   ],
+   "shrekkarting/sounds/bgm_win.ogg": [
+    11653542,
+    167252
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_big_onion.ogg": [
+    11820794,
+    15840
+   ],
+   "shrekkarting/sounds/bgm_mount_grimm.ogg": [
+    11836634,
+    903921
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_speed_elixir.ogg": [
+    12740555,
+    14863
+   ],
+   "shrekkarting/sounds/sfx_arena_wind.ogg": [
+    12755418,
+    34059
+   ],
+   "shrekkarting/sounds/sfx_flame_burst_1.ogg": [
+    12789477,
+    13818
+   ],
+   "shrekkarting/sounds/sfx_kart_2_kart_impact.ogg": [
+    12803295,
+    6373
+   ],
+   "shrekkarting/sounds/sfx_amb_potion_factory_loop.ogg": [
+    12809668,
+    30278
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_take_a_break.ogg": [
+    12839946,
+    17021
+   ],
+   "shrekkarting/sounds/sfx_hit_big_onion.ogg": [
+    12856967,
+    11147
+   ],
+   "shrekkarting/sounds/sfx_amb_geyser.ogg": [
+    12868114,
+    13105
+   ],
+   "shrekkarting/sounds/sfx_offroad_water_loop.ogg": [
+    12881219,
+    11744
+   ],
+   "shrekkarting/sounds/sfx_monkey_scream.ogg": [
+    12892963,
+    10735
+   ],
+   "shrekkarting/sounds/sfx_ability_not_avail.ogg": [
+    12903698,
+    8213
+   ],
+   "shrekkarting/sounds/sfx_take_a_break_start.ogg": [
+    12911911,
+    22472
+   ],
+   "shrekkarting/sounds/sfx_offroad_woodplanks_in_out.ogg": [
+    12934383,
+    5898
+   ],
+   "shrekkarting/sounds/sfx_amb_pirate_ship.ogg": [
+    12940281,
+    56753
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_shielding_potion.ogg": [
+    12997034,
+    13761
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_comet_start.ogg": [
+    13010795,
+    11120
+   ],
+   "shrekkarting/sounds/sfx_amb_forest_loop.ogg": [
+    13021915,
+    51269
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_hat_trick.ogg": [
+    13073184,
+    21151
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_moo_surprise.ogg": [
+    13094335,
+    19088
+   ],
+   "shrekkarting/sounds/sfx_gunpowder_barrel_explosion.ogg": [
+    13113423,
+    11592
+   ],
+   "shrekkarting/sounds/bgm_pirates_island.ogg": [
+    13125015,
+    787175
+   ],
+   "shrekkarting/sounds/sfx_palm_tree_release.ogg": [
+    13912190,
+    14654
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_trick.ogg": [
+    13926844,
+    11907
+   ],
+   "shrekkarting/sounds/sfx_powerup_identify_bees.ogg": [
+    13938751,
+    21507
+   ],
+   "shrekkarting/sounds/sfx_ability_activate_huff_puff.ogg": [
+    13960258,
+    24367
+   ],
+   "shrekkarting/sounds/sfx_offroad_wood_loop.ogg": [
+    13984625,
+    7105
+   ],
+   "shrekkarting/sounds/sfx_kart_impact_scenery.ogg": [
+    13991730,
+    6822
+   ],
+   "shrekkarting/sounds/sfx_player_hit.ogg": [
+    13998552,
+    13553
+   ],
+   "shrekkarting/sounds/sfx_kart_splash.ogg": [
+    14012105,
+    22420
+   ],
+   "shrekkarting/sprites.bar": [
+    14034525,
+    21952
+   ],
+   "shrekkarting/strings.bar": [
+    14056477,
+    14422
+   ],
+   "shrekkarting/font_info_jp_sprite.bsprite": [
+    14070899,
+    21783
+   ],
+   "shrekkarting/sounds.bar": [
+    14092682,
+    913664
+   ],
+   "shrekkarting/font_title_kr_sprite.bsprite": [
+    15006346,
+    10985
+   ],
+   "shrekkarting/sub_title_jp_image.mp3": [
+    15017331,
+    36758
+   ],
+   "shrekkarting/font_hud_kr_image.mp3": [
+    15054089,
+    24183
+   ],
+   "shrekkarting/filelist.txt": [
+    15078272,
+    6197
+   ],
+   "shrekkarting/font_title_jp_sprite.bsprite": [
+    15084469,
+    21785
+   ],
+   "shrekkarting/shaderSettings.bar": [
+    15106254,
+    480
+   ],
+   "shrekkarting/font_hud_jp_sprite.bsprite": [
+    15106734,
+    21781
+   ],
+   "shrekkarting/font_info_jp_image.mp3": [
+    15128515,
+    29707
+   ],
+   "shrekkarting/collisions.bar": [
+    15158222,
+    77216
+   ],
+   "shrekkarting/sceneinfolib.bar": [
+    15235438,
+    416
+   ],
+   "shrekkarting/font_hud_image.mp3": [
+    15235854,
+    58832
+   ],
+   "shrekkarting/font_title_kr_image.mp3": [
+    15294686,
+    44813
+   ],
+   "shrekkarting/font_title_sprite.bsprite": [
+    15339499,
+    2753
+   ],
+   "shrekkarting/sub_title_kr_sprite.bsprite": [
+    15342252,
+    10983
+   ],
+   "shrekkarting/cars.bar": [
+    15353235,
+    1152
+   ],
+   "shrekkarting/missionslib.bar": [
+    15354387,
+    480
+   ],
+   "shrekkarting/font_info_kr_image.mp3": [
+    15354867,
+    33507
+   ],
+   "shrekkarting/igpdata": [
+    15388374,
+    28
+   ],
+   "shrekkarting/sub_title_sprite.bsprite": [
+    15388402,
+    2783
+   ],
+   "shrekkarting/font_hud_sprite.bsprite": [
+    15391185,
+    2777
+   ],
+   "shrekkarting/tarrlib.bar": [
+    15393962,
+    608
+   ],
+   "shrekkarting/objectslib.bar": [
+    15394570,
+    4319936
+   ],
+   "shrekkarting/textures": [
+    19714506,
+    10152480
+   ],
+   "shrekkarting/camera.bar": [
+    29866986,
+    1312
+   ],
+   "shrekkarting/sub_title_kr_image.mp3": [
+    29868298,
+    31579
+   ],
+   "shrekkarting/font_hud_jp_image.mp3": [
+    29899877,
+    23109
+   ],
+   "shrekkarting/FontMapping_JP.map": [
+    29922986,
+    2580
+   ],
+   "shrekkarting/data.sav": [
+    29925566,
+    57933
+   ],
+   "shrekkarting/demodata": [
+    29983499,
+    4
+   ],
+   "shrekkarting/FontMapping_KR.map": [
+    29983503,
+    1216
+   ],
+   "shrekkarting/mapslib.bar": [
+    29984719,
+    289056
+   ],
+   "shrekkarting/font_title_jp_image.mp3": [
+    30273775,
+    72695
+   ],
+   "shrekkarting/Shrek.mp4": [
+    30346470,
+    10631166
+   ],
+   "shrekkarting/sceneslib.bar": [
+    40977636,
+    91360
+   ],
+   "shrekkarting/strings_game.bar": [
+    41068996,
+    88736
+   ],
+   "shrekkarting/IGPConfig": [
+    41157732,
+    994
+   ],
+   "shrekkarting/font_title_image.mp3": [
+    41158726,
+    17896
+   ],
+   "shrekkarting/font_info_kr_sprite.bsprite": [
+    41176622,
+    10983
+   ],
+   "shrekkarting/textureslib.bar": [
+    41187605,
+    32127392
+   ],
+   "shrekkarting/visibilitylib.bar": [
+    73314997,
+    133184
+   ],
+   "shrekkarting/window": [
+    73448181,
+    55489
+   ],
+   "shrekkarting/sub_title_jp_sprite.bsprite": [
+    73503670,
+    21783
+   ],
+   "shrekkarting/igp_hud_image.mp3": [
+    73525453,
+    96475
+   ],
+   "shrekkarting/particleslib.bar": [
+    73621928,
+    1152
+   ]
+  },
+  "parts": [
+   {
+    "file": "assets.001.part",
+    "order": 1,
+    "bytes": 8000000,
+    "sha256": "8b031c0f0aeedde1d7a38d1efac10e05c3f906fea77c7333b5779dba15aa8123"
+   },
+   {
+    "file": "assets.002.part",
+    "order": 2,
+    "bytes": 8000000,
+    "sha256": "5be402eaa2f136c71c4943d51e54cb1ee3337baaf2055b8aa2742bafbc5b8467"
+   },
+   {
+    "file": "assets.003.part",
+    "order": 3,
+    "bytes": 8000000,
+    "sha256": "2c8ad763b1dae5ac0d1832d4dc608010b54cdfed083d3b59b6951dd8dafaa05c"
+   },
+   {
+    "file": "assets.004.part",
+    "order": 4,
+    "bytes": 8000000,
+    "sha256": "590b4871df3572e002b87b1993b65fde5637303adf61665dd9c30b54ac71bd42"
+   },
+   {
+    "file": "assets.005.part",
+    "order": 5,
+    "bytes": 8000000,
+    "sha256": "feb70a28cbe6c0039bb1204e5b4dfab62a9a5ce7ae1cd3ccc83c8da59a657f64"
+   },
+   {
+    "file": "assets.006.part",
+    "order": 6,
+    "bytes": 8000000,
+    "sha256": "8761266da10b432f1bb9364e3c55f7cbf5dc407b5a66c398120e2618cfba176c"
+   },
+   {
+    "file": "assets.007.part",
+    "order": 7,
+    "bytes": 8000000,
+    "sha256": "bc583547d0384994dd86ac70b59946796531b7bf5a685778a4f74a0ee241d4e4"
+   },
+   {
+    "file": "assets.008.part",
+    "order": 8,
+    "bytes": 8000000,
+    "sha256": "73f1a8b609a38a8402767e462f34f5f1777bd55228db1a1300338aeb06eccdaa"
+   },
+   {
+    "file": "assets.009.part",
+    "order": 9,
+    "bytes": 8000000,
+    "sha256": "dc1a7f92fb67cefdd47da05f037ec26d20d8365df668d33baffa15cf22eea3f2"
+   },
+   {
+    "file": "assets.010.part",
+    "order": 10,
+    "bytes": 1623080,
+    "sha256": "b4d08fcfc44b2e48c91a851f804580c5901e3dd0f7795aefd853b89ef0c18ec8"
+   }
+  ]
+ },
+ "image": {
+  "bytes": 1339384,
+  "files": {
+   "load.bin": [
+    0,
+    1339384
+   ]
+  },
+  "parts": [
+   {
+    "file": "image.001.part",
+    "order": 1,
+    "bytes": 1339384,
+    "sha256": "415d36b81265e7d449354841a28e715629e0f5284d26fc0dc7ed4bbbb2d193a3"
+   }
+  ]
+ },
+ "program": {
+  "bytes": 24872425,
+  "files": {
+   "game.wasm": [
+    0,
+    24872425
+   ]
+  },
+  "parts": [
+   {
+    "file": "program.001.part",
+    "order": 1,
+    "bytes": 8000000,
+    "sha256": "03f029a07b6a913865c5a082b90638e107bc0dba2ddc3cc3783d3e41582a6fdd"
+   },
+   {
+    "file": "program.002.part",
+    "order": 2,
+    "bytes": 8000000,
+    "sha256": "4fcee03c6f7c52dc3468325110d4744e3fc0c480df8d776e337d1d719b0170a9"
+   },
+   {
+    "file": "program.003.part",
+    "order": 3,
+    "bytes": 8000000,
+    "sha256": "7a09916985d899030a8a23445212341360b0bc9c6386739c91a11d8a8b4e281e"
+   },
+   {
+    "file": "program.004.part",
+    "order": 4,
+    "bytes": 872425,
+    "sha256": "f662fb671ade06b203316140c20a4f3069f09507ad1ade99e06571ddfb6cd621"
+   }
+  ]
+ },
+ "intro": {
+  "bytes": 16764843,
+  "files": {
+   "intro.webm": [
+    0,
+    16764843
+   ]
+  },
+  "parts": [
+   {
+    "file": "intro.001.part",
+    "order": 1,
+    "bytes": 8000000,
+    "sha256": "ef9241cbcf337dc6ebf98916499372f9e7031d8db7c6a52e5c6a8ed1910018bd"
+   },
+   {
+    "file": "intro.002.part",
+    "order": 2,
+    "bytes": 8000000,
+    "sha256": "d5b83dbb46d627003cec6f0d9bb8bb6b42a7c5e99b8d14fd180f8abf72677916"
+   },
+   {
+    "file": "intro.003.part",
+    "order": 3,
+    "bytes": 764843,
+    "sha256": "97a875cdd8440e9f0be7f59c65220ecfd83249c2e84e65a850f7c09c8767bebd"
+   }
+  ]
+ }
+}

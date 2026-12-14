@@ -1,0 +1,9 @@
+The connecting-curve geometry in js/liquid.js is adapted from Paper.js's Meta Balls example:
+https://paperjs.org/examples/meta-balls/
+https://github.com/paperjs/paper.js
+Paper.js copyright (c) 2011–2020 Jürg Lehni and Jonathan Puckey.
+The example credits the original Metaball algorithm to SATO Hiroyuki:
+http://park12.wakwak.com/~shp/lc/et/en_aics_script.html
+The MIT license is reproduced in paper.txt.
+Local changes use equal-radius capsule ends, a smooth distance cutoff, a softened deformation envelope, native SVG path output with consistent command topology, and 1% path samples tied to the existing page transition.
+The Paper.js library is not bundled.

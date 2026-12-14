@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <base href="./" />
+    <meta charset="utf-8">
+    <title>Plague Inc</title>
+    <link rel="stylesheet" href="../../css/loading.css" data-game-loading>
+    <script src="../../js/game-audio.js"></script>
+    <script src="../../js/game-status.js"></script>
+    <style>
+html, body { width: 100%; height: 100%; padding: 0; margin: 0; overflow: hidden; background: #000 }
+#unity-container { position: fixed; inset: 0; width: 100%; height: 100% }
+#unity-canvas { display: block; width: 100%; height: 100%; background: #000 }
+#unity-loading-bar { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: #000 }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="unity-loading-bar" data-native-loader></div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      window.addEventListener("resize", function() {
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+      });
+
+      var script = document.createElement("script");
+      script.src = "Build/bb0d9ecdb05db3e84da20bd14a4f84dc.loader.js";
+      script.onload = function() {
+        createUnityInstance(canvas, {
+          dataUrl: "Build/3719aa6c33bf126ed64864ee5fc2fafc.data",
+          frameworkUrl: "Build/b4b58f3ff6d98fbfb83482e25e0e9a5c.framework.js",
+          codeUrl: "Build/6b69ec426bff8a6bd4e760a1d5f507b9.wasm",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Ndemic Creations",
+          productName: "Plague Inc",
+          productVersion: "1.18.3.2"
+        }, function(progress) {
+          window.ubichiGameProgress?.("Loading " + Math.round(progress * 100) + "%");
+        }).then(function(instance) {
+          window.ubichiGameReady?.();
+        }).catch(function(message) {
+          window.ubichiGameError?.(message);
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
