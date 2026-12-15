@@ -173,15 +173,6 @@
     "card": "math/octodad/card.webp"
   },
   {
-    "id": "hello-neighbor",
-    "name": "Hello Neighbor Alpha 1",
-    "url": "math/hello-neighbor/play.html",
-    "cover": "math/hello-neighbor/cover.webp",
-    "loader": true,
-    "jspi": true,
-    "card": "math/hello-neighbor/card.webp"
-  },
-  {
     "id": "rhythia",
     "name": "Rhythia",
     "url": "math/rhythia/play.html",
@@ -220,14 +211,6 @@
     "cover": "math/escapists2/cover.webp",
     "loader": true,
     "card": "math/escapists2/card.webp"
-  },
-  {
-    "id": "rocket-league",
-    "name": "Rocket League",
-    "url": "math/rocket-league/play.html",
-    "cover": "math/rocket-league/cover.webp",
-    "loader": true,
-    "card": "math/rocket-league/card.webp"
   },
   {
     "id": "hcr",

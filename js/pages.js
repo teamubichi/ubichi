@@ -9,13 +9,13 @@ export function setupPageTransitions(readSettings, createIndicator = () => undef
     const source = pages.get(from), target = pages.get(to);
     const direction = Math.sign(pageOrder.indexOf(to) - pageOrder.indexOf(from));
     const originals = [source, target].map(node => ({ node, transform: node.style.transform, inert: node.inert }));
-    const aria = source.getAttribute('aria-hidden');
+    if (source.contains(document.activeElement)) document.activeElement.blur();
     for (const { node } of originals) {
       node.inert = true; node.hidden = false; node.classList.add('page-sliding');
     }
     const scroll = target.scrollTop; target.scrollTop = 0;
     const indicator = createIndicator(from, to);
-    root.classList.add('is-page-sliding'); source.setAttribute('aria-hidden', 'true');
+    root.classList.add('is-page-sliding');
     let progress = 0, frame, animations = [], done = false, commit = false, resolve;
     const finished = new Promise(complete => { resolve = complete; });
     const transform = (outgoing, value) => 'translate3d(' + direction * (outgoing ? -value : 1 - value) * 100 + '%, 0, 0)';
@@ -35,7 +35,6 @@ export function setupPageTransitions(readSettings, createIndicator = () => undef
       }
       source.hidden = commit; target.hidden = !commit;
       if (!commit) target.scrollTop = scroll;
-      if (aria === null) source.removeAttribute('aria-hidden'); else source.setAttribute('aria-hidden', aria);
       root.classList.remove('is-page-sliding');
       indicator?.complete(commit);
       if (finish === complete) finish = undefined;

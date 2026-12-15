@@ -1,3 +1,4 @@
+html { scrollbar-gutter: auto; }
 body {
   height: 100dvh;
   min-width: 0;
@@ -6,6 +7,15 @@ body {
   flex-direction: column;
 }
 body::before { display: none; }
+#science-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  gap: 0;
+}
 .science-toolbar {
   --m3c-primary: var(--muted);
   --m3c-on-surface: var(--text);
@@ -15,20 +25,23 @@ body::before { display: none; }
   --m3-easing-fast: 150ms ease;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   flex-shrink: 0;
-  width: calc(100% - 24px);
-  margin: max(8px, env(safe-area-inset-top)) 12px 8px max(12px, env(safe-area-inset-left));
+  min-width: 0;
+  margin: max(8px, env(safe-area-inset-top)) 12px 8px;
 }
-.science-home {
+.science-home, .toolbar-icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 20px;
-  color: var(--accent);
+  color: var(--muted);
 }
+.science-home, #science-bookmarks.saved { color: var(--accent); }
+.toolbar-icon { padding: 0; }
+.science-toolbar .toolbar-icon svg, .science-home svg { width: 22px; height: 22px; }
 .science-toolbar button { flex-shrink: 0; cursor: var(--cursor-pointer); }
 .science-toolbar svg { width: 20px; height: 20px; fill: currentColor; }
 .science-toolbar :is(button, a):hover { background-color: color-mix(in srgb, var(--text) 8%, transparent); }
@@ -38,7 +51,6 @@ body::before { display: none; }
   align-items: center;
   flex: 1;
   min-width: 0;
-  margin-left: 6px;
   padding: 2px 2px 2px 16px;
   background: var(--surface-high);
   border-radius: 24px;
@@ -67,14 +79,13 @@ body::before { display: none; }
 #science-search .search-suggestions { z-index: 20; max-height: min(360px, 60dvh); overflow-y: auto; }
 #science-status button { color: var(--accent); padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 420px) {
-  .science-toolbar { gap: 0; width: calc(100% - 16px); margin-inline: 8px; }
-  .science-toolbar button.m3-container, .science-home { width: 36px; height: 40px; }
-  #science-search { margin-left: 4px; padding-left: 12px; }
+  .science-toolbar { margin-inline: 8px; }
+  .science-toolbar .toolbar-icon, .science-home { width: 36px; height: 40px; }
+  #science-search { padding-left: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .science-toolbar button { transition: none; }
 }
-#science-blocker { margin-left: 6px; }
 #science-blocker-panel {
   inset: 60px 12px auto auto;
   margin: 0;
@@ -88,7 +99,6 @@ body::before { display: none; }
 }
 #ublock-popup { display: block; width: 252px; height: 330px; border: 0; }
 .science-local-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--background); }
-.is-embedded .site-nav { display: none; }
 .science-tools-panel { position: fixed; inset: 60px 12px auto auto; margin: 0; width: min(300px, calc(100vw - 24px)); max-height: calc(100dvh - 160px); padding: 8px; border: 0; border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 8px 28px #0004; overflow: auto; }
 .science-tool-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; text-align: left; font-size: 14px; }
 .science-tool-row svg { width: 20px; height: 20px; flex: 0 0 20px; color: var(--muted); }
@@ -96,12 +106,13 @@ body::before { display: none; }
 .science-zoom-row [role='group'] { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-high); }
 .science-zoom-row button { min-width: 32px; min-height: 34px; border-radius: 999px; padding: 5px 8px; font-size: 16px; }
 .science-zoom-row button:hover:not(:disabled) { background: var(--container); }
+.science-zoom-row button svg { display: block; margin: auto; width: 18px; height: 18px; }
 #science-zoom-reset { min-width: 52px; font-size: 14px; }
 .science-tools-notice { position: fixed; z-index: 110; bottom: 90px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--background); font-size: 14px; pointer-events: none; }
 @media (max-width: 480px) {
   #science-forward { display: none; }
-  #science-blocker { margin-left: 2px; }
-  .science-toolbar button.m3-container { width: 36px; height: 40px; }
+  .science-toolbar { gap: 4px; }
+  .science-toolbar > .toolbar-icon { width: 36px; height: 40px; }
   #science-address { font-size: 15px; }
   #science-search { padding-left: 12px; }
 }
@@ -111,3 +122,122 @@ body::before { display: none; }
 .science-find-form input { flex: 1; min-width: 0; width: 100%; height: 36px; padding: 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; }
 .science-find-form button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; }
 .science-tool-row:disabled { opacity: .45; cursor: default; }
+.bookmark-icon { width: 21px; height: 21px; flex: none; object-fit: contain; }
+span.bookmark-icon { border-radius: 50%; background: var(--container); color: var(--text); font: 600 13px/21px system-ui; text-align: center; }
+.bookmark-strip {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin: -4px 12px 5px;
+  gap: 4px;
+}
+.bookmark-strip svg, .bookmark-menu svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.folder-back { display: flex; align-items: center; flex: none; gap: 6px; max-width: 25%; padding: 6px; color: var(--accent); }
+.folder-back:hover { background: var(--surface-high); }
+#science-toolbar [hidden] { display: none; }
+.bookmark-bar {
+  -webkit-touch-callout: none;
+  user-select: none;
+  min-height: 32px;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bookmark-bar::-webkit-scrollbar { display: none; }
+.bookmark-bar button {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  display: flex;
+  flex: none;
+  cursor: var(--cursor-pointer);
+  align-items: center;
+  gap: 7px;
+  max-width: 168px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 16px;
+  color: var(--text);
+  font-size: 13px;
+}
+.bookmark-bar button:hover { background: var(--surface-high); }
+.bookmark-bar .bookmark-dragging {
+  z-index: 1;
+  background: var(--container);
+  cursor: grabbing;
+  opacity: .8;
+}
+.bookmark-bar .drop-before { box-shadow: inset 3px 0 var(--accent); }
+.bookmark-bar .drop-after { box-shadow: inset -3px 0 var(--accent); }
+.bookmark-menu, .bookmark-rename {
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 18px;
+  max-width: calc(100vw - 12px);
+}
+.bookmark-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  width: 212px;
+  max-height: calc(100dvh - 12px);
+  overflow: auto;
+  box-shadow: 0 4px 16px #0003;
+}
+.bookmark-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 0 12px; min-height: 40px; border-radius: 12px; font-size: 14px; color: var(--text); }
+.bookmark-edit { border-top: 1px solid var(--outline); margin-top: 4px; padding-top: 4px; }
+.bookmark-edit button { padding-inline-start: 44px; }
+.bookmark-menu button:hover { background: var(--surface-high); }
+.bookmark-rename { width: min(360px, calc(100vw - 32px)); padding: 20px; }
+.bookmark-rename::backdrop { background: #0007; }
+.bookmark-rename h2 { margin: 0 0 16px; font-size: 18px; }
+.bookmark-rename label { display: block; font-size: 14px; color: var(--muted); }
+.bookmark-rename input, .bookmark-rename select {
+  width: 100%;
+  margin: 6px 0 16px;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--surface-high);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  display: block;
+}
+.bookmark-rename button { padding: 0 18px; min-height: 40px; border-radius: 24px; color: var(--accent); }
+.bookmark-rename button[type=submit] { background: var(--accent); color: var(--on-accent); }
+.bookmark-rename form > div { display: flex; justify-content: flex-end; gap: 8px; }
+.bookmark-bar button:focus-visible { outline-offset: -2px; }
+.bookmark-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (pointer: coarse) {
+  .bookmark-bar button { height: 40px; }
+}
+@media (max-width: 380px) {
+  #science-search button[type='submit'] { display: none; }
+}
+@media (max-width: 540px) {
+  .bookmark-strip { margin-inline: 8px; }
+}
+#relay-open { justify-content: space-between; }
+#relay-summary { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+#relay-summary { margin-inline-start: auto; max-width: 48%; }
+#relay-dialog p { font-size: 13px; line-height: 1.45; color: var(--muted); }
+#relay-dialog #relay-url { margin-bottom: 0; }
+#relay-dialog #relay-reset { padding: 0; min-height: 32px; }
+#relay-dialog button:disabled { opacity: .5; }
+#relay-dialog #relay-check { margin-inline-end: auto; }
+
+#relay-dialog button { padding-inline: 10px; font-size: 14px; }
+#relay-dialog #relay-ping { float: right; min-height: 32px; padding-inline: 12px; }
+#relay-dialog .relay-status { justify-content: flex-start; align-items: center; min-height: 22px; margin-bottom: 12px; font-size: 14px; }
+.relay-status .loading-spinner { width: 16px; height: 16px; border-width: 2px; }
+.relay-status .loading-spinner[hidden] { display: none; }
+#relay-result { overflow-wrap: anywhere; }
+#relay-dialog form > div { flex-wrap: wrap; }

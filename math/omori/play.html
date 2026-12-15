@@ -36,12 +36,13 @@
     <script type="text/javascript" src="js/rpg_sprites.js?fgjdfngjksdgnkdsjgn"></script>
     <script type="text/javascript" src="js/rpg_windows.js?fgjdfngjksdgnkdsjgn"></script>
     <script type="text/javascript" src="js/plugins.js?fgjdfngjksdgnkdsjgn"></script>
+    <script>$plugins.forEach(plugin=>{if(plugin.name==="DisableMouse"||plugin.name==="WaitFPS")plugin.status=false})</script>
     <script type="text/javascript" src="js/main.js?fgjdfngjksdgnkdsjgn"></script>
     <!-- gn math patch -->
     
 <script>
 const menuCheck = setInterval(() => {
-  if (window.SceneManager && window.Scene_Title && SceneManager._scene instanceof Scene_Title && SceneManager._scene.isReady()) {
+  if (window.SceneManager && window.Scene_Boot && SceneManager._scene && !(SceneManager._scene instanceof Scene_Boot) && SceneManager._scene.isReady()) {
     clearInterval(menuCheck);
     window.ubichiGameReady();
   }

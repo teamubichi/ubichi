@@ -3,6 +3,7 @@
 <head>
 <script src="../../js/audio.js"></script>
 <script src="../../js/status.js"></script>
+<script src="../../js/threadless.js"></script>
 <script src="release-loader.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -109,7 +110,7 @@
     var originalFetch=window.fetch.bind(window);
     window.fetch=async function(input,init){
       var url=typeof input==='string'?input:input instanceof URL?input.href:input.url;
-      var parsed=new URL(url,location.href),key=parsed.origin===location.origin&&names[parsed.pathname.split('/').pop()];
+      var parsed=new URL(url,document.baseURI),key=parsed.origin===new URL(document.baseURI).origin&&names[parsed.pathname.split('/').pop()];
       if(!key)return originalFetch(input,init);
       try{
         var response=await originalFetch(input,init);

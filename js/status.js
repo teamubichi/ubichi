@@ -176,7 +176,7 @@ import(new URL('text-map.js', document.currentScript.src).href).catch(() => {});
       observer.observe(status, { childList: true, characterData: true, subtree: true });
       window.ubichiGameProgress(status.textContent);
     }
-    if (['octodad', 'hello-neighbor'].includes(lessonId)) {
+    if (lessonId === 'octodad') {
       poll = setInterval(() => {
         if (window.Module?.uewPresents > 0) window.ubichiGameReady();
       }, 100);

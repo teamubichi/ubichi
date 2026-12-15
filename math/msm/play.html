@@ -3,7 +3,7 @@
 <title>My Singing Monsters</title>
 <link rel="stylesheet" href="../../css/loading.css" data-game-loading>
 <script src="../../js/audio.js"></script>
-    <script src="../../js/status.js"></script><link rel="icon" href="data:,">
+    <script src="../../js/status.js"></script><script src="../../js/threadless.js"></script><link rel="icon" href="data:,">
 
 <style>
 
@@ -19,7 +19,7 @@
 <p id="status" role="status">Loading game engine...</p><details id="diagnostics"><summary>Diagnostics</summary><pre id="log"></pre></details>
 
 <script src="../../js/vendor/inflate.js"></script>
-<script src="pages-loader.js"></script>
+<script src="loader.js"></script>
 <script src="presentation.js"></script>
 <script src="ui-overlay.js"></script>
 <script>
@@ -123,7 +123,7 @@ var Module={
     presentFrame(bytes,false,width,height);
     frameReady(introStarted||imageHasContent(bytes));
   },
-locateFile:name=>new URL('engine/'+name,location.href).href,canvas:document.querySelector('#canvas'),arguments:args,print:record,printErr:record,
+locateFile:name=>new URL('engine/'+name,document.baseURI).href,canvas:document.querySelector('#canvas'),arguments:args,print:record,printErr:record,
 
  preRun:[()=>{ENV.ARC_GL_SHADOW_MAP='1';if(query.get('maplift')==='legacy')ENV.ARC_MSM_MAP_LEGACY='1';if(query.has('perf'))ENV.ARC_MSM_PERF='1';if(query.has('perfbaseline'))ENV.ARC_MSM_BASELINE='1';if(query.get('particles')==='static')ENV.ARC_MSM_STATIC_PARTICLES='1';const fntrace=query.get('tracefn');if(fntrace&&fntrace.length<180&&/^[a-f0-9,]+$/i.test(fntrace)){ENV.ARC_TRACE_FN=fntrace;ENV.ARC_FRAME_TRAIL='256';}if(query.has('jumplog'))ENV.ARC_TRACE_MSM_JUMPS='1';if(query.has('inputtrace'))ENV.ARC_TRACE_INPUT='1';if(query.has('matrixtrace'))ENV.ARC_TRACE_MATRIX='1';if(query.has('nettrace'))ENV.ARC_TRACE_NET='1';if(query.get('trace')){ENV.ARC_FRAME_TRAIL='256';ENV.ARC_TRACE_THREADS='1';ENV.ARC_TRACE_JNI='1';ENV.ARC_TRACE_NET='1';ENV.ARC_TRACE_FILES='1';ENV.ARC_TRACE_GL='1';ENV.ARC_GL_TRACE_FRAME='60';}let device=localStorage.getItem('msm.androidId');if(!device){device=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem('msm.androidId',device);}ENV.ARC_JNI_getAndroidID=device;ENV.ARC_APP_VERSION='5.7.6';ENV.ARC_APP_VERSION_CODE='516';ENV.ARC_JNI_GetFilePath='/storage/';ENV.ARC_JNI_GetCachePath='/storage/';ENV.ARC_JNI_getApkPath='/game.apk';ENV.ARC_JNI_getValidExpansionFile='/game.obb';ENV.ARC_JNI_getPackage='com.bigbluebubble.singingmonsters.full';FS.mkdirTree('/assets');FS.writeFile('/assets/app.properties',"BBB_AUTH_SERVER=https://msm-auth.bbbgame.net/\nBBB_AUTH2_SERVER=https://auth.bbbgame.net/\nWAF_INTEGRATION=https://6df86d1d2fb0.us-east-1.sdk.awswaf.com/6df86d1d2fb0/004176ba9b94/\n");FS.mkdirTree('/storage');FS.mount(IDBFS,{autoPersist:true},'/storage');addRunDependency('msm-storage');FS.syncfs(true,error=>{if(error){record('ERROR: saved game storage could not be loaded');Module.abort('Saved game storage unavailable');return;}try{FS.symlink('/storage/prefs.txt','/assets/prefs.txt');}catch(e){if(e.errno!==20)throw e;}record('Saved game storage ready');removeRunDependency('msm-storage');});}],
 

@@ -88,7 +88,7 @@
     }));
   }
   window.fetch=async function(input,init){
-    const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,location.href);
+    const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,document.baseURI);
     if(!/^https?:$/.test(url.protocol))throw Error('The public build loads assets only over HTTP(S). Open the hosted game URL.');
     const name=url.pathname.slice(base.pathname.length);
     if(url.origin!==base.origin||!mapped.has(name))return originalFetch(input,init);

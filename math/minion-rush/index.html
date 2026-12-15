@@ -10,6 +10,7 @@
 <title>Minion Rush</title>
 <script src="../../js/audio.js"></script>
 <script src="../../js/status.js"></script>
+<script src="../../js/threadless.js"></script>
 <style>
   html,body{margin:0;height:100%;height:100dvh;background:#000;color:#ddd;overflow:hidden;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
@@ -239,7 +240,18 @@
   window.addEventListener('unhandledrejection', function (e) { crash((e.reason && e.reason.stack) || String(e.reason)); });
 
   /* URL parameters become guest environment variables: ?ar.assets=off -> ARECOMP_ASSETS=off */
-  var arEnv = {};
+  if (window.threadless) window.AudioWorkletNode = function (ctx, name, options) {
+    var d = options.processorOptions, f = new Float32Array(d.buf, d.ring, d.frames * 2), idx = new Uint32Array(d.buf, d.idx, 2), n = d.frames;
+    var node = ctx.createScriptProcessor(2048, 0, 2);
+    node.onaudioprocess = function (e) {
+      var L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1), m = L.length;
+      var w = Atomics.load(idx, 0), r = Atomics.load(idx, 1), k = Math.min((w - r) >>> 0, m);
+      for (var j = 0; j < k; j++) { var p = ((r + j) % n) * 2; L[j] = f[p]; R[j] = f[p + 1]; }
+      L.fill(0, k); R.fill(0, k);
+      Atomics.store(idx, 1, (r + k) >>> 0);
+    };
+    return node;
+  };  var arEnv = {};
   try { params.forEach(function (v, k) { if (k.indexOf('ar.') === 0) arEnv['ARECOMP_' + k.slice(3).toUpperCase()] = v; }); } catch (e) {}
   var Module = {
     canvas: canvas,

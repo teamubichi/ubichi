@@ -5,7 +5,6 @@
   "scripts": {
     "build": "node build.mjs",
     "build:library": "node library.mjs",
-    "build:toolbar": "node build.mjs --toolbar-only",
     "build:filters": "node filters.mjs",
     "build:motion": "node motion.mjs"
   },

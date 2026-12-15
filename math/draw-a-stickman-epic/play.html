@@ -62,7 +62,7 @@
 
   var basePath = decodeURIComponent(new URL(base).pathname);
 
-  var pageOrigin = location.protocol === 'file:' ? 'file://' : location.origin;
+  var pageOrigin = new URL(base).protocol === 'file:' ? 'file://' : new URL(base).origin;
 
   var docBaseHref = document.baseURI || location.href;
   var docBase = new URL('.', docBaseHref).href;
@@ -359,8 +359,9 @@
   window.XMLHttpRequest = RedeXHR;
 
   var IMPORT_CALL = /\bimport\(([A-Za-z_$][\w$]*)\)/g;
+  window.__REDEC_HREF__ = location.href.indexOf(base) === 0 ? location.href : base;
   function wrapImports(text) {
-    return text.replace(IMPORT_CALL, 'import(window.__REDEC_MODULE($1))');
+    return text.replace(IMPORT_CALL, 'import(window.__REDEC_MODULE($1))').replace(/\blocation\.href\b/g, 'window.__REDEC_HREF__');
   }
 
   function moduleUrl(path) {
@@ -381,6 +382,7 @@
       if (/dotnet\.native\.js$/.test(key)) return moduleUrl('_framework/dotnet.native.js') || url;
       if (/dotnet\.runtime\.js$/.test(key)) return moduleUrl('_framework/dotnet.runtime.js') || url;
       if (/dotnet\.js$/.test(key)) return moduleUrl('_framework/dotnet.js') || url;
+      if (/\.m?js$/.test(key)) return moduleUrl(key) || url;
     }
     return url;
   };

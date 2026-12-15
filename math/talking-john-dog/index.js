@@ -85,7 +85,7 @@ var Module = typeof Module != "undefined" ? Module : {};
   var ready = verificationQueue.then(async function() {
    for (var part of manifest.parts) {
     if (Module.setStatus) Module.setStatus("Verifying original game: " + part.file);
-    var r = await fetch(new URL(part.file, new URL(url, location.href)));
+    var r = await fetch(new URL(part.file, new URL(url, self.document ? document.baseURI : location.href)));
     if (!r.ok) fail(part.file + " HTTP " + r.status);
     var reader = r.body.getReader(), digest = new SHA256, received = 0;
     for (;;) {
@@ -127,7 +127,7 @@ var Module = typeof Module != "undefined" ? Module : {};
       var absolute = index * manifest.chunkBytes, part = manifest.parts[Math.floor(absolute / manifest.partBytes)];
       var begin = absolute - part.offset, count = Math.min(manifest.chunkBytes, part.bytes - begin);
       var xhr = new XMLHttpRequest;
-      xhr.open("GET", new URL(part.file, new URL(url, location.href)), false);
+      xhr.open("GET", new URL(part.file, new URL(url, self.document ? document.baseURI : location.href)), false);
       xhr.overrideMimeType("text/plain; charset=x-user-defined");
       xhr.setRequestHeader("Range", "bytes=" + begin + "-" + (begin + count - 1));
       try {

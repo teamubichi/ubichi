@@ -26,13 +26,6 @@
     "file": "math/block-blast/card.webp"
   },
   {
-    "id": "hello-neighbor",
-    "page": "https://www.steamgriddb.com/grid/296113",
-    "artist": "ElectricGC",
-    "image": "https://cdn2.steamgriddb.com/grid/74d0b7d96214ceed520e30e8e3646774.png",
-    "file": "math/hello-neighbor/card.webp"
-  },
-  {
     "id": "msm",
     "page": "https://www.steamgriddb.com/grid/290215",
     "artist": "Hydroquake",
@@ -59,13 +52,6 @@
     "artist": "r_dsgnd",
     "image": "https://cdn2.steamgriddb.com/grid/9bb8707e4b00fef001e3b51e89273f0a.png",
     "file": "math/escapists2/card.webp"
-  },
-  {
-    "id": "rocket-league",
-    "page": "https://www.steamgriddb.com/grid/87950",
-    "artist": "Olympian",
-    "image": "https://cdn2.steamgriddb.com/grid/e4e4005042cf598805d581754fe9256f.png",
-    "file": "math/rocket-league/card.webp"
   },
   {
     "id": "pocket-mortys",

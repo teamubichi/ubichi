@@ -49,7 +49,6 @@ export function createPageIndicator(from, to) {
     },
     complete(commit) {
       const selected = commit ? target : source;
-      // keep the highlight still
       nav.classList.add('no-selection-motion');
       for (const [key, value] of Object.entries(selected)) nav.style.setProperty('--selection-' + key, value + 'px');
       pill.remove(); nav.classList.remove('is-swiping');

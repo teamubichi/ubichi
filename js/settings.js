@@ -45,6 +45,7 @@ function showSettings() {
     ['custom-cursor', 'customCursor'],
     ['search-new-tab', 'searchNewTab'],
     ['background-dots', 'backgroundDots'],
+    ['liquid-glass', 'liquidGlass'],
     ['remember-page', 'rememberPage'],
     ['start-muted', 'startMuted'],
     ["lesson-hover", 'gameHover'],
@@ -169,6 +170,7 @@ for (const [id, key] of [
     ['custom-cursor', 'customCursor'],
     ['search-new-tab', 'searchNewTab'],
     ['background-dots', 'backgroundDots'],
+    ['liquid-glass', 'liquidGlass'],
     ['remember-page', 'rememberPage'],
     ['start-muted', 'startMuted'],
     ["lesson-hover", 'gameHover'],
@@ -281,7 +283,6 @@ function recordShortcut(event) {
   event.preventDefault(); event.stopImmediatePropagation();
   const shortcut = shortcutFromEvent(event);
   if (!shortcut) return;
-  // save the shortcut
   updateSettings({ panicShortcut: shortcut });
   stopRecording(); shortcutButton.focus();
 }
@@ -304,6 +305,7 @@ document.getElementById("reset-lesson-order").addEventListener('click', () => {
 const settingsPage = document.querySelector('.settings-page');
 if (window.ubichiTextMap) window.ubichiTextMap.plain(settingsPage, () => upgradeSettings(settingsPage));
 else upgradeSettings(settingsPage);
+window.dispatchEvent(new Event('ubichi:settings-ready'));
 document.getElementById('show-credits')?.addEventListener('click', async event => {
   const button = event.currentTarget; button.disabled = true;
   try { const { showCredits } = await import('./credits.js'); await showCredits(); }

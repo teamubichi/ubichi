@@ -1,6 +1,6 @@
 <!doctype html><html data-port="beach-buggy-racing" lang="en"><head>
 <script src="../../js/audio.js"></script>
-<script src="../../js/status.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Beach Buggy Racing</title><link rel="icon" href="data:,"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0c0f}canvas{position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}#loading{pointer-events:none;z-index:2;background:#0b0c0f}</style></head><body><canvas id="canvas" tabindex="0"></canvas><canvas id="loading" aria-label="Loading"></canvas><script>
+<script src="../../js/status.js"></script><script src="../../js/threadless.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Beach Buggy Racing</title><link rel="icon" href="data:,"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0c0f}canvas{position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}#loading{pointer-events:none;z-index:2;background:#0b0c0f}</style></head><body><canvas id="canvas" tabindex="0"></canvas><canvas id="loading" aria-label="Loading"></canvas><script>
 const canvas=document.getElementById('canvas'),loading=document.getElementById('loading'),ink=loading.getContext('2d');
 const credit='port by swabbed @ ubichi';
 let ready=false,failed=false,runtimeReady=false,pxW=1,pxH=1,resizeTimer,trace=[],lastFrames=0,lastTime=performance.now();
@@ -26,7 +26,7 @@ if(manifest.format!==1||manifest.part_limit!==20000000||manifest.payloads.length
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
 const { streamWasm } = await import('../../js/verified.js');
 for(const payload of manifest.payloads){
-if(payload.name==='index.wasm'){Module.instantiateWasm=streamWasm(payload,(loaded,total)=>parent.postMessage({source:'ubichi-game',type:'progress',text:Math.floor(loaded/total*100)+'%'},location.origin),error=>{failed=true;window.ubichiPortError(error);});continue;}
+if(payload.name==='index.wasm'){Module.instantiateWasm=streamWasm(payload,(loaded,total)=>parent.postMessage({source:'ubichi-game',type:'progress',text:Math.floor(loaded/total*100)+'%'},location.origin==='null'?'*':location.origin),error=>{failed=true;window.ubichiPortError(error);});continue;}
 if(!['index.data','index.wasm'].includes(payload.name)||payloads.has(payload.name)||!Number.isSafeInteger(payload.bytes)||payload.bytes<1||payload.bytes>1000000000)throw Error('Invalid game payload');
 const dest=new Uint8Array(payload.bytes);let offset=0;
 for(let i=0;i<payload.parts.length;i++){
@@ -43,7 +43,7 @@ dest.set(bytes,offset);lastError=null;break;
 }catch(error){lastError=error;}
 }
 if(lastError)throw lastError;
-offset+=part.bytes;parent.postMessage({source:'ubichi-game',type:'progress',text:Math.floor(offset/dest.length*100)+'%'},location.origin);
+offset+=part.bytes;parent.postMessage({source:'ubichi-game',type:'progress',text:Math.floor(offset/dest.length*100)+'%'},location.origin==='null'?'*':location.origin);
 }
 if(offset!==dest.length)throw Error('Incomplete game files');
 payloads.set(payload.name,dest);

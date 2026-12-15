@@ -71,7 +71,8 @@ function sync() {
   enabled = settings()?.fontMapping !== false;
   schedule();
   for (const frame of document.querySelectorAll('iframe')) {
-    try { frame.contentWindow?.postMessage({ source: 'ubichi-text', enabled }, location.origin); } catch {}
+    if (!frame.hasAttribute('srcdoc') && !frame.getAttribute('src')) continue;
+    try { frame.contentWindow?.postMessage({ source: 'ubichi-text', enabled }, location.protocol === 'file:' ? '*' : location.origin); } catch {}
   }
 }
 addEventListener('ubichi:settings-change', sync);

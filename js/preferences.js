@@ -17,6 +17,7 @@
     searchEngine: 'google',
     searchNewTab: false,
     backgroundDots: true,
+    liquidGlass: false,
     gameSize: 'default',
     gameLayout: 'icons',
     gameSort: 'default',
@@ -103,6 +104,7 @@
         typeof input.searchNewTab === 'boolean'
           ? input.searchNewTab
           : defaults.searchNewTab,
+      liquidGlass: input.liquidGlass === true,
       backgroundDots:
         typeof input.backgroundDots === 'boolean'
           ? input.backgroundDots
@@ -159,6 +161,7 @@
     root.classList.toggle("no-lesson-hover", !settings.gameHover);
     root.classList.toggle('reduce-motion', !settings.motion);
     root.classList.toggle('no-dots', !settings.backgroundDots);
+    root.classList.toggle('liquid-glass', settings.liquidGlass);
     for (const property of [
       '--background',
       '--surface',

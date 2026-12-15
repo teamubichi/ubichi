@@ -1,5 +1,6 @@
 const lessonDownloads = new AbortController();
 let releaseDownloads = () => {};
+let releaseStartup = () => {};
 window.addEventListener('pagehide', () => {
   lessonDownloads.abort();
   releaseDownloads();
@@ -33,9 +34,20 @@ window.addEventListener('pagehide', () => {
   if (mergedFiles.size) {
     const resolveFile = (path) =>
       mergedFiles.get(new URL(path, location.href).href) || path;
+    const startup = [];
     for (const name of ["dataUrl", "codeUrl", "frameworkUrl"]) {
-      if (config[name]) config[name] = resolveFile(config[name]);
+      if (!config[name]) continue;
+      const key = new URL(config[name], location.href).href;
+      if (mergedFiles.has(key)) startup.push(key);
+      config[name] = resolveFile(config[name]);
     }
+    releaseStartup = () => {
+      for (const key of startup) {
+        URL.revokeObjectURL(mergedFiles.get(key));
+        mergedFiles.delete(key);
+      }
+      if (!mergedFiles.size) releaseDownloads();
+    };
     const originalFetch = window.fetch.bind(window);
     const redirectedFetch = (input, options) => {
       const replacement = resolveFile(
@@ -81,7 +93,7 @@ window.addEventListener('pagehide', () => {
   window.unityInstance = await createUnityInstance(canvas, config, (progress) =>
     window.ubichiGameProgress(`Loading ${Math.round(progress * 100)}%`),
   );
-  releaseDownloads();
+  releaseStartup();
   window.ubichiGameReady();
   canvas.focus();
 })().catch((error) => {

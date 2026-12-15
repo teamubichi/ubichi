@@ -5,18 +5,18 @@ if (parent === window) {
   sessionStorage.setItem('ubichi:last-page', JSON.stringify('science'));
   location.replace(new URL('../', location.href));
 }
-import { getScienceTransport } from '../js/transport.js';
+import { configureBrowseRelay, defaultRelay, getScienceTransport, normalizeRelay, pingRelay } from '../js/transport.js';
 import { prepareLessons } from '../js/boot.js';
 import { applyCursor } from '../js/cursor.js';
-import { setupToolbar } from './toolbar.js';
+import { setupToolbar } from './toolbar.js?v=browse-9';
 import { setupAutocomplete } from '../js/autocomplete.js';
 import { setupBlocker } from './blocker.js';
-import { setupTooltip } from '../js/tooltip.js';
-import { setupMotion, updateSelectionIndicators } from '../js/motion.js';
+import { setupMotion } from '../js/motion.js';
 import { setupPageLoading } from './loading.js';
 import { setupStudyTools } from './tools.js';
 import { keepBrowsingInside } from './navigation.js';
-setupToolbar(document.getElementById('science-toolbar'));
+const activeRelay = configureBrowseRelay();
+const toolbar = setupToolbar(document.getElementById('science-toolbar'), go);
 const status = document.getElementById('science-status');
 const address = document.getElementById('science-address');
 const iframe = document.getElementById('science-frame');
@@ -59,7 +59,7 @@ function loadRuntime() {
 }
 async function initialize() {
   if (!isSecureContext || !navigator.serviceWorker) throw new Error('Open this site on localhost or over HTTPS.');
-  const [recovering, transport] = await Promise.all([prepareLessons(), getScienceTransport(), loadRuntime(), blocker.prepare()]);
+  const [recovering, transport] = await Promise.all([prepareLessons({ isolate: false }), getScienceTransport(), loadRuntime(), blocker.prepare()]);
   if (recovering) return false;
   if (!navigator.serviceWorker.controller) throw new Error('The browser worker could not start. Reload to retry.');
   scienceController = new window.$scienceController.Controller({
@@ -99,6 +99,17 @@ async function initialize() {
         ? scienceController.config.codec.decode(page.href.slice(prefix.href.length)) : page.href;
       if (/^https?:\/\//.test(value) && !value.startsWith(prefix.href)) {
         address.value = value;
+        sessionStorage.setItem('ubichi:science-last', value);
+        const doc = iframe.contentDocument;
+        const link = doc?.querySelector('link[rel~="icon" i]')?.getAttribute('href');
+        let icon = new URL('/favicon.ico', value);
+        try {
+          const candidate = new URL(link || '/favicon.ico', link?.startsWith(prefix.pathname) ? prefix : value);
+          if (/^https?:$/.test(candidate.protocol) || candidate.protocol === 'data:') icon = candidate;
+        } catch {}
+        const src = icon.href.startsWith(prefix.href) || icon.href.startsWith('data:image/')
+          ? icon.href : prefix.href + scienceController.config.codec.encode(icon.href);
+        toolbar.setBookmarkPage(value, doc?.title, src);
         blocker.setPage(value, false);
         studyTools.setPage(value);
       }
@@ -116,6 +127,7 @@ async function go(text, resume = false) {
       document.getElementById('science-blocker-panel').hidePopover?.();
       showingLanding = false;
       address.value = text;
+      toolbar.setBookmarkPage('');
       loading.start('Opening uBlock');
       iframe.hidden = true;
       localFrame.hidden = false;
@@ -139,10 +151,13 @@ async function go(text, resume = false) {
     landing.hidden = true;
     iframe.hidden = false;
     scienceFrame.go(url);
+    toolbar.setBookmarkPage(url);
     studyTools.setPage(url);
   } catch (error) {
     if (request !== navigationRequest) return;
-    if (!scienceFrame) startup = undefined;
+    if (!scienceFrame) {
+      startup = undefined;
+    }
     loading.finish(error.message || 'This page could not load.');
   }
 }
@@ -159,14 +174,106 @@ document.getElementById('science-back').addEventListener('click', () => visit(()
 document.getElementById('science-forward').addEventListener('click', () => visit(() => scienceFrame.forward()));
 document.getElementById('science-reload').addEventListener('click', () => scienceFrame ? visit(() => scienceFrame.reload()) : address.value.trim() && go(address.value));
 applyCursor(window.ubichiPreferences.getSettings());
-setupTooltip(document.querySelector('.site-nav'));
 setupMotion(() => window.ubichiPreferences.getSettings().motion);
-updateSelectionIndicators(false);
 const blocker = setupBlocker(() => visit(() => scienceFrame.reload()));
 window.scienceBlocker = blocker;
 window.scienceOpenPage = go;
-updateSelectionIndicators(false);
 const studyTools = setupStudyTools({ frame: iframe });
+const relayDialog = document.getElementById('relay-dialog');
+const checkIP = document.getElementById('relay-check');
+const relayResult = document.getElementById('relay-result');
+const relayInput = document.getElementById('relay-url');
+const pingButton = document.getElementById('relay-ping');
+let relayTask;
+function setRelayBusy(busy) {
+  relayDialog.querySelector('.loading-spinner').hidden = !busy;
+  relayInput.readOnly = busy;
+  checkIP.disabled = pingButton.disabled = document.getElementById('relay-reconnect').disabled = busy;
+  document.getElementById('relay-reset').disabled = busy || relayInput.value === defaultRelay;
+}
+relayDialog.addEventListener('close', () => {
+  relayTask?.abort();
+  relayTask = undefined;
+  setRelayBusy(false);
+});
+document.getElementById('relay-summary').textContent = new URL(activeRelay).host;
+function updateRelayForm() {
+  relayResult.textContent = '';
+  const changed = normalizeRelay(relayInput.value) !== activeRelay;
+  document.getElementById('relay-reconnect').textContent = changed ? 'Apply' : 'Reconnect';
+  document.getElementById('relay-reset').disabled = relayInput.value === defaultRelay;
+  relayInput.setCustomValidity('');
+}
+relayInput.oninput = updateRelayForm;
+document.getElementById('relay-reset').onclick = () => {
+  relayInput.value = defaultRelay;
+  updateRelayForm();
+};
+document.getElementById('relay-cancel').onclick = () => relayDialog.close();
+document.getElementById('relay-open').onclick = () => {
+  studyTools.close();
+  relayInput.value = activeRelay;
+  updateRelayForm();
+  relayDialog.showModal();
+};
+checkIP.onclick = async () => {
+  const task = relayTask = new AbortController();
+  setRelayBusy(true);
+  relayResult.textContent = 'Checking…';
+  try {
+    const transport = await getScienceTransport();
+    const endpoint = new URL('https://www.cloudflare.com/cdn-cgi/trace');
+    const response = await transport.request(endpoint, 'GET', null, [], AbortSignal.any([task.signal, AbortSignal.timeout(12000)]));
+    const trace = await new Response(response.body).text();
+    const ip = trace.match(/^ip=([0-9a-f:.]+)$/im)?.[1];
+    const country = trace.match(/^loc=([A-Z]{2})$/m)?.[1];
+    if (!ip) throw new Error();
+    const region = country && new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(country);
+    if (!task.signal.aborted) relayResult.textContent = region ? ip + ' · ' + region : ip;
+  } catch {
+    if (!task.signal.aborted) relayResult.textContent = 'Could not check the proxy IP. Try again.';
+  } finally {
+    if (task === relayTask) setRelayBusy(false);
+  }
+};
+pingButton.onclick = () => connectRelay(false);
+document.getElementById('relay-form').onsubmit = event => {
+  event.preventDefault();
+  connectRelay(true);
+};
+async function connectRelay(apply) {
+  if (relayInput.readOnly) return;
+  const server = normalizeRelay(relayInput.value);
+  if (!server || !server.endsWith('/')) {
+    relayInput.setCustomValidity('Enter a Wisp URL ending in /, such as wss://truffled.cfd/wisp/.');
+    relayInput.reportValidity();
+    return;
+  }
+  const task = relayTask = new AbortController();
+  setRelayBusy(true);
+  relayResult.textContent = apply ? 'Connecting…' : 'Pinging…';
+  try {
+    const ms = await pingRelay(server, task.signal);
+    if (task.signal.aborted) return;
+    relayResult.textContent = apply ? 'Reloading Browse…' : 'Handshake · ' + ms + ' ms';
+    if (!apply) return;
+  } catch (error) {
+    if (!task.signal.aborted) relayResult.textContent = error.message;
+    return;
+  } finally {
+    if (relayTask === task) setRelayBusy(false);
+  }
+  try {
+    if (server === defaultRelay) localStorage.removeItem('ubichi:wisp-server');
+    else localStorage.setItem('ubichi:wisp-server', server);
+  } catch {
+    relayResult.textContent = 'Could not save the server on this device.';
+    return;
+  }
+  const last = sessionStorage.getItem('ubichi:science-last');
+  if (!iframe.hidden && last) sessionStorage.setItem('ubichi:science-search', last);
+  location.reload();
+}
 setupAutocomplete(address, go);
 const pending = new URLSearchParams(location.search).get('q') || sessionStorage.getItem('ubichi:science-search');
 if (pending) { address.value = pending; go(pending, true); }
@@ -189,9 +296,9 @@ document.querySelector('.science-home').addEventListener('click', event => {
   sessionStorage.removeItem('ubichi:science-last');
   loading.finish();
   address.value = '';
+  toolbar.setBookmarkPage('');
   address.focus();
 });
-if (parent !== window) document.body.classList.add('is-embedded');
 window.addEventListener('ubichi:settings-change', () => applyCursor(window.ubichiPreferences.getSettings()));
 window.addEventListener('storage', event => {
   if (event.key === 'ubichi:settings') window.ubichiPreferences.refreshSettings();

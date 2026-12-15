@@ -23,20 +23,21 @@ function clearRecoveryURL() {
   url.searchParams.delete(recoveryParameter);
   history.replaceState(history.state, '', url);
 }
-async function initialize(reload) {
+async function initialize(reload, isolate) {
   if (!('serviceWorker' in navigator) || !window.isSecureContext)
     throw new Error('Open the site over HTTPS or localhost to play.');
   const workerURL = new URL('../worker.js', import.meta.url);
+  const workerOptions = { scope: new URL('./', workerURL).pathname, updateViaCache: 'none' };
   let registration;
   try {
-    registration = await navigator.serviceWorker.register(workerURL, { scope: new URL('./', workerURL).pathname });
+    registration = await navigator.serviceWorker.register(workerURL, workerOptions);
   } catch (error) {
     let response;
     try { response = await fetch(workerURL); }
     catch { throw new Error('The local server stopped. Start it again, then retry.'); }
     if (!response.ok || !/(?:javascript|ecmascript)/i.test(response.headers.get('content-type') || ''))
       throw new Error('Game setup could not finish. Try again.');
-    registration = await navigator.serviceWorker.register(workerURL, { scope: new URL('./', workerURL).pathname });
+    registration = await navigator.serviceWorker.register(workerURL, workerOptions);
   }
   const next = registration.installing || registration.waiting;
   if (next) {
@@ -47,7 +48,7 @@ async function initialize(reload) {
   }
   await waitFor(() => Boolean(navigator.serviceWorker.controller), navigator.serviceWorker, 'controllerchange');
   try { sessionStorage.removeItem('ubichi:worker-reload'); } catch {}
-  if (globalThis.crossOriginIsolated) {
+  if (!isolate || globalThis.crossOriginIsolated) {
     clearRecoveryURL();
     return false;
   }
@@ -74,10 +75,10 @@ async function initialize(reload) {
   location.reload();
   return true;
 }
-export function prepareLessons({ reload = true } = {}) {
-  if (!reload && globalThis.crossOriginIsolated && navigator.serviceWorker?.controller)
+export function prepareLessons({ reload = true, isolate = true } = {}) {
+  if (!reload && (!isolate || globalThis.crossOriginIsolated) && navigator.serviceWorker?.controller)
     return Promise.resolve(false);
-  preparing ||= initialize(reload).catch(error => {
+  preparing ||= initialize(reload, isolate).catch(error => {
     preparing = undefined;
     console.error('Game setup:', error);
     throw error;

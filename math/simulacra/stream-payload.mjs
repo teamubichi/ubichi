@@ -64,3 +64,43 @@ export async function preparePayload(manifestURL,{fetcher=fetch,onProgress=()=>{
  if(navigator.locks)await navigator.locks.request(directoryName(manifest),install);else await install();
  return{manifest,directory,stats};
 }
+export async function prepareCache(manifestURL,{fetcher=fetch,onProgress=()=>{},force=false}={}){
+ if(!crypto?.subtle||typeof DecompressionStream==='undefined'||!globalThis.caches)throw Error('This browser needs streaming gzip and cache storage');
+ const base=new URL('.',manifestURL),manifest=await loadManifest(manifestURL,fetcher),name=directoryName(manifest),key=path=>new URL(path,base).href,marker=key('.complete');
+ for(const old of await caches.keys())if(old.startsWith('simulacra-indexed-')&&old!==name)await caches.delete(old);
+ if(force)await caches.delete(name);
+ const cache=await caches.open(name),stats={downloaded:0,verifiedParts:0,written:0,files:0,cached:false},paint=()=>onProgress({...stats,totalDownload:manifest.compressed_bytes,totalWrite:manifest.bytes});
+ if(await(await cache.match(marker))?.text()===manifest.id){stats.cached=true;stats.written=manifest.bytes;stats.files=manifest.files.length;paint();}
+ else try{
+  let part=0,chunks=[],need=manifest.files[0].bytes;
+  const compressed=new ReadableStream({async pull(controller){
+   if(part===manifest.parts.length){controller.close();return;}
+   const info=manifest.parts[part++],response=await fetcher(new URL(info.path,base),{cache:'no-store'});
+   if(!response.ok)throw Error(info.path+': HTTP '+response.status+'. Upload the missing part and retry.');
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(bytes.length!==info.bytes||await hash(bytes)!==info.sha256)throw Error('Checksum mismatch: '+info.path+'. Replace the damaged part and retry.');
+   stats.downloaded+=bytes.length;stats.verifiedParts++;paint();controller.enqueue(bytes);
+  }},{highWaterMark:0});
+  const reader=compressed.pipeThrough(new DecompressionStream('gzip')).getReader();
+  const store=async()=>{while(stats.files<manifest.files.length&&need===0){const file=manifest.files[stats.files];await cache.put(key(file.path),new Response(new Blob(chunks,{type:file.mime}),{headers:{'Content-Type':file.mime}}));stats.written+=file.bytes;stats.files++;chunks=[];need=manifest.files[stats.files]?.bytes;paint();}};
+  await store();
+  for(;;){const {done,value}=await reader.read();if(done)break;for(let at=0;at<value.length;){const n=Math.min(need??0,value.length-at);if(!n)throw Error('Unexpected trailing payload bytes');chunks.push(value.slice(at,at+n));at+=n;need-=n;await store();}}
+  if(stats.files!==manifest.files.length)throw Error('Incomplete verified payload reconstruction');
+  await cache.put(marker,new Response(manifest.id));
+ }catch(e){if(e.name==='QuotaExceededError')throw Error('Browser storage is full. Free space and retry.',{cause:e});throw e;}
+ const files=new Map(manifest.files.map(file=>[key(file.path),file]));
+ const open=async(input,init)=>{
+  const url=new URL(input?.url??input,document.baseURI).href.split(/[?#]/)[0],file=files.get(url);if(!file)return;
+  const response=await cache.match(url);if(!response)throw Error('Payload is not ready. Retry loading.');
+  const range=/^bytes=(\d*)-(\d*)$/.exec(new Headers(init?.headers??input?.headers).get('Range')??'');if(!range||range[1]===''&&range[2]==='')return response;
+  const blob=await response.blob(),size=blob.size,first=range[1]===''?Math.max(0,size-Number(range[2])):Number(range[1]),last=range[1]===''||range[2]===''?size-1:Math.min(Number(range[2]),size-1);
+  if(first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(blob.slice(first,last+1),{status:206,headers:{'Content-Type':file.mime,'Content-Range':`bytes ${first}-${last}/${size}`,'Content-Length':String(last-first+1)}});
+ };
+ const native=globalThis.fetch;globalThis.fetch=async(input,init)=>await open(input,init)??native(input,init);
+ const media=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src'),sources=new WeakMap();
+ Object.defineProperty(HTMLMediaElement.prototype,'src',{...media,set(value){const url=new URL(value,document.baseURI).href;sources.set(this,url);if(!files.has(url.split(/[?#]/)[0]))return media.set.call(this,value);open(url).then(r=>r.blob()).then(blob=>{if(sources.get(this)!==url)return;URL.revokeObjectURL(media.get.call(this));media.set.call(this,URL.createObjectURL(blob));}).catch(()=>this.dispatchEvent(new Event('error')));}});
+ const modules=new Map(),pattern=/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.\.?\/[^'"]+)\2/g;
+ const moduleURL=url=>{if(!modules.has(url))modules.set(url,(async()=>{let code=await(await open(url)).text();const deps=new Map();for(const m of code.matchAll(pattern))deps.set(m[3],null);for(const path of deps.keys())deps.set(path,await moduleURL(new URL(path,url).href));code=code.replace(pattern,(_,start,quote,path)=>start+quote+deps.get(path)+quote).replaceAll('import.meta.url',JSON.stringify(url));return URL.createObjectURL(new Blob([code],{type:'text/javascript'}));})());return modules.get(url);};
+ return{manifest,stats,script:async url=>URL.createObjectURL(await(await open(String(url))).blob()),import:async url=>import(await moduleURL(String(url)))};
+}

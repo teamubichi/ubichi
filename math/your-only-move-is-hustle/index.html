@@ -3,6 +3,7 @@
 <head>
 <script src="../../js/audio.js"></script>
 <script src="../../js/status.js"></script>
+<script src="../../js/threadless.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Your Only Move Is HUSTLE</title>
@@ -68,7 +69,7 @@ var Module={
   preRun:[function(){
     ENV.ARECOMP_QUIET='1';
     ENV.ARECOMP_COMPACT_MEMORY='1';
-    if(canvas.transferControlToOffscreen)ENV.ARECOMP_WORKER_GL='1';
+    if(canvas.transferControlToOffscreen&&!window.threadless)ENV.ARECOMP_WORKER_GL='1';
     Module.networkBridge=false;
   }]
 };
@@ -97,7 +98,7 @@ var readyCheck=setInterval(function(){
   }
   async function isolate(){
     if(self.crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined')return true;
-    if(!self.isSecureContext||!navigator.serviceWorker)throw new Error('Open this game over HTTPS in an up-to-date browser.');
+    if(!self.isSecureContext||!navigator.serviceWorker){if(window.threadless)return true;throw new Error('Open this game over HTTPS in an up-to-date browser.');}
     await navigator.serviceWorker.register(new URL('coi-sw.js',root));
     await navigator.serviceWorker.ready;
     var key='isolation-reload:'+root.pathname;

@@ -1,0 +1,619 @@
+const root=window.ubichiBase
+const raw=root.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([^/]+)\//,'https://raw.githubusercontent.com/$1/$2/$3/')
+const nativeFetch=window.fetch.bind(window)
+const address=(path,base=root)=>new URL(path,base).href
+async function load(path,options){
+  const url=address(path)
+  if(!url.startsWith(root))return nativeFetch(url,options)
+  let r=await nativeFetch(url,options).catch(()=>null)
+  if(!r?.ok&&!options?.signal?.aborted)r=await nativeFetch(raw+url.slice(root.length),options)
+  if(r?.ok&&url===root+'json/math.json'){
+    const games=await r.json()
+    return Response.json(games.filter(game=>!['rocket-league','hello-neighbor'].includes(game.id)))
+  }
+  return r
+}
+window.fetch=(path,options)=>typeof path==='string'?load(path,options):nativeFetch(path,options)
+async function text(path){
+  const r=await load(path)
+  if(!r.ok)throw Error('Unable to download '+path)
+  return r.text()
+}
+const blob=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
+const aliases={'js/unity-game.js':'js/unity.js','js/game-status.js':'js/status.js','js/game-audio.js':'js/audio.js','css/loading.css':'css/progress.css'}
+const modules=new Map()
+async function moduleFile(url){
+  if(modules.has(url))return
+  modules.set(url,null)
+  if(url===root+'js/programs.js'){
+    modules.set(url,blob("export function setYourLessonsFilter(filter){document.getElementById('your-lessons').hidden=filter!=='all'&&filter!=='your-lessons'}",'text/javascript'))
+    return
+  }
+  let code=await text(url)
+  if(url.endsWith('/loading.js'))code=code.replace("status.textContent = text === 'WebGL 2 unavailable'", "status.textContent = text === 'This game requires an isolated HTTPS page.' ? 'This build uses shared memory and cannot run from a local HTML file.' : text === 'WebGL 2 unavailable'")
+  if(url.endsWith('/player.js')){
+    code=code.replace("tab.location.replace(new URL('../', import.meta.url).href)",'tab.location.replace(location.href)')
+    code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'')
+      .replace('frame.src = lesson.url;', 'if(lesson.local) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
+      .replace('gamepad; cross-origin-isolated','gamepad *; cross-origin-isolated')
+      .replaceAll('event.origin !== location.origin ||', "event.origin !== location.origin && !(location.protocol==='file:' && event.origin==='null') ||")
+      .replaceAll('location.origin,',"location.protocol==='file:'?'*':location.origin,")
+      .replace('child.src =','child.removeAttribute("srcdoc");child.src =')
+  }
+  if(url.endsWith('/lessons.js'))code=code.replace('new URL(path, location.href)','new URL(path, "'+root+'")')
+  if(url.endsWith('/text-map.js'))code=code.replace('}, location.origin);','}, "*");')
+  if(url.endsWith('/pages.js'))code=code.replace("const aria = source.getAttribute('aria-hidden');","if(source.contains(document.activeElement))document.activeElement.blur();").replace("source.setAttribute('aria-hidden', 'true');",'').replace(/if \(aria === null\).*?;/g,'').replace("else source.setAttribute('aria-hidden', aria);",'')
+  if(url.endsWith('/app.js'))code=code.replace('  location.pathname,','  location.href,')
+    .replace('next.location.replace(location.pathname)','next.location.replace(location.href)')
+    .replaceAll(/if \(!frame\.getAttribute\('src'\)\) frame\.src = (?:browseURL|'science\/');/g, "if (!frame.contentWindow.scienceOpenPage) frame.contentWindow.scienceOpenPage=()=>sessionStorage.removeItem('ubichi:science-search');")
+    .replace("form.action = 'science/';","form.action = location.href;")
+  code=code.replace(/new URL\('\.\.\/assets\/symbols\.svg#([\w-]+)', import\.meta\.url\)\.href/g,"'#$1'").replaceAll('assets/symbols.svg#','#').replaceAll('import.meta.url',JSON.stringify(url))
+  const deps=[]
+  code=code.replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g,(_,start,path,end)=>{
+    const full=address(path,url)
+    if(full.startsWith(root+'js/')&&!full.includes('/vendor/'))deps.push(full)
+    return start+full+end
+  })
+  modules.set(url,blob(code,'text/javascript'))
+  await Promise.all(deps.map(moduleFile))
+}
+async function boot(){
+
+  const [html,icons,prefs]=await Promise.all(['app.html','assets/symbols.svg','js/preferences.js'].map(text))
+  const doc=new DOMParser().parseFromString(html,'text/html')
+  for(const link of doc.querySelectorAll('link[rel=stylesheet],link[rel=icon]')){
+    link.href=address(link.getAttribute('href'))
+    document.head.append(link)
+  }
+  document.body.dataset.page='home'
+  document.body.innerHTML=icons.replace('<svg ','<svg hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replace('src="assets/cursors/', 'src="'+root+'assets/cursors/')
+  const message=(element,subject)=>element.replaceChildren(subject+' doesnt seem to work on single file :c',document.createElement('br'),'try on a domain or self host to make this work!')
+  const proxy=document.createElement('p')
+  proxy.style.cssText='position:absolute;inset:0;top:50%;bottom:auto;transform:translateY(-50%);text-align:center;padding:24px;line-height:1.6;color:var(--muted)'
+  message(proxy,'the proxy')
+  const frame=document.getElementById('science-shell')
+  frame.style.display='none'
+  frame.after(proxy)
+  const status=document.getElementById('your-lessons-status')
+  status.style.cssText='white-space:pre-line;line-height:1.6'
+  message(status,'your program')
+  document.querySelector('.lesson-import-actions').remove()
+  const entry=root+'js/app.js'
+  const script=document.createElement('script')
+  script.textContent=prefs.replaceAll('assets/symbols.svg#','#')
+  document.head.append(script)
+  await moduleFile(entry)
+  const map=document.createElement('script')
+  map.type='importmap'
+  map.textContent=JSON.stringify({imports:Object.fromEntries(modules)})
+  document.head.append(map)
+  await import(entry)
+}
+document.addEventListener('error',event=>{
+  const img=event.target
+  if(raw!==root&&img instanceof HTMLImageElement&&img.src.startsWith(root))img.src=raw+img.src.slice(root.length)
+},true)
+function reader(base,pack){
+  const cache=new Map()
+  const pending=new Map()
+  function lookup(url){
+    if(!pack||!url.startsWith(base))return
+    const name=decodeURIComponent(url.slice(base.length).split(/[?#]/)[0])
+    return pack.files[name]
+  }
+  async function chunk(n){
+    if(cache.has(n)){
+      const data=cache.get(n)
+      cache.delete(n)
+      cache.set(n,data)
+      return data
+    }
+    if(!pending.has(n)){
+      const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
+      const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
+      const job=(async()=>{
+        for(const origin of new Set([root,raw])){
+          try{
+            const r=await nativeFetch(origin+path)
+            if(!r.ok)continue
+            const bytes=new Uint8Array(await r.arrayBuffer())
+            if(bytes.length===expected)return bytes
+          }catch{}
+        }
+        throw Error('Incomplete game download')
+      })().then(data=>{
+        if(cache.size>=5)cache.delete(cache.keys().next().value)
+        cache.set(n,data)
+        return data
+      }).finally(()=>pending.delete(n))
+      pending.set(n,job)
+    }
+    return pending.get(n)
+  }
+  function partSync(n){
+    if(cache.has(n))return cache.get(n)
+    const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
+    const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
+    for(const origin of new Set([root,raw])){
+      try{
+        const x=new XMLHttpRequest()
+        x.open('GET',origin+path,false)
+        x.overrideMimeType('text/plain; charset=x-user-defined')
+        x.send()
+        const text=x.responseText
+        if(x.status!==200||text.length!==expected)continue
+        const data=new Uint8Array(expected)
+        for(let i=0;i<expected;i++)data[i]=text.charCodeAt(i)
+        if(cache.size>=5)cache.delete(cache.keys().next().value)
+        cache.set(n,data)
+        return data
+      }catch{}
+    }
+  }
+  function readSync(url){
+    const entry=lookup(url)
+    if(!entry||entry[3])return
+    const [offset,length]=entry,out=new Uint8Array(length)
+    for(let at=offset;at<offset+length;){
+      const data=partSync(Math.floor(at/pack.partSize))
+      if(!data)return
+      const start=at%pack.partSize,piece=data.subarray(start,start+offset+length-at)
+      out.set(piece,at-offset)
+      at+=piece.length
+    }
+    return out
+  }
+  async function read(url,options={}){
+    const entry=lookup(url)
+    if(!entry)return load(url,options)
+    const [offset,length,size,method]=entry
+    let at=offset
+    let stream=new ReadableStream({async pull(controller){
+      const n=Math.floor(at/pack.partSize)
+      const data=await chunk(n)
+      const start=at%pack.partSize
+      const piece=data.subarray(start,start+offset+length-at)
+      at+=piece.length
+      controller.enqueue(piece)
+      if(at>=offset+length)controller.close()
+    }})
+    if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+    const ext=url.split(/[?#]/)[0].split('.').pop()
+    const mime={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webm:'video/webm',json:'application/json',png:'image/png',webp:'image/webp',jpg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',css:'text/css'}[ext]||'application/octet-stream'
+    const headers={'Content-Type':mime,'Content-Length':String(size)}
+    const range=new Headers(options.headers).get('range')?.match(/^bytes=(\d+)-(\d*)$/)
+    if(range){
+      const a=Number(range[1]),b=Math.min(size-1,range[2]?Number(range[2]):size-1)
+      if(a>b)return new Response(null,{status:416})
+      const body=(await new Response(stream).blob()).slice(a,b+1)
+      return new Response(body,{status:206,headers:{...headers,'Content-Range':'bytes '+a+'-'+b+'/'+size,'Content-Length':String(body.size)}})
+    }
+    if(url.endsWith('/mouthwashing/Build/game.framework.js')){
+      const code=(await new Response(stream).text()).replaceAll('document.URL',JSON.stringify(base+'index.html')).replaceAll('window.location.pathname',JSON.stringify(new URL(base).pathname+'index.html'))
+      return new Response(code,{headers:{...headers,'Content-Length':new Blob([code]).size}})
+    }
+    const response=new Response(stream,{headers})
+    Object.defineProperty(response,'url',{value:url})
+    return response
+  }
+  return {read,lookup,readSync}
+}
+function attach(){
+  const {read,lookup,readSync,base,root}=parent.ubichiAssets
+  if(origin==='null')delete Navigator.prototype.serviceWorker
+  if(base.match(/\/(chuchel|henry-stickmin-collection|1-on-1-soccer)\/$/)){
+    const resume=AudioContext.prototype.resume
+    AudioContext.prototype.resume=function(){
+      return resume.call(this).catch(error=>{if(this.state!=='closed')throw error})
+    }
+  }
+  if(base.includes('/class-of-09'))window.URL=class extends URL{
+    constructor(url,from){super(url,/^https?:/.test(from)?from:base)}
+  }
+  const absolute=url=>new URL(url,base).href
+  window.createGraphicsWorker=()=>{
+    const files=parent.ubichiAssets.graphics
+    const script=src=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(src)
+    const engine=script(files['engine_gfx.js'].replace('return locateFile("engine_gfx.wasm")','return '+JSON.stringify(files['engine_gfx.wasm'])))
+    const shadow=script(files['shadow_store.js'])
+    const gfx=script(files['gfx_worker.js'].replace('"engine_gfx.js"',JSON.stringify(engine)).replace('"shadow_store.js"',JSON.stringify(shadow)).replace('"programs.json"',JSON.stringify(files['programs.json'])))
+    return new Worker(URL.createObjectURL(new Blob([files['player.js'].replace('"gfx_worker.js"',JSON.stringify(gfx))],{type:'text/javascript'})))
+  }
+  window.ubichiImport=async path=>{
+    const url=new URL(path,document.baseURI).href
+    const source=(await (await fetch(url)).text()).replaceAll('import.meta.url',JSON.stringify(url))
+    const uri=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+    try{return await import(uri)}finally{URL.revokeObjectURL(uri)}
+  }
+  const original=window.fetch.bind(window)
+  window.fetch=(input,options)=>{
+    if(input==null)return Promise.resolve(new Response(null,{status:404}))
+    const url=absolute(input.url||input).replace(/^.*\/Build\/(blob:null\/)/,"$1")
+    if(url.startsWith('blob:')&&base.includes('/yandere-simulator/'))return original(url,options)
+    if(!url.startsWith(root))return original(input,options)
+    return read(url,options||{headers:input.headers}).then(r=>{
+      const response=new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers})
+      Object.defineProperty(response,'url',{value:r.url||url})
+      return response
+    })
+  }
+  if(window.Worklet){
+    const add=Worklet.prototype.addModule
+    Worklet.prototype.addModule=async function(src,options){
+      const url=absolute(src)
+      if(!url.startsWith('blob:')&&!url.startsWith(root))return add.call(this,url,options)
+      const response=await window.fetch(url)
+      if(!response.ok)throw Error('Audio unavailable')
+      const data=await response.text()
+      return add.call(this,'data:text/javascript;charset=utf-8,'+encodeURIComponent(data),options)
+    }
+  }
+  const {open,send,setRequestHeader}=XMLHttpRequest.prototype
+  const jobs=new WeakMap()
+  XMLHttpRequest.prototype.open=function(method,path,async=true,...args){
+    const url=absolute(String(path).replace(/^.*\/Build\/(blob:null\/)/,"$1"))
+    jobs.delete(this)
+    if(!async&&parent.ubichiAssets.local?.has(url))return open.call(this,method,parent.ubichiAssets.local.get(url),false,...args)
+    if(!async&&method==='GET'&&lookup(url))jobs.set(this,{url,headers:{},sync:true})
+    if(async&&method==='GET'&&(lookup(url)||url.startsWith(base)&&/\.(ogg|mp3|wav|txt)$/i.test(url)))jobs.set(this,{url,headers:{}})
+    return open.call(this,method,url,async,...args)
+  }
+  XMLHttpRequest.prototype.setRequestHeader=function(k,v){
+    const job=jobs.get(this)
+    if(job)job.headers[k]=v
+    return setRequestHeader.call(this,k,v)
+  }
+  XMLHttpRequest.prototype.send=function(...args){
+    const job=jobs.get(this)
+    if(!job)return send.apply(this,args)
+    if(job.sync){
+      jobs.delete(this)
+      const data=readSync(job.url)
+      if(!data)return send.apply(this,args)
+      const url=URL.createObjectURL(new Blob([data]))
+      try{open.call(this,'GET',url,false);return send.call(this)}finally{URL.revokeObjectURL(url)}
+    }
+    const type=this.responseType,timeout=this.timeout
+    read(job.url,{headers:job.headers}).then(r=>r.blob()).then(file=>{
+      if(jobs.get(this)!==job||this.readyState!==1)return
+      const url=URL.createObjectURL(file)
+      open.call(this,'GET',url,true)
+      this.responseType=type
+      this.timeout=timeout
+      this.addEventListener('loadend',()=>URL.revokeObjectURL(url),{once:true})
+      send.call(this)
+    }).catch(()=>this.dispatchEvent(new ProgressEvent('error')))
+  }
+  const append=Node.prototype.appendChild
+  Node.prototype.appendChild=function(node){
+    if(node.tagName==='STYLE'&&node.textContent.includes('@font-face')){
+      const links=[...node.textContent.matchAll(/url\\?\(['"]?([^'")]+)/g)].filter(m=>lookup(absolute(m[1])))
+      if(links.length)Promise.all(links.map(async ([,path])=>{
+        const data=await (await read(absolute(path))).blob()
+        node.textContent=node.textContent.replaceAll(path,URL.createObjectURL(data))
+      }))
+    }
+    return append.call(this,node)
+  }
+  const insert=CSSStyleSheet.prototype.insertRule
+  CSSStyleSheet.prototype.insertRule=function(rule,index=0){
+    const at=insert.call(this,rule,index)
+    const link=String(rule).match(/url\(\s*['"]?([^'")]+)/)
+    if(link&&lookup(absolute(link[1]))){
+      const added=this.cssRules[at]
+      read(absolute(link[1])).then(r=>r.blob()).then(data=>{
+        const i=[...this.cssRules].indexOf(added)
+        if(i<0)return
+        this.deleteRule(i)
+        insert.call(this,String(rule).replace(link[1],URL.createObjectURL(data)),i)
+      })
+    }
+    return at
+  }
+  const Font=window.FontFace
+  window.FontFace=class extends Font{
+    constructor(name,src,opts){
+      const link=typeof src==='string'&&src.match(/url\\?\(['"]?([^'")]+)/)
+      if(!link||!lookup(absolute(link[1]))) {super(name,src,opts);return}
+      super(name,src,opts)
+      this.load=async()=>new Font(name,await (await read(absolute(link[1]))).arrayBuffer(),opts).load()
+    }
+  }
+  for(const cls of [HTMLScriptElement,HTMLImageElement,HTMLMediaElement,HTMLSourceElement]){
+    const proto=cls.prototype,prop=Object.getOwnPropertyDescriptor(proto,'src')
+    const targets=new WeakMap()
+    Object.defineProperty(proto,'src',{...prop,set(path){
+      const url=absolute(path)
+      targets.set(this,url)
+      if(!lookup(url))return prop.set.call(this,path)
+      read(url).then(async r=>{
+        if(cls!==HTMLScriptElement)return r.blob()
+        const code=(await r.text()).replaceAll('navigator.serviceWorker.getRegistration(', 'Promise.resolve(null,').replaceAll('document.URL','document.baseURI').replaceAll('document.location.href','document.baseURI').replaceAll('window.location.href','document.baseURI')
+        if(url.endsWith('/ksp/Build/Build.framework.js')){
+          const language=`Localization
+{
+  en-us
+  {
+    #autoLOC_1900240 = Start New
+    #autoLOC_1900241 = Resume Saved
+    #autoLOC_1900242 = Add-ons
+    #autoLOC_1900244 = Community
+    #autoLOC_1900247 = Start Game
+    #autoLOC_1900249 = Credits
+    #autoLOC_1900251 = Settings
+    #autoLOC_1900252 = Quit
+    #autoLOC_1900254 = Scenarios
+    #autoLOC_1900255 = Back
+    #autoLOC_1900256 = Training
+    #autoLOC_190662 = Start New Game
+    #autoLOC_190689 = Save name
+    #autoLOC_190702 = Game mode
+    #autoLOC_190706 = Sandbox
+    #autoLOC_190714 = Science
+    #autoLOC_190722 = Career
+    #autoLOC_190734 = Flag
+    #autoLOC_190742 = Sandbox
+    #autoLOC_190743 = Build and fly freely without a budget or research requirements.
+    #autoLOC_190750 = Science
+    #autoLOC_190751 = Run experiments to unlock new parts.
+    #autoLOC_190758 = Career
+    #autoLOC_190759 = Manage funds, research and reputation.
+    #autoLOC_190762 = Difficulty Options
+    #autoLOC_190768 = Cancel
+    #autoLOC_190772 = Start
+    #autoLOC_360842 = Show on startup
+    #autoLOC_418748 = Close
+    #autoLOC_464934 = Description
+    #autoLOC_464935 = Select a tutorial to see its description.
+    #autoLOC_465209 = Cancel
+    #autoLOC_505040 = Start
+    #autoLOC_900531 = Search saves
+    #autoLOC_900535 = Cancel
+    #autoLOC_900536 = Delete
+    #autoLOC_900539 = Load
+    #autoLOC_900667 = Resume Saved
+    #autoLOC_900672 = Delete
+    #autoLOC_6002489 = Mission Builder
+    #autoLOC_6005010 = More information
+    #autoLOC_6005140 = Kerbal Space Program 1.12.5 • On Final Approach
+    #autoLOC_7001035 = Training
+    #autoLOC_7001234 = Default
+    #autoLOC_8001030 = Play a Mission
+    #autoLOC_8003187 = Community news
+    #autoLOC_8003189 = Explore more from Kerbal Space Program.
+    #autoLOC_8003190 = Learn more
+    #autoLOC_8003300 = Missions
+    #autoLOC_8003364 = Release information
+    #autoLOC_8003365 = Learn more
+  }
+}`
+          const seed='FS.mkdirTree("/ksp/GameData/Squad/Localization");FS.writeFile("/ksp/GameData/Squad/Localization/en-us.cfg",'+JSON.stringify(language)+');'
+          return new Blob([code.replace('preMain();readyPromiseResolve(Module);','preMain();'+seed+'readyPromiseResolve(Module);')],{type:'text/javascript'})
+        }
+        return new Blob([code],{type:'text/javascript'})
+      }).then(data=>{
+        if(targets.get(this)===url)prop.set.call(this,URL.createObjectURL(data))
+      }).catch(()=>this.dispatchEvent(new Event('error')))
+    }})
+  }
+  const href=Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype,'href')
+  Object.defineProperty(HTMLLinkElement.prototype,'href',{...href,set(path){
+    const url=absolute(path)
+    if(!lookup(url))return href.set.call(this,path)
+    read(url).then(r=>r.text()).then(async css=>{
+      for(const [match,ref] of [...new Set(css.match(/url\(\s*['"]?(?!data:)[^'")]+/g))].map(m=>[m,m.replace(/^url\(\s*['"]?/,'')])){
+        const file=new URL(ref,url).href
+        css=css.replaceAll(match,'url("'+(lookup(file)?URL.createObjectURL(await (await read(file)).blob()):file))
+      }
+      href.set.call(this,URL.createObjectURL(new Blob([css],{type:'text/css'})))
+    }).catch(()=>this.dispatchEvent(new Event('error')))
+  }})
+}
+const gameURLs=[]
+window.gamePage=async lesson=>{
+  for(const url of gameURLs)URL.revokeObjectURL(url)
+  gameURLs.length=0
+  const base=address('.',lesson.url)
+  const retro=lesson.id.startsWith('retro-bowl')
+  const simple=retro||['simulacra','silksong','pikuniku','rain-world','undertale','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
+  let pack=null
+  if(!simple){
+    const path=base.slice(root.length)+'pack.json'
+    for(const origin of new Set([root,raw])){
+      try{
+        const response=await nativeFetch(origin+path)
+        if(!response.ok)continue
+        const data=await response.json()
+        if(!data.files||!data.partSize||!data.bytes)continue
+        if((lesson.id==='ddlc'||lesson.id==='ddlc-plus')&&!data.files['game/images/bg/warning.png'])continue
+        pack=data
+        break
+      }catch{}
+    }
+    if(!pack)throw Error('Game files unavailable. Please try again later.')
+  }
+  const scripts=new Map()
+  async function bundle(url){
+    if(scripts.has(url))return scripts.get(url)
+    const build=(async()=>{
+      let code=await text(url)
+      const imports=[...code.matchAll(/\bfrom\s*['"](\.\/[\w.-]+\.js)['"]/g)]
+      const deps=await Promise.all(imports.map(match=>bundle(address(match[1],url))))
+      imports.forEach((match,i)=>{code=code.replaceAll(match[1],deps[i])})
+      if(url.endsWith('/main.js')){
+        const worker=await Promise.all(['runtime','pvrtc','graphics','engine'].map(async name=>{
+          const src=await text(base+name+'.js')
+          const names=Array.from(src.matchAll(/^export (?:async )?(?:const|function) (\w+)/gm),m=>m[1])
+          return 'const {'+names+'}=(()=>{\n'+src.replace(/^import .*$/gm,'').replace(/^export /gm,'')+'\nreturn {'+names+'}})();'
+        }))
+        code=code.replace("new Worker(new URL('./engine.js',import.meta.url),{type:'module'})",()=>"new Worker(URL.createObjectURL(new Blob(["+JSON.stringify(worker.join('\n'))+"],{type:'text/javascript'})))")
+      }
+      const uri=blob(code,'text/javascript')
+      gameURLs.push(uri)
+      return uri
+    })()
+    scripts.set(url,build)
+    return build
+  }
+  const assets=reader(base,pack)
+  if(lesson.id==='oneshot-wme'){
+    assets.local=new Map()
+    const files=Object.keys(pack.files).filter(path=>path.startsWith('gamedata/'))
+    for(let i=0;i<files.length;i+=24)await Promise.all(files.slice(i,i+24).map(async path=>{
+      const url=new URL(path,base).href
+      const uri=URL.createObjectURL(await (await assets.read(url)).blob())
+      assets.local.set(url,uri)
+      gameURLs.push(uri)
+    }))
+  }
+  Object.assign(assets,{base,root})
+  let html=await text(lesson.url)
+  if(!crossOriginIsolated&&/!crossOriginIsolated|!window\.crossOriginIsolated/.test(html))throw Error('This game requires an isolated HTTPS page.')
+  if(lesson.id==='BATIM')html=html.replace('bendy.loader.js','bend.loader.js')
+  if(lesson.id==='meccha-chameleon')html=html.replace(/document\.write\('<scr'.*gfx-boot.*$/m,"").replace(/document\.write\('<scr'.*rexcomp.*$/m,'<'+ '/script><script src="gfx-boot.js"><'+ '/script><script src="rexcomp.js"><'+ '/script><script>')
+  if(lesson.id==='geometry-dash')html=html.replace('return window.__gdDataUrl;', "return 'gd_web.data';")
+  if(lesson.id==='yandere-simulator')html=html.replace('document.querySelector("#loading-text").textContent', '(document.querySelector("#loading-text")||{}).textContent')
+  const doc=new DOMParser().parseFromString(html,'text/html')
+  if(lesson.id==='crossy-road')doc.querySelector('script[src="ytgame.js"]')?.remove()
+  if(lesson.id==='moto-x3m')doc.body.insertAdjacentHTML('afterbegin','<div id="content"></div>')
+  doc.body.dataset.game ||= lesson.id
+  doc.querySelectorAll('base,link[rel=manifest]').forEach(e=>e.remove())
+  const tag=doc.createElement('base')
+  tag.href=base
+  const init=doc.createElement('script')
+  init.textContent='('+attach.toString()+')()'
+  if(lesson.id.startsWith('class-of-09-')){
+    const parts=assets.lookup(base+'game.zip')?['game.zip']:['game.zip.part0','game.zip.part1']
+    const uri=URL.createObjectURL(new Blob(await Promise.all(parts.map(async path=>(await assets.read(base+path)).blob()))))
+    gameURLs.push(uri)
+    init.textContent+=';window.gameZipURL='+JSON.stringify(uri)
+  }
+  doc.head.prepend(tag,init)
+  for(const s of doc.querySelectorAll('script:not([src])')){
+    if(lesson.id==='megabonk'&&s.textContent.includes('new Worker("player.js")')){
+      const names=['player.js','gfx_worker.js','engine_gfx.js','shadow_store.js','engine_gfx.wasm','programs.json']
+      const entries=await Promise.all(names.map(async name=>{
+        const response=await assets.read(base+name)
+        if(!response.ok)throw Error('Graphics files unavailable')
+        if(name.endsWith('.js'))return [name,await response.text()]
+        const uri=await new Promise((resolve,reject)=>{
+          const reader=new FileReader()
+          reader.onload=()=>resolve(reader.result)
+          reader.onerror=reject
+          response.arrayBuffer().then(bytes=>reader.readAsDataURL(new Blob([bytes],{type:name.endsWith('.wasm')?'application/wasm':'application/json'})),reject)
+        })
+        return [name,uri]
+      }))
+      assets.graphics=Object.fromEntries(entries)
+      s.textContent=s.textContent.replace('new Worker("player.js")','window.createGraphicsWorker()').replace('catch(e){void 0}await startAudio','catch(e){status("Graphics unavailable");return}await startAudio')
+    }
+    if(s!==init&&s.textContent.includes("import('../../js/verified.js')")){
+      const helper=blob(await text('js/verified.js'),'text/javascript')
+      gameURLs.push(helper)
+      s.textContent=s.textContent.replace("import('../../js/verified.js')","import('"+helper+"')")
+    }
+    if(s!==init)s.textContent=s.textContent.replaceAll('location.href','document.baseURI').replaceAll(', location.origin)',', location.origin==="file://"||location.origin==="null"?"*":location.origin)')
+  }
+  await Promise.all([...doc.querySelectorAll('script[src],link[rel=stylesheet]')].map(async el=>{
+    const attr=el.tagName==='SCRIPT'?'src':'href'
+    let url=address(el.getAttribute(attr),base)
+    if(!url.startsWith(root))return
+    url=root+(aliases[url.slice(root.length)]||url.slice(root.length))
+    if(lesson.id==='shrek-kart'&&el.type==='module'){
+      el.src=await bundle(url)
+      return
+    }
+    const r=await assets.read(url)
+    if(!r.ok){el.remove();return}
+    let content=await r.text()
+    if(url.endsWith('/unity.js')){
+      const helper=blob(await text('js/download.js'),'text/javascript')
+      gameURLs.push(helper)
+      content=content.replace("import('./download.js')","import('"+helper+"')").replaceAll('location.href','document.baseURI')
+    }
+    if(url.endsWith('/Build/UnityLoader.js')&&lesson.id==='yandere-simulator')content=content.replace('"Build/" + e','(e.startsWith("blob:")?e:"Build/"+e)')
+    if(lesson.id==='meccha-chameleon'&&url.endsWith('/gfx-boot.js')){
+      const files={}
+      for(const path of ['rexcomp_gfx.js','rexcomp_gfx.wasm','programs.json','shadow_store.js']){
+        if(!assets.lookup(base+path))continue
+        const data=await (await assets.read(base+path)).blob()
+        files[path]=await new Promise((resolve,reject)=>{
+          const file=new FileReader()
+          file.onload=()=>resolve(file.result)
+          file.onerror=reject
+          file.readAsDataURL(data)
+        })
+      }
+      content=content.replace('path => new URL(path, workerUrl()).href','path => ('+JSON.stringify(files)+')[path]||new URL(path,workerUrl()).href').replace("new URL(p, '" + '" + workerUrl().href + "' + "').href","'"+files['rexcomp_gfx.wasm']+"'")
+    }
+    if(lesson.id==='crossy-road'){
+      for(const path of ['plain-audio/splashintro.mp4','sprites/tiled-bg.png']){
+        if(!content.includes(path))continue
+        const bytes=await (await assets.read(base+path)).arrayBuffer()
+        const uri=blob(bytes,path.endsWith('.png')?'image/png':'audio/mp4')
+        gameURLs.push(uri)
+        content=content.replaceAll(path,uri)
+      }
+    }
+    if(lesson.id==='terraria')content=content.replace('navigator.keyboard.lock()', 'navigator.keyboard.lock().catch(()=>{})')
+    if(['celeste','oneshot-wme'].includes(lesson.id)&&/\/(game|start)\.js$/.test(url)){
+      const path=base+'_framework/dotnet.js'
+      const source=(await (await assets.read(path)).text()).replaceAll('import.meta.url',JSON.stringify(path)).replaceAll('import(', 'window.ubichiImport(')
+      const uri=blob(source,'text/javascript')
+      gameURLs.push(uri)
+      content=content.replace("import('./_framework/dotnet.js')","import('"+uri+"')").replace('await import(url)',"await import('"+uri+"')")
+    }
+    if(attr==='src'){
+      if(lesson.id!=='omori')content=content.replaceAll('document.currentScript.src',JSON.stringify(url)).replaceAll('document.URL','document.baseURI').replaceAll('window.location.href','document.baseURI').replaceAll('document.location.href','document.baseURI')
+      if(['chuchel','henry-stickmin-collection','1-on-1-soccer'].includes(lesson.id)){
+        content=content.replace(/url:\s*('ChuchelGPlay.swf'|"game.swf"|window.henryIsMenuShell\(\)\?'HenryMenu.swf':'Henry.swf')/g,'data:await (await fetch($1)).arrayBuffer(),base:document.baseURI')
+      }
+      if(lesson.id==='chuchel'&&url.endsWith('/app.js')){
+        content=content.replace(/  if\(!navigator.serviceWorker\)[\s\S]*?(?=  await runtimeLoaded;)/,'')
+        const runtime=base+'runtime/ruffle.timing-19b97344b0bb.js'
+        const uri=blob((await text(runtime)).replaceAll('document.currentScript.src',JSON.stringify(runtime)),'text/javascript')
+        gameURLs.push(uri)
+        content=content.replace("'runtime/ruffle.timing-19b97344b0bb.js'",JSON.stringify(uri))
+      }
+      if(lesson.id==='henry-stickmin-collection'&&url.endsWith('/app.js')){
+        content=content.replace(/  if\(!\('serviceWorker'in navigator\)\).*?;/,'').replace(/  await navigator.serviceWorker.register[\s\S]*?(?=  const manifest=)/,'')
+      }
+    }
+    if(content.includes("import('../../js/verified.js')")){
+      const helper=blob(await text('js/verified.js'),'text/javascript')
+      gameURLs.push(helper)
+      content=content.replace("import('../../js/verified.js')","import('"+helper+"')")
+    }
+    if(lesson.id==='wheres-my-water'&&url.endsWith('/payload-loader.js')){
+      const entry=await assets.read(base+'index.js')
+      if(!entry.ok)throw Error('Launcher unavailable')
+      const uri=blob(await entry.arrayBuffer(),'text/javascript')
+      gameURLs.push(uri)
+      content=content.replace("script.src='index.js'","script.src='"+uri+"'")
+    }
+    if(lesson.id==='megabonk'&&url.endsWith('/engine.js'))content=content.replaceAll('location.href','document.baseURI')
+    if(url.endsWith('/promos.js')){
+      content=content.replace("new URL('../../assets/symbols.svg', import.meta.url).href","''")
+      doc.body.prepend(document.getElementById('ubichi-symbols').cloneNode(true))
+    }
+    if(url.endsWith('/audio.js'))content=content.replace('event.origin === location.origin',"(event.origin===location.origin || (event.origin==='null' && location.origin==='file://'))")
+    if(el.type==='module'){
+      content=content.replaceAll('import.meta.url',JSON.stringify(url)).replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g,(_,start,path,end)=>start+address(path,url)+end)
+    }
+    if(url.endsWith('/status.js'))content=content.replaceAll('document.currentScript.src',JSON.stringify(url)).replaceAll(', location.origin)',', location.origin==="file://"||location.origin==="null"?"*":location.origin)')
+    if(attr==='href')for(const [match,,path] of new Map([...content.matchAll(/url\((['"]?)(?!data:)([^)'"]+)\1\)/g)].map(m=>[m[0],m])).values()){
+      let file=address(path,url)
+      if(assets.lookup(file)){
+        file=blob(await (await assets.read(file)).blob(),'')
+        gameURLs.push(file)
+      }
+      content=content.replaceAll(match,'url("'+file+'")')
+    }
+    const uri=blob(content,attr==='src'?'text/javascript':'text/css')
+    gameURLs.push(uri)
+    el.setAttribute(attr,uri)
+  }))
+  window.ubichiAssets=assets
+  return '<!doctype html>'+doc.documentElement.outerHTML
+}
+await boot()

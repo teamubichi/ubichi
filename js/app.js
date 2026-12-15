@@ -2,6 +2,7 @@ import './i18n.js';
 import './text-map.js';
 import './panic.js';
 import './controls.js';
+import './glass.js';
 import './tabs.js';
 import { setupMotion, updateSelectionIndicators } from './motion.js';
 import { applyCursor } from './cursor.js';
@@ -14,19 +15,24 @@ import { createPageIndicator } from './indicator.js';
 import { setupTrackpadNavigation } from './swipes.js';
 const { getSettings, refreshSettings, searchEngines } = window.ubichiPreferences;
 const scrolling = setupSmoothScroll(getSettings);
-const pageTransitions = setupPageTransitions(getSettings, createPageIndicator);
+const siteNav = document.querySelector('.site-nav');
+const pageTransitions = setupPageTransitions(getSettings, (from, to) => {
+  if (siteNav.dataset.dragTarget !== to) return createPageIndicator(from, to);
+});
 const navigation = { page: document.documentElement.dataset.page };
 let lessonsModule;
 let settingsModule;
 let pendingScienceQuery = '';
 let pageRequest = 0;
+const browseURL = 'science/index.html?v=browse-9';
 let scienceReady;
 let swipeReady;
-document.querySelector('.site-nav').addEventListener('click', event => {
+siteNav.addEventListener('click', event => {
   const button = event.target.closest('button[data-page]');
   if (button) navigate({ page: button.dataset.page });
 });
-const hideTooltip = setupTooltip(document.querySelector('.site-nav'));
+const hideTooltip = setupTooltip(siteNav);
+setupNavDrag(page => navigate({ page }), () => pageTransitions.running, hideTooltip);
 setupTrackpadNavigation({
   getPage: () => history.state?.page || document.documentElement.dataset.page,
   navigate: page => navigate({ page }),
@@ -169,7 +175,7 @@ homeForm.addEventListener('submit', event => {
 function openScience(query) {
   const frame = document.getElementById('science-shell');
   if (query) pendingScienceQuery = query;
-  if (!frame.getAttribute('src')) frame.src = 'science/';
+  if (!frame.getAttribute('src')) frame.src = browseURL;
   if (pendingScienceQuery && document.documentElement.dataset.page === 'science' && !pageTransitions.running) {
     try {
       if (typeof frame.contentWindow.scienceOpenPage === 'function') {
@@ -186,7 +192,7 @@ function prepareScience() {
     const ready = () => { clearTimeout(timer); frame.removeEventListener('load', ready); resolve(); };
     frame.addEventListener('load', ready);
     timer = setTimeout(ready, 800);
-    if (!frame.getAttribute('src')) frame.src = 'science/';
+    if (!frame.getAttribute('src')) frame.src = browseURL;
     else { try { if (typeof frame.contentWindow.scienceOpenPage === 'function') ready(); } catch {} }
   });
   return scienceReady;
@@ -196,3 +202,72 @@ window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== document.getElementById('science-shell').contentWindow) return;
   if (event.data?.source === 'ubichi-science' && event.data.type === 'navigate') navigate({ page: event.data.page });
 });
+
+function setupNavDrag(select, busy, hideTooltip) {
+  const nav = siteNav;
+  let drag, suppressClick = false;
+  nav.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    suppressClick = false;
+    const button = event.target.closest('button[aria-current="page"]');
+    if (!button || busy() || nav.dataset.dragTarget) return;
+    const stops = [...nav.querySelectorAll('button[data-page]')].map(item => {
+      const icon = item.querySelector('.nav-icon');
+      return { page: item.dataset.page, x: item.offsetLeft + icon.offsetLeft };
+    }).sort((a, b) => a.x - b.x);
+    const origin = stops.find(stop => stop.page === button.dataset.page);
+    drag = { id: event.pointerId, start: event.clientX, stops, origin, target: origin };
+    button.setPointerCapture(event.pointerId);
+  });
+  nav.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const delta = event.clientX - drag.start;
+    if (!drag.moved && Math.abs(delta) < 5) return;
+    if (!drag.moved) {
+      hideTooltip();
+      drag.moved = true;
+      nav.classList.add('dragging-pill');
+    }
+    const { stops, origin } = drag;
+    const x = Math.max(stops[0].x, Math.min(stops.at(-1).x, origin.x + delta));
+    drag.target = stops.reduce((a, b) => Math.abs(x - a.x) < Math.abs(x - b.x) ? a : b);
+    nav.style.setProperty('--pill-offset', (x - origin.x) + 'px');
+  });
+  async function finish(commit) {
+    const current = drag;
+    drag = undefined;
+    if (!current?.moved) return;
+    suppressClick = true;
+    const { origin, target } = current;
+    const change = commit && origin !== target && !busy();
+    const offset = parseFloat(nav.style.getPropertyValue('--pill-offset'));
+    nav.style.setProperty('--selection-x', (origin.x + offset) + 'px');
+    nav.style.removeProperty('--pill-offset');
+    getComputedStyle(nav, '::before').left;
+    nav.classList.remove('dragging-pill');
+    if (!change) {
+      nav.style.setProperty('--selection-x', origin.x + 'px');
+      return;
+    }
+    nav.dataset.dragTarget = target.page;
+    nav.style.setProperty('--selection-x', target.x + 'px');
+    try { await select(target.page); }
+    finally {
+      delete nav.dataset.dragTarget;
+      if (document.documentElement.dataset.page === origin.page)
+        nav.style.setProperty('--selection-x', origin.x + 'px');
+    }
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    nav.addEventListener(type, event => {
+      if (event.pointerId === drag?.id) finish(type === 'pointerup');
+    });
+  window.addEventListener('blur', () => finish(false));
+  window.addEventListener('resize', () => finish(false));
+  nav.addEventListener('click', event => {
+    if (!suppressClick || !event.detail) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClick = false;
+  }, true);
+}
