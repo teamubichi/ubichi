@@ -1,0 +1,18 @@
+{
+    "dotnet.native.uumtl0gk07.wasm":  [
+                                          "dotnet.native.uumtl0gk07.wasm.part0",
+                                          "dotnet.native.uumtl0gk07.wasm.part1",
+                                          "dotnet.native.uumtl0gk07.wasm.part2",
+                                          "dotnet.native.uumtl0gk07.wasm.part3",
+                                          "dotnet.native.uumtl0gk07.wasm.part4"
+                                      ],
+    "osu.Game.Resources.sh3q6sao3t.wasm":  [
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part0",
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part1",
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part2",
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part3",
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part4",
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part5",
+                                               "osu.Game.Resources.sh3q6sao3t.wasm.part6"
+                                           ]
+}

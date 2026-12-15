@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, minimum-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Portal</title>
+    <script>
+      (() => {
+        if (location.protocol === 'about:') return; // single-file mode serves the game itself
+        const worker = navigator.serviceWorker;
+        if (!worker?.controller) return location.replace('index.html');
+        if (new URL(worker.controller.scriptURL).pathname.startsWith(location.pathname.replace(/[^/]*$/, ''))) {
+          if (sessionStorage.getItem('ubichi:unregistered') === location.pathname) return;
+          sessionStorage.setItem('ubichi:unregistered', location.pathname);
+          worker.getRegistration().then((registration) => registration?.unregister()).then(() => location.reload());
+        }
+      })();
+    </script>
+    <script src="../../js/audio.js"></script>
+    <script src="../../js/status.js"></script>
+    <script src="../../js/threadless.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #000;
+        color: #dbe2ea;
+        font-family: Consolas, 'Lucida Console', 'Courier New', monospace;
+      }
+
+      #canvas {
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        outline: none;
+        background: #000;
+      }
+
+      #crash-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(4, 7, 10, 0.95);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      #crash-overlay.active {
+        display: flex;
+      }
+
+      .crash-card {
+        background: #0d1117;
+        border: 1px solid #f85149;
+        max-width: 680px;
+        width: 100%;
+        padding: 1.8rem;
+        box-shadow: 0 0 40px rgba(248, 81, 73, 0.2);
+      }
+
+      .crash-title {
+        color: #f85149;
+        font-size: 0.88rem;
+        font-weight: bold;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+      }
+
+      .crash-pre {
+        background: #06090e;
+        color: #ff7b72;
+        font-size: 0.75rem;
+        padding: 1rem;
+        max-height: 260px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        border: 1px solid #21262d;
+        margin-bottom: 1.2rem;
+        user-select: text;
+      }
+
+      .btn-terminal {
+        width: 100%;
+        background: #00b4d8;
+        color: #040d12;
+        border: 1px solid #00b4d8;
+        padding: 1rem;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .btn-terminal:hover {
+        background: #38bdf8;
+        border-color: #38bdf8;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+
+    <div id="crash-overlay">
+      <div class="crash-card">
+        <div class="crash-title">Portal stopped</div>
+        <pre id="crash-log" class="crash-pre"></pre>
+        <button class="btn-terminal" onclick="location.reload()">Restart</button>
+      </div>
+    </div>
+
+    <script>
+      // index.js reads the global Module; everything else stays in this scope so it can't clash with index.js globals.
+      var Module;
+      (() => {
+      // Ignore huge mouse jumps while the pointer is locked.
+      (function() {
+        const addListener = EventTarget.prototype.addEventListener;
+        EventTarget.prototype.addEventListener = function(type, listener, options) {
+          if (type === 'mousemove' && typeof listener === 'function') {
+            const wrapped = function(event) {
+              if (document.pointerLockElement && (Math.abs(event.movementX) > 200 || Math.abs(event.movementY) > 200)) {
+                Object.defineProperty(event, 'movementX', { value: 0 });
+                Object.defineProperty(event, 'movementY', { value: 0 });
+              }
+              return listener.apply(this, arguments);
+            };
+            return addListener.call(this, type, wrapped, options);
+          }
+          return addListener.call(this, type, listener, options);
+        };
+      })();
+
+      // Pointer lock requests made too quickly are rejected by the browser; swallow those.
+      (function() {
+        const lock = Element.prototype.requestPointerLock;
+        let lastAttempt = 0;
+        Element.prototype.requestPointerLock = function() {
+          const now = performance.now();
+          if (document.pointerLockElement === this || now - lastAttempt < 1000) return Promise.resolve();
+          lastAttempt = now;
+          try {
+            const result = lock.apply(this, arguments);
+            return result && typeof result.catch === 'function' ? result.catch(() => {}) : Promise.resolve();
+          } catch (error) {
+            return Promise.resolve();
+          }
+        };
+      })();
+
+      window.spinnerElement = document.createElement('div');
+      window.statusElement = document.createElement('div');
+      window.progressElement = document.createElement('progress');
+
+      const canvasElement = document.getElementById('canvas');
+      const crashOverlay = document.getElementById('crash-overlay');
+      const crashLog = document.getElementById('crash-log');
+      const BENIGN = /pointer lock|GL ERROR|GL_INVALID|failed to load sound|TouchScreen/i;
+      const FIRST_MAP = 'background1';
+      let ready = false;
+
+      function fail(error) {
+        const text = String(error && error.stack ? error.stack : error);
+        if (BENIGN.test(text)) return;
+        console.error(text);
+        if (!ready) {
+          ubichiGameError(text);
+          return;
+        }
+        crashLog.textContent = text;
+        crashOverlay.classList.add('active');
+        canvasElement.style.cursor = 'default';
+        try { document.exitPointerLock(); } catch (e) {}
+      }
+
+      window.addEventListener('error', (event) => fail(event.error || event.message));
+      window.addEventListener('unhandledrejection', (event) => fail(event.reason));
+
+      function resumeAudioStack() {
+        if (typeof AL !== 'undefined') {
+          for (const context of [AL.currentCtx, ...(Array.isArray(AL.contexts) ? AL.contexts : [])]) {
+            if (context?.audioCtx?.state === 'suspended') context.audioCtx.resume().catch(() => {});
+          }
+        }
+        if (window.Module?.SDL2?.audioContext?.state === 'suspended') Module.SDL2.audioContext.resume().catch(() => {});
+      }
+      window.addEventListener('click', resumeAudioStack);
+      window.addEventListener('keydown', resumeAudioStack);
+      window.addEventListener('pointerdown', resumeAudioStack);
+
+      // Loading progress for the site loader: audio + first map + engine.
+      const sizes = { audio: 904374662, map: 127742941, wasm: 4180090 };
+      const loaded = { audio: 0, map: 0, wasm: 0 };
+      let lastPercent = -1;
+      function report() {
+        if (ready) return;
+        const total = sizes.audio + sizes.map + sizes.wasm;
+        const percent = Math.min(99, Math.floor((loaded.audio + loaded.map + loaded.wasm) / total * 100));
+        if (percent === lastPercent) return;
+        lastPercent = percent;
+        ubichiGameProgress(percent + '%');
+      }
+      fetch('pack.json').then((response) => response.json()).then((pack) => {
+        sizes.audio = pack.files['chunks/portal_audio.data']?.[2] || sizes.audio;
+        sizes.map = pack.files['chunks/' + FIRST_MAP + '.data']?.[2] || sizes.map;
+        sizes.wasm = pack.files['index.wasm']?.[2] || sizes.wasm;
+      }).catch(() => {});
+
+      // Stream portal_audio.data and write each sound into the game's file system as it arrives,
+      // so the 900 MB archive is never held in memory twice.
+      const audioFiles = [];
+      function flushAudio() {
+        if (typeof FS === 'undefined' || !FS.writeFile) return;
+        while (audioFiles.length) {
+          const { path, data } = audioFiles.shift();
+          try { FS.mkdirTree(path.replace(/\/[^\/]+$/, '')); } catch (e) {}
+          try { FS.writeFile(path, data, { canOwn: true }); } catch (e) { console.warn('Could not write ' + path, e); }
+        }
+      }
+      async function streamAudio() {
+        const response = await fetch('chunks/portal_audio.data');
+        if (!response.ok) throw new Error('The game audio could not load (' + response.status + ').');
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        const head = new Uint8Array(8);
+        let state = 0, fill = 0, pathBytes, path, data, count = 0;
+        function finish() {
+          audioFiles.push({ path, data });
+          data = null;
+          state = 0;
+          fill = 0;
+          count++;
+          flushAudio();
+        }
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          loaded.audio += value.byteLength;
+          report();
+          for (let i = 0; i < value.length;) {
+            if (state === 0) {
+              const n = Math.min(8 - fill, value.length - i);
+              head.set(value.subarray(i, i + n), fill);
+              fill += n;
+              i += n;
+              if (fill === 8) {
+                const view = new DataView(head.buffer);
+                pathBytes = new Uint8Array(view.getInt32(0, true));
+                data = new Uint8Array(view.getInt32(4, true));
+                state = 1;
+                fill = 0;
+              }
+            }
+            if (state === 1) {
+              const n = Math.min(pathBytes.length - fill, value.length - i);
+              pathBytes.set(value.subarray(i, i + n), fill);
+              fill += n;
+              i += n;
+              if (fill === pathBytes.length) {
+                path = decoder.decode(pathBytes);
+                state = 2;
+                fill = 0;
+                if (!data.length) finish();
+              }
+            }
+            if (state === 2) {
+              const n = Math.min(data.length - fill, value.length - i);
+              data.set(value.subarray(i, i + n), fill);
+              fill += n;
+              i += n;
+              if (fill === data.length) finish();
+            }
+          }
+        }
+        if (state !== 0 || fill !== 0) throw new Error('The game audio ended early. Reload to retry.');
+        console.log('[Audio] ' + count + ' sounds ready');
+      }
+      const audio = streamAudio();
+      audio.catch(fail);
+
+      let g_pendingResize = null;
+      window.addEventListener('resize', () => {
+        const w = window.innerWidth, h = window.innerHeight;
+        g_pendingResize = [w, h];
+        if (window.Module && Module._JSRequestResize) {
+          Module._JSRequestResize(w, h);
+          g_pendingResize = null;
+        }
+      });
+
+      // The engine posts its console log to a server this site doesn't have; answer it locally.
+      const sendXHR = XMLHttpRequest.prototype.send;
+      const openXHR = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function(method, url) {
+        this.ubichiLog = String(method).toUpperCase() === 'POST' && String(url).includes('save_console_log');
+        return openXHR.apply(this, arguments);
+      };
+      XMLHttpRequest.prototype.send = function() {
+        if (!this.ubichiLog) return sendXHR.apply(this, arguments);
+        setTimeout(() => {
+          Object.defineProperty(this, 'status', { get: () => 200 });
+          Object.defineProperty(this, 'readyState', { get: () => 4 });
+          this.onload?.(new ProgressEvent('load'));
+        }, 0);
+      };
+
+      // The maps only ship the widescreen menu image. When the game area is narrower than 16:10
+      // Source asks for the plain name (materials/console/background1.vtf) and stops with an
+      // Error() if it's missing, so copy each *_widescreen image to its plain name.
+      function aliasConsoleImages() {
+        const dir = '/portal/materials/console';
+        let names = [];
+        try { names = FS.readdir(dir); } catch (e) { return; }
+        for (const name of names) {
+          const match = /^(.*)_widescreen\.(vtf|vmt)$/.exec(name);
+          if (!match) continue;
+          const target = dir + '/' + match[1] + '.' + match[2];
+          try {
+            if (!FS.analyzePath(target).exists) FS.writeFile(target, FS.readFile(dir + '/' + name));
+          } catch (e) {
+            console.warn('Could not copy ' + name, e);
+          }
+        }
+      }
+
+      function markReady() {
+        if (ready) return;
+        ready = true;
+        ubichiGameReady();
+        canvasElement.focus();
+        resumeAudioStack();
+      }
+
+      Module = {
+        canvas: canvasElement,
+        locateFile: (path) => path,
+        spinner: window.spinnerElement,
+        statusElement: window.statusElement,
+        progressElement: window.progressElement,
+        setStatus: () => {},
+        print(text) {
+          console.log(text);
+        },
+        printErr(text) {
+          console.error(text);
+          // index.js turns the engine's message boxes (Source's Error()) into "[messagebox] title\n\ntext".
+          if (String(text).startsWith('[messagebox] ')) fail(String(text).slice(13));
+          else if (/crash|fatal error|exception/i.test(text) && !BENIGN.test(text)) fail(text);
+        },
+        onRuntimeInitialized() {
+          if (g_pendingResize && Module._JSRequestResize) {
+            Module._JSRequestResize(g_pendingResize[0], g_pendingResize[1]);
+            g_pendingResize = null;
+          }
+          resumeAudioStack();
+        },
+        preRun: [
+          function() {
+            flushAudio();
+            // The menu needs its background map in the file system before the engine starts.
+            addRunDependency('ubichi-background');
+            window.dataLoader.loadMapCached(FIRST_MAP).then(aliasConsoleImages, fail)
+              .finally(() => removeRunDependency('ubichi-background'));
+            const removeDependency = Module.removeRunDependency;
+            if (typeof removeDependency === 'function') {
+              Module.removeRunDependency = function(id) {
+                if (typeof runDependencies !== 'undefined' && !runDependencies) return;
+                try { removeDependency.call(Module, id); } catch (e) {}
+              };
+            }
+            if (typeof FS !== 'undefined') {
+              FS.syncfs = (populate, callback) => {
+                const done = typeof populate === 'function' ? populate : callback;
+                if (done) setTimeout(() => done(null), 0);
+              };
+            }
+          }
+        ]
+      };
+
+      // This build aborts when anything reads Module.FS (the site's save sync does every 15 s),
+      // so give it a real Module.FS before index.js installs that trap.
+      Object.defineProperty(Module, 'FS', {
+        configurable: true,
+        enumerable: true,
+        get: () => (typeof FS === 'undefined' ? undefined : FS)
+      });
+
+      // The engine blocks on `lock` until a map (and the sounds) are in the file system.
+      let downloadMap = null;
+      Object.defineProperty(Module, 'downloadMap', {
+        configurable: true,
+        enumerable: true,
+        get: () => downloadMap,
+        set: () => {
+          downloadMap = function(lock, mapName) {
+            const release = () => {
+              Atomics.store(HEAP32, lock, 0);
+              Atomics.notify(HEAP32, lock);
+            };
+            console.log('[ubichi] map requested: ' + mapName);
+            Promise.all([audio, window.dataLoader.loadMapWithDeps(mapName)]).then(() => {
+              console.log('[ubichi] map ready: ' + mapName);
+              flushAudio();
+              aliasConsoleImages();
+              release();
+              if (!ready) setTimeout(markReady, 1500);
+            }, (error) => {
+              release();
+              fail(error);
+            });
+          };
+        }
+      });
+
+      (async function start() {
+        if (!window.crossOriginIsolated) {
+          ubichiGameUnsupported('Portal needs a cross-origin isolated page. Open it from the ubichi game list.');
+          return;
+        }
+        try {
+          const wasmResponse = await fetch('index.wasm');
+          if (!wasmResponse.ok) throw new Error('index.wasm could not load (' + wasmResponse.status + ').');
+          const wasmBytes = await wasmResponse.arrayBuffer();
+          loaded.wasm = wasmBytes.byteLength;
+          report();
+          const compiled = await WebAssembly.compile(wasmBytes);
+          Module.wasmBinary = wasmBytes;
+          Module.instantiateWasm = function(imports, done) {
+            WebAssembly.instantiate(compiled, imports).then((instance) => done(instance, compiled), (error) => fail('WASM instantiate failed: ' + error));
+            return {};
+          };
+
+          const script = document.createElement('script');
+          script.src = 'index.js';
+          script.onload = () => {
+            flushAudio();
+            const loader = window.dataLoader;
+            if (!loader) return;
+            loader.setProgress = (mapName, fraction) => {
+              if (mapName !== FIRST_MAP) return;
+              loaded.map = Math.min(1, fraction || 0) * sizes.map;
+              report();
+            };
+            // Start the first map download now instead of waiting for the engine to ask.
+            loader.loadMapCached(FIRST_MAP).catch(() => {});
+          };
+          script.onerror = () => fail('index.js could not load.');
+          document.body.appendChild(script);
+        } catch (error) {
+          fail(error);
+        }
+      })();
+      })();
+    </script>
+  </body>
+</html>

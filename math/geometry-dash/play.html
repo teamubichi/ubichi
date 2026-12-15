@@ -25,9 +25,6 @@
   const WASM_PARTS = 4;
   const DATA_PARTS = 16;
 
-  let mergedDataBlob = null;
-  let dataFetchPromise = null;
-
   function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
@@ -49,45 +46,27 @@
     throw new Error(`Failed to load chunk ${url}`);
   }
 
-  async function fetchParts(prefix, count, whichKey) {
-    let chunks = [];
-    let totalBytes = 0;
-
-    for (let i = 1; i <= count; i++) {
-      const url = `${CDN}${prefix}.part${i}`;
-      const buf = await fetchChunkWithRetry(url);
-      chunks.push(new Uint8Array(buf));
-      totalBytes += buf.byteLength;
-      
-      if (window.setAssetBar) {
-        window.setAssetBar(whichKey, totalBytes, 0);
+  async function fetchParts(prefix, count, key) {
+    const size = GD_SIZE_HINT[key];
+    const result = new Uint8Array(size);
+    const stride = 19922944;
+    let next = 0, loaded = 0;
+    async function read() {
+      while (next < count) {
+        const index = next++;
+        const bytes = new Uint8Array(await fetchChunkWithRetry(CDN + prefix + '.part' + (index + 1)));
+        if (bytes.length !== Math.min(stride, size - index * stride)) throw Error('Incomplete ' + key + ' download');
+        result.set(bytes, index * stride);
+        loaded += bytes.length;
+        window.setAssetBar(key, loaded, size);
+        window.ubichiGameProgress('Loading ' + Math.floor((key === 'data' ? 0 : 70) + loaded / size * (key === 'data' ? 70 : 15)) + '%');
       }
-      await sleep(80);
     }
-
-    const merged = new Uint8Array(totalBytes);
-    let offset = 0;
-    for (const chunk of chunks) {
-      merged.set(chunk, offset);
-      offset += chunk.length;
-    }
-    return merged;
+    await Promise.all([read(), read(), read()]);
+    return result;
   }
-
-  window.__loadMergedData = function() {
-    if (!dataFetchPromise) {
-      dataFetchPromise = fetchParts('gd_web.data', DATA_PARTS, 'data').then(u8 => {
-        mergedDataBlob = new Blob([u8], { type: 'application/octet-stream' });
-        if (window.forceDataDone) window.forceDataDone();
-        return mergedDataBlob;
-      });
-    }
-    return dataFetchPromise;
-  };
-
-  window.__loadMergedWasm = function() {
-    return fetchParts('gd_web.wasm', WASM_PARTS, 'wasm');
-  };
+  window.__loadMergedData = () => fetchParts('gd_web.data', DATA_PARTS, 'data');
+  window.__loadMergedWasm = () => fetchParts('gd_web.wasm', WASM_PARTS, 'wasm');
 
   window.nativeFetch = window.fetch.bind(window);
 })();
@@ -444,7 +423,7 @@ var Module = {
   gdInputQueue: [],
   gdCursorPos: [0, 0],
   locateFile: function (p) {
-    if (p.endsWith('.data')) return window.__gdDataUrl;
+
     return window.__CDN_BASE + p;
   },
   instantiateWasm: function (imports, success) {
@@ -558,8 +537,12 @@ function gdStart() {
       });
   }
 
-  window.__loadMergedData().then(blob => {
-    window.__gdDataUrl = URL.createObjectURL(blob);
+  window.__loadMergedData().then(data => {
+    Module.getPreloadedPackage = () => {
+      delete Module.getPreloadedPackage;
+      return data.buffer;
+    };
+    window.forceDataDone();
     loadModule();
   }).catch(error => window.ubichiGameError(error.message));
 }
