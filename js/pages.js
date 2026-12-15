@@ -1,4 +1,4 @@
-export const pageOrder = ['home', "lessons", 'science', 'settings'];
+export const pageOrder = ['home', "lessons", 'science', 'art', 'settings'];
 export function setupPageTransitions(readSettings, createIndicator = () => undefined) {
   const root = document.documentElement;
   const pages = new Map(pageOrder.map(page => [page, document.getElementById('view-' + page)]));

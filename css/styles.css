@@ -203,6 +203,7 @@ html:has(#main) { overflow: hidden; scrollbar-gutter: auto; overscroll-behavior-
 html[data-page='home'] #main > .page-view:not(#view-home):not(.page-sliding),
 html[data-page='lessons'] #main > .page-view:not(#view-lessons):not(.page-sliding),
 html[data-page='science'] #main > .page-view:not(#view-science):not(.page-sliding),
+html[data-page='art'] #main > .page-view:not(#view-art):not(.page-sliding),
 html[data-page='settings'] #main > .page-view:not(#view-settings):not(.page-sliding) {
   display: none !important;
 }
@@ -756,7 +757,7 @@ input[role='switch']:checked:active::before {
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 6px;
-  width: min(300px, calc(100% - 24px));
+  width: min(374px, calc(100% - 24px));
   height: 54px;
   margin-inline: auto;
   padding: 4px;

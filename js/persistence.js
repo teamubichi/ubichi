@@ -13,7 +13,7 @@ export async function flushLessonSaves(target = window) {
   try {
     const filesystems = new Set([target.FS, target.Module?.FS, target.unityInstance?.Module?.FS]);
     for (const fs of filesystems) if (fs) jobs.push(flushFilesystem(fs));
-    for (const frame of target.document.querySelectorAll('iframe')) jobs.push(flushLessonSaves(frame.contentWindow));
+    for (const frame of target.document.querySelectorAll('iframe:not([data-ubichi-worker])')) jobs.push(flushLessonSaves(frame.contentWindow));
   } catch {                                                  }
   await Promise.all(jobs);
 }

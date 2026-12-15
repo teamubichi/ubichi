@@ -1,5 +1,40 @@
 [
   {
+    "id": "geometry-dash-world",
+    "name": "Geometry Dash World",
+    "url": "math/geometry-dash-world/play.html",
+    "cover": "math/geometry-dash-world/cover.webp",
+    "card": "math/geometry-dash-world/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "geometry-dash-subzero",
+    "name": "Geometry Dash SubZero",
+    "url": "math/geometry-dash-subzero/play.html",
+    "cover": "math/geometry-dash-subzero/cover.webp",
+    "card": "math/geometry-dash-subzero/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "geometry-dash-meltdown",
+    "name": "Geometry Dash Meltdown",
+    "url": "math/geometry-dash-meltdown/play.html",
+    "cover": "math/geometry-dash-meltdown/cover.webp",
+    "card": "math/geometry-dash-meltdown/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "nathanrun",
+    "name": "Nathan Run",
+    "url": "math/nathanrun/play.html",
+    "cover": "math/nathanrun/cover.webp",
+    "card": "math/nathanrun/card.webp",
+    "loader": true
+  },
+  {
     "id": "simulacra",
     "name": "SIMULACRA",
     "url": "math/simulacra/index.html",
@@ -460,6 +495,178 @@
     "url": "math/class-of-09-flip-side/play.html",
     "cover": "math/class-of-09-flip-side/cover.webp",
     "card": "math/class-of-09-flip-side/card.webp",
+    "loader": true
+  },
+  {
+    "id": "isaac-rebirth",
+    "name": "The Binding of Isaac: Rebirth",
+    "url": "math/isaac-rebirth/play.html",
+    "cover": "math/isaac-rebirth/cover.webp",
+    "card": "math/isaac-rebirth/card.webp",
+    "loader": true
+  },
+  {
+    "id": "castle-crashers",
+    "name": "Castle Crashers",
+    "url": "math/castle-crashers/play.html",
+    "cover": "math/castle-crashers/cover.webp",
+    "card": "math/castle-crashers/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "deltarune",
+    "name": "DELTARUNE",
+    "url": "math/deltarune/play.html",
+    "cover": "math/deltarune/cover.webp",
+    "card": "math/deltarune/card.webp",
+    "loader": true
+  },
+  {
+    "id": "endacopia",
+    "name": "Endacopia",
+    "url": "math/endacopia/play.html",
+    "cover": "math/endacopia/cover.webp",
+    "card": "math/endacopia/card.webp",
+    "loader": true
+  },
+  {
+    "id": "baldis-plus",
+    "name": "Baldi's Basics Plus",
+    "url": "math/baldis-plus/play.html",
+    "cover": "math/baldis-plus/cover.webp",
+    "card": "math/baldis-plus/card.webp",
+    "loader": true
+  },
+  {
+    "id": "yume-nikki",
+    "name": "Yume Nikki",
+    "url": "math/yume-nikki/play.html",
+    "cover": "math/yume-nikki/cover.webp",
+    "card": "math/yume-nikki/card.webp",
+    "loader": true
+  },
+  {
+    "id": "granny",
+    "name": "Granny",
+    "url": "math/granny/play.html",
+    "cover": "math/granny/cover.webp",
+    "card": "math/granny/card.webp",
+    "loader": true
+  },
+  {
+    "id": "granny-2",
+    "name": "Granny: Chapter Two",
+    "url": "math/granny-2/play.html",
+    "cover": "math/granny-2/cover.webp",
+    "card": "math/granny-2/card.webp",
+    "loader": true
+  },
+  {
+    "id": "granny-3",
+    "name": "Granny 3",
+    "url": "math/granny-3/play.html",
+    "cover": "math/granny-3/cover.webp",
+    "card": "math/granny-3/card.webp",
+    "loader": true
+  },
+  {
+    "id": "half-life",
+    "name": "Half-Life",
+    "url": "math/half-life/play.html",
+    "cover": "math/half-life/cover.webp",
+    "card": "math/half-life/card.webp",
+    "loader": true
+  },
+  {
+    "id": "happy-wheels",
+    "name": "Happy Wheels",
+    "url": "math/happy-wheels/play.html",
+    "cover": "math/happy-wheels/cover.webp",
+    "card": "math/happy-wheels/card.webp",
+    "loader": true
+  },
+  {
+    "id": "raldis",
+    "name": "Raldi's Crackhouse",
+    "url": "math/raldis/play.html",
+    "cover": "math/raldis/cover.webp",
+    "card": "math/raldis/card.webp",
+    "loader": true
+  },
+  {
+    "id": "repo",
+    "name": "R.E.P.O.",
+    "url": "math/repo/play.html",
+    "cover": "math/repo/cover.webp",
+    "card": "math/repo/card.webp",
+    "loader": true
+  },
+  {
+    "id": "stardew-valley",
+    "name": "Stardew Valley",
+    "url": "math/stardew-valley/play.html",
+    "cover": "math/stardew-valley/cover.webp",
+    "card": "math/stardew-valley/card.webp",
+    "loader": true
+  },
+  {
+    "id": "undertale",
+    "name": "UNDERTALE",
+    "url": "math/undertale/play.html",
+    "cover": "math/undertale/cover.webp",
+    "card": "math/undertale/card.webp",
+    "loader": true
+  },
+  {
+    "id": "wobbledogs",
+    "name": "Wobbledogs",
+    "url": "math/wobbledogs/play.html",
+    "cover": "math/wobbledogs/cover.webp",
+    "card": "math/wobbledogs/card.webp",
+    "loader": true
+  },
+  {
+    "id": "earthbound",
+    "name": "EarthBound",
+    "url": "math/earthbound/play.html",
+    "cover": "math/earthbound/cover.webp",
+    "card": "math/earthbound/card.webp",
+    "loader": true
+  },
+  {
+    "id": "nodebuster",
+    "name": "Nodebuster",
+    "url": "math/nodebuster/play.html",
+    "cover": "math/nodebuster/cover.webp",
+    "card": "math/nodebuster/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "parappa-2",
+    "name": "PaRappa the Rapper 2",
+    "url": "math/parappa-2/play.html",
+    "cover": "math/parappa-2/cover.webp",
+    "card": "math/parappa-2/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "portal",
+    "name": "Portal",
+    "url": "math/portal/play.html",
+    "cover": "math/portal/cover.webp",
+    "card": "math/portal/card.webp",
+    "loader": true,
+    "jspi": true
+  },
+  {
+    "id": "osu",
+    "name": "osu!",
+    "url": "math/osu/play.html",
+    "cover": "math/osu/cover.webp",
+    "card": "math/osu/card.webp",
     "loader": true
   }
 ]

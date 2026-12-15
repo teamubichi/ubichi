@@ -47,7 +47,12 @@ async function moduleFile(url){
     .replace('next.location.replace(location.pathname)','next.location.replace(location.href)')
     .replaceAll(/if \(!frame\.getAttribute\('src'\)\) frame\.src = (?:browseURL|'science\/');/g, "if (!frame.contentWindow.scienceOpenPage) frame.contentWindow.scienceOpenPage=()=>sessionStorage.removeItem('ubichi:science-search');")
     .replace("form.action = 'science/';","form.action = location.href;")
-  code=code.replace(/new URL\('\.\.\/assets\/symbols\.svg#([\w-]+)', import\.meta\.url\)\.href/g,"'#$1'").replaceAll('assets/symbols.svg#','#').replaceAll('import.meta.url',JSON.stringify(url))
+  code=code.replace(/new URL\('\.\.\/assets\/symbols\.svg#([\w-]+)', import\.meta\.url\)\.href/g,"'#$1'").replaceAll('assets/symbols.svg#','#');
+  if(url.endsWith('/glass.js')){
+    const worker=blob(code.replaceAll('import.meta.url','self.location.href'),'text/javascript')
+    code=code.replace('new Worker(import.meta.url,{type:"module"})','new Worker('+JSON.stringify(worker)+')')
+  }
+  code=code.replaceAll('import.meta.url',JSON.stringify(url))
   const deps=[]
   code=code.replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g,(_,start,path,end)=>{
     const full=address(path,url)
@@ -62,7 +67,8 @@ async function boot(){
   const [html,icons,prefs]=await Promise.all(['app.html','assets/symbols.svg','js/preferences.js'].map(text))
   const doc=new DOMParser().parseFromString(html,'text/html')
   for(const link of doc.querySelectorAll('link[rel=stylesheet],link[rel=icon]')){
-    link.href=address(link.getAttribute('href'))
+    const path=link.getAttribute('href')
+    link.href=path==='css/art.css'?blob(await text(path),'text/css'):address(path)
     document.head.append(link)
   }
   document.body.dataset.page='home'
@@ -96,10 +102,11 @@ document.addEventListener('error',event=>{
 function reader(base,pack){
   const cache=new Map()
   const pending=new Map()
+  const inflated=new Map()
+  const nameOf=url=>pack&&url.startsWith(base)?decodeURIComponent(url.slice(base.length).split(/[?#]/)[0]):undefined
   function lookup(url){
-    if(!pack||!url.startsWith(base))return
-    const name=decodeURIComponent(url.slice(base.length).split(/[?#]/)[0])
-    return pack.files[name]
+    const name=nameOf(url)
+    if(name!==undefined)return pack.files[name]
   }
   async function chunk(n){
     if(cache.has(n)){
@@ -130,6 +137,32 @@ function reader(base,pack){
     }
     return pending.get(n)
   }
+  async function piece(n,from,to){
+    if(cache.has(n)||pending.has(n))return (await chunk(n)).subarray(from,to)
+    const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
+    const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
+    for(const origin of new Set([root,raw])){
+      try{
+        const r=await nativeFetch(origin+path,{headers:{Range:'bytes='+from+'-'+(to-1)}})
+        if(!r.ok)continue
+        const bytes=new Uint8Array(await r.arrayBuffer())
+        if(r.status===206&&bytes.length===to-from)return bytes
+        if(r.status===200&&bytes.length===expected){
+          if(cache.size>=5)cache.delete(cache.keys().next().value)
+          cache.set(n,bytes)
+          return bytes.subarray(from,to)
+        }
+      }catch{}
+    }
+    throw Error('Incomplete game download')
+  }
+  async function prepareSync(){
+    const names=Object.keys(pack.files).filter(name=>pack.files[name][3]&&/\.js$/i.test(name)&&pack.files[name][2]<33554432)
+    await Promise.all(names.map(async name=>{
+      const r=await read(base+name.split('/').map(encodeURIComponent).join('/'))
+      inflated.set(name,new Uint8Array(await r.arrayBuffer()))
+    }))
+  }
   function partSync(n){
     if(cache.has(n))return cache.get(n)
     const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
@@ -152,7 +185,8 @@ function reader(base,pack){
   }
   function readSync(url){
     const entry=lookup(url)
-    if(!entry||entry[3])return
+    if(!entry)return
+    if(entry[3])return inflated.get(nameOf(url))
     const [offset,length]=entry,out=new Uint8Array(length)
     for(let at=offset;at<offset+length;){
       const data=partSync(Math.floor(at/pack.partSize))
@@ -176,16 +210,27 @@ function reader(base,pack){
       at+=piece.length
       controller.enqueue(piece)
       if(at>=offset+length)controller.close()
-    }})
+    }},{highWaterMark:0})
     if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
     const ext=url.split(/[?#]/)[0].split('.').pop()
     const mime={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webm:'video/webm',json:'application/json',png:'image/png',webp:'image/webp',jpg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',css:'text/css'}[ext]||'application/octet-stream'
     const headers={'Content-Type':mime,'Content-Length':String(size)}
+    if(options.method==='HEAD')return new Response(null,{headers})
     const range=new Headers(options.headers).get('range')?.match(/^bytes=(\d+)-(\d*)$/)
     if(range){
       const a=Number(range[1]),b=Math.min(size-1,range[2]?Number(range[2]):size-1)
       if(a>b)return new Response(null,{status:416})
-      const body=(await new Response(stream).blob()).slice(a,b+1)
+      let body
+      if(method)body=(await new Response(stream).blob()).slice(a,b+1)
+      else{
+        const pieces=[]
+        for(let at=offset+a,end=offset+b+1;at<end;){
+          const n=Math.floor(at/pack.partSize),start=at%pack.partSize,stop=Math.min(pack.partSize,start+end-at)
+          pieces.push(piece(n,start,stop))
+          at+=stop-start
+        }
+        body=new Blob(await Promise.all(pieces))
+      }
       return new Response(body,{status:206,headers:{...headers,'Content-Range':'bytes '+a+'-'+b+'/'+size,'Content-Length':String(body.size)}})
     }
     if(url.endsWith('/mouthwashing/Build/game.framework.js')){
@@ -196,10 +241,11 @@ function reader(base,pack){
     Object.defineProperty(response,'url',{value:url})
     return response
   }
-  return {read,lookup,readSync}
+  return {read,lookup,readSync,prepareSync}
 }
 function attach(){
   const {read,lookup,readSync,base,root}=parent.ubichiAssets
+  if(parent.ubichiAssets.portWorker)window.portWorker=parent.ubichiAssets.portWorker
   if(origin==='null')delete Navigator.prototype.serviceWorker
   if(base.match(/\/(chuchel|henry-stickmin-collection|1-on-1-soccer)\/$/)){
     const resume=AudioContext.prototype.resume
@@ -415,7 +461,7 @@ window.gamePage=async lesson=>{
   gameURLs.length=0
   const base=address('.',lesson.url)
   const retro=lesson.id.startsWith('retro-bowl')
-  const simple=retro||['simulacra','silksong','pikuniku','rain-world','undertale','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
+  const simple=retro||['simulacra','silksong','pikuniku','rain-world','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
   let pack=null
   if(!simple){
     const path=base.slice(root.length)+'pack.json'
@@ -468,6 +514,57 @@ window.gamePage=async lesson=>{
   }
   Object.assign(assets,{base,root})
   let html=await text(lesson.url)
+  const cooperative=!crossOriginIsolated&&['nodebuster','portal','parappa-2'].includes(lesson.id)
+  if(cooperative){
+    if(!WebAssembly.Suspending||!WebAssembly.promising)throw Error('This game needs a browser with WebAssembly JSPI.')
+    html=html.replace('../../js/threadless.js','../../js/gd-runtime.js')
+    if(lesson.id==='portal')html=html.replace(/if \(!window.crossOriginIsolated\) \{[^}]*\}/,'')
+    const filename={'portal':'index.js','parappa-2':'parappa2.js','nodebuster':'Nodebuster.js'}[lesson.id]
+    let source=await (await assets.read(base+filename)).text()
+    if(lesson.id==='nodebuster'){
+      source=source.replace('var unexportedSymbols =', 'Module["FS"]=FS;var unexportedSymbols =')
+        .replaceAll('navigator.hardwareConcurrency','2')
+        .replace('navigator["hardwareConcurrency"]','2')
+        .replace(/const path = GodotConfig.locate_file\("godot.audio.worklet.js"\);[^]*?GodotAudio.driver = GodotAudioWorklet;/, 'GodotAudioWorklet.channels=channels;GodotAudio.driver=GodotAudioWorklet;')
+        .replace(/GodotAudioWorklet\.promise\.then\(function\(\) \{[^]*?(?=\n \},\n start_no_threads:)/, `
+    const channels=GodotAudioWorklet.channels;
+    const node=GodotAudio.ctx.createScriptProcessor(512,0,channels);
+    let pos=0;
+    node.onaudioprocess=({outputBuffer:buffer})=>{
+      const frames=Math.min(buffer.length,Math.floor(Atomics.load(state,3)/channels));
+      for(let c=0;c<channels;c++){
+        const samples=buffer.getChannelData(c);
+        for(let j=0;j<frames;j++)samples[j]=out_buf[(pos+j*channels+c)%out_buf.length];
+      }
+      pos=(pos+frames*channels)%out_buf.length;
+      Atomics.sub(state,3,frames*channels);
+      Atomics.add(state,1,1);
+      Atomics.notify(state,1);
+    };
+    node.connect(GodotAudio.ctx.destination);
+    GodotAudioWorklet.worklet=node;
+    GodotAudioWorklet.promise=Promise.resolve();`).replace('var ret = entryFunction(argc, argv);','return threadless.start(argc,argv).catch(handleException);').replace("return window['crossOriginIsolated'] === true;",'return !!window.threadless;')
+      await assets.prepareSync()
+    }else{
+      if(lesson.id==='portal')source=source.replace('get(stubs, prop) {','get(stubs, prop) { if(self.dynamicInvoke && /^invoke_[vijfpd]+$/.test(prop))return self.dynamicInvoke(prop,wasmTable);')
+        .replace("navigator['hardwareConcurrency']","1")
+        .replace("'-game', 'portal',","'-game','portal','-threads','1','+mat_queue_mode','0','+r_threaded_renderables','0','+cl_threaded_bone_setup','0','+snd_mix_async','0',")
+        .replace('var iterFunc = getWasmTableEntry(func);','var iterFunc = self.portLoop ? self.portLoop(WebAssembly.Table.prototype.get.call(wasmTable,func)) : getWasmTableEntry(func);')
+        .replace('err instanceof TypeError','err.name === "TypeError"')
+        .replace('instance = new WebAssembly.Instance(binary, info);','instance = await WebAssembly.instantiate(binary, info);')
+        .replace('// include: emscripten/post.js','if(!ENVIRONMENT_IS_PTHREAD){')
+        .replace('// end include: emscripten/post.js','}')
+        .replaceAll("if (typeof window !== 'undefined') {","if (typeof window !== 'undefined'&&!self.WorkerGlobalScope) {")
+        .replace('wasmModuleReceived = (module) => {','wasmModuleReceived = async (module) => {')
+        .replace('new WebAssembly.Instance(module, getWasmImports())','await WebAssembly.instantiate(module,getWasmImports())')
+      else source=source.replace('WebAssembly.promising(getWasmTableEntry(ptr))','self.runPort(getWasmTableEntry(ptr))')
+        .replace('new WebAssembly.Instance(wasmModule,getWasmImports())','await WebAssembly.instantiate(wasmModule,getWasmImports())')
+      assets.portWorker=source
+    }
+    const read=assets.read
+    assets.read=(url,...args)=>url===base+filename?Promise.resolve(new Response(source,{headers:{'Content-Type':'text/javascript'}})):read(url,...args)
+  }
+  if(pack&&html.includes('threadless.js'))await assets.prepareSync()
   if(!crossOriginIsolated&&/!crossOriginIsolated|!window\.crossOriginIsolated/.test(html))throw Error('This game requires an isolated HTTPS page.')
   if(lesson.id==='BATIM')html=html.replace('bendy.loader.js','bend.loader.js')
   if(lesson.id==='meccha-chameleon')html=html.replace(/document\.write\('<scr'.*gfx-boot.*$/m,"").replace(/document\.write\('<scr'.*rexcomp.*$/m,'<'+ '/script><script src="gfx-boot.js"><'+ '/script><script src="rexcomp.js"><'+ '/script><script>')

@@ -255,6 +255,7 @@
     'home',
     "lessons",
     'science',
+    'art',
     'settings',
     "lesson",
   ].includes(requested)

@@ -202,7 +202,7 @@ function renderLessons() {
   });
   const savedOrder = readStorage('ubichi:game-order', []);
   const order = Array.isArray(savedOrder) ? savedOrder : [];
-  const newPorts = ['simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
+  const newPorts = ['geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
   const ranks = new Map([...newPorts, ...order].map((id, index) => [id, index]));
   if (settings.gameSort === 'default') visibleLessons.sort((a, b) => (ranks.get(a.id) ?? 1e6) - (ranks.get(b.id) ?? 1e6));
   if (settings.gameSort === 'name')

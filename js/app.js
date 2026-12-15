@@ -56,6 +56,7 @@ async function preparePage(page) {
       else module.enterLessons();
     }
   }
+  if (page === 'art') await import('./art.js');
   if (page === 'settings') {
     settingsModule ||= import('./settings.js').catch(error => { settingsModule = undefined; throw error; });
     await settingsModule;
@@ -66,7 +67,7 @@ async function preparePage(page) {
 async function showPage() {
   const request = ++pageRequest;
   const requested = history.state?.page || document.documentElement.dataset.page;
-  const page = ['home', "lessons", 'science', 'settings', "lesson"].includes(requested) ? requested : 'home';
+  const page = ['home', "lessons", 'science', 'art', 'settings', "lesson"].includes(requested) ? requested : 'home';
   const preparation = swipeReady?.page === page ? swipeReady.promise : preparePage(page);
   swipeReady = undefined;
   let module;

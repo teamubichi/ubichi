@@ -233,12 +233,6 @@
     "file": "math/octodad/card.webp"
   },
   {
-    "id": "undertale",
-    "source": "User supplied",
-    "original": "undertalecard.jpg",
-    "file": "math/undertale/card.webp"
-  },
-  {
     "id": "class-of-09-flip-side",
     "source": "User supplied",
     "original": "co09fscard.jpg",
@@ -279,12 +273,6 @@
     "source": "User supplied",
     "original": "hkcard.jpg",
     "file": "math/hollow-knight/card.webp"
-  },
-  {
-    "id": "deltarune",
-    "source": "User supplied",
-    "original": "deltarunecard.jpg",
-    "file": "math/deltarune/card.webp"
   },
   {
     "id": "class-of-09",
@@ -374,6 +362,132 @@
     "id": "your-only-move-is-hustle",
     "file": "math/your-only-move-is-hustle/cover.webp",
     "card": "math/your-only-move-is-hustle/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "geometry-dash-world",
+    "file": "math/geometry-dash-world/cover.webp",
+    "card": "math/geometry-dash-world/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "geometry-dash-subzero",
+    "file": "math/geometry-dash-subzero/cover.webp",
+    "card": "math/geometry-dash-subzero/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "geometry-dash-meltdown",
+    "file": "math/geometry-dash-meltdown/cover.webp",
+    "card": "math/geometry-dash-meltdown/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "nathanrun",
+    "file": "math/nathanrun/cover.webp",
+    "card": "math/nathanrun/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "isaac-rebirth",
+    "file": "math/isaac-rebirth/cover.webp",
+    "card": "math/isaac-rebirth/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "castle-crashers",
+    "file": "math/castle-crashers/cover.webp",
+    "card": "math/castle-crashers/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "deltarune",
+    "file": "math/deltarune/cover.webp",
+    "card": "math/deltarune/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "endacopia",
+    "file": "math/endacopia/cover.webp",
+    "card": "math/endacopia/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "baldis-plus",
+    "file": "math/baldis-plus/cover.webp",
+    "card": "math/baldis-plus/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "yume-nikki",
+    "file": "math/yume-nikki/cover.webp",
+    "card": "math/yume-nikki/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "granny",
+    "file": "math/granny/cover.webp",
+    "card": "math/granny/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "granny-2",
+    "file": "math/granny-2/cover.webp",
+    "card": "math/granny-2/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "granny-3",
+    "file": "math/granny-3/cover.webp",
+    "card": "math/granny-3/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "half-life",
+    "file": "math/half-life/cover.webp",
+    "card": "math/half-life/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "happy-wheels",
+    "file": "math/happy-wheels/cover.webp",
+    "card": "math/happy-wheels/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "raldis",
+    "file": "math/raldis/cover.webp",
+    "card": "math/raldis/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "repo",
+    "file": "math/repo/cover.webp",
+    "card": "math/repo/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "stardew-valley",
+    "file": "math/stardew-valley/cover.webp",
+    "card": "math/stardew-valley/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "undertale",
+    "file": "math/undertale/cover.webp",
+    "card": "math/undertale/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "wobbledogs",
+    "file": "math/wobbledogs/cover.webp",
+    "card": "math/wobbledogs/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "earthbound",
+    "file": "math/earthbound/cover.webp",
+    "card": "math/earthbound/card.webp",
     "credit": "Artwork supplied by site owner"
   }
 ]
