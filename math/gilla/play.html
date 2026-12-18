@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script defer data-analytics src="../../js/analytics.js"></script>
+
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Gilla</title><script>
+// Share backing storage for Unity's small static index and vertex buffers.
+// This script runs only in Gilla's game frame.
+(()=>{
+ if(!window.GPUDevice)return
+ const ranges=new WeakMap(),devices=new WeakMap(),device=GPUDevice.prototype,create=device.createBuffer
+ device.createBuffer=function(d){
+ if(![172,152].includes(d.usage)||d.size>131072||d.size===0||d.mappedAtCreation)return create.call(this,d)
+ let pages=devices.get(this)
+ if(!pages){pages=new Map();devices.set(this,pages)}
+ let page=pages.get(d.usage),size=Math.ceil(d.size/256)*256
+ if(!page||page.at+size>2097152){
+ page={buffer:create.call(this,{usage:d.usage,size:2097152}),at:0,count:0};pages.set(d.usage,page)}
+ let range={buffer:page.buffer,offset:page.at,size:d.size};page.at+=size;page.count++
+ let handle={size:d.size,usage:d.usage,mapState:'unmapped',destroy(){if(ranges.delete(handle)&&!--page.count){page.buffer.destroy();if(pages.get(d.usage)===page)pages.delete(d.usage)}}}
+ ranges.set(handle,range);return handle
+ }
+ function patch(proto,name,i,j,len){
+ const fn=proto[name];if(!fn)return
+ proto[name]=function(...args){
+ const r=ranges.get(args[i]);if(r){args[i]=r.buffer;let offset=args[j]??0;args[j]=offset+r.offset;if(len!==undefined)args[len]??=r.size-offset}
+ return fn.apply(this,args)}
+ }
+ for(const proto of [GPURenderPassEncoder.prototype,GPURenderBundleEncoder.prototype]){
+ patch(proto,'setVertexBuffer',1,2,3);patch(proto,'setIndexBuffer',0,2,3)}
+ patch(GPUQueue.prototype,'writeBuffer',0,1)
+ patch(GPUCommandEncoder.prototype,'copyBufferToBuffer',0,1)
+ patch(GPUCommandEncoder.prototype,'copyBufferToBuffer',2,3)
+ patch(GPUCommandEncoder.prototype,'clearBuffer',0,1,2)
+ const bind=device.createBindGroup
+ device.createBindGroup=function(d){return bind.call(this,{...d,entries:Array.from(d.entries,e=>{
+ const r=ranges.get(e.resource?.buffer);if(!r)return e
+ let offset=e.resource.offset||0
+ return {...e,resource:{buffer:r.buffer,offset:r.offset+offset,size:e.resource.size??r.size-offset}}
+ })})}
+})()
+
+</script><script src="../../js/audio.js"></script><script src="../../js/status.js"></script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0d1218;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  #unity-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    touch-action: none;
+  }
+</style>
+
+</head>
+<body>
+<div id="stage">
+  <canvas id="unity-canvas" tabindex="0"></canvas>
+</div>
+<script>
+(function () {
+  "use strict";
+  var BUILD_VERSION = "compact-audio-1";
+  var MESSAGE_TYPE = "stellite:webport";
+  var framed = window.parent && window.parent !== window;
+
+  var canvas = document.getElementById("unity-canvas");
+
+  // Keep right-click camera look and side-button hand steering inside the game
+  canvas.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+  });
+  window.addEventListener("mouseup", function (e) {
+    if (e.button === 3 || e.button === 4) e.preventDefault();
+  }, { capture: true });
+  window.addEventListener("auxclick", function (e) {
+    if (e.button === 3 || e.button === 4) e.preventDefault();
+  }, { capture: true });
+
+  function report(detail) {
+    if (detail.stage === "ready") window.ubichiGameReady?.();
+    if (detail.stage === "error") window.ubichiGameUnsupported?.(detail.message);
+    if (framed) {
+      try {
+        window.parent.postMessage(Object.assign({ type: MESSAGE_TYPE }, detail), "*");
+      } catch (_) {}
+    }
+  }
+
+  var failed = false;
+  var booted = false;
+
+  function fail(message) {
+    if (failed) return;
+    failed = true;
+    report({ stage: "error", message: message });
+    if (!framed) console.error(message);
+  }
+
+  window.addEventListener("unhandledrejection", function (event) {
+    if (booted || failed) return;
+    var reason = event && event.reason;
+    var text = reason instanceof Error ? reason.message : String(reason || "");
+    if (text.indexOf("subarray") !== -1) {
+      fail("Could not download game data\nCheck your connection and reload");
+    }
+  });
+
+  // Report boot immediately so Stellite's player keeps its loading cover up cleanly
+  report({ stage: "boot", sync: true });
+
+  function syncIdbfs() {
+    return new Promise(function (resolve) {
+      try {
+        var inst = window.__stelliteUnityInstance;
+        var fs = inst && inst.Module && inst.Module.FS;
+        if (fs && typeof fs.syncfs === "function") {
+          fs.syncfs(false, function (err) {
+            if (err) resolve({ ok: false, error: String(err) });
+            else resolve({ ok: true });
+          });
+          return;
+        }
+        resolve({ ok: false, error: "storage unavailable" });
+      } catch (err) {
+        resolve({ ok: false, error: String(err) });
+      }
+    });
+  }
+
+  window.addEventListener("message", function (event) {
+    if (
+      event.source !== window.parent ||
+      !event.data ||
+      (event.data.type !== "unity-sync" && event.data.type !== "stellite-unity-sync")
+    )
+      return;
+    var id = event.data.id;
+    var replyType = event.data.type === "unity-sync" ? "unity-synced" : "stellite-unity-synced";
+    var origin = event.origin && event.origin !== "null" ? event.origin : "*";
+    syncIdbfs().then(function (result) {
+      try {
+        window.parent.postMessage(
+          { type: replyType, id: id, ok: result.ok, error: result.error },
+          origin,
+        );
+      } catch (_) {}
+    });
+  });
+
+  window.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") void syncIdbfs();
+  });
+
+  async function boot() {
+    if (!("gpu" in navigator) || !navigator.gpu) {
+      fail("This browser has no WebGPU support\nGilla requires WebGPU");
+      return;
+    }
+    var adapter = null;
+    try {
+      adapter = await navigator.gpu.requestAdapter();
+    } catch (_) {
+      adapter = null;
+    }
+    if (!adapter) {
+      fail("No WebGPU graphics adapter is available\nGilla requires WebGPU");
+      return;
+    }
+
+    var q = "?v=" + encodeURIComponent(BUILD_VERSION);
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/game-release.loader.js" + q;
+    var coarse =
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      (navigator.maxTouchPoints || 0) > 0;
+    var stMem = "constrained";
+    try {
+      stMem = new URLSearchParams(window.location.search).get("st_mem") || "constrained";
+    } catch (_) {}
+    var dm = typeof navigator.deviceMemory === "number" ? navigator.deviceMemory : null;
+    var isCrOS = /\bCrOS\b/i.test(navigator.userAgent || "");
+    var lowMem =
+      stMem === "critical" ||
+      stMem === "constrained" ||
+      (stMem !== "standard" && ((dm !== null && dm <= 4) || isCrOS));
+    var rawDpr = window.devicePixelRatio || 1;
+    var targetDpr = Math.min(
+      lowMem ? 1 : (coarse ? Math.min(rawDpr, 2) : rawDpr),
+      Math.sqrt(1280 * 720 / Math.max(1, innerWidth * innerHeight))
+    );
+
+    var config = {
+      arguments: [],
+      // Decode clips at half the common 48 kHz rate on memory-constrained devices.
+      lowMemoryAudio: lowMem,
+      dataUrl: buildUrl + "/game-release.data" + q,
+      frameworkUrl: buildUrl + "/game-release.framework.js" + q,
+      codeUrl: buildUrl + "/game-release.wasm" + q,
+      streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
+      companyName: "Gilla",
+      productName: "Gilla",
+      productVersion: "0.1.0",
+      autoSyncPersistentDataPath: true,
+      cacheControl: function () { return "no-store"; },
+      devicePixelRatio: targetDpr,
+      showBanner: function (message, type) {
+        if (type === "error") fail(String(message));
+        else console.warn(message);
+      },
+    };
+
+    // Assemble game-release.data from <= 32 MB Cloudflare-cacheable chunks with per-chunk retry
+    // directly into Unity's single pre-allocated buffer (zero extra 742 MB copy, resilient to worker restarts)
+    var nativeFetch = window.fetch.bind(window);
+    var resolvedDataUrl = new URL(config.dataUrl, document.baseURI).href;
+    var resolvedCodeUrl = new URL(config.codeUrl, document.baseURI).href;
+    var dataManifestUrl = buildUrl + "/data/manifest.json" + q;
+
+    function delay(ms) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+      });
+    }
+
+    async function fetchWithRetry(url, init, attempts) {
+      var lastErr = null;
+      for (var i = 0; i < attempts; i++) {
+        try {
+          var res = await nativeFetch(url, init);
+          if (res.ok) return res;
+          lastErr = new Error("HTTP " + res.status);
+          if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+            throw lastErr;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+        if (i + 1 < attempts) await delay(500 * (i + 1));
+      }
+      throw lastErr || new Error("Download failed");
+    }
+
+    async function fetchChunkWithRetry(part, attempts) {
+      var chunkUrl = part.path + q;
+      var lastErr = null;
+      for (var i = 0; i < attempts; i++) {
+        try {
+          var res = await nativeFetch(chunkUrl, { credentials: "same-origin" });
+          if (!res.ok) {
+            lastErr = new Error("HTTP " + res.status + " for " + part.path);
+            if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+              throw lastErr;
+            }
+          } else {
+            var buf = await res.arrayBuffer();
+            if (buf.byteLength === part.size) return new Uint8Array(buf);
+            lastErr = new Error("Truncated chunk " + part.path + " (" + buf.byteLength + "/" + part.size + ")");
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+        if (i + 1 < attempts) await delay(600 * (i + 1));
+      }
+      throw lastErr || new Error("Could not download " + part.path);
+    }
+
+    var chunkManifest = null;
+    try {
+      var manifestRes = await fetchWithRetry(dataManifestUrl, { credentials: "same-origin" }, 3);
+      var parsed = await manifestRes.json();
+      if (parsed && Array.isArray(parsed.parts) && parsed.parts.length > 0 && typeof parsed.totalBytes === "number") {
+        chunkManifest = parsed;
+      }
+    } catch (_) {
+      chunkManifest = null;
+    }
+
+    var downloadedDataBytes = 0;
+    var totalDataBytes = chunkManifest ? chunkManifest.totalBytes : 0;
+
+    function createChunkedDataResponse(manifest) {
+      var parts = manifest.parts;
+      var prefetchCount = 1;
+      var nextToFetch = 0;
+      var nextToEmit = 0;
+      var cancelled = false;
+      var inflight = Object.create(null);
+
+      function pumpPrefetch() {
+        if (cancelled) return;
+        while (nextToFetch < parts.length && nextToFetch - nextToEmit < prefetchCount) {
+          var idx = nextToFetch++;
+          inflight[idx] = fetchChunkWithRetry(parts[idx], 4).then(
+            function (bytes) {
+              return { ok: true, bytes: bytes };
+            },
+            function (err) {
+              return { ok: false, err: err };
+            },
+          );
+        }
+      }
+
+      var stream = new ReadableStream({
+        start: function () {
+          pumpPrefetch();
+        },
+        pull: function (controller) {
+          if (cancelled || nextToEmit >= parts.length) {
+            controller.close();
+            return;
+          }
+          pumpPrefetch();
+          var idx = nextToEmit++;
+          var promise = inflight[idx];
+          delete inflight[idx];
+          return promise.then(function (result) {
+            if (cancelled) return;
+            if (!result.ok) {
+              cancelled = true;
+              fail("Could not download game data\nCheck your connection and reload");
+              controller.error(result.err);
+              return;
+            }
+            downloadedDataBytes += result.bytes.byteLength;
+            controller.enqueue(result.bytes);
+            if (nextToEmit >= parts.length) controller.close();
+            else pumpPrefetch();
+          });
+        },
+        cancel: function () {
+          cancelled = true;
+        },
+      });
+
+      return new Response(stream, {
+        status: 200,
+        statusText: "OK",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(manifest.totalBytes),
+        },
+      });
+    }
+
+    window.fetch = function (input, init) {
+      var reqUrl = typeof input === "string" ? input : input && typeof input.url === "string" ? input.url : "";
+      if (reqUrl) {
+        var resolved = "";
+        try {
+          resolved = new URL(reqUrl, document.baseURI).href;
+        } catch (_) {}
+        if (chunkManifest && (reqUrl === config.dataUrl || resolved === resolvedDataUrl)) {
+          return Promise.resolve(createChunkedDataResponse(chunkManifest));
+        }
+        if (reqUrl === config.codeUrl || resolved === resolvedCodeUrl) {
+          return fetchWithRetry(input, init, 3);
+        }
+      }
+      return nativeFetch(input, init);
+    };
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onerror = function () {
+      fail("The game loader could not be downloaded");
+    };
+    script.onload = function () {
+      if (typeof window.createUnityInstance !== "function") {
+        fail("The game loader is unavailable");
+        return;
+      }
+      var lastPercent = -1;
+      window
+        .createUnityInstance(canvas, config, function (progress) {
+          var next = Math.floor(progress * 100);
+          if (next === lastPercent) return;
+          lastPercent = next;
+          var detail = { stage: "progress", progress: next / 100 };
+          if (totalDataBytes > 0) {
+            detail.downloadedBytes = downloadedDataBytes;
+            detail.totalBytes = totalDataBytes;
+          }
+          report(detail);
+        })
+        .then(function (unityInstance) {
+          booted = true;
+          window.__stelliteUnityInstance = unityInstance;
+          report({ stage: "ready" });
+        })
+        .catch(function (error) {
+          var message = error instanceof Error ? error.message : String(error);
+          if (message.indexOf("subarray") !== -1) {
+            fail("Could not download game data\nCheck your connection and reload");
+          } else {
+            fail(message);
+          }
+        });
+    };
+    document.body.appendChild(script);
+  }
+
+  void boot();
+})();
+</script>
+</body>
+</html>

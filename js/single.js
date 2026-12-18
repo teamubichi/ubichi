@@ -469,7 +469,7 @@ window.gamePage=async lesson=>{
   gameURLs.length=0
   const base=address('.',lesson.url)
   const retro=lesson.id.startsWith('retro-bowl')
-  const simple=retro||['fnf-vslice','osu','simulacra','silksong','pikuniku','rain-world','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
+  const simple=retro||['gilla','fnf-vslice','osu','simulacra','silksong','pikuniku','rain-world','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
   let pack=null
   if(!simple){
     const path=base.slice(root.length)+'pack.json'

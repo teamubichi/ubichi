@@ -1,0 +1,50 @@
+{
+  "totalBytes": 175824484,
+  "chunkSize": 16777216,
+  "parts": [
+    {
+      "path": "Build/data/part-000.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-001.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-002.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-003.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-004.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-005.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-006.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-007.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-008.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-009.bin",
+      "size": 16777216
+    },
+    {
+      "path": "Build/data/part-010.bin",
+      "size": 8052324
+    }
+  ]
+}

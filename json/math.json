@@ -1,5 +1,13 @@
 [
   {
+    "id": "gilla",
+    "name": "Gilla",
+    "url": "math/gilla/play.html",
+    "cover": "math/gilla/cover.webp",
+    "card": "math/gilla/card.webp",
+    "loader": true
+  },
+  {
     "id": "fnf-vslice",
     "name": "Friday Night Funkin'",
     "url": "math/fnf-vslice/play.html",

@@ -1,4 +1,19 @@
-<!doctype html><html lang="en" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#19171c"><title>ubichi</title><style id="launch-style">#opening{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#19171c}#opening i{width:32px;height:32px;border:3px solid #41313c;border-top-color:#efb0ce;border-radius:50%;animation:ubichi-spin .8s linear infinite}@keyframes ubichi-spin{to{transform:rotate(1turn)}}#opening button{border:0;border-radius:24px;padding:12px 22px;font:15px system-ui;background:#efb0ce;color:#19171c;cursor:pointer}</style><body><div id="opening" role="status" aria-label="Loading ubichi"><i></i></div><script type="module">
+<!doctype html><html lang="en" data-theme="dark"><meta charset="utf-8">
+<script data-analytics>
+(() => {
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+  window.dataLayer ||= [];
+  window.gtag ||= function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  const script = document.createElement('script');
+  script.async = true;
+  script.dataset.analytics = 'true';
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KW8QC5RQ';
+  document.head.append(script);
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#19171c"><title>ubichi</title><style id="launch-style">#opening{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#19171c}#opening i{width:32px;height:32px;border:3px solid #41313c;border-top-color:#efb0ce;border-radius:50%;animation:ubichi-spin .8s linear infinite}@keyframes ubichi-spin{to{transform:rotate(1turn)}}#opening button{border:0;border-radius:24px;padding:12px 22px;font:15px system-ui;background:#efb0ce;color:#19171c;cursor:pointer}</style><body><div id="opening" role="status" aria-label="Loading ubichi"><i></i></div><script type="module">
 const opening = document.getElementById('opening');
 document.documentElement.append(opening);
 const repo = 'teamubichi/ubichi';
