@@ -708,6 +708,12 @@ window.gamePage=async lesson=>{
     if(lesson.id==='osu'&&url.endsWith('/main.js')){
       content=content.replace("import { dotnet } from './_framework/dotnet.js';","const { dotnet } = await window.ubichiImport("+JSON.stringify(base+'_framework/dotnet.js')+");").replace("import { installOsuWeb, runFrameLoop } from './osu-web.js';","const { installOsuWeb, runFrameLoop } = await window.ubichiImport("+JSON.stringify(base+'osu-web.js')+");")
     }
+    if(lesson.id==='simulacra' && url.endsWith('/boot.mjs')){
+      // Use the launcher's fallback host and a JavaScript MIME type for the helper too.
+      const helper=blob(await text(base+'stream-payload.mjs'),'text/javascript')
+      gameURLs.push(helper)
+      content=content.replace("'./stream-payload.mjs'",JSON.stringify(helper))
+    }
     if(el.type==='module'){
       content=content.replaceAll('import.meta.url',JSON.stringify(url)).replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g,(_,start,path,end)=>start+address(path,url)+end)
     }
