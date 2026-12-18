@@ -82,7 +82,7 @@
 <script>
 (function () {
   "use strict";
-  var BUILD_VERSION = "compact-audio-1";
+  var BUILD_VERSION = "bin20-1";
   var MESSAGE_TYPE = "stellite:webport";
   var framed = window.parent && window.parent !== window;
 
@@ -232,8 +232,7 @@
       },
     };
 
-    // Assemble game-release.data from <= 32 MB Cloudflare-cacheable chunks with per-chunk retry
-    // directly into Unity's single pre-allocated buffer (zero extra 742 MB copy, resilient to worker restarts)
+    // Stream both Unity payloads from 20 MB parts with independent retries.
     var nativeFetch = window.fetch.bind(window);
     var resolvedDataUrl = new URL(config.dataUrl, document.baseURI).href;
     var resolvedCodeUrl = new URL(config.codeUrl, document.baseURI).href;
@@ -288,20 +287,24 @@
     }
 
     var chunkManifest = null;
+    var wasmManifest;
     try {
       var manifestRes = await fetchWithRetry(dataManifestUrl, { credentials: "same-origin" }, 3);
       var parsed = await manifestRes.json();
+      wasmManifest = parsed.wasm;
+      if (!wasmManifest?.parts?.length) throw new Error("Missing WebAssembly parts");
       if (parsed && Array.isArray(parsed.parts) && parsed.parts.length > 0 && typeof parsed.totalBytes === "number") {
         chunkManifest = parsed;
       }
     } catch (_) {
-      chunkManifest = null;
+      fail("Could not load the game manifest. Reload to try again.");
+      return;
     }
 
     var downloadedDataBytes = 0;
-    var totalDataBytes = chunkManifest ? chunkManifest.totalBytes : 0;
+    var totalDataBytes = (chunkManifest ? chunkManifest.totalBytes : 0) + wasmManifest.totalBytes;
 
-    function createChunkedDataResponse(manifest) {
+    function createChunkedDataResponse(manifest, mime = "application/octet-stream") {
       var parts = manifest.parts;
       var prefetchCount = 1;
       var nextToFetch = 0;
@@ -360,7 +363,7 @@
         status: 200,
         statusText: "OK",
         headers: {
-          "Content-Type": "application/octet-stream",
+          "Content-Type": mime,
           "Content-Length": String(manifest.totalBytes),
         },
       });
@@ -377,7 +380,7 @@
           return Promise.resolve(createChunkedDataResponse(chunkManifest));
         }
         if (reqUrl === config.codeUrl || resolved === resolvedCodeUrl) {
-          return fetchWithRetry(input, init, 3);
+          return Promise.resolve(createChunkedDataResponse(wasmManifest, "application/wasm"));
         }
       }
       return nativeFetch(input, init);

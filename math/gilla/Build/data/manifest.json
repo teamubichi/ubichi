@@ -1,50 +1,68 @@
 {
   "totalBytes": 175824484,
-  "chunkSize": 16777216,
+  "chunkSize": 20000000,
   "parts": [
     {
       "path": "Build/data/part-000.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-001.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-002.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-003.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-004.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-005.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-006.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-007.bin",
-      "size": 16777216
+      "size": 20000000
     },
     {
       "path": "Build/data/part-008.bin",
-      "size": 16777216
-    },
-    {
-      "path": "Build/data/part-009.bin",
-      "size": 16777216
-    },
-    {
-      "path": "Build/data/part-010.bin",
-      "size": 8052324
+      "size": 15824484
     }
-  ]
+  ],
+  "wasm": {
+    "totalBytes": 81768190,
+    "chunkSize": 20000000,
+    "parts": [
+      {
+        "path": "Build/wasm/part-000.bin",
+        "size": 20000000
+      },
+      {
+        "path": "Build/wasm/part-001.bin",
+        "size": 20000000
+      },
+      {
+        "path": "Build/wasm/part-002.bin",
+        "size": 20000000
+      },
+      {
+        "path": "Build/wasm/part-003.bin",
+        "size": 20000000
+      },
+      {
+        "path": "Build/wasm/part-004.bin",
+        "size": 1768190
+      }
+    ]
+  }
 }
