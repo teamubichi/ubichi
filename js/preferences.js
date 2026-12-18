@@ -46,6 +46,8 @@
     'teal',
     'cream',
     'custom',
+    'windows7',
+
   ];
   function readStorage(key, fallback) {
     try {
@@ -76,7 +78,7 @@
   function validateSettings(value) {
     const input = value && typeof value === 'object' ? value : {};
     return {
-      theme: themeNames.includes(input.theme) ? input.theme : defaults.theme,
+      theme: ['vista','windows81'].includes(input.theme) ? 'windows7' : themeNames.includes(input.theme) ? input.theme : defaults.theme,
       motion: typeof input.motion === 'boolean' ? input.motion : defaults.motion,
       customCursor:
         typeof input.customCursor === 'boolean'
@@ -161,7 +163,7 @@
     root.classList.toggle("no-lesson-hover", !settings.gameHover);
     root.classList.toggle('reduce-motion', !settings.motion);
     root.classList.toggle('no-dots', !settings.backgroundDots);
-    root.classList.toggle('liquid-glass', settings.liquidGlass);
+    root.classList.toggle('liquid-glass', settings.theme !== 'windows7' && settings.liquidGlass);
     for (const property of [
       '--background',
       '--surface',

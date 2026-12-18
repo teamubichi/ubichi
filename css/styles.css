@@ -17,10 +17,10 @@
   --on-accent: #37212d;
   --surface-high: color-mix(in srgb, var(--surface), var(--text) 5%);
   --outline: color-mix(in srgb, var(--muted) 45%, transparent);
-  --cursor-default: url('../assets/cursors/arrow.png') 5 5, default;
-  --cursor-pointer: url('../assets/cursors/pointer.png') 6 5, pointer;
-  --cursor-text: url('../assets/cursors/text.png') 10 14, text;
-  --cursor-not-allowed: url('../assets/cursors/disabled.png') 9 11, not-allowed;
+  --cursor-default: url('../assets/cursors/arrow.webp') 5 5, default;
+  --cursor-pointer: url('../assets/cursors/pointer.webp') 6 5, pointer;
+  --cursor-text: url('../assets/cursors/text.webp') 10 14, text;
+  --cursor-not-allowed: url('../assets/cursors/disabled.webp') 9 11, not-allowed;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);

@@ -5,6 +5,7 @@ function motionEnabled() {
   return readMotionSetting() && !reducedMotion.matches;
 }
 export function updateSelectionIndicators(animate = true) {
+  if (document.documentElement.dataset.theme === 'windows7') return;
   for (const group of document.querySelectorAll(".site-nav, .lesson-filters")) {
     if (group.classList.contains('is-swiping')) continue;
     if (!group.offsetWidth) continue;
@@ -39,13 +40,17 @@ const hoverGroups = [
   ['.data-buttons', 'button'],
 ];
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-function attachHover(group, itemSelector, surfaceSelector) {
+function attachHover(group, itemSelector, surfaceSelector, signal) {
   if (group.querySelector(':scope > .hover-indicator')) return;
   const indicator = document.createElement('span');
   indicator.className = 'hover-indicator';
   indicator.setAttribute('aria-hidden', 'true');
   group.classList.add('hover-group');
   group.append(indicator);
+  signal.addEventListener('abort', () => {
+    indicator.remove();
+    group.classList.remove('hover-group');
+  });
   let active = null;
   function place(item, instant) {
     const surface = (surfaceSelector && item.querySelector(surfaceSelector)) || item;
@@ -88,32 +93,41 @@ function attachHover(group, itemSelector, surfaceSelector) {
     const item = event.target.closest?.(itemSelector);
     if (!item || !group.contains(item) || item.disabled) return;
     show(item);
-  });
+  }, { signal });
   group.addEventListener('pointerout', (event) => {
     if (event.relatedTarget && group.contains(event.relatedTarget)) {
       const item = event.relatedTarget.closest?.(itemSelector);
       if (item && group.contains(item)) return;
     }
     hide();
-  });
+  }, { signal });
   group.addEventListener('pointerdown', () => {
     if (active) indicator.classList.add('is-pressed');
-  });
-  group.addEventListener('pointerup', () => indicator.classList.remove('is-pressed'));
+  }, { signal });
+  group.addEventListener('pointerup', () => indicator.classList.remove('is-pressed'), { signal });
   group.addEventListener('click', () => {
     if (active) requestAnimationFrame(() => active && place(active, false));
-  });
-  window.addEventListener('resize', hide);
-  window.addEventListener('scroll', () => active && place(active, true), { passive: true });
+  }, { signal });
+  window.addEventListener('resize', hide, { signal });
+  window.addEventListener('scroll', () => active && place(active, true), { passive: true, signal });
 }
+let hover;
 export function setupHover(root = document) {
+  if (document.documentElement.dataset.theme === 'windows7') {
+    hover?.abort();
+    hover = undefined;
+    for (const group of root.querySelectorAll('.has-indicator')) group.classList.remove('has-indicator');
+    return;
+  }
+  hover ||= new AbortController();
   for (const [selector, item, surface] of hoverGroups) {
-    for (const group of root.querySelectorAll(selector)) attachHover(group, item, surface);
+    for (const group of root.querySelectorAll(selector)) attachHover(group, item, surface, hover.signal);
   }
 }
 export function setupMotion(readSetting) {
   readMotionSetting = readSetting;
   setupHover();
+  window.addEventListener('ubichi:settings-change', () => setupHover());
   setupMaterialEffects(readSetting);
   window.addEventListener('resize', () => updateSelectionIndicators(false));
   reducedMotion.addEventListener('change', () => updateSelectionIndicators(false));

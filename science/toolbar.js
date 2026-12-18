@@ -1,3 +1,32 @@
+function setupDialogFrame(dialog) {
+  const heading = dialog.querySelector("h2");
+  heading.onpointerdown = event => {
+    if (document.documentElement.dataset.theme !== 'windows7' || event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    const rect = dialog.getBoundingClientRect();
+    heading.setPointerCapture(event.pointerId);
+    heading.onpointermove = move => {
+      if (move.pointerId !== event.pointerId) return;
+      const x = Math.max(0, Math.min(innerWidth - rect.width, rect.left + move.clientX - event.clientX));
+      const y = Math.max(0, Math.min(innerHeight - rect.height, rect.top + move.clientY - event.clientY));
+      dialog.style.margin = '0';
+      dialog.style.inset = y + 'px auto auto ' + x + 'px';
+    };
+    heading.onlostpointercapture = () => { heading.onpointermove = null; };
+  };
+  dialog.addEventListener('close', () => {
+    dialog.style.removeProperty('margin');
+    dialog.style.removeProperty('inset');
+  });
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'aero-close';
+  close.setAttribute('aria-label', 'Close');
+  close.textContent = '×';
+  close.onclick = () => dialog.close();
+  dialog.append(close);
+}
+
 export function setupToolbar(target, openPage) {
   const key = 'ubichi:science-bookmarks';
   const icons = '../assets/symbols.svg?v=bookmarks-4#';
@@ -8,6 +37,8 @@ export function setupToolbar(target, openPage) {
   const menu = target.querySelector('.bookmark-menu');
   const renameDialog = target.querySelector('dialog');
   const form = renameDialog.querySelector('form');
+  const heading = form.querySelector('h2');
+  document.querySelectorAll('dialog.bookmark-rename').forEach(setupDialogFrame);
   const fields = form.elements;
   const errorBox = form.querySelector('[role=alert]');
   const action = name => menu.querySelector('[data-action="' + name + '"]');
@@ -173,7 +204,7 @@ export function setupToolbar(target, openPage) {
     mode = name;
     const item = bookmarks.find(entry => entry.url === selected);
     const folders = bookmarks.filter(entry => entry.folder);
-    form.querySelector('h2').textContent = {site:'Add bookmark',folder:'New folder',rename:'Rename',move:'Move bookmark'}[mode];
+    heading.textContent = {site:'Add bookmark',folder:'New folder',rename:'Rename',move:'Move bookmark'}[mode];
     fields.label.value = mode === 'rename' ? item.title : '';
     fields.label.required = mode === 'rename' || mode === 'folder';
     fields.label.parentElement.hidden = mode === 'move';

@@ -69,3 +69,24 @@
 .lesson-loader[hidden], .lesson-loader [hidden] { display: none !important; }
 .reduce-motion .loading-spinner { animation: none; }
 @media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }
+
+html[data-theme=windows7] #startup { background:#f0f0f0; color:#003399; font:15px "Segoe UI"; gap:9px; }
+html[data-theme=windows7] #startup p { order:-1; width:min(300px,80vw); margin:0; text-align:start; }
+html[data-theme=windows7] :is(#startup,#science-status,#relay-dialog) .loading-spinner {
+  position:relative; overflow:hidden; width:min(300px,80vw); height:17px;
+  border:1px solid #8e8f8f; border-radius:3px; animation:none; will-change:auto;
+  background:linear-gradient(#f6f6f6,#e5e5e5 45%,#cecece 50%,#ddd);
+  box-shadow:inset 0 1px 2px #0002,0 1px #fff;
+}
+html[data-theme=windows7] :is(#startup,#science-status,#relay-dialog) .loading-spinner::before {
+  content:""; position:absolute; inset:0 auto 0 0; width:32%;
+  background:linear-gradient(90deg,#ffffff05,#ffffff80 48%,transparent),
+    linear-gradient(#9cec88,#58da43 44%,#13ba10 50%,#45d32e);
+  border-inline:1px solid #3da437; box-shadow:inset 0 0 0 1px #fff5;
+  animation:aero-progress 1.65s linear infinite;
+}
+@keyframes aero-progress { from { transform:translateX(-100%); } to { transform:translateX(315%); } }
+html[data-theme=windows7].reduce-motion :is(#startup,#science-status,#relay-dialog) .loading-spinner::before { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  html[data-theme=windows7] :is(#startup,#science-status,#relay-dialog) .loading-spinner::before { animation:none; }
+}

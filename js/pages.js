@@ -4,7 +4,7 @@ export function setupPageTransitions(readSettings, createIndicator = () => undef
   const pages = new Map(pageOrder.map(page => [page, document.getElementById('view-' + page)]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current, finish, tracking;
-  const enabled = () => readSettings().motion !== false && !reduced.matches && !document.hidden;
+  const enabled = () => root.dataset.theme !== 'windows7' && readSettings().motion !== false && !reduced.matches && !document.hidden;
   function session(from, to) {
     const source = pages.get(from), target = pages.get(to);
     const direction = Math.sign(pageOrder.indexOf(to) - pageOrder.indexOf(from));

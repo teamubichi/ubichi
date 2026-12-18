@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-us">
 
-<head><script src="../../js/audio.js"></script><script src="../../js/status.js"></script>
+<head>
+<script defer data-analytics src="../../js/analytics.js"></script><script src="../../js/audio.js"></script><script src="../../js/status.js"></script>
     <body oncontextmenu="return false;">
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -1239,7 +1240,6 @@ if (!deltaruneArchives[requestedChapter]) console.warn("Unknown Deltarune chapte
                 }
                 const DB_NAME = '/_savedata';
                 const STORE_NAME = 'FILE_DATA';
-                const DB_VERSION = 21;
                 let db;
                 async function openIndexedDB() {
                     if (db) return db;
@@ -1248,23 +1248,24 @@ if (!deltaruneArchives[requestedChapter]) console.warn("Unknown Deltarune chapte
                         throw new Error("IndexedDB not supported.");
                     }
                     return new Promise((resolve, reject) => {
-                        const request = indexedDB.open(DB_NAME, DB_VERSION);
+                        const request = indexedDB.open(DB_NAME);
                         request.onerror = (event) => {
                             //console.error("IndexedDB error:", event.target.error);
                             //showMessageBox("Error opening IndexedDB: " + (event.target.error ? event.target.error.message : "Unknown error"));
                             reject("Error opening IndexedDB.");
                         };
                         request.onsuccess = (event) => {
-                            db = event.target.result;
-                            console.log("IndexedDB opened successfully.");
-                            resolve(db);
+                            const connection = event.target.result;
+                            connection.onversionchange = () => {
+                                connection.close();
+                                if (db === connection) db = undefined;
+                            };
+                            db = connection;
+                            resolve(connection);
                         };
                         request.onupgradeneeded = (event) => {
-                            db = event.target.result;
-                            if (!db.objectStoreNames.contains(STORE_NAME)) {
-                                db.createObjectStore(STORE_NAME);
-                                console.log(`Object store '${STORE_NAME}' created.`);
-                            }
+                            const store = event.target.result.createObjectStore(STORE_NAME);
+                            store.createIndex('timestamp', 'timestamp', { unique: false });
                         };
                     });
                 }
@@ -1566,13 +1567,7 @@ if (!deltaruneArchives[requestedChapter]) console.warn("Unknown Deltarune chapte
                     exportAllToZip: exportAllToZip
                 };
             })();
-            window.addEventListener('load', async () => {
-                try {
-                    await window.DeltaruneSaveManager.openIndexedDB();
-                } catch (error) {
-                    console.error("Failed to initialize IndexedDB on load:", error);
-                }
-            });
+            // Let the runner migrate saves before the manager opens them on demand.
         </script>
         
         <script>

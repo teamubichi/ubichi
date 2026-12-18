@@ -1,0 +1,33 @@
+Windows 7 icons, Microsoft Corporation.
+Windows Icon Archive https://github.com/limehawk/windows-icon-archive
+16 px frames from left to right in seven-tools.webp
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON23_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON21_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON2_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON46_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON133_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON32_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON147_1.ico
+https://cdn.jsdelivr.net/gh/visnalize/resources@main/icons/win7/Windows%20Media%20Player/player.ico
+https://cdn.jsdelivr.net/gh/visnalize/resources@main/icons/win7/Default%20Programs/mspaint_2.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON152_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON151_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON24_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON37_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON16_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON134_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON47_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON173_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON175_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON178_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON148_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON156_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON135_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON184_1.ico
+https://cdn.jsdelivr.net/gh/visnalize/resources@main/icons/win7/Wordpad/wordpad_128.ico
+https://cdn.jsdelivr.net/gh/visnalize/resources@main/icons/win7/Windows%20Media%20Player/wmplayer_120.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON160_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON182_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON137_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON185_1.ico
+https://cdn.jsdelivr.net/gh/bartekl1/WindowsResources@main/Icons/Windows%207/ico/shell32.dll/ICON25_1.ico

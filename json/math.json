@@ -1,5 +1,29 @@
 [
   {
+    "id": "fnf-vslice",
+    "name": "Friday Night Funkin'",
+    "url": "math/fnf-vslice/play.html",
+    "cover": "math/fnf-vslice/cover.webp",
+    "card": "math/fnf-vslice/card.webp",
+    "loader": true
+  },
+  {
+    "id": "drive-mad",
+    "name": "Drive Mad",
+    "url": "math/drive-mad/play.html",
+    "cover": "math/drive-mad/cover.webp",
+    "card": "math/drive-mad/card.webp",
+    "loader": true
+  },
+  {
+    "id": "flowfree",
+    "name": "Flow Free",
+    "url": "math/flowfree/play.html",
+    "cover": "math/flowfree/cover.webp",
+    "card": "math/flowfree/card.webp",
+    "loader": true
+  },
+  {
     "id": "geometry-dash-world",
     "name": "Geometry Dash World",
     "url": "math/geometry-dash-world/play.html",
@@ -343,6 +367,14 @@
     "cover": "math/mouthwashing/cover.webp",
     "loader": true,
     "card": "math/mouthwashing/card.webp"
+  },
+  {
+    "id": "fnf-suicide-mouse",
+    "name": "FNF Vs. Suicide Mouse",
+    "url": "math/fnf-suicide-mouse/play.html",
+    "cover": "math/fnf-suicide-mouse/cover.webp",
+    "card": "math/fnf-suicide-mouse/card.webp",
+    "loader": true
   },
   {
     "id": "stanley",

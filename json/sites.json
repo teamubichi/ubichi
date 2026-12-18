@@ -18,7 +18,7 @@
     "name": "Google Classroom",
     "url": "https://classroom.google.com/",
     "title": "Google Classroom",
-    "icon": "classroom.png"
+    "icon": "classroom.webp"
   },
   {
     "id": "canvas",
@@ -46,14 +46,14 @@
     "name": "Quizlet",
     "url": "https://quizlet.com/",
     "title": "Quizlet",
-    "icon": "quizlet.png"
+    "icon": "quizlet.webp"
   },
   {
     "id": "blooket",
     "name": "Blooket",
     "url": "https://www.blooket.com/",
     "title": "Blooket",
-    "icon": "blooket.png"
+    "icon": "blooket.webp"
   },
   {
     "id": "kahoot",
@@ -67,14 +67,14 @@
     "name": "Duolingo",
     "url": "https://www.duolingo.com/",
     "title": "Duolingo",
-    "icon": "duolingo.png"
+    "icon": "duolingo.webp"
   },
   {
     "id": "ck12",
     "name": "CK-12",
     "url": "https://www.ck12.org/",
     "title": "CK-12",
-    "icon": "ck12.png"
+    "icon": "ck12.webp"
   },
   {
     "id": "code",
@@ -95,6 +95,6 @@
     "name": "PowerSchool",
     "url": "https://www.powerschool.com/",
     "title": "Student and Parent Sign In",
-    "icon": "powerschool.png"
+    "icon": "powerschool.webp"
   }
 ]

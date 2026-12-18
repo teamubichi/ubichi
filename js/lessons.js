@@ -7,7 +7,8 @@ import { updateSelectionIndicators } from './motion.js';
 const { readStorage, saveStorage, getSettings, updateSettings } =
   window.ubichiPreferences;
 const savedFavorites = readStorage('ubichi:favorites', []);
-let favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites : []);
+let favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites.map(id => ['suimouse', 'fnf-vs-suicide-mouse'].includes(id) ? 'fnf-suicide-mouse' : id) : []);
+if (Array.isArray(savedFavorites) && savedFavorites.some(id => ['suimouse', 'fnf-vs-suicide-mouse'].includes(id))) saveStorage('ubichi:favorites', [...favorites]);
 let lessons = [];
 let activeLesson = null;
 let filter = 'all';
@@ -72,7 +73,7 @@ export async function loadLessons() {
   status.hidden = filter === "your-lessons";
   document.getElementById("retry-lessons").hidden = true;
   try {
-    const response = await fetch('json/math.json');
+    const response = await fetch('json/math.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error('Could not read json/math.json');
     const entries = await response.json();
     if (!Array.isArray(entries))
@@ -202,7 +203,7 @@ function renderLessons() {
   });
   const savedOrder = readStorage('ubichi:game-order', []);
   const order = Array.isArray(savedOrder) ? savedOrder : [];
-  const newPorts = ['geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
+  const newPorts = ['fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
   const ranks = new Map([...newPorts, ...order].map((id, index) => [id, index]));
   if (settings.gameSort === 'default') visibleLessons.sort((a, b) => (ranks.get(a.id) ?? 1e6) - (ranks.get(b.id) ?? 1e6));
   if (settings.gameSort === 'name')

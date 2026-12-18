@@ -1,13 +1,20 @@
-import { validateProgramFiles } from '../gex/files.js';
-import { exeIcon } from './exeicon.js';
-import { library } from './library.js';
+import { library, programSnapshot } from './library.js';
+let filesModule, iconModule;
+async function validateProgramFiles(...args) {
+  filesModule ||= import('../gex/files.js').catch(error => { filesModule = undefined; throw error; });
+  return (await filesModule).validateProgramFiles(...args);
+}
+async function exeIcon(...args) {
+  iconModule ||= import('./exeicon.js').catch(error => { iconModule = undefined; throw error; });
+  return (await iconModule).exeIcon(...args);
+}
 const status = document.getElementById("your-lessons-status");
 const grid = document.getElementById("your-lessons-grid");
 const catalog = document.getElementById("lesson-grid");
 let activeFilter = 'all', search = '';
 export function setYourLessonsFilter(filter, query) {
   activeFilter = filter; search = query.trim().toLocaleLowerCase();
-  document.getElementById("your-lessons").hidden = filter !== 'all';
+  document.getElementById("your-lessons").hidden = filter !== 'all' && filter !== 'your-lessons';
   let matches = 0;
   for (const card of grid.children) {
     card.hidden = !card.dataset.lessonName.includes(search);
@@ -38,19 +45,45 @@ async function access(lesson) {
   const handle = lesson.folder || lesson.handle;
   if (await handle.requestPermission({ mode: 'read' }) !== 'granted') throw new Error('Allow access to the program files to open it.');
 }
-async function attachFolder(lesson) {
-  const folder = await showDirectoryPicker({ mode: 'read' });
-  let path = await folder.resolve(lesson.handle);
-  let handle = lesson.handle;
-  if (!path) {
-    for await (const [name, entry] of folder.entries()) {
-      if (entry.kind === 'file' && name.toLowerCase() === lesson.handle.name.toLowerCase()) {
-        handle = entry; path = [name]; break;
-      }
+async function pick(folder) {
+  try {
+    if (folder && window.showDirectoryPicker) return await window.showDirectoryPicker({ mode: 'read' });
+    if (!folder && window.showOpenFilePicker) {
+      const [handle] = await window.showOpenFilePicker({ types: [{ description: 'Windows program', accept: { 'application/octet-stream': ['.exe'] } }] });
+      return handle;
     }
+  } catch (error) {
+    if (!['SecurityError', 'NotAllowedError', 'NotSupportedError'].includes(error.name)) throw error;
   }
-  if (!path) throw new Error('Choose the folder containing this EXE.');
-  const next = { ...lesson, handle, folder, path: path.join('/') };
+  const input = document.createElement('input');
+  input.type = 'file';
+  if (folder) {
+    if (!('webkitdirectory' in input)) throw new Error('Folder selection is unavailable. Try Add EXE.');
+    input.webkitdirectory = true;
+  } else input.accept = '.exe';
+  const files = await new Promise((resolve, reject) => {
+    input.onchange = () => resolve(input.files);
+    input.oncancel = () => reject(new DOMException('Cancelled', 'AbortError'));
+    input.click();
+  });
+  if (!files.length) throw new DOMException('Cancelled', 'AbortError');
+  return programSnapshot(files, folder);
+}
+async function executables(directory, prefix = '', entries = []) {
+  for await (const [name, handle] of directory.entries()) {
+    if (handle.kind === 'directory') await executables(handle, prefix + name + '/', entries);
+    else if (/\.exe$/i.test(name)) entries.push({ handle, path: prefix + name });
+  }
+  return entries;
+}
+async function attachFolder(lesson) {
+  const folder = await pick(true);
+  const path = folder.resolve && !lesson.handle.file && await folder.resolve(lesson.handle);
+  const selected = path ? { path: path.join('/'), handle: lesson.handle }
+    : await chooseExecutable((await executables(folder)).filter(entry =>
+        entry.handle.name.toLowerCase() === lesson.handle.name.toLowerCase()));
+  if (!selected) throw new DOMException('Cancelled', 'AbortError');
+  const next = { ...lesson, folder, ...selected };
   await validateProgramFiles(next);
   await library('readwrite', table => table.put(next));
   await render();
@@ -120,13 +153,14 @@ async function add(handle, folder, path) {
   }
 }
 async function chooseExecutable(entries) {
+  if (!entries.length) throw new Error('Choose the folder containing this EXE.');
   if (entries.length === 1) return entries[0];
   return new Promise(resolve => {
     const dialog = document.createElement('dialog'); dialog.className = "lesson-import-dialog";
     const heading = document.createElement('h2'); heading.textContent = 'Choose a program';
     const choices = document.createElement('div'); choices.className = "lesson-import-choices";
     for (const entry of entries) {
-      const button = document.createElement('button'); button.type = 'button'; button.textContent = entry.handle.name;
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = entry.path;
       button.addEventListener('click', () => { resolve(entry); dialog.close(); }); choices.append(button);
     }
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel'; cancel.addEventListener('click', () => dialog.close());
@@ -136,23 +170,13 @@ async function chooseExecutable(entries) {
 }
 document.getElementById("import-your-lesson")?.addEventListener('click', async () => {
   try {
-    if (!window.showOpenFilePicker) throw new Error('Use a browser with local file access, such as Chromium.');
-    const [handle] = await showOpenFilePicker({ multiple: false, types: [{ description: 'Windows program', accept: { 'application/octet-stream': ['.exe'] } }] });
-    await add(handle);
+    await add(await pick(false));
   } catch (error) { report(error); }
 });
 document.getElementById("import-lesson-folder")?.addEventListener('click', async () => {
   try {
-    if (!window.showDirectoryPicker) throw new Error('Folder import needs Chromium or another supported browser.');
-    const folder = await showDirectoryPicker({ mode: 'read' });
-    const entries = [];
-    async function scan(directory, prefix = '') {
-      for await (const [name, handle] of directory.entries()) {
-        if (handle.kind === 'directory') await scan(handle, prefix + name + '/');
-        else if (/\.exe$/i.test(name)) entries.push({ handle, path: prefix + name });
-      }
-    }
-    await scan(folder);
+    const folder = await pick(true);
+    const entries = await executables(folder);
     if (!entries.length) throw new Error('No EXE found in this folder.');
     entries.sort((a, b) => a.path.localeCompare(b.path));
     const selected = await chooseExecutable(entries);

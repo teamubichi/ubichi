@@ -12,17 +12,31 @@ const split = await fetch('split-manifest.json', { cache: 'no-store' })
   .catch(() => ({}));
 
 const joinParts = (parts) => {
-  let i = 0;
+  // Forward network chunks with backpressure instead of allocating each 20 MiB part.
+  let i = 0, reader;
+  const abort = new AbortController();
   const stream = new ReadableStream({
     async pull(controller) {
-      if (i >= parts.length) return controller.close();
-      const part = parts[i++];
-      const response = await fetch('_framework/' + part);
-      if (!response.ok) return controller.error(new Error(`missing ${part} (${response.status})`));
-      if (statusEl) statusEl.textContent = `loading… ${part}`;
-      controller.enqueue(new Uint8Array(await response.arrayBuffer()));
+      while (true) {
+        if (!reader) {
+          if (i >= parts.length) return controller.close();
+          const part = parts[i++];
+          const response = await fetch('_framework/' + part, { signal: abort.signal });
+          if (!response.ok) throw new Error(`missing ${part} (${response.status})`);
+          if (statusEl) statusEl.textContent = `loading… ${part}`;
+          reader = response.body.getReader();
+        }
+        const { done, value } = await reader.read();
+        if (!done) return controller.enqueue(value);
+        reader.releaseLock();
+        reader = null;
+      }
     },
-  });
+    cancel(reason) {
+      abort.abort();
+      return reader?.cancel(reason);
+    },
+  }, { highWaterMark: 0 });
   const type = parts[0].includes('.wasm') ? 'application/wasm' : 'application/octet-stream';
   return new Response(stream, { headers: { 'Content-Type': type } });
 };
@@ -34,7 +48,7 @@ const builder = Object.keys(split).length
     })
   : dotnet;
 
-const runtime = await builder.create();
+const runtime = await builder.withConfig({ maxParallelDownloads: 8 }).create();
 const { getAssemblyExports, getConfig, runMain } = runtime;
 
 // ---- persistence -------------------------------------------------------

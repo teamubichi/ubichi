@@ -32,7 +32,7 @@ async function moduleFile(url){
   let code=await text(url)
   if(url.endsWith('/loading.js'))code=code.replace("status.textContent = text === 'WebGL 2 unavailable'", "status.textContent = text === 'This game requires an isolated HTTPS page.' ? 'This build uses shared memory and cannot run from a local HTML file.' : text === 'WebGL 2 unavailable'")
   if(url.endsWith('/player.js')){
-    code=code.replace("tab.location.replace(new URL('../', import.meta.url).href)",'tab.location.replace(location.href)')
+    code=code.replace("tab.location.replace(new URL('../?game=' + encodeURIComponent(currentLesson.id), import.meta.url).href)","const address=new URL(location.href);address.searchParams.set('game',currentLesson.id);tab.location.replace(address.href)")
     code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'')
       .replace('frame.src = lesson.url;', 'if(lesson.local) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
       .replace('gamepad; cross-origin-isolated','gamepad *; cross-origin-isolated')
@@ -82,8 +82,13 @@ async function boot(){
   frame.after(proxy)
   const status=document.getElementById('your-lessons-status')
   status.style.cssText='white-space:pre-line;line-height:1.6'
-  message(status,'your program')
-  document.querySelector('.lesson-import-actions').remove()
+  // A file URL cannot register the isolation worker used by the Windows runtime.
+  const programsBase=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+    ? new URL('./',location.href) : new URL('https://ubichi.xyz/')
+  status.textContent='Choose your files in a new tab at '+programsBase.host+'. Programs stay in that browser library.'
+  for(const [id,kind] of [['import-lesson-folder','folder'],['import-your-lesson','exe']]){
+    document.getElementById(id).onclick=()=>window.open(new URL('?programs='+kind+'#lessons',programsBase),'_blank','noopener,noreferrer')
+  }
   const entry=root+'js/app.js'
   const script=document.createElement('script')
   script.textContent=prefs.replaceAll('assets/symbols.svg#','#')
@@ -129,7 +134,7 @@ function reader(base,pack){
         }
         throw Error('Incomplete game download')
       })().then(data=>{
-        if(cache.size>=5)cache.delete(cache.keys().next().value)
+        if(cache.size>=2)cache.delete(cache.keys().next().value)
         cache.set(n,data)
         return data
       }).finally(()=>pending.delete(n))
@@ -138,7 +143,9 @@ function reader(base,pack){
     return pending.get(n)
   }
   async function piece(n,from,to){
-    if(cache.has(n)||pending.has(n))return (await chunk(n)).subarray(from,to)
+    // PaRappa reads neighboring disc sectors concurrently. Share one part
+    // download even when a mirror ignores Range and sends the entire part.
+    if(pack.files['parappa2.iso']||cache.has(n)||pending.has(n))return (await chunk(n)).subarray(from,to)
     const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
     const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
     for(const origin of new Set([root,raw])){
@@ -148,7 +155,7 @@ function reader(base,pack){
         const bytes=new Uint8Array(await r.arrayBuffer())
         if(r.status===206&&bytes.length===to-from)return bytes
         if(r.status===200&&bytes.length===expected){
-          if(cache.size>=5)cache.delete(cache.keys().next().value)
+          if(cache.size>=2)cache.delete(cache.keys().next().value)
           cache.set(n,bytes)
           return bytes.subarray(from,to)
         }
@@ -177,7 +184,7 @@ function reader(base,pack){
         if(x.status!==200||text.length!==expected)continue
         const data=new Uint8Array(expected)
         for(let i=0;i<expected;i++)data[i]=text.charCodeAt(i)
-        if(cache.size>=5)cache.delete(cache.keys().next().value)
+        if(cache.size>=2)cache.delete(cache.keys().next().value)
         cache.set(n,data)
         return data
       }catch{}
@@ -186,7 +193,7 @@ function reader(base,pack){
   function readSync(url){
     const entry=lookup(url)
     if(!entry)return
-    if(entry[3])return inflated.get(nameOf(url))
+    if(entry[3]&&inflated.has(nameOf(url)))return inflated.get(nameOf(url))
     const [offset,length]=entry,out=new Uint8Array(length)
     for(let at=offset;at<offset+length;){
       const data=partSync(Math.floor(at/pack.partSize))
@@ -195,7 +202,7 @@ function reader(base,pack){
       out.set(piece,at-offset)
       at+=piece.length
     }
-    return out
+    return entry[3]===8?window.ubichiInflateSync(out,entry[2]):out
   }
   async function read(url,options={}){
     const entry=lookup(url)
@@ -213,7 +220,7 @@ function reader(base,pack){
     }},{highWaterMark:0})
     if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
     const ext=url.split(/[?#]/)[0].split('.').pop()
-    const mime={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webm:'video/webm',json:'application/json',png:'image/png',webp:'image/webp',jpg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',css:'text/css'}[ext]||'application/octet-stream'
+    const mime={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webm:'video/webm',mp4:'video/mp4',json:'application/json',png:'image/png',webp:'image/webp',jpg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',css:'text/css'}[ext]||'application/octet-stream'
     const headers={'Content-Type':mime,'Content-Length':String(size)}
     if(options.method==='HEAD')return new Response(null,{headers})
     const range=new Headers(options.headers).get('range')?.match(/^bytes=(\d+)-(\d*)$/)
@@ -267,7 +274,7 @@ function attach(){
   }
   window.ubichiImport=async path=>{
     const url=new URL(path,document.baseURI).href
-    const source=(await (await fetch(url)).text()).replaceAll('import.meta.url',JSON.stringify(url))
+    const source=(await (await fetch(url)).text()).replaceAll('import.meta.url',JSON.stringify(url)).replaceAll('import(', 'window.ubichiImport(')
     const uri=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
     try{return await import(uri)}finally{URL.revokeObjectURL(uri)}
   }
@@ -457,11 +464,12 @@ function attach(){
 }
 const gameURLs=[]
 window.gamePage=async lesson=>{
+  if(!window.ubichiInflateSync)await import(root+'js/vendor/inflate.js')
   for(const url of gameURLs)URL.revokeObjectURL(url)
   gameURLs.length=0
   const base=address('.',lesson.url)
   const retro=lesson.id.startsWith('retro-bowl')
-  const simple=retro||['simulacra','silksong','pikuniku','rain-world','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
+  const simple=retro||['fnf-vslice','osu','simulacra','silksong','pikuniku','rain-world','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
   let pack=null
   if(!simple){
     const path=base.slice(root.length)+'pack.json'
@@ -572,7 +580,10 @@ window.gamePage=async lesson=>{
   if(lesson.id==='yandere-simulator')html=html.replace('document.querySelector("#loading-text").textContent', '(document.querySelector("#loading-text")||{}).textContent')
   const doc=new DOMParser().parseFromString(html,'text/html')
   if(lesson.id==='crossy-road')doc.querySelector('script[src="ytgame.js"]')?.remove()
-  if(lesson.id==='moto-x3m')doc.body.insertAdjacentHTML('afterbegin','<div id="content"></div>')
+  if(lesson.id==='moto-x3m'){
+    if(!doc.getElementById('content'))doc.body.insertAdjacentHTML('afterbegin','<div id="content"></div>')
+    if(!doc.getElementById('orientation'))doc.body.insertAdjacentHTML('afterbegin','<div id="orientation" aria-hidden="true"></div>')
+  }
   doc.body.dataset.game ||= lesson.id
   doc.querySelectorAll('base,link[rel=manifest]').forEach(e=>e.remove())
   const tag=doc.createElement('base')
@@ -694,6 +705,9 @@ window.gamePage=async lesson=>{
       doc.body.prepend(document.getElementById('ubichi-symbols').cloneNode(true))
     }
     if(url.endsWith('/audio.js'))content=content.replace('event.origin === location.origin',"(event.origin===location.origin || (event.origin==='null' && location.origin==='file://'))")
+    if(lesson.id==='osu'&&url.endsWith('/main.js')){
+      content=content.replace("import { dotnet } from './_framework/dotnet.js';","const { dotnet } = await window.ubichiImport("+JSON.stringify(base+'_framework/dotnet.js')+");").replace("import { installOsuWeb, runFrameLoop } from './osu-web.js';","const { installOsuWeb, runFrameLoop } = await window.ubichiImport("+JSON.stringify(base+'osu-web.js')+");")
+    }
     if(el.type==='module'){
       content=content.replaceAll('import.meta.url',JSON.stringify(url)).replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g,(_,start,path,end)=>start+address(path,url)+end)
     }

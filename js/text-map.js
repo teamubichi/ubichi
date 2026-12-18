@@ -36,7 +36,12 @@ function plain(root, run) {
   try { return run(); } finally { observer.observe(document.body, { childList: true, characterData: true, subtree: true }); schedule(); }
 }
 window.ubichiTextMap = { encode, decode, read, write, text, plain };
+const dirty = new Set();
+let fullScan = true;
 function apply() {
+  const roots = fullScan ? [document.body] : [...dirty].filter(root => root.isConnected);
+  dirty.clear();
+  fullScan = false;
   pending = false;
   if (!ready || !document.body) return;
   observer.disconnect();
@@ -48,25 +53,44 @@ function apply() {
       }
       return;
     }
-    for (const span of document.querySelectorAll('.mapped-text')) {
-      if (span.firstChild?.nodeType === Node.TEXT_NODE) write(span.firstChild, read(span.firstChild));
+    const nodes = [], mappedNodes = new Set(), fontCache = new WeakMap();
+    const candidates = new Set();
+    for (const root of roots) {
+      if (root.nodeType === Node.TEXT_NODE) candidates.add(root);
+      else {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) candidates.add(node);
+      }
     }
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [];
-    let node;
-    while ((node = walker.nextNode())) {
+    for (const node of candidates) {
       const element = node.parentElement;
+      if (element?.classList.contains('mapped-text')) {
+        if (rendered.get(node) !== node.data) mappedNodes.add(node);
+        continue;
+      }
       if (!node.data.trim() || !element || element.closest(excluded + ',.mapped-text')) continue;
-      if (!getComputedStyle(element).fontFamily.includes('Google Sans Flex')) continue;
+      let usesMappedFont = fontCache.get(element);
+      if (usesMappedFont === undefined) { usesMappedFont = getComputedStyle(element).fontFamily.includes('Google Sans Flex'); fontCache.set(element, usesMappedFont); }
+      if (!usesMappedFont) continue;
       if (encode(node.data) !== node.data) nodes.push(node);
     }
+    for (const node of mappedNodes) write(node, read(node));
     for (const node of nodes) {
       const span = document.createElement('span'); span.className = 'mapped-text';
       const value = node.data; node.replaceWith(span); span.append(node); write(node, value);
     }
   } finally { observer.observe(document.body, { childList: true, characterData: true, subtree: true }); }
 }
-function schedule() { if (!pending) { pending = true; requestAnimationFrame(apply); } }
-const observer = new MutationObserver(schedule);
+function schedule(all = true) { if (all) fullScan = true; if (!pending) { pending = true; requestAnimationFrame(apply); } }
+const observer = new MutationObserver(records => {
+  if (!enabled || fullScan) return;
+  for (const record of records) {
+    if (record.type === 'characterData') dirty.add(record.target);
+    else for (const node of record.addedNodes) dirty.add(node);
+  }
+  if (dirty.size) schedule(false);
+});
 function sync() {
   enabled = settings()?.fontMapping !== false;
   schedule();

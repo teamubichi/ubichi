@@ -79,7 +79,11 @@ function setupSelect(select) {
     button.setAttribute('aria-expanded', 'true');
     popup.showPopover();
     positionMenu();
-    (popup.querySelector('[aria-selected="true"]') || popup.querySelector('button:not(:disabled)'))?.focus();
+    const selected = popup.querySelector('[aria-selected="true"]:not(:disabled)') || popup.querySelector('button:not(:disabled)');
+    selected?.focus();
+    requestAnimationFrame(() => {
+      if (popup.matches(':popover-open') && document.activeElement === button) selected?.focus();
+    });
   }
   function positionMenu(event) {
     if (event?.target === popup || !popup.matches(':popover-open')) return;
@@ -88,20 +92,29 @@ function setupSelect(select) {
       popup.hidePopover();
       return;
     }
-    const width = Math.min(Math.max(rect.width, 192), innerWidth - 24);
+    const aero = document.documentElement.dataset.theme === 'windows7';
+    const gap = aero ? 0 : 4;
+    const width = Math.min(aero ? rect.width : Math.max(rect.width, 192), innerWidth - 24);
     popup.style.width = `${width}px`;
     popup.style.left = `${Math.max(12, Math.min(rect.right - width, innerWidth - width - 12))}px`;
     const below = innerHeight - rect.bottom - 12;
     const above = rect.top - 12;
-    const height = Math.min(popup.scrollHeight, Math.max(above, below), 320);
+    const height = Math.min(popup.scrollHeight + (aero ? 2 : 0), Math.max(above, below), 320);
     popup.style.transformOrigin = below >= height ? 'top right' : 'bottom right';
     popup.style.maxHeight = `${height}px`;
-    popup.style.top = `${below >= height ? rect.bottom + 4 : Math.max(12, rect.top - height - 4)}px`;
+    popup.style.top = `${below >= height ? rect.bottom + gap : Math.max(12, rect.top - height - gap)}px`;
   }
   button.addEventListener('click', () => popup.matches(':popover-open') ? close() : open());
   button.addEventListener('keydown', event => {
     if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
       event.preventDefault();
+      if (popup.matches(':popover-open')) {
+        const items = [...popup.querySelectorAll('button:not(:disabled)')];
+        const index = items.findIndex(item => item.getAttribute('aria-selected') === 'true');
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        items[(index + delta + items.length) % items.length]?.focus();
+        return;
+      }
       open();
     }
   });

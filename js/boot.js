@@ -1,5 +1,14 @@
 const recoveryParameter = '__ubichi_boot';
 let preparing;
+function bounded(task, milliseconds = 10000) {
+  let timer;
+  return Promise.race([
+    task,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Browser setup took too long. Try again.')), milliseconds);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
 function waitFor(check, target, eventName, milliseconds = 10000) {
   if (check()) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -30,14 +39,17 @@ async function initialize(reload, isolate) {
   const workerOptions = { scope: new URL('./', workerURL).pathname, updateViaCache: 'none' };
   let registration;
   try {
-    registration = await navigator.serviceWorker.register(workerURL, workerOptions);
+    registration = await bounded(navigator.serviceWorker.register(workerURL, workerOptions));
   } catch (error) {
     let response;
-    try { response = await fetch(workerURL); }
+    try { response = await fetch(workerURL, { cache: 'no-store', signal: AbortSignal.timeout(5000) }); }
     catch { throw new Error('The local server stopped. Start it again, then retry.'); }
     if (!response.ok || !/(?:javascript|ecmascript)/i.test(response.headers.get('content-type') || ''))
       throw new Error('Game setup could not finish. Try again.');
-    registration = await navigator.serviceWorker.register(workerURL, workerOptions);
+    registration = await bounded(navigator.serviceWorker.register(workerURL, workerOptions));
+  }
+  if (registration.active && navigator.onLine) {
+    try { await bounded(registration.update(), 4000); } catch {}
   }
   const next = registration.installing || registration.waiting;
   if (next) {

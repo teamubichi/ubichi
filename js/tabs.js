@@ -3,8 +3,8 @@ const presets = {
   none: { title: 'ubichi', icon: new URL('../favicon.ico', import.meta.url).href },
   ixl: { title: 'IXL | Math, Language Arts, Science, Social Studies, and Spanish', icon: 'ixl.ico' },
   google: { title: 'Google', icon: 'google.ico' },
-  blooket: { title: 'Blooket', icon: 'blooket.png' },
-  powerschool: { title: 'Student and Parent Sign In', icon: 'powerschool.png' },
+  blooket: { title: 'Blooket', icon: 'blooket.webp' },
+  powerschool: { title: 'Student and Parent Sign In', icon: 'powerschool.webp' },
 };
 let rootWindow = window;
 try { if (parent.ubichiShell) rootWindow = parent; } catch {}

@@ -69,6 +69,7 @@ root.innerHTML = `
   <div id="art-grid"></div>
 </section>
 <section id="art-studio" hidden>
+  <div id="paint-status"><span id="paint-size"></span><button type="button" id="paint-fit" title="Fit to window">Fit</button><output id="paint-percent"></output><input type="range" id="paint-zoom" aria-label="Canvas zoom" min="-6" max="5" step="0.05"></div>
   <div id="art-board"><div id="art-paper"><canvas tabindex="0" aria-label="Drawing canvas"></canvas><svg><path class="art-guide"/><path class="art-ants"/><path class="art-ants"/><g></g></svg></div></div>
   <div class="art-surface art-top">${button('back', 'arrow_back', 'Gallery')}<button type="button" data-act="rename" id="art-name" title="Rename"></button><span id="art-save" role="status"></span></div>
   <div class="art-surface art-top art-end"><button type="button" data-act="fit" id="art-zoom" title="Fit to screen"></button>${button('undo', 'undo', 'Undo')}${button('redo', 'redo', 'Redo')}${button('inspect', 'visibility', 'Hide controls (Tab)')}${button('export', 'download', 'Export')}${button('canvas', 'more_vert', 'Canvas options')}</div>
@@ -89,6 +90,7 @@ const copy = source => { const out = canvas(source.width, source.height); out.ge
 let project, active = 0, tool = 'brush', scale = 1, offsetX = 0, offsetY = 0, fitted = true, spaceDown = false;
 let live = null, stroke = null, float = null, typing = null, effect = null, selection = null, pinch = null;
 let past = [], future = [], stepping = false, rev = 0, saved = 0, saveTimer, queue = Promise.resolve(), galleryToken = 0;
+let paintRibbon;
 let brushId = 'pen', colors = ['#000000', '#ffffff'], slot = 0, paletteId = '', editing = false, group = 'Basic';
 let favorites = [], colorTab = 'Wheel';
 let palettes = [], customBrushes = [], customFonts = [], tweaks = {};
@@ -265,7 +267,11 @@ async function list() {
     if (record.transparent) image.className = 'art-transparent';
     const date = new Date(record.updated);
     const stamp = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
-    const replay = record.frames?.length > 1 && record.preview ? el('button', { type: 'button', className: 'art-watch', title: 'Watch timelapse', 'aria-label': 'Watch timelapse of ' + record.name, onclick: () => { anchor = null; play(record, dialog, el, iconButton); } }, duration(record.elapsed)) : null;
+    const replay = record.frames?.length > 1 && record.preview ? el('button', { type: 'button', className: 'art-watch', title: 'Watch timelapse', 'aria-label': 'Watch timelapse of ' + record.name, onclick: () => {
+      anchor = null;
+      play(record, dialog, el, iconButton);
+      if (windowsPaint()) dragTitle(dialog.querySelector('header'), dialog);
+    } }, duration(record.elapsed)) : null;
     if (record.preview instanceof Blob) { const url = URL.createObjectURL(record.preview); image.onload = image.onerror = () => URL.revokeObjectURL(url); image.src = url; }
     return el('article', { style: '--ratio:' + clamp(ratio, .55, 1.85) }, el('button', { type: 'button', className: 'art-open', 'aria-label': 'Open ' + record.name, onclick: () => openRecord(record).catch(() => notice('Could not open this artwork')) }, image), replay,
       el('span', { title: date.toLocaleString() }, record.name, el('small', { textContent: stamp + ' · ' + record.w + ' × ' + record.h })), iconButton('more_horiz', 'Options', () => recordOptions(record)));
@@ -292,6 +298,7 @@ function resizeView() {
 }
 function start(data, index = data.layers.length - 1, isNew = true) {
   project = data;
+  paintRibbon?.home();
   recording = recorder(project, view);
   active = clamp(index, 0, data.layers.length - 1);
   resizeView();
@@ -495,22 +502,77 @@ function tuned(name, key) {
   if (key === 'kind') { drawBar(); if (open('options') && name !== 'shape') showOptions(); }
 }
 const open = mode => !panel.hidden && panel.dataset.mode === mode;
+const paintWindow = el('dialog', { className: 'paint-window', 'aria-labelledby': 'paint-tool-title' });
+const toolPositions = new Map();
+const windowsPaint = () => document.documentElement.dataset.theme === 'windows7';
+function placeToolWindow(point = toolPositions.get(panel.dataset.mode)) {
+  if (!paintWindow.open || !studio.clientWidth) return;
+  const maxX = studio.clientWidth - paintWindow.offsetWidth;
+  const maxY = studio.clientHeight - paintWindow.offsetHeight;
+  const x = clamp(point?.x ?? maxX - 18, 0, maxX);
+  const y = clamp(point?.y ?? Math.min(136, maxY / 2 + 45), 0, maxY);
+  paintWindow.style.left = x + 'px';
+  paintWindow.style.top = y + 'px';
+}
+function dragTitle(title, target, container) {
+  title.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    event.preventDefault();
+    const rect = target.getBoundingClientRect();
+    const offsetX = event.clientX - rect.left;
+    const offsetY = event.clientY - rect.top;
+    title.setPointerCapture(event.pointerId);
+    title.onpointermove = move => {
+      if (move.pointerId !== event.pointerId) return;
+      const x = move.clientX - offsetX, y = move.clientY - offsetY;
+      if (container) {
+        const bounds = container.getBoundingClientRect();
+        placeToolWindow({x:x - bounds.left, y:y - bounds.top});
+        toolPositions.set(panel.dataset.mode, {x:target.offsetLeft, y:target.offsetTop});
+      } else {
+        target.style.margin = '0';
+        target.style.inset = clamp(y,0,innerHeight-rect.height)+'px auto auto '+clamp(x,0,innerWidth-rect.width)+'px';
+      }
+    };
+    title.onlostpointercapture = () => { title.onpointermove = null; };
+  };
+}
+function showToolWindow(header) {
+  if (!paintWindow.open) panel.before(paintWindow);
+  header.firstChild.id = 'paint-tool-title';
+  paintWindow.replaceChildren(header, panel);
+  dragTitle(header, paintWindow, studio);
+  if (!paintWindow.open) paintWindow.show();
+  placeToolWindow();
+}
+function hideToolWindow() {
+  if (!paintWindow.open) return;
+  paintWindow.close();
+  paintWindow.replaceWith(panel);
+}
+const toolResize = new ResizeObserver(() => placeToolWindow());
+toolResize.observe(studio);
+toolResize.observe(paintWindow);
 function closePanel() {
   if (panel.hidden) return;
   if (effect) drop();
   if (open('color')) drawQuickColors();
+  hideToolWindow();
   panel.hidden = true; editing = false;
   for (const b of dock.querySelectorAll('button')) b.removeAttribute('aria-expanded');
-  if (fitted && wideQuery.matches && project) fit();
+  if (!windowsPaint() && fitted && wideQuery.matches && project) fit();
 }
 function showPanel(mode, title, tools, ...content) {
   const was = panel.hidden, changedMode = was || panel.dataset.mode !== mode || panel.dataset.title !== title, top = changedMode ? 0 : panel.scrollTop;
   if (effect && mode !== 'effects') drop();
   panel.dataset.mode = mode; panel.dataset.title = title;
-  panel.replaceChildren(el('div', { className: 'art-sheet' + (changedMode ? ' art-enter' : '') }, el('header', {}, el('h2', { textContent: title }), ...tools, iconButton('close', 'Close', closePanel)), ...content.flat().filter(Boolean)));
+  const header = el('header', {}, el('h2', { textContent: title }), ...tools, iconButton('close', 'Close', closePanel));
+  panel.replaceChildren(el('div', { className: 'art-sheet' + (changedMode ? ' art-enter' : '') }, header, ...content.flat().filter(Boolean)));
+  if (windowsPaint()) showToolWindow(header);
   panel.hidden = false; panel.scrollTop = top;
+  if (paintWindow.open) placeToolWindow();
   for (const b of dock.querySelectorAll('button')) if (b.dataset.act === mode) b.setAttribute('aria-expanded', 'true'); else b.removeAttribute('aria-expanded');
-  if (was && fitted && wideQuery.matches) fit();
+  if (!windowsPaint() && was && fitted && wideQuery.matches) fit();
 }
 function drawFavorites() {
   $('.art-favorites').replaceChildren(...favorites.map(key => iconButton(tools[key][0], tools[key][1], () => {
@@ -552,6 +614,7 @@ function showOptions() {
   showPanel('options', label, all, tool === 'brush' || tool === 'text' && typing ? null : note(about), body);
 }
 function drawBar() {
+  paintRibbon?.refresh();
   if (!project) return;
   const parts = [];
   if (effect) return void (bar.hidden = true);
@@ -585,7 +648,11 @@ const allBrushes = () => [...builtIn, ...customBrushes];
 const baseBrush = () => allBrushes().find(b => b.id === brushId) || builtIn[0];
 const tuneBrush = brush => Object.hasOwn(tweaks, brush.id) ? { ...brush, ...tweaks[brush.id] } : brush;
 function activeBrush() {
-  if (tool !== 'eraser' || options.eraser.tip === 'brush') return tuneBrush(baseBrush());
+  if (tool !== 'eraser' || options.eraser.tip === 'brush') {
+    const brush = tuneBrush(baseBrush());
+    if (document.documentElement.dataset.theme === 'windows7' && brush.name === 'Calligraphy' && paintRibbon?.reverseNib) return {...brush,angle:45};
+    return brush;
+  }
   return builtIn.find(b => b.id === (options.eraser.tip === 'soft' ? 'soft-round' : 'pen'));
 }
 const themeInk = () => { const text = getComputedStyle(document.documentElement).getPropertyValue('--text').trim(); return /^#[a-f0-9]{6}$/i.test(text) ? text.toLowerCase() : '#808080'; };
@@ -631,6 +698,7 @@ function drawQuickColors() {
   drawInks();
 }
 function drawInks() {
+  paintRibbon?.refresh();
   for (const dot of quick.querySelectorAll('.art-color-dot')) dot.setAttribute('aria-pressed', String(dot.title === colors[0]));
   const [back, front] = dock.querySelectorAll('.art-inks i'); paintSwatch(back, colors[1]); paintSwatch(front, colors[0]);
 }
@@ -652,6 +720,7 @@ function toHex({ h, s, v }) {
 const palette = () => palettes.find(p => p.id === paletteId) || palettes[0];
 function showColors() {
   if (!palette()) return notice('Loading palettes');
+  if (document.documentElement.dataset.theme === 'windows7') return paintRibbon.editColors();
   const inks = [0, 1].map(i => { const swatch = el('i'); paintSwatch(swatch, colors[i]); return el('button', { type: 'button', 'aria-pressed': String(slot === i), onclick: () => { slot = i; showColors(); } }, swatch, el('span', { textContent: i ? 'Second' : 'Main' })); });
   const wheel = el('div', { className: 'art-wheel' }, el('div', { className: 'art-hue' }), el('div', { className: 'art-shade' }), el('b'), el('b')), [, shade, hueDot, shadeDot] = wheel.children;
   const hex = el('input', { className: 'art-hex', maxLength: 7, spellcheck: false, placeholder: 'Color code', 'aria-label': 'Color code' }), clearButton = el('button', { type: 'button', className: 'art-clear-button', onclick: () => { setColor('clear', slot); update(); } }, el('i', { className: 'art-clear' }), 'Transparent');
@@ -899,7 +968,22 @@ const mergeDown = () => change(() => {
 });
 function showEffects() {
   settle(); if (tool === 'move') lift(); drawBar();
-  showPanel('effects', 'Effects', [], note(selection ? 'Changes the selected part of this layer' : 'Changes the current layer'), el('div', { className: 'art-tiles' }, ...effects.map(fx => tile(fx.icon, fx.name, () => openEffect(fx), { title: fx.note }))));
+  const paint = windowsPaint();
+  const choices = effects.map(fx => {
+    const button = tile(fx.icon, fx.name, () => openEffect(fx), { title: fx.note });
+    if (paint) {
+      const w = 60, h = 40, preview = canvas(w, h);
+      const ctx = preview.getContext('2d');
+      const scale = Math.min(w / project.w, h / project.h);
+      ctx.drawImage(current().image, (w - project.w * scale) / 2, (h - project.h * scale) / 2, project.w * scale, project.h * scale);
+      const frame = ctx.getImageData(0, 0, w, h);
+      fx.run(frame.data, w, h, fx.sliders.map(s => s[3]), Math.max(.2, scale), ink());
+      ctx.putImageData(frame, 0, 0);
+      button.firstChild.replaceWith(preview);
+    }
+    return button;
+  });
+  showPanel('effects', 'Effects', [], note(selection ? 'Changes the selected part of this layer' : 'Changes the current layer'), el('div', { className: 'art-tiles' }, ...choices));
 }
 function openEffect(fx) {
   if (!bounds(current().image)) return notice('This layer is empty, pick one with something on it');
@@ -923,12 +1007,29 @@ function position() {
   paper.style.transform = `translate(-50%,-50%) translate(${offsetX}px,${offsetY}px) scale(${scale})`; paper.classList.toggle('art-pixels', scale >= 3);
   paper.style.setProperty('--px', 1 / scale + 'px');
   $('#art-zoom').textContent = Math.round(scale * 100) + '%'; drawOverlay();
+  if (document.documentElement.dataset.theme === 'windows7') {
+    paintRibbon?.drawRulers();
+    $('#paint-size').textContent = view.width + ' × ' + view.height + ' px';
+    $('#paint-percent').textContent = $('#art-zoom').textContent;
+    $('#paint-zoom').value = Math.log2(scale);
+  }
 }
+$('#paint-fit').onclick = () => fit();
+$('#paint-zoom').oninput = event => {
+  const rect = board.getBoundingClientRect();
+  zoomAt(2 ** Number(event.target.value), rect.left + rect.width / 2, rect.top + rect.height / 2);
+};
+new ResizeObserver(() => {
+  if (project && fitted && board.offsetWidth && document.documentElement.dataset.theme === 'windows7') fit(true);
+  else paintRibbon?.drawRulers();
+}).observe(board);
 let glide;
 function fit(instant) {
   const { width, height } = board.getBoundingClientRect(), inspecting = studio.classList.contains('art-inspect');
-  const side = !inspecting && wideQuery.matches ? 76 : 12, right = wideQuery.matches && !panel.hidden ? 344 : !inspecting && wideQuery.matches ? 76 : 12;
-  const top = 68, bottom = inspecting ? 12 : (height <= 560 ? 80 : 92) + bar.offsetHeight;
+  const paint = document.documentElement.dataset.theme === 'windows7';
+  const side = !inspecting && wideQuery.matches && (!paint || $('.art-favorites').childElementCount) ? 76 : 12;
+  const right = !paint && wideQuery.matches && !panel.hidden ? 344 : !inspecting && wideQuery.matches && !paint ? 76 : 12;
+  const top = paint ? (studio.classList.contains('paint-rulers') ? 30 : 12) : 68, bottom = paint || inspecting ? 12 : (height <= 560 ? 80 : 92) + bar.offsetHeight;
   scale = clamp(Math.min((width - side - right) / view.width, (height - top - bottom) / view.height), .01, 16); offsetX = (side - right) / 2; offsetY = (top - bottom) / 2; fitted = true;
   clearTimeout(glide);
   if (instant === true) paper.classList.remove('art-glide'); else { paper.classList.add('art-glide'); glide = setTimeout(() => paper.classList.remove('art-glide'), 350); }
@@ -1025,7 +1126,7 @@ board.onmousedown = event => event.preventDefault();
 board.onpointerdown = event => {
   if (event.button > 1 || stepping) return;
   if (!typing) document.activeElement?.blur?.();
-  if (!panel.hidden && !wideQuery.matches && !typing && !effect && !points.size) return closePanel();
+  if (!windowsPaint() && !panel.hidden && !wideQuery.matches && !typing && !effect && !points.size) return closePanel();
   board.setPointerCapture(event.pointerId); points.set(event.pointerId, event); paper.classList.remove('art-glide');
   if (points.size > 1) {
     if (stroke?.wet) { live = null; render(); }
@@ -1156,7 +1257,7 @@ let lastWidth = innerWidth;
 window.addEventListener('resize', () => {
   if (!project || !studio.offsetWidth) return;
   if (innerWidth === lastWidth && document.activeElement?.matches('input, textarea')) return;
-  lastWidth = innerWidth; if (!wideQuery.matches && !typing) closePanel(); fit();
+  lastWidth = innerWidth; if (!windowsPaint() && !wideQuery.matches && !typing) closePanel(); fit();
 });
 async function loadLibrary() {
   for (const record of await store('getAll', undefined, 'library')) {
@@ -1169,6 +1270,323 @@ async function loadLibrary() {
 }
 loadSettings();
 window.dispatchEvent(new Event('ubichi:settings-ready'));
+function setupPaintRibbon() {
+  const ribbon = document.createElement('div');
+  ribbon.id = 'paint-ribbon';
+  const palette = '000000 7f7f7f 880015 ed1c24 ff7f27 fff200 22b14c 00a2e8 3f48cc a349a4 ffffff c3c3c3 b97a57 ffaec9 ffc90e efe4b0 b5e61d 99d9ea 7092be c8bfe7'.split(' ');
+  const icons = {
+    'Zoom in':[19,61,32], 'Zoom out':[61,61,32], '100%':[103,61,32], 'Full screen':[270,60,32],
+    Paste:[25,58,32], Cut:[65,58], Copy:[65,80], Select:[142,60,32], Crop:[182,58],
+    Resize:[182,81], Rotate:[182,103], Pencil:[274,67], Fill:[298,67], Text:[320,67],
+    Eraser:[274,96], Pick:[297,96], Magnifier:[320,96], Brushes:[370,59,32],
+    Size:[647,58,32], 'Edit colors':[996,59,32], File:[22,32], Save:[43,9], Undo:[65,9], Redo:[86,9]
+  };
+  const shapes = { line:[435,61], ellipse:[476,61], rectangle:[496,61], rounded:[435,81], triangle:[476,81], diamond:[435,101], pentagon:[456,101], hexagon:[476,101], arrow:[496,101], star:'☆', heart:'♡', bubble:'▢' };
+  const cmd = (name, key = name, kind = '') => {
+    const [x,y,w = 16] = icons[name] || [];
+    const icon = x ? `<i style="width:${w}px;height:${w}px;background-position:-${x}px -${y}px"></i>` : '';
+    return `<button type="button" class="${kind}" data-paint="${key}" title="${name}" aria-label="${name}">${icon}${kind === 'icon' ? '' : name}</button>`;
+  };
+  const section = (title, contents) => `<section><div>${contents}</div><small>${title}</small></section>`;
+  const tools = ['Pencil','Fill','Text','Eraser','Pick','Magnifier'].map(name => cmd(name,name,'icon')).join('');
+  const gallery = Object.entries(shapes).map(([name,xy]) => `<button data-shape="${name}" title="${name}" aria-label="${name}">${typeof xy === 'string' ? xy : `<i style="background-position:-${xy[0]}px -${xy[1]}px"></i>`}</button>`).join('');
+  const savedColors = window.ubichiPreferences.readStorage('ubichi:paint-colors', []);
+  const customColors = Array.from({length:16}, (_,i) => /^#[a-f0-9]{6}$/i.test(savedColors?.[i]) ? savedColors[i] : '');
+  const customRow = customColors.slice(0,10).map((color,i) => `<button data-custom="${i}" title="Custom color ${i+1}" aria-label="Custom color ${i+1}" style="background-color:${color || 'white'}"></button>`).join('');
+  const swatches = palette.map(hex => `<button title="#${hex}" aria-label="#${hex}" data-ink="#${hex}" style="background-color:#${hex}"></button>`).join('');
+  ribbon.innerHTML = `<div class="paint-tabs">${cmd('File','File','icon')}${cmd('Home')}${cmd('View')}${cmd('Save','Save','icon')}${cmd('Undo','Undo','icon')}${cmd('Redo','Redo','icon')}</div>
+    <div class="paint-band">
+    ${section('Clipboard',cmd('Paste','Paste','big')+'<div>'+cmd('Cut')+cmd('Copy')+'</div>')}
+    ${section('Image',cmd('Select','Select','big')+'<div>'+cmd('Crop')+cmd('Resize')+cmd('Rotate')+'</div>')}
+    ${section('Tools','<div class="paint-tools">'+tools+'</div>')}
+    ${section('',cmd('Brushes','Brushes','big'))}
+    ${section('Shapes','<div class="paint-shapes">'+gallery+'</div><div>'+cmd('Outline')+cmd('Fill style')+'</div>')}
+    ${section('',cmd('Size','Size','big'))}
+    ${section('Colors','<button data-paint="Primary"><b></b>Color 1</button><button data-paint="Secondary"><b></b>Color 2</button><div class="paint-colors">'+swatches+customRow+'</div>'+cmd('Edit colors','Edit','big'))}
+    </div>
+    <div class="paint-band" hidden>
+    ${section('Zoom',['Zoom in','Zoom out','100%'].map(key=>cmd(key,key,'big')).join('')+cmd('Fit'))}
+    ${section('Show or hide', ['Rulers','Gridlines','Status bar'].map(name => '<label><input type="checkbox" data-check="'+name+'">'+name+'</label>').join(''))}
+    ${section('Display',cmd('Full screen','Full screen','big')+cmd('Hide controls'))}
+    ${section('Drawing',cmd('Layers')+cmd('Effects')+cmd('Tool settings')+cmd('Pan'))}
+    </div>`;
+  studio.append(ribbon);
+  const [home, viewTab] = ribbon.querySelectorAll('.paint-band');
+  const find = key => ribbon.querySelector('[data-paint="'+key+'"]');
+  const check = key => ribbon.querySelector('[data-check="'+key+'"]');
+  check('Status bar').checked = true;
+  let clipboard;
+  const zoom = value => {
+    const rect = board.getBoundingClientRect();
+    zoomAt(value, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  };
+  function take(cut) {
+    settle();
+    clipboard = copy(selection ? cutOut(current().image) : current().image);
+    if (cut) clearSelection();
+    refresh();
+  }
+  function chooseSelection(kind) {
+    closePanel();
+    options.select.kind = kind;
+    options.select.mode = 'new';
+    select('select');
+  }
+  function useBrush(brush) {
+    closePanel();
+    brushId = brush.id;
+    group = brush.group;
+    select('brush');
+    saveSettings();
+  }
+  function editColors(index) {
+    closePanel();
+    anchor = null;
+    const form = dialog.querySelector('form');
+    const basic = 'ff8080 ffff80 80ff80 00ff80 80ffff 0080ff ff80c0 ff80ff ff0000 ffff00 80ff00 00ff40 00ffff 0080c0 8080c0 ff00ff 804040 ff8040 00ff00 008080 004080 8080ff 800040 ff0080 800000 ff8000 008000 008040 0000ff 0000a0 800080 8000ff 400000 804000 004000 004040 000080 000040 400040 400080 000000 808000 808040 808080 408080 c0c0c0 400040 ffffff'.split(' ');
+    const saved = customColors.slice();
+    let next = index ?? Math.max(0, saved.indexOf(''));
+    let hex, h, s, l;
+    const button = (textContent, onclick, props) => el('button', {type:'button', textContent, onclick, ...props});
+    const cancel = () => dialog.close();
+    const sample = el('div');
+    const field = el('div', {className:'pc-field'}, el('i'));
+    const light = el('div', {className:'pc-light'}, el('i'));
+    const fields = ['Hue','Sat','Lum','Red','Green','Blue'].map((name,i) => {
+      const max = i === 0 ? 239 : i < 3 ? 240 : 255;
+      const input = el('input', {type:'number', min:0, max, required:true, 'aria-label':name});
+      input.oninput = () => {
+        if (!input.validity.valid) return;
+        const values = fields.map(f => +f.value);
+        if (i < 3) {
+          [h,s,l] = values.slice(0,3);
+          update();
+        } else read('#' + values.slice(3).map(v => v.toString(16).padStart(2,'0')).join(''));
+      };
+      return input;
+    });
+    function read(value) {
+      const hsv = toHsv(value);
+      const lum = hsv.v * (1 - hsv.s / 2);
+      h = hsv.s ? Math.round(hsv.h / 1.5) % 240 : 160;
+      l = Math.round(lum * 240);
+      s = lum === 0 || lum === 1 ? 0 : Math.round((hsv.v - lum) / Math.min(lum,1-lum) * 240);
+      update(value);
+    }
+    function update(value) {
+      const v = (l + s * Math.min(l,240-l) / 240) / 240;
+      hex = value || toHex({h:h*1.5, s:v ? 2*(1-l/240/v) : 0, v});
+      sample.style.background = hex;
+      field.firstChild.style.left = h/239*100 + '%';
+      field.firstChild.style.top = (1-s/240)*100 + '%';
+      light.firstChild.style.top = (1-l/240)*100 + '%';
+      light.style.setProperty('--mid','hsl('+h*1.5+' '+s/2.4+'% 50%)');
+      const values = [h,s,l,...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))];
+      fields.forEach((input,i) => { if (+input.value !== values[i] || !input.value) input.value = values[i]; });
+    }
+    for (const area of [field,light]) {
+      area.onpointerdown = e => {
+        area.setPointerCapture(e.pointerId);
+        const rect = area.getBoundingClientRect();
+        area.onpointermove = event => {
+          const y = Math.round(clamp(1-(event.clientY-rect.top)/rect.height,0,1)*240);
+          if (area === light) l = y;
+          else {
+            h = Math.round(clamp((event.clientX-rect.left)/rect.width,0,1)*239);
+            s = y;
+          }
+          update();
+        };
+        area.onpointermove(e);
+      };
+      area.onlostpointercapture = () => { area.onpointermove = null; };
+    }
+    const grid = (list,custom) => el('div',{className:'pc-grid'},...list.map((color,i) => {
+      const cell = button('', () => {
+        if (custom) next = i;
+        read(list[i] || '#ffffff');
+      }, {title:color || 'Custom color '+(i+1)});
+      cell.style.backgroundColor = color || '#ffffff';
+      cell.ondblclick = () => form.requestSubmit();
+      return cell;
+    }));
+    const custom = grid(saved,true);
+    const add = () => {
+      saved[next] = hex;
+      const cell = custom.children[next];
+      cell.title = hex;
+      cell.style.backgroundColor = hex;
+      next = (next+1)%saved.length;
+    };
+    const ok = el('button',{type:'submit',textContent:'OK',autofocus:true});
+    const left = el('div',{className:'pc-left'},'Basic colors:',grid(basic.map(c=>'#'+c),false),'Custom colors:',custom,
+      button('Define Custom Colors >>',null,{disabled:true}),el('div',{},ok,button('Cancel',cancel)));
+    const right = el('div',{className:'pc-right'},field,light,
+      el('div',{className:'pc-values'},el('div',{},sample,'Color|Solid'),...fields.map(input=>el('label',{},input.getAttribute('aria-label')+':',input))),
+      button('Add to Custom Colors',add));
+    form.replaceChildren(el('div',{className:'paint-edit'},el('header',{},'Edit Colors',button('×',cancel,{'aria-label':'Close'})),el('div',{className:'pc-body'},left,right)));
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (index !== undefined) saved[index] = hex;
+      customColors.splice(0,16,...saved);
+      ribbon.querySelectorAll('[data-custom]').forEach((cell,i) => {
+        cell.style.backgroundColor = saved[i] || 'white';
+        cell.title = saved[i] || 'Custom color '+(i+1);
+      });
+      window.ubichiPreferences.saveStorage('ubichi:paint-colors',customColors);
+      setColor(hex,slot);
+      dialog.close();
+    };
+    const title = form.querySelector('header');
+    dragTitle(title, dialog);
+    read(saved[index] || (colors[slot] === 'clear' ? '#ffffff' : colors[slot]));
+    show();
+  }
+  const brushNames = ['Brush','Calligraphy brush 1','Calligraphy brush 2','Airbrush','Oil brush','Crayon','Marker','Natural pencil','Watercolor brush'];
+  const paintBrushes = ['Pen','Calligraphy','Calligraphy','Airbrush','Oil','Crayon','Highlighter','Pencil','Watercolor'].map(name=>builtIn.find(b=>b.name===name));
+  function brushIcon(icon,i) {
+    icon.style.background = 'url("assets/paint-brushes.webp") '+(-90.24-i%4*40.16)+'px '+(-77.44-Math.floor(i/4)*40.16)+'px / 256px auto no-repeat';
+  }
+  function brushMenu() {
+    const form = dialog.querySelector('form');
+    const grid = el('div',{className:'paint-brush-grid',role:'group','aria-label':'Brushes'});
+    paintBrushes.forEach((brush,i) => {
+      const icon = el('i');
+      brushIcon(icon,i);
+      const selected = brushIndex() === i;
+      grid.append(el('button',{type:'button',title:brushNames[i],'aria-label':brushNames[i],'aria-pressed':String(selected),autofocus:selected,onclick:()=>{
+        dialog.close();
+        if (options.brush.size === 1) options.brush.size = 8;
+        paintRibbon.reverseNib = i === 2;
+        useBrush(brush);
+      }},icon));
+    });
+    grid.onkeydown = event => {
+      const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[event.key];
+      if (!step) return;
+      event.preventDefault();
+      grid.children[Array.from(grid.children).indexOf(event.target)+step]?.focus();
+    };
+    form.replaceChildren(grid);
+    form.onsubmit = e => e.preventDefault();
+    show();
+  }
+  function brushIndex() {
+    const i = paintBrushes.indexOf(baseBrush());
+    return i === 1 && paintRibbon?.reverseNib ? 2 : Math.max(0,i);
+  }
+  const commands = {
+    Home: () => { home.hidden = false; viewTab.hidden = true; },
+    View: () => { home.hidden = true; viewTab.hidden = false; },
+    File: () => menu('File', [['arrow_back','Gallery','',leave],['edit','Rename','',actions.rename],['download','Save as','',exportMenu],['settings','Canvas options','',canvasMenu],['help','Keyboard shortcuts','',shortcuts]]),
+    Save: exportMenu, Undo: undo, Redo: redo,
+    Cut: () => take(true), Copy: () => take(false),
+    Paste: () => {
+      settle();
+      const item = layer('Pasted image',project.w,project.h);
+      item.image.getContext('2d').drawImage(clipboard,0,0);
+      setSelection(null);
+      addLayer(item);
+      select('move');
+    },
+    Select: () => menu('Select', [['select','Rectangular selection','',()=>chooseSelection('rectangle')], ['lasso_select','Free-form selection','',()=>chooseSelection('lasso')], ['circle','Oval selection','',()=>chooseSelection('ellipse')], ['open_with','Move selection','',()=>select('move')], ['close','Deselect','',()=>setSelection(null)]]),
+    Crop: () => { const {w,h,x,y} = selection; reshape(w,h,(ctx,img) => ctx.drawImage(img,-x,-y)); },
+    Resize: () => form('Resize picture',[sizeFields(project.w,project.h)],'Resize',d => reshape(+d.w,+d.h,(ctx,img) => ctx.drawImage(img,0,0,+d.w,+d.h))),
+    Rotate: () => menu('Rotate', [['rotate_90_degrees_cw','Rotate right 90°','',()=>turn(1)],['rotate_90_degrees_ccw','Rotate left 90°','',()=>turn(-1)],['flip','Flip horizontal','',()=>flipAll(true,false)],['flip','Flip vertical','',()=>flipAll(false,true)]]),
+    Pencil: () => { options.brush.size = 1; useBrush(builtIn[0]); },
+    Fill: () => { options.fill.kind = 'color'; select('fill'); },
+    Text: () => select('text'), Eraser: () => select('eraser'), Pick: () => select('pick'),
+    Magnifier: () => zoom(scale * 2),
+    Brushes: brushMenu,
+    Outline: () => { options.shape.style = 'outline'; select('shape'); saveSettings(); },
+    'Fill style': () => menu('Shape fill', ['outline','both','fill'].map((style,i)=>['format_color_fill',['No fill','Color 2 with outline','Color 1 only'][i],'',()=>{ options.shape.style = style; select('shape'); saveSettings(); }])),
+    Size: () => {
+      const target = options[tool].size ? tool : 'brush';
+      const [,,max] = specs[target].size;
+      menu('Size',[1,3,5,8,16,32,64].filter(n=>n<=max && n>=specs[target].size[1]).map(n=>['horizontal_rule',n+' px','',()=>{ options[target].size=n; select(target); saveSettings(); }]));
+    },
+    Primary: () => { slot=0; }, Secondary: () => { slot=1; }, Edit: () => editColors(),
+    'Zoom in': () => zoom(scale*2), 'Zoom out': () => zoom(scale/2), '100%': () => zoom(1), Fit: () => fit(),
+    'Full screen': () => document.fullscreenElement ? document.exitFullscreen() : studio.requestFullscreen(),
+    'Hide controls': actions.inspect, Layers: actions.layers, Effects: actions.effects, 'Tool settings': actions.options, Pan: () => { select('pan'); if (!open('options') || !wideQuery.matches) showOptions(); }
+  };
+  function refresh() {
+    for (const name of ['Home','View']) find(name).setAttribute('aria-pressed',String(name === 'Home' ? !home.hidden : home.hidden));
+    for (const [i,name] of ['Primary','Secondary'].entries()) {
+      paintSwatch(find(name).querySelector('b'),colors[i]);
+      find(name).setAttribute('aria-pressed',String(slot === i));
+    }
+    for (const node of ribbon.querySelectorAll('[data-shape]')) node.setAttribute('aria-pressed',String(tool === 'shape' && node.dataset.shape === options.shape.kind));
+    brushIcon(find("Brushes").querySelector("i"),brushIndex());
+    const selectedTool = {brush:brushId === 'pen' && options.brush.size === 1 ? 'Pencil' : 'Brushes', select:'Select', text:'Text', eraser:'Eraser', pick:'Pick', fill:'Fill'}[tool];
+    for (const key of ['Brushes','Pencil','Fill','Text','Eraser','Pick','Select']) find(key).setAttribute('aria-pressed',String(key === selectedTool));
+    find('Paste').disabled = !clipboard;
+    find('Crop').disabled = !selection;
+    find('Cut').disabled = !selection;
+    find('Undo').disabled = action('undo').disabled;
+    find('Redo').disabled = action('redo').disabled;
+  }
+  ribbon.onclick = event => {
+    const button = event.target.closest('button');
+    if (!button || stroke) return;
+    const {paint,ink,shape,custom} = button.dataset;
+    if (custom !== undefined) {
+      if (customColors[custom] && !event.shiftKey) setColor(customColors[custom],slot);
+      else editColors(+custom);
+      return;
+    }
+    if (paint && ['Pencil','Fill','Text','Eraser','Pick','Select','Brushes','Size','Fill style','Rotate'].includes(paint)) closePanel();
+    if (shape) { closePanel(); options.shape.kind = shape; select('shape'); saveSettings(); }
+    else if (ink) setColor(ink,slot);
+    else if (commands[paint]) attempt(commands[paint]);
+    refresh();
+  };
+  ribbon.oncontextmenu = event => {
+    const ink = event.target.closest('[data-ink]')?.dataset.ink;
+    if (ink) { event.preventDefault(); setColor(ink,1); refresh(); }
+  };
+  ribbon.onchange = () => {
+    studio.classList.toggle('paint-grid',check('Gridlines').checked);
+    studio.classList.toggle('paint-rulers',check('Rulers').checked);
+    studio.classList.toggle('paint-no-status',!check('Status bar').checked);
+    if (fitted) fit(true); else drawRulers();
+  };
+  const rulers = ['horizontal','vertical'].map(axis => {
+    const ruler = canvas(1,1);
+    ruler.className = 'paint-ruler '+axis;
+    board.append(ruler);
+    return ruler;
+  });
+  function drawRulers() {
+    if (!studio.classList.contains('paint-rulers') || !board.offsetWidth || !scale) return;
+    const rect = paper.getBoundingClientRect(), box = board.getBoundingClientRect();
+    rulers.forEach((ruler,i)=>{
+      const length = i ? box.height : box.width;
+      ruler.width = i ? 18 : length;
+      ruler.height = i ? length : 18;
+      const ctx = ruler.getContext('2d');
+      if (i) { ctx.translate(18,0); ctx.rotate(Math.PI/2); }
+      const origin = i ? rect.top-box.top : rect.left-box.left;
+      const step = Math.pow(2,Math.ceil(Math.log2(50/scale)))*scale;
+      for(let n=Math.ceil(-origin/step);origin+n*step<length;n++){
+        const x = Math.round(origin+n*step);
+        ctx.fillText(String(Math.round(n*step/scale)),x+2,10);
+        for(let j=0;j<5;j++) ctx.fillRect(Math.round(x+j*step/5),j?14:8,1,10);
+      }
+    });
+  }
+  const observer = new MutationObserver(refresh);
+  for (const item of [action('undo'),action('redo')]) observer.observe(item,{attributes:true,attributeFilter:['disabled']});
+  refresh();
+  return {refresh,drawRulers,editColors,home:commands.Home};
+}
+
+function syncPaintRibbon() {
+  if (!panel.hidden && windowsPaint() !== paintWindow.open) closePanel();
+  if (document.documentElement.dataset.theme === 'windows7') paintRibbon ||= setupPaintRibbon();
+}
+window.addEventListener('ubichi:settings-change', syncPaintRibbon);
+syncPaintRibbon();
 loadLibrary().catch(() => {}).then(() => {
   if (!palettes.length) for (const [name, list] of Object.entries(starters)) { const record = { id: 'starter-' + name.toLowerCase(), kind: 'palette', name, colors: list.split(' ') }; palettes.push(record); store('put', record, 'library').catch(() => {}); }
   drawQuickColors();

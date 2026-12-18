@@ -76,6 +76,8 @@ export function shape(ctx, kind, x, y, w, h) {
   const points = list => { ctx.beginPath(); list.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...at(...p))); ctx.closePath(); };
   if (kind === 'ellipse') { ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, Math.abs(w / 2), Math.abs(h / 2), 0, 0, Math.PI * 2); }
   else if (kind === 'rounded') { ctx.beginPath(); ctx.roundRect(Math.min(x, x + w), Math.min(y, y + h), Math.abs(w), Math.abs(h), Math.min(Math.abs(w), Math.abs(h)) * .2); }
+  else if (kind === 'diamond') points([[.5,0],[1,.5],[.5,1],[0,.5]]);
+  else if (kind === 'pentagon') points([[.5,0],[1,.38],[.81,1],[.19,1],[0,.38]]);
   else if (kind === 'triangle') points([[.5, 0], [1, 1], [0, 1]]);
   else if (kind === 'hexagon') points([[.25, 0], [.75, 0], [1, .5], [.75, 1], [.25, 1], [0, .5]]);
   else if (kind === 'star') points(Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? .21 : .5, t = i * Math.PI / 5; return [.5 + Math.sin(t) * r, .5 - Math.cos(t) * r]; }));

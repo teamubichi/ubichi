@@ -309,7 +309,7 @@ function newTab() {
   const tab = window.open('about:blank', '_blank');
   if (!tab) return;
   tab.sessionStorage.setItem('ubichi:launch-game', currentLesson.id);
-  tab.location.replace(new URL('../', import.meta.url).href);
+  tab.location.replace(new URL('../?game=' + encodeURIComponent(currentLesson.id), import.meta.url).href);
   tab.opener = null;
 }
 export function setupPlayer({ onClose, onFavorite }) {

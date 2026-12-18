@@ -1,12 +1,12 @@
-import { containerTransform, cancelRipples } from './vendor/effects.js';
-export { cancelRipples };
+let effects;
+export function cancelRipples() { effects?.cancelRipples(); }
 let readMotion = () => true;
 let initialized = false;
 let active;
 let colorContext;
 const surfaces = ".site-nav .nav-icon, .collection-editor-actions .button, .lesson-import-dialog .button";
 function enabled() {
-  return readMotion() !== false && !document.documentElement.classList.contains('reduce-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return effects && document.documentElement.dataset.theme !== 'windows7' && readMotion() !== false && !document.documentElement.classList.contains('reduce-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 function color(value) {
   if (/^rgba?\(/.test(value)) return value;
@@ -55,7 +55,7 @@ function run(source, target) {
   from.clone.getBoundingClientRect = () => from.rect;
   to.clone.getBoundingClientRect = () => to.rect;
   const duration = 220;
-  const [send, receive] = containerTransform({ duration, bgContainerZ: 1, fgContainerZ: 2 });
+  const [send, receive] = effects.containerTransform({ duration, bgContainerZ: 1, fgContainerZ: 2 });
   const leave = send(from.clone, { key: 'surface' });
   const enter = receive(to.clone, { key: 'surface' });
   const outgoing = leave(), incoming = enter();
@@ -97,6 +97,7 @@ export function setupMaterialEffects(readSetting = () => true) {
   if (initialized) return;
   initialized = true;
   const tag = event => {
+    if (!enabled()) return;
     const target = event.target;
     if (!(target instanceof Element) || target.closest("input, textarea, select, .lesson-drag-ghost")) return;
     const button = target.closest('button, a[href], summary');
@@ -104,7 +105,22 @@ export function setupMaterialEffects(readSetting = () => true) {
     if (!surface || surface.disabled) return;
     surface.classList.add('m3-layer');
   };
-  for (const surface of document.querySelectorAll(surfaces)) surface.classList.add('m3-layer');
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = new URL('./vendor/effects.css', import.meta.url).href;
+  async function syncLayers() {
+    if (document.documentElement.dataset.theme === 'windows7') {
+      stylesheet.remove();
+      for (const node of document.querySelectorAll('.m3-layer')) node.classList.remove('m3-layer');
+      return;
+    }
+    if (!stylesheet.isConnected) document.head.append(stylesheet);
+    effects ||= await import('./vendor/effects.js');
+    if (document.documentElement.dataset.theme !== 'windows7')
+      for (const surface of document.querySelectorAll(surfaces)) surface.classList.add('m3-layer');
+  }
+  syncLayers();
+  window.addEventListener('ubichi:settings-change', syncLayers);
   document.addEventListener('pointerdown', tag, true);
   document.addEventListener('keydown', tag, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) active?.(); });

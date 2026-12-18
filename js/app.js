@@ -1,3 +1,4 @@
+import './windows.js';
 import './i18n.js';
 import './text-map.js';
 import './panic.js';
@@ -14,10 +15,12 @@ import { setupPageTransitions } from './pages.js';
 import { createPageIndicator } from './indicator.js';
 import { setupTrackpadNavigation } from './swipes.js';
 const { getSettings, refreshSettings, searchEngines } = window.ubichiPreferences;
+const requestedImport = new URL(location.href).searchParams.get('programs');
+const requestedGame = new URL(location.href).searchParams.get('game');
 const scrolling = setupSmoothScroll(getSettings);
 const siteNav = document.querySelector('.site-nav');
 const pageTransitions = setupPageTransitions(getSettings, (from, to) => {
-  if (siteNav.dataset.dragTarget !== to) return createPageIndicator(from, to);
+  if (getSettings().theme !== 'windows7' && siteNav.dataset.dragTarget !== to) return createPageIndicator(from, to);
 });
 const navigation = { page: document.documentElement.dataset.page };
 let lessonsModule;
@@ -103,6 +106,12 @@ async function showPage() {
   if (page === "lesson") module.enterLessons();
   await transition;
   if (request !== pageRequest) return;
+  if (page === 'lessons' && requestedImport && !history.state.importFocused) {
+    history.replaceState({ ...history.state, importFocused: true }, '');
+    const target = document.getElementById(requestedImport === 'folder' ? 'import-lesson-folder' : 'import-your-lesson');
+    target?.scrollIntoView({ block: 'center' });
+    target?.focus();
+  }
   if (page === 'science') openScience();
   if (page !== 'science') { try { document.getElementById('science-shell').contentWindow?.ubichiPreferences?.refreshSettings(); } catch {} }
   updateSelectionIndicators(false);
@@ -153,7 +162,8 @@ history.replaceState(
 );
 setupMotion(() => getSettings().motion);
 applySettings();
-const queuedLesson = sessionStorage.getItem('ubichi:launch-game');
+const queuedLessonId = requestedGame || sessionStorage.getItem('ubichi:launch-game');
+const queuedLesson = ['suimouse', 'fnf-vs-suicide-mouse'].includes(queuedLessonId) ? 'fnf-suicide-mouse' : queuedLessonId;
 sessionStorage.removeItem('ubichi:launch-game');
 const queuedSearch = sessionStorage.getItem('ubichi:science-search');
 if (queuedLesson) history.replaceState({ page: "lesson", gameId: queuedLesson }, '');
@@ -208,6 +218,7 @@ function setupNavDrag(select, busy, hideTooltip) {
   const nav = siteNav;
   let drag, suppressClick = false;
   nav.addEventListener('pointerdown', event => {
+    if (document.documentElement.dataset.theme === 'windows7') return;
     if (!event.isPrimary || event.button !== 0 || drag) return;
     suppressClick = false;
     const button = event.target.closest('button[aria-current="page"]');

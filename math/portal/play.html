@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
+<script defer data-analytics src="../../js/analytics.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, minimum-scale=1, maximum-scale=1, user-scalable=no">
     <title>Portal</title>
@@ -205,7 +206,7 @@
       window.addEventListener('pointerdown', resumeAudioStack);
 
       // Loading progress for the site loader: audio + first map + engine.
-      const sizes = { audio: 904374662, map: 127742941, wasm: 4180090 };
+      const sizes = { audio: 201018486, map: 127742941, wasm: 4180090 };
       const loaded = { audio: 0, map: 0, wasm: 0 };
       let lastPercent = -1;
       function report() {
@@ -222,73 +223,95 @@
         sizes.wasm = pack.files['index.wasm']?.[2] || sizes.wasm;
       }).catch(() => {});
 
-      // Stream portal_audio.data and write each sound into the game's file system as it arrives,
-      // so the 900 MB archive is never held in memory twice.
-      const audioFiles = [];
-      function flushAudio() {
+      // Every archive is a run of { pathLength: int32, dataLength: int32, path, data }. Stream it and write
+      // each file into the game's file system as it arrives, so the archive is never in memory as a whole.
+      const waitingFiles = [];
+      function flushFiles() {
         if (typeof FS === 'undefined' || !FS.writeFile) return;
-        while (audioFiles.length) {
-          const { path, data } = audioFiles.shift();
+        while (waitingFiles.length) {
+          const { path, data } = waitingFiles.shift();
           try { FS.mkdirTree(path.replace(/\/[^\/]+$/, '')); } catch (e) {}
           try { FS.writeFile(path, data, { canOwn: true }); } catch (e) { console.warn('Could not write ' + path, e); }
         }
       }
-      async function streamAudio() {
-        const response = await fetch('chunks/portal_audio.data');
-        if (!response.ok) throw new Error('The game audio could not load (' + response.status + ').');
+      async function streamFiles(url, onBytes) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(url + ' could not load (' + response.status + ').');
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         const head = new Uint8Array(8);
-        let state = 0, fill = 0, pathBytes, path, data, count = 0;
-        function finish() {
-          audioFiles.push({ path, data });
-          data = null;
-          state = 0;
-          fill = 0;
-          count++;
-          flushAudio();
-        }
+        let state = 0, fill = 0, pathBytes, data, count = 0;
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
-          loaded.audio += value.byteLength;
-          report();
+          onBytes?.(value.byteLength);
           for (let i = 0; i < value.length;) {
+            const target = state === 0 ? head : state === 1 ? pathBytes : data;
+            const n = Math.min(target.length - fill, value.length - i);
+            target.set(value.subarray(i, i + n), fill);
+            fill += n;
+            i += n;
+            if (fill < target.length) continue;
+            fill = 0;
             if (state === 0) {
-              const n = Math.min(8 - fill, value.length - i);
-              head.set(value.subarray(i, i + n), fill);
-              fill += n;
-              i += n;
-              if (fill === 8) {
-                const view = new DataView(head.buffer);
-                pathBytes = new Uint8Array(view.getInt32(0, true));
-                data = new Uint8Array(view.getInt32(4, true));
-                state = 1;
-                fill = 0;
-              }
+              const view = new DataView(head.buffer);
+              pathBytes = new Uint8Array(view.getInt32(0, true));
+              data = new Uint8Array(view.getInt32(4, true));
+              state = 1;
+              continue;
             }
-            if (state === 1) {
-              const n = Math.min(pathBytes.length - fill, value.length - i);
-              pathBytes.set(value.subarray(i, i + n), fill);
-              fill += n;
-              i += n;
-              if (fill === pathBytes.length) {
-                path = decoder.decode(pathBytes);
-                state = 2;
-                fill = 0;
-                if (!data.length) finish();
-              }
+            if (state === 1 && data.length) {
+              state = 2;
+              continue;
             }
-            if (state === 2) {
-              const n = Math.min(data.length - fill, value.length - i);
-              data.set(value.subarray(i, i + n), fill);
-              fill += n;
-              i += n;
-              if (fill === data.length) finish();
-            }
+            const path = decoder.decode(pathBytes);
+            if (!data.length || keepFile(path)) waitingFiles.push({ path, data });
+            data = null;
+            state = 0;
+            count++;
           }
+          flushFiles();
         }
-        if (state !== 0 || fill !== 0) throw new Error('The game audio ended early. Reload to retry.');
+        if (state !== 0 || fill !== 0) throw new Error(url + ' ended early. Reload to retry.');
+        return count;
+      }
+      // Chambers are up to 55 MB each, so only the last, current and next ones stay in memory. The rest go back
+      // to the empty placeholder that background1.data ships for them and are fetched again if needed.
+      const droppedMaps = new Set();
+      let wantedMaps = [], lastMap = FIRST_MAP;
+      const mapPath = (mapName) => '/portal/maps/' + mapName + '.bsp';
+      function wantMap(mapName) {
+        const loader = window.dataLoader, order = loader.mapsOrdered;
+        wantedMaps = [FIRST_MAP, lastMap, mapName, order[order.indexOf(mapName) + 1]];
+        lastMap = mapName;
+        for (const name of order) {
+          if (wantedMaps.includes(name)) {
+            if (droppedMaps.delete(name)) delete loader.loadedMaps[name];
+            continue;
+          }
+          const node = FS.analyzePath(mapPath(name)).object;
+          if (!node?.usedBytes) continue;
+          FS.unlink(mapPath(name));
+          FS.writeFile(mapPath(name), new Uint8Array(0));
+          droppedMaps.add(name);
+        }
+      }
+      function keepFile(path) {
+        const name = /\/maps\/(\w+)\.bsp$/.exec(path)?.[1];
+        if (!name || name === FIRST_MAP || !wantedMaps.length || wantedMaps.includes(name)) return true;
+        droppedMaps.add(name);
+        return false;
+      }
+      window.loadMapFiles = (mapName) => streamFiles('chunks/' + mapName + '.data', (bytes) => {
+        if (mapName !== FIRST_MAP) return;
+        loaded.map += bytes;
+        report();
+      });
+      async function streamAudio() {
+        const count = await streamFiles('chunks/portal_audio.data', (bytes) => {
+          loaded.audio += bytes;
+          report();
+        });
         console.log('[Audio] ' + count + ' sounds ready');
       }
       const audio = streamAudio();
@@ -355,6 +378,8 @@
         progressElement: window.progressElement,
         setStatus: () => {},
         print(text) {
+          // The engine prints these for every texture upload; they're harmless and flood the console.
+          if (/^\s*$|== GL ERROR|WriteTexels/.test(text)) return;
           console.log(text);
         },
         printErr(text) {
@@ -372,7 +397,7 @@
         },
         preRun: [
           function() {
-            flushAudio();
+            flushFiles();
             // The menu needs its background map in the file system before the engine starts.
             addRunDependency('ubichi-background');
             window.dataLoader.loadMapCached(FIRST_MAP).then(aliasConsoleImages, fail)
@@ -411,13 +436,14 @@
         set: () => {
           downloadMap = function(lock, mapName) {
             const release = () => {
-              Atomics.store(HEAP32, lock, 0);
-              Atomics.notify(HEAP32, lock);
+              Atomics.store(HEAP32_(), lock, 0);
+              Atomics.notify(HEAP32_(), lock);
             };
             console.log('[ubichi] map requested: ' + mapName);
+            wantMap(mapName);
             Promise.all([audio, window.dataLoader.loadMapWithDeps(mapName)]).then(() => {
               console.log('[ubichi] map ready: ' + mapName);
-              flushAudio();
+              flushFiles();
               aliasConsoleImages();
               release();
               if (!ready) setTimeout(markReady, 1500);
@@ -429,6 +455,18 @@
         }
       });
 
+      // index.wasm asks for a fixed 2 GB heap, all of it taken up front. Lower the minimum it asks for, so the
+      // heap can start at 160 MB and grow as the game needs it (see _emscripten_resize_heap in index.js).
+      const HEAP_PAGES = 2560, MAX_PAGES = 32752; // 64 KB each
+      function shrinkHeap(bytes) {
+        const limits = [3, 0xf0, 0xff, 1, 0xf0, 0xff, 1]; // shared memory import, min = max = 32752 pages
+        const at = bytes.subarray(0, 65536).findIndex((_, i) => limits.every((byte, k) => bytes[i + k] === byte));
+        if (at < 0) return;
+        bytes.set([HEAP_PAGES & 127 | 128, HEAP_PAGES >> 7 & 127 | 128, HEAP_PAGES >> 14], at + 1);
+        Module.INITIAL_MEMORY = HEAP_PAGES * 65536;
+        Module.MAXIMUM_MEMORY = MAX_PAGES * 65536;
+      }
+
       (async function start() {
         if (!window.crossOriginIsolated) {
           ubichiGameUnsupported('Portal needs a cross-origin isolated page. Open it from the ubichi game list.');
@@ -438,6 +476,7 @@
           const wasmResponse = await fetch('index.wasm');
           if (!wasmResponse.ok) throw new Error('index.wasm could not load (' + wasmResponse.status + ').');
           const wasmBytes = await wasmResponse.arrayBuffer();
+          shrinkHeap(new Uint8Array(wasmBytes));
           loaded.wasm = wasmBytes.byteLength;
           report();
           const compiled = await WebAssembly.compile(wasmBytes);
@@ -450,14 +489,9 @@
           const script = document.createElement('script');
           script.src = 'index.js';
           script.onload = () => {
-            flushAudio();
+            flushFiles();
             const loader = window.dataLoader;
             if (!loader) return;
-            loader.setProgress = (mapName, fraction) => {
-              if (mapName !== FIRST_MAP) return;
-              loaded.map = Math.min(1, fraction || 0) * sizes.map;
-              report();
-            };
             // Start the first map download now instead of waiting for the engine to ask.
             loader.loadMapCached(FIRST_MAP).catch(() => {});
           };

@@ -5,7 +5,7 @@ export function createLoader(element, lesson, { skip, retry, skipId } = {}) {
   element.classList.remove('has-error', 'is-leaving');
   element.setAttribute('role', 'status');
   element.innerHTML = `
-    <span class="loading-spinner" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></span>
+    <span class="loading-spinner marquee" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div></div></span>
     <h2 class="loading-name"></h2>
     <p class="loading-status" aria-live="polite">Loading</p>
     <div class="loading-actions">
@@ -36,6 +36,8 @@ export function createLoader(element, lesson, { skip, retry, skipId } = {}) {
       const value = match ? Math.min(100, Math.round(Number(match[1]))) : undefined;
       const label = value === undefined ? 'Loading' : `Loading ${value}%`;
       if (status.textContent !== label) status.textContent = label;
+      spinner.firstElementChild.style.width = (value ?? 0) + '%';
+      spinner.classList.toggle('marquee', value === undefined);
       if (value === undefined) spinner.removeAttribute('aria-valuenow');
       else spinner.setAttribute('aria-valuenow', String(value));
     },

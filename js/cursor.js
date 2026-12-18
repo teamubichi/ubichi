@@ -20,7 +20,8 @@ function cursorImage(source, size, color) {
 export async function applyCursor(settings) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const scale = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-  const key = JSON.stringify([settings.customCursor, settings.cursorSize, settings.cursorColor, coarse, scale]);
+  const aero = settings.theme === 'windows7';
+  const key = JSON.stringify([aero, settings.customCursor, settings.cursorSize, settings.cursorColor, coarse, scale]);
   if (key === appliedCursor) return;
   appliedCursor = key;
   const request = ++currentRequest, root = document.documentElement;
@@ -29,13 +30,27 @@ export async function applyCursor(settings) {
   try {
     if (!variants.has(key)) {
       variants.set(key, Promise.all(cursors.map(async ([name, file, x, y]) => {
-        const source = new URL(`../assets/cursors/${file}.png`, import.meta.url).href;
+        if (aero && name === 'text') return { name, value: 'text' };
+        const shape = { default: 'arrow', pointer: 'link', 'not-allowed': 'unavail' }[name];
+        const asset = aero ? 'aero-' + shape + '.cur' : file + '.webp';
+        const source = new URL(`../assets/cursors/${asset}`, import.meta.url).href;
+        if (aero) [x, y] = { arrow: [1, 0], link: [9, 0], unavail: [11, 11] }[shape];
         const color = settings.cursorColor;
-        const data = await cursorImage(source, settings.cursorSize, color);
-        const high = await cursorImage(source, settings.cursorSize * 2, color);
+        let image = source;
+        if (window.ubichiBase) {
+          const response = await fetch(source);
+          if (!response.ok) throw new Error('Cursor unavailable');
+          image = URL.createObjectURL(await response.blob());
+        }
+        let data, high;
+        try {
+          [data, high] = await Promise.all([1, 2].map(scale => cursorImage(image, settings.cursorSize * scale, color)));
+        } finally {
+          if (image !== source) URL.revokeObjectURL(image);
+        }
         const hotX = Math.round(x * settings.cursorSize / 32);
         const hotY = Math.round(y * settings.cursorSize / 32);
-        const original = settings.cursorSize === 32 && settings.cursorColor === 'light';
+        const original = !window.ubichiBase && !aero && settings.cursorSize === 32 && settings.cursorColor === 'light';
         const scaled = `image-set(url("${data}") 1x, url("${high}") 2x) ${hotX} ${hotY}, ${name}`;
         const value = original ? `url("${source}") ${hotX} ${hotY}, ${name}` : CSS.supports('cursor', scaled) ? scaled : `url("${data}") ${hotX} ${hotY}, ${name}`;
         return { name, value, preview: high };

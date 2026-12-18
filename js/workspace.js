@@ -71,7 +71,7 @@ if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
 let opened = false;
 function openPage() {
   opened = true;
-  frame.src = new URL(`../app.html${location.hash}`, import.meta.url).href;
+  frame.src = new URL(`../app.html${location.search}${location.hash}`, import.meta.url).href;
   frame.hidden = false;
   navigator.serviceWorker?.controller?.postMessage({ type: 'ubichi:offline' });
   document.getElementById('startup').hidden = true;
@@ -80,7 +80,7 @@ prepareLessons().then(reloading => { if (!reloading) openPage(); }).catch(error 
   console.warn('Browser setup:', error);
   openPage();
 });
-window.addEventListener('hashchange', () => { if (opened) frame.src = new URL(`../app.html${location.hash}`, import.meta.url).href; });
+window.addEventListener('hashchange', () => { if (opened) frame.src = new URL(`../app.html${location.search}${location.hash}`, import.meta.url).href; });
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.source !== 'ubichi-game' || event.data.type !== 'prepare') return;
   if (event.data.state?.page) {

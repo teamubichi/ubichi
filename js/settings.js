@@ -1,4 +1,4 @@
-import { upgradeSettings } from './vendor/controls.js';
+
 import { flushLessonSaves } from './persistence.js';
 import { exportLessonSaves, importLessonSaves, validateLessonSaves } from './backup.js';
 import { validateCollections } from './collections.js';
@@ -303,8 +303,22 @@ document.getElementById("reset-lesson-order").addEventListener('click', () => {
   showNotice('Order reset');
 });
 const settingsPage = document.querySelector('.settings-page');
-if (window.ubichiTextMap) window.ubichiTextMap.plain(settingsPage, () => upgradeSettings(settingsPage));
-else upgradeSettings(settingsPage);
+let disposeControls;
+async function syncControls() {
+  if (document.documentElement.dataset.theme === 'windows7') {
+    disposeControls?.();
+    disposeControls = undefined;
+    return;
+  }
+  if (disposeControls) return;
+  const { upgradeSettings } = await import('./vendor/controls.js');
+  if (disposeControls || document.documentElement.dataset.theme === 'windows7') return;
+  const mount = () => { disposeControls = upgradeSettings(settingsPage); };
+  if (window.ubichiTextMap) window.ubichiTextMap.plain(settingsPage, mount);
+  else mount();
+}
+window.addEventListener('ubichi:settings-change', syncControls);
+syncControls();
 window.dispatchEvent(new Event('ubichi:settings-ready'));
 document.getElementById('show-credits')?.addEventListener('click', async event => {
   const button = event.currentTarget; button.disabled = true;

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script defer data-analytics src="../../js/analytics.js"></script>
+<meta charset="utf-8">
+<title>Friday Night Funkin'</title>
+<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preload" href="Funkin.js?v=17" as="script">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+#openfl-content{position:fixed;inset:0;background:#000;overflow:hidden}
+#openfl-content canvas{display:block;outline:none;background:#000}
+@font-face{font-family:'5by7';src:url(assets/fonts/5by7.ttf)}
+@font-face{font-family:'5by7 Bold';src:url(assets/fonts/5by7_b.ttf)}
+@font-face{font-family:'Consolas Italic';src:url(assets/fonts/Consolas.ttf)}
+@font-face{font-family:'DS-Digital';src:url(assets/fonts/DS-DIGI.TTF)}
+@font-face{font-family:'DS-Digital Bold';src:url(assets/fonts/DS-DIGIB.TTF)}
+@font-face{font-family:'DS-Digital Italic';src:url(assets/fonts/DS-DIGII.TTF)}
+@font-face{font-family:'DS-Digital Bold Italic';src:url(assets/fonts/DS-DIGIT.TTF)}
+@font-face{font-family:'Inconsolata Black';src:url(assets/fonts/Inconsolata-Black.ttf)}
+@font-face{font-family:'Inconsolata Bold';src:url(assets/fonts/Inconsolata-Bold.ttf)}
+@font-face{font-family:'Inconsolata ExtraBold';src:url(assets/fonts/Inconsolata-ExtraBold.ttf)}
+@font-face{font-family:'Inconsolata ExtraLight';src:url(assets/fonts/Inconsolata-ExtraLight.ttf)}
+@font-face{font-family:'Inconsolata Medium';src:url(assets/fonts/Inconsolata-Medium.ttf)}
+@font-face{font-family:'Inconsolata Regular';src:url(assets/fonts/Inconsolata-Regular.ttf)}
+@font-face{font-family:'Inconsolata SemiBold';src:url(assets/fonts/Inconsolata-SemiBold.ttf)}
+@font-face{font-family:'Pixel Arial 11 Bold';src:url(assets/fonts/pixel.otf)}
+@font-face{font-family:'Quantico-Bold';src:url(assets/fonts/Quantico-Bold.ttf)}
+@font-face{font-family:'Quantico-BoldItalic';src:url(assets/fonts/Quantico-BoldItalic.ttf)}
+@font-face{font-family:'Quantico-Italic';src:url(assets/fonts/Quantico-Italic.ttf)}
+@font-face{font-family:'Quantico';src:url(assets/fonts/Quantico-Regular.ttf)}
+@font-face{font-family:'Share Tech Mono';src:url(assets/fonts/ShareTechMono-Regular.ttf)}
+@font-face{font-family:'VCR OSD Mono Bold';src:url(assets/fonts/vcr-bold.ttf)}
+@font-face{font-family:'VCR OSD Mono Bold Italic';src:url(assets/fonts/vcr-bolditalic.ttf)}
+@font-face{font-family:'VCR OSD Mono Italic';src:url(assets/fonts/vcr-italic.ttf)}
+@font-face{font-family:'VCR OSD Mono';src:url(assets/fonts/vcr.ttf)}
+@font-face{font-family:'YoureGone-Regular';src:url(assets/fonts/YoureGone-Regular.otf)}
+@font-face{font-family:'Nokia Cellphone FC Small';src:url(flixel/fonts/nokiafc22.ttf)}
+@font-face{font-family:'Monsterrat';src:url(flixel/fonts/monsterrat.ttf)}
+</style>
+<script>
+addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+if (window.devicePixelRatio > 2) document.getElementById("viewport").setAttribute("content", "width=device-width, initial-scale=" + 2 / window.devicePixelRatio + ", user-scalable=no");
+</script>
+<script defer src="download-queue.js"></script>
+<script defer src="psych-runtime.js?v=4"></script>
+<script defer src="mod-manager.js?v=26"></script>
+</head>
+<body>
+<noscript>Friday Night Funkin' needs JavaScript to run.</noscript>
+<div id="openfl-content"></div>
+</body>
+</html>

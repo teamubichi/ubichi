@@ -1,5 +1,11 @@
 import { captureContainer, transformContainer } from './effects.js';
-import { upgradeCheckbox } from './vendor/controls.js';
+let upgradeCheckbox;
+function loadControls() {
+  if (!upgradeCheckbox && document.documentElement.dataset.theme !== 'windows7')
+    import('./vendor/controls.js').then(module => { upgradeCheckbox = module.upgradeCheckbox; });
+}
+loadControls();
+window.addEventListener('ubichi:settings-change', loadControls);
 const storageKey = 'ubichi:collections';
 export function validateCollections(value) {
   if (!Array.isArray(value) || value.length > 100) throw new Error('Invalid collections');
@@ -54,14 +60,15 @@ export function setupCollections(getLessons, refresh) {
       for (const dispose of disposeChoices) dispose();
       disposeChoices = [];
       picker.replaceChildren(...lessons.filter(lesson => lesson.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(lesson => {
-        const label = document.createElement('div'); label.className = 'collection-choice';
+        const label = document.createElement(document.documentElement.dataset.theme === 'windows7' ? 'label' : 'div'); label.className = 'collection-choice';
         const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = chosen.has(lesson.id);
         checkbox.setAttribute('aria-label', lesson.name);
         checkbox.addEventListener('change', () => { checkbox.checked ? chosen.add(lesson.id) : chosen.delete(lesson.id); });
         const image = document.createElement('img'); image.src = lesson.cover; image.alt = ''; image.loading = 'lazy';
         const name = document.createElement('span'); name.textContent = lesson.name;
         label.append(checkbox, image, name);
-        disposeChoices.push(upgradeCheckbox(checkbox));
+        if (upgradeCheckbox && document.documentElement.dataset.theme !== 'windows7')
+          disposeChoices.push(upgradeCheckbox(checkbox));
         return label;
       }));
     }

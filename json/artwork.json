@@ -1,5 +1,11 @@
 [
   {
+    "id": "drive-mad",
+    "file": "math/drive-mad/cover.webp",
+    "card": "math/drive-mad/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
     "id": "megabonk",
     "file": "math/megabonk/cover.webp",
     "card": "math/megabonk/card.webp",
@@ -488,6 +494,12 @@
     "id": "earthbound",
     "file": "math/earthbound/cover.webp",
     "card": "math/earthbound/card.webp",
+    "credit": "Artwork supplied by site owner"
+  },
+  {
+    "id": "flowfree",
+    "file": "math/flowfree/cover.webp",
+    "card": "math/flowfree/card.webp",
     "credit": "Artwork supplied by site owner"
   }
 ]

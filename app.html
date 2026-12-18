@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ubichi">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="assets/app-192.png">
+    <link rel="apple-touch-icon" href="assets/app-192.webp">
     <meta name="theme-color" content="#19171c">
     <title>ubichi</title>
     <link rel="icon" data-tab-icon href="favicon.ico">
@@ -24,12 +24,13 @@
     <meta name="application-name" content="IXL Math">
     <link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin="">
     <script src="js/preferences.js"></script>
-    <link rel="stylesheet" href="js/vendor/effects.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/art.css">
+    <link rel="stylesheet" href="css/windows.css">
     <script type="module" src="js/app.js?v=browse-9"></script>
     <link rel="stylesheet" href="css/progress.css">
   </head>
+    <script defer data-analytics src="js/analytics.js"></script>
   <body data-page="home">
     <a class="skip-link" href="#main">Skip to content</a>
     <main id="main" tabindex="-1">
@@ -102,6 +103,7 @@
             <section id="settings-appearance" class="settings-panel" role="tabpanel" tabindex="0" aria-labelledby="settings-tab-appearance"><h2>Appearance</h2><section class="settings-block theme-block">
           <h3>Theme</h3>
           <div class="theme-options" role="group" aria-label="Theme">
+            <button data-theme="windows7" class="theme-option" aria-pressed="false"><span class="theme-swatch windows7-swatch"></span>Windows 7</button>
             <button data-theme="pink" class="theme-option" aria-pressed="false">
               <span class="theme-swatch pink-swatch"></span>Pink
             </button>
@@ -141,7 +143,7 @@
 <section class="settings-block">
           <div class="settings-heading">
             <h3>Cursor</h3>
-            <img id="cursor-preview" src="assets/cursors/arrow.png" width="32" height="32" alt="">
+            <img id="cursor-preview" src="assets/cursors/arrow.webp" width="32" height="32" alt="">
           </div>
           <div class="setting-toggle"><span id="custom-cursor-label">Use custom cursor</span><input id="custom-cursor" type="checkbox" role="switch" checked="" aria-labelledby="custom-cursor-label"></div>
           <div id="cursor-options"><div class="setting-control"><span id="cursor-size-label">Size</span><div class="segmented-control" role="group" aria-labelledby="cursor-size-label"><button type="button" data-cursor-size="24" aria-pressed="false">Small</button><button type="button" data-cursor-size="32" aria-pressed="true">Normal</button><button type="button" data-cursor-size="40" aria-pressed="false">Big</button></div></div><div class="setting-control"><span id="cursor-color-label">Color</span><div class="segmented-control" role="group" aria-labelledby="cursor-color-label"><button type="button" data-cursor-color="light" aria-pressed="true">Light</button><button type="button" data-cursor-color="dark" aria-pressed="false">Dark</button></div></div></div>
@@ -231,6 +233,11 @@
         <span class="nav-icon"><svg aria-hidden="true">
             <use href="assets/symbols.svg#settings"></use></svg></span>
       </button>
+      <a class="discord-invite" href="https://discord.gg/QEvRyp6Q3k" target="_blank" rel="noopener noreferrer" aria-label="Join our Discord">
+        <span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M5 4.5Q7 3.4 9.3 3l.8 1.6a17 17 0 0 1 3.8 0l.8-1.6Q17 3.4 19 4.5q4.2 6 4 13-2.5 2.2-6 3.2l-1.3-2.1 1.9-1-.5-.4a14 14 0 0 1-10.2 0l-.5.4 1.9 1L7 20.7q-3.5-1-6-3.2-.2-7 4-13ZM6.5 12.4a2 2.4 0 1 0 4 0 2 2.4 0 1 0-4 0Zm7 0a2 2.4 0 1 0 4 0 2 2.4 0 1 0-4 0Z"/>
+        </svg></span>
+      </a>
     </nav>
     <div id="notice" class="notice" role="status" hidden=""></div>
     <section id="player" class="player" aria-label="Game player" hidden="">

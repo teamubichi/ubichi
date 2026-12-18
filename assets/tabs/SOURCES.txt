@@ -1,11 +1,11 @@
-Site favicons, downloaded without modification on 2026-12-02.
+Site favicons, downloaded on 2026-12-02.
 Brand marks belong to their respective owners.
 
 google.ico: https://www.google.com/favicon.ico
 ixl.ico: https://www.ixl.com/favicon.ico
-blooket.png: https://www.google.com/s2/favicons?domain=blooket.com&sz=64
-powerschool.png: https://www.google.com/s2/favicons?domain=powerschool.com&sz=64
-The PNG files are cached site favicons; the origin sites blocked direct downloads.
+blooket.webp: https://www.google.com/s2/favicons?domain=blooket.com&sz=64
+powerschool.webp: https://www.google.com/s2/favicons?domain=powerschool.com&sz=64
+The WebP files are cached site favicons; the origin sites blocked direct downloads.
 
 
 Dropdown icon: Google Material Symbols Rounded keyboard_arrow_down, unmodified path.
@@ -28,9 +28,9 @@ duolingo: original icon unavailable; using the existing site icon.
 ck12: original icon unavailable; using the existing site icon.
 code.svg: https://code.org/_next/static/media/favicon-codeai.c4fb742b.svg
 scratch.ico: https://scratch.mit.edu/favicon.ico
-classroom.png: https://www.google.com/s2/favicons?domain=classroom.google.com&sz=64
-quizlet.png: https://www.google.com/s2/favicons?domain=quizlet.com&sz=64
-duolingo.png: https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64
-ck12.png: https://www.google.com/s2/favicons?domain=www.ck12.org&sz=64
+classroom.webp: https://www.google.com/s2/favicons?domain=classroom.google.com&sz=64
+quizlet.webp: https://www.google.com/s2/favicons?domain=quizlet.com&sz=64
+duolingo.webp: https://www.google.com/s2/favicons?domain=www.duolingo.com&sz=64
+ck12.webp: https://www.google.com/s2/favicons?domain=www.ck12.org&sz=64
 
-ubichi.png: supplied by the site owner from Downloads/ubichi.png, copied unchanged.
+ubichi.webp: supplied by the site owner, converted to lossless WebP.

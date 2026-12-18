@@ -10,7 +10,10 @@ export function installOsuWeb(canvas) {
   let renderScale = Number(new URLSearchParams(location.search).get('scale')) || Number(safeGet('osuWeb.renderScale')) || 1;
 
   function resizeCanvas() {
-    const dpr = (window.devicePixelRatio || 1) * Math.min(1, Math.max(0.25, renderScale));
+    const dpr = Math.min(
+      (window.devicePixelRatio || 1) * Math.min(1, Math.max(0.25, renderScale)),
+      Math.sqrt(1280 * 720 / Math.max(1, canvas.clientWidth * canvas.clientHeight))
+    );
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
   }
@@ -558,11 +561,15 @@ function timeStretch(ctx, input, tempo) {
   const inData = [];
   for (let c = 0; c < channels; c++) inData.push(input.getChannelData(c));
 
-  // mono mix for similarity search
-  const mono = new Float32Array(inLength);
-  for (let c = 0; c < channels; c++) {
-    const d = inData[c];
-    for (let i = 0; i < inLength; i++) mono[i] += d[i] / channels;
+  // Mix only the two search windows instead of allocating a full mono song.
+  const reference = new Float32Array(synthesisHop);
+  const candidates = new Float32Array(synthesisHop + 2 * searchRadius);
+  function mix(target, start) {
+    target.fill(0);
+    for (const data of inData) {
+      const end = Math.min(target.length, inLength - start);
+      for (let i = Math.max(0, -start); i < end; i++) target[i] += data[start + i] / channels;
+    }
   }
 
   const output = ctx.createBuffer(channels, outLength, sampleRate);
@@ -585,6 +592,8 @@ function timeStretch(ctx, input, tempo) {
     if (k > 0) {
       // what the previous segment would naturally continue with
       const natural = previousRead + synthesisHop;
+      mix(reference, natural);
+      mix(candidates, nominal - searchRadius);
       let bestScore = -Infinity;
 
       for (let d = -searchRadius; d <= searchRadius; d += searchStep) {
@@ -593,7 +602,7 @@ function timeStretch(ctx, input, tempo) {
 
         let score = 0;
         for (let i = 0; i < compareLength; i += compareStep)
-          score += mono[candidate + i] * mono[natural + i];
+          score += candidates[d + searchRadius + i] * reference[i];
 
         if (score > bestScore) { bestScore = score; best = candidate; }
       }

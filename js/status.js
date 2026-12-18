@@ -88,7 +88,7 @@ import(new URL('text-map.js', document.currentScript.src).href).catch(() => {});
     'error',
     (event) => {
       if (event.message) window.ubichiGameError(event.message);
-      else if (event.target?.tagName === 'SCRIPT')
+      else if (event.target?.tagName === 'SCRIPT' && !event.target.hasAttribute('data-analytics'))
         window.ubichiGameError('A game file could not load. Retry.');
     },
     true,

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script defer data-analytics src="../../js/analytics.js"></script>
+<script src="../../js/audio.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Flow Free</title>
+<link rel="icon" href="cover.webp">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; outline: none; background: #000; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #000;
+             color: #fff; font: 16px system-ui, sans-serif; }
+  #circle { width: 44px; height: 44px; box-sizing: border-box; border: 4px solid #333; border-top-color: #fff; border-radius: 50%;
+            animation: spin 1s linear infinite; will-change: transform; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" tabindex="0"></canvas>
+  <div id="loading" role="status" aria-label="Loading"><div id="circle"></div></div>
+</div>
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const notify = (type, text) => parent.postMessage({source:'ubichi-game', type, text}, location.origin);
+let downloaded = 0, total = 0, percent = 0;
+let cfg = null, stopped = false, audio = null;
+
+function fail(message, why) {
+  stopped = true;
+  notify('error', message);
+  if (audio) audio.suspend();
+  console.error(why);
+  $('loading').textContent = message;
+  $('loading').style.display = 'flex';
+}
+const crashed = (why) => { if (!stopped) fail('The game stopped. Reload the page to continue.', why); };
+
+const built = (url) => cfg.build ? url + '?v=' + cfg.build : url;
+
+function fetchParts(file) {
+  const sizes = cfg.files[file];
+  if (!sizes) throw new Error(file + ' is not in this build');
+  return sizes.map(async (size, i) => {
+    const url = sizes.length > 1 ? file + '.part' + i : file;
+    const r = await fetch(built(url));
+    if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+    const reader = r.body.getReader(), out = new Uint8Array(size);
+    let got = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      if (got + value.length > size) throw new Error(url + ': larger than expected');
+      out.set(value, got);
+      got += value.length;
+      downloaded += value.length;
+      const progress = Math.floor(downloaded * 95 / total);
+      if (progress > percent) {
+        percent = progress;
+        notify('progress', percent + '%');
+      }
+    }
+    if (got !== size) throw new Error(url + ': ' + got + ' of ' + size + ' bytes');
+    return out;
+  });
+}
+async function fetchBytes(file) {
+  const parts = await Promise.all(fetchParts(file));
+  if (parts.length === 1) return parts[0];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+function compileWasm(file) {
+  const parts = fetchParts(file);
+  Promise.all(parts).catch(() => {});
+  const stream = new ReadableStream({
+    async pull(c) { if (parts.length) c.enqueue(await parts.shift()); else c.close(); },
+  }, {highWaterMark: 0});
+  return WebAssembly.compileStreaming(new Response(stream, {headers: {'content-type': 'application/wasm'}}));
+}
+
+async function loadFonts(zip) {
+  const v = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  let end = zip.length - 22;
+  while (end > 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  let p = v.getUint32(end + 16, true);
+  const jobs = [];
+  for (let n = v.getUint16(end + 10, true); n > 0 && v.getUint32(p, true) === 0x02014b50; n--) {
+    const nameLen = v.getUint16(p + 28, true);
+    const name = new TextDecoder().decode(zip.subarray(p + 46, p + 46 + nameLen));
+    const m = /^assets\/fonts\/([^/]+)\.(ttf|otf)$/i.exec(name);
+    if (m) {
+      const at = v.getUint32(p + 42, true), size = v.getUint32(p + 20, true);
+      const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+      let body = new Blob([zip.subarray(from, from + size)]).stream();
+      if (v.getUint16(p + 10, true) === 8) body = body.pipeThrough(new DecompressionStream('deflate-raw'));
+      jobs.push(new Response(body).arrayBuffer()
+        .then(b => new FontFace(m[1], b, {weight: '100 900'}).load()).then(face => document.fonts.add(face)));
+    }
+    p += 46 + nameLen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  await Promise.all(jobs);
+}
+
+const shape = Math.min(window.innerWidth, window.innerHeight) >= 480 ? 3 / 4 : 9 / 16;
+function surfaceSize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let h = window.innerHeight, w = Math.round(h * shape);
+  if (w > window.innerWidth) { w = window.innerWidth; h = Math.round(w / shape); }
+  return {cssW: w, cssH: h, w: Math.round(w * dpr) & ~1, h: Math.round(h * dpr) & ~1};
+}
+
+async function load() {
+  cfg = await (await fetch('game.json', {cache: 'no-cache'})).json();
+  total = [cfg.apk, cfg.wasm, 'image.bin'].flatMap(name => cfg.files[name]).reduce((sum,size) => sum + size, 0);
+  const canvas = $('canvas');
+  const size = surfaceSize();
+  canvas.width = size.w; canvas.height = size.h;
+  canvas.style.width = size.cssW + 'px'; canvas.style.height = size.cssH + 'px';
+  let [image, apk, wasm] = await Promise.all([fetchBytes('image.bin'), fetchBytes(cfg.apk), compileWasm(cfg.wasm)]);
+  await loadFonts(apk).catch(() => {});
+  window.Module = {
+    canvas,
+    instantiateWasm: (imports, done) => {
+      WebAssembly.instantiate(wasm, imports).then((inst) => done(inst, wasm)).catch(crashed);
+      return {};
+    },
+    audioContext: audio,
+    print: () => {},
+    printErr: () => {},
+    onFatal: crashed,
+    onRuntimeInitialized: () => {
+      const FS = Module.FS;
+      Module.HEAPU8.set(image, cfg.imageBase);
+      image = null;
+      FS.mkdirTree(cfg.apkPath.replace(/\/[^/]*$/, ''));
+      FS.writeFile(cfg.apkPath, apk, {canOwn: true});
+      apk = null;
+      for (const d of [cfg.dataDir + '/files', cfg.dataDir + '/cache', '/sdcard/Android/data/' + cfg.package + '/files'])
+        FS.mkdirTree(d);
+      const save = cfg.dataDir + '/files';
+      FS.mount(Module.IDBFS, {}, save);
+      FS.syncfs(true, () => {
+        setInterval(() => { if (!Module.syncing) { Module.syncing = true; FS.syncfs(false, () => { Module.syncing = false; }); } }, 4000);
+        start(canvas, size);
+      });
+    },
+  };
+  const s = document.createElement('script');
+  s.src = built(cfg.script);
+  s.onerror = () => crashed(cfg.script);
+  document.body.appendChild(s);
+}
+load().catch((e) => fail('The game could not load. Check your connection and reload the page.', e));
+
+function startSound() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running' && !stopped) audio.resume();
+  } catch (e) { return; }
+  if (window.Module) window.Module.audioContext = audio;
+}
+for (const e of ['pointerup', 'touchend', 'keydown']) window.addEventListener(e, startSound, true);
+document.addEventListener('visibilitychange', () => {
+  if (audio && !stopped) { if (document.hidden) audio.suspend(); else audio.resume(); }
+});
+
+window.addEventListener('resize', () => {
+  const s = surfaceSize();
+  $('canvas').style.width = s.cssW + 'px'; $('canvas').style.height = s.cssH + 'px';
+});
+
+function start(canvas, size) {
+  try { Module._rx_start(size.w, size.h); }
+  catch (e) { crashed(e); return; }
+  if (stopped) return;
+  $('loading').style.display = 'none';
+  notify('ready');
+  canvas.focus();
+  installInput(canvas);
+  const fps = cfg.fps || 60, interval = 1000 / fps;
+  let last = 0;
+  const tick = (now) => {
+    if (stopped) return;
+    requestAnimationFrame(tick);
+    if (now - last < interval * 0.75) return;
+    last = Math.max(last + interval, now - interval);
+    try { Module._rx_frame(); } catch (e) { crashed(e); }
+  };
+  requestAnimationFrame(tick);
+}
+
+function installInput(canvas) {
+  const scale = (e) => [e.offsetX * canvas.width / canvas.clientWidth, e.offsetY * canvas.height / canvas.clientHeight];
+  const ids = new Map();
+  let next = 0;
+  const idOf = (p) => { if (!ids.has(p)) ids.set(p, next++ % 10); return ids.get(p); };
+  const send = (k, id, x, y) => { if (!stopped) try { Module._rx_touch(k, id, x, y); } catch (e) { crashed(e); } };
+  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); const [x, y] = scale(e); send(0, idOf(e.pointerId), x, y); e.preventDefault(); });
+  canvas.addEventListener('pointermove', (e) => { if (!ids.has(e.pointerId)) return; const [x, y] = scale(e); send(1, ids.get(e.pointerId), x, y); });
+  const up = (e) => { if (!ids.has(e.pointerId)) return; const [x, y] = scale(e); send(2, ids.get(e.pointerId), x, y); ids.delete(e.pointerId); if (!ids.size) next = 0; };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) { send(3, 4, 0, 0); e.preventDefault(); } });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+</script>
+</body>
+</html>
