@@ -122,8 +122,9 @@ export async function loadLessons() {
 }
 function updateArtwork(card, lesson, portrait) {
   const source = portrait || lesson.cover;
-  if (card.artworkSource === source) return;
+  if (card.artworkSource === source && card.artworkPortrait === portrait) return;
   card.artworkSource = source;
+  card.artworkPortrait = portrait;
   const image = card.querySelector('img');
   const placeholder = card.querySelector('.cover-placeholder');
   const surface = card.querySelector(".lesson-art");
@@ -136,21 +137,35 @@ function updateArtwork(card, lesson, portrait) {
   }
   image.width = portrait ? 400 : 512;
   image.height = portrait ? 600 : 512;
+  const alternate = portrait ? lesson.cover : lesson.card;
+  let retried = false, usedAlternate = false;
   const fail = () => {
-    if (card.artworkSource !== source) return;
-    surface.classList.remove('is-loading-art');
-    if (portrait && lesson.cover) {
-      card.classList.remove('has-poster');
-      updateArtwork(card, lesson, false);
-    } else {
-      image.hidden = true;
-      placeholder.hidden = false;
+    if (image.onerror !== fail) return;
+    if (!retried) {
+      retried = true;
+      const retry = new URL(source);
+      retry.searchParams.set('retry', '1');
+      setTimeout(() => {
+        if (image.onerror === fail) image.src = retry.href;
+      }, 500);
+      return;
     }
+    if (alternate && alternate !== source && !usedAlternate) {
+      usedAlternate = true;
+      image.src = alternate;
+      return;
+    }
+    image.onerror = null;
+    card.artworkSource = null;
+    surface.classList.remove('is-loading-art');
+    image.hidden = true;
+    placeholder.hidden = false;
   };
   image.loading = 'lazy';
   image.decoding = 'async';
   image.onload = () => {
-    if (card.artworkSource !== source) return;
+    if (image.onerror !== fail) return;
+    image.onerror = null;
     image.hidden = false;
     image.classList.add('art-ready');
     surface.classList.remove('is-loading-art');

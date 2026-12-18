@@ -98,7 +98,11 @@ async function boot(){
 }
 document.addEventListener('error',event=>{
   const img=event.target
-  if(raw!==root&&img instanceof HTMLImageElement&&img.src.startsWith(root))img.src=raw+img.src.slice(root.length)
+  if(raw!==root&&img instanceof HTMLImageElement&&img.src.startsWith(root)){
+    // Let the mirror finish before the card's error handler tries another image.
+    event.stopImmediatePropagation()
+    img.src=raw+img.src.slice(root.length)
+  }
 },true)
 function reader(base,pack){
   const cache=new Map()
