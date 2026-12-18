@@ -1,3 +1,6 @@
+import { playerBar, controllerBridge, saveManager } from './player-tools.js';
+import { controlEditor } from './control-editor.js';
+
 const arrows = 'ArrowLeft ArrowUp ArrowDown ArrowRight';
 const layouts = {
   Arrows: [arrows, 'Space:jump Enter:confirm Z:action X:back'],
@@ -56,17 +59,18 @@ function send(target, name, type, shift, buttons) {
   }
   const keyCode = codes[name] || name.charCodeAt(0);
   const key = name === 'Space' ? ' ' : name.length === 1 && !shift ? name.toLowerCase() : name;
-  const code = ['Shift','Control'].includes(name) ? name+'Left' : name.length === 1 ? 'Key'+name : name;
+  const code = ['Shift','Control'].includes(name) ? name+'Left' : /^\d$/.test(name) ? 'Digit'+name : name.length === 1 ? 'Key'+name : name;
   const event = new view.KeyboardEvent(type, {key, code, keyCode, which:keyCode, shiftKey:shift, bubbles:true, cancelable:true});
   if (!event.keyCode) Object.defineProperties(event, {keyCode:{value:keyCode}, which:{value:keyCode}});
   target.dispatchEvent(event);
 }
-export function setupTouchPlayer(player, stage, frame) {
-  const portrait = matchMedia('(orientation: portrait)');
+export function setupTouchPlayer(player, stage, frame, restoreSaves) {
+  const portrait = matchMedia('(pointer: coarse) and (orientation: portrait)');
+  const touch = matchMedia('(pointer: coarse)');
   const gate = document.createElement('div');
   gate.className = 'turn-phone';
   gate.setAttribute('role','status');
-  gate.innerHTML = '<svg aria-hidden="true"><use href="assets/symbols.svg#rotate_90_degrees_cw"></use></svg><strong>Turn your phone sideways</strong><span>Play in landscape</span>';
+  gate.innerHTML = '<svg aria-hidden="true"><use href="assets/symbols.svg#rotate_90_degrees_cw"></use></svg><strong>Rotate to play</strong>';
   const pad = document.createElement('div');
   pad.className = 'touch-pad';
   pad.innerHTML = '<button type="button" class="pad-toggle" aria-label="Toggle touch controls"><svg aria-hidden="true"><use href="assets/symbols.svg#sports_esports"></use></svg></button><button type="button" class="pad-layout"></button><div class="pad-move"></div><div class="pad-actions"></div>';
@@ -80,19 +84,33 @@ export function setupTouchPlayer(player, stage, frame) {
   panel.id = 'touch-settings';
   panel.setAttribute('aria-label','Game controls');
   panel.innerHTML = `
-    <header><strong>Game controls</strong>
+    <header><strong>Player</strong>
       <button type="button" aria-label="Reset game controls" data-reset>${icon('refresh')}</button>
       <button type="button" aria-label="Close settings" data-close>${icon('close')}</button>
     </header>
+    <label>Auto-hide toolbar<input type="checkbox" data-option="autoHide"></label>
+    <label>Lower resolution<input type="checkbox" data-option="performance"></label>
+    <details><summary>Controls</summary>
     <label>Layout<select name="layout"></select></label>
+    <label>Map controller to keys<input type="checkbox" data-option="controller"></label>
+    <small data-controller></small>
     <label>Movement<select name="movement"><option value="buttons">Buttons</option><option value="stick">Joystick</option></select></label>
     <label>Dead zone<input name="dead" type="range" min="10" max="55" step="5"></label>
     <label>Size<input name="size" type="range" min="80" max="125" step="5"></label>
     <label>Opacity<input name="opacity" type="range" min="30" max="100" step="5"></label>
-    <small role="status" hidden></small>`;
+    <small role="status" hidden></small>
+    <button type="button" data-edit aria-label="Edit buttons">${icon('edit')}</button>
+    </details>
+    <details data-saves><summary>Game saves</summary>
+      <small>All games in this browser</small>
+      <div><button type="button" data-export aria-label="Export saves">${icon('download')}</button>
+      <button type="button" data-import aria-label="Import saves">${icon('upload_file')}</button></div>
+      <input hidden type="file" data-file accept=".json,application/json">
+      <small role="status" data-result></small>
+    </details>`;
   pad.append(stick,panel);
   const fields = Object.fromEntries([...panel.querySelectorAll('[name]')].map(el=>[el.name,el]));
-  const notice = panel.querySelector('small');
+  const notice = panel.querySelector('small[role=status]');
   picker.innerHTML = icon('tune');
   picker.setAttribute('aria-label','Game controls');
   picker.setAttribute('aria-controls',panel.id);
@@ -100,19 +118,65 @@ export function setupTouchPlayer(player, stage, frame) {
   const held = new Map();
   let layout, active = false, resume, storageKey, defaults, config, joystick, stickKeys;
   let generation = 0;
+  const bar = playerBar(player,stage,pad);
+  const options = panel.querySelectorAll('[data-option]');
+  saveManager(panel,frame,restoreSaves);
+  const editor = controlEditor(pad,icon,()=>config,save,()=>{
+    show(config.visible);
+    bar.busy(false);
+    frame()?.focus();
+  });
+  panel.querySelector('[data-edit]').onclick = () => {
+    settings(false);
+    bar.busy(true);
+    config.visible = true;
+    toggle.setAttribute('aria-pressed','true');
+    stopStick();
+    stick.hidden = true;
+    actions.hidden = move.hidden = false;
+    editor.open();
+  };
+  const controller = controllerBridge(()=>{
+    if (!active || !stage.classList.contains('is-ready') || portrait.matches || !panel.hidden || pad.classList.contains('editing')) return null;
+    return {layout,move:[...move.children].map(b=>b.dataset.key),actions:[...actions.children].map(b=>b.dataset.key)};
+  }, (id,name)=>{
+    const target = gameTarget();
+    if (!target) return false;
+    held.set(id,{name,target});
+    send(target,name,'keydown',shiftHeld(),mouseButtons());
+    return true;
+  },release,(x,y)=>{
+    const target = gameTarget(), view = target?.ownerDocument.defaultView;
+    if (view) target.dispatchEvent(new view.MouseEvent('mousemove',{view,bubbles:true,buttons:mouseButtons(),movementX:Math.round(12*x),movementY:Math.round(12*y)}));
+  },panel.querySelector('[data-controller]'));
+  function tools() {
+    for (const option of options) option.checked = config[option.dataset.option];
+    controller(config.controller);
+    bar.update(config);
+  }
+  panel.addEventListener('toggle',event=>{
+    if (!event.target.open) return;
+    for (const section of panel.querySelectorAll('details')) if(section!==event.target) section.open=false;
+    panel.scrollTop = event.target.offsetTop - panel.querySelector('header').offsetHeight;
+  },true);
   function save() {
     try { localStorage.setItem(storageKey,JSON.stringify(config)); } catch {}
   }
   function settings(open) {
     reset();
     panel.hidden = !open;
+    bar.busy(open);
+    if (open) {
+      controller(config.controller);
+      if (!panel.querySelector('details[open]')) panel.scrollTop = 0;
+    }
     picker.setAttribute('aria-expanded',String(open));
     if (!open && active && !portrait.matches) frame()?.focus();
   }
   picker.onclick = () => settings(panel.hidden);
   panel.querySelector('[data-close]').onclick = () => settings(false);
   panel.querySelector('[data-reset]').onclick = () => {
-    config = {...defaults};
+    config = {...defaults, edits:{}};
     apply();
     save();
   };
@@ -122,16 +186,20 @@ export function setupTouchPlayer(player, stage, frame) {
   }
   panel.oninput = event => {
     const field = event.target;
-    if (field.type !== 'range') return;
+    if (!field.name || field.type !== 'range') return;
     config[field.name] = field.valueAsNumber;
     updateStyle();
     field.setAttribute('aria-valuetext',field.value+'%');
   };
   panel.onchange = event => {
     const field = event.target;
+    if (field.dataset.option) {
+      config[field.dataset.option] = field.checked;
+      tools();
+    }
     if (field.tagName === 'SELECT') {
       config[field.name] = field.value;
-      config.visible = true;
+      if (touch.matches) config.visible = true;
       apply();
     }
     save();
@@ -142,7 +210,9 @@ export function setupTouchPlayer(player, stage, frame) {
       if (field.type === 'range') field.setAttribute('aria-valuetext',field.value+'%');
     }
     updateStyle();
+    tools();
     render(config.layout);
+    editor.restore();
     show(config.visible);
   }
   function stopStick() {
@@ -198,6 +268,7 @@ export function setupTouchPlayer(player, stage, frame) {
     if (!press) return;
     held.delete(id);
     press.button?.classList.remove('pressed');
+    for (const other of held.values()) if (other.name === press.name && other.target === press.target) return;
     send(press.target,press.name,'keyup',shiftHeld(),mouseButtons());
   }
   function mouseButtons() {
@@ -222,14 +293,15 @@ export function setupTouchPlayer(player, stage, frame) {
     const useStick = compatible && config.movement === 'stick';
     fields.movement.disabled = !compatible;
     fields.movement.value = useStick ? 'stick' : 'buttons';
-    fields.dead.parentElement.hidden = !useStick;
-    notice.hidden = compatible;
-    notice.textContent = compatible ? '' : 'Choose a directional layout to use the joystick.';
+    fields.dead.parentElement.hidden = !touch.matches || !useStick;
+    notice.hidden = !touch.matches || compatible;
+    notice.textContent = compatible ? '' : 'No joystick for this layout.';
     move.hidden = !visible || useStick;
     actions.hidden = !visible || (useStick && layout === 'Drive');
     stick.hidden = !visible || !useStick;
+    editor.restore();
     if (!stick.hidden) {
-      stickKeys = layout === 'Drive' ? ['ArrowLeft',null,null,'ArrowRight'] : layouts[layout][0].split(' ');
+      stickKeys = layout === 'Drive' ? [move.firstChild.dataset.key,null,null,actions.firstChild.dataset.key] : [...move.children].map(b=>b.dataset.key);
       startStick();
     }
   }
@@ -244,6 +316,7 @@ export function setupTouchPlayer(player, stage, frame) {
         const [key, action = directions[group.childElementCount]] = binding.split(':');
         const button = document.createElement('button');
         button.type = 'button';
+        button.dataset.binding = key;
         button.dataset.key = key;
         button.innerHTML = icon(icons[action]);
         button.dataset.action = action;
@@ -303,11 +376,14 @@ export function setupTouchPlayer(player, stage, frame) {
     gate.hidden = !portrait.matches;
     pad.hidden = portrait.matches;
     if (portrait.matches) {
+      editor.close();
       settings(false);
       stopStick();
       frame()?.blur();
     }
     else {
+      bar.reveal();
+      if (config.visible) show(true);
       resume?.();
       resume = null;
       frame()?.focus();
@@ -317,21 +393,35 @@ export function setupTouchPlayer(player, stage, frame) {
   document.addEventListener('visibilitychange',reset);
   window.addEventListener('blur',reset);
   return {
+    ready() {
+      if (active) {
+        editor.restore();
+        if (!stick.hidden) show(config.visible);
+        bar.reveal();
+      }
+    },
     open(lesson) {
-      if (lesson.local || !matchMedia('(pointer: coarse)').matches) return;
+      if (lesson.local) return;
+      toggle.hidden = !touch.matches;
+      panel.querySelector('[data-edit]').hidden = !touch.matches;
+      for (const field of [fields.movement,fields.size,fields.opacity]) field.parentElement.hidden = !touch.matches;
+      for (const section of panel.querySelectorAll('details')) section.open = false;
+      panel.querySelector('[data-result]').textContent = '';
       active = true;
       player.prepend(gate);
       stage.append(pad);
       const preferred = lesson.id.startsWith('geometry-dash') ? 'Jump' : profiles[lesson.id];
       storageKey = 'ubichi:controls:'+lesson.id;
-      defaults = {layout:preferred || 'Arrows',movement:'buttons',visible:!!preferred && !nativeTouch.has(lesson.id),size:100,opacity:95,dead:25};
-      config = {...defaults};
+      defaults = {layout:preferred || 'Arrows',movement:'buttons',autoHide:true,performance:false,controller:false,visible:touch.matches && !!preferred && !nativeTouch.has(lesson.id),size:100,opacity:95,dead:25};
+      config = {...defaults, edits:{}};
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey));
         if (saved && Object.hasOwn(layouts,saved.layout)) {
           config.layout = saved.layout;
           if (saved.movement === 'stick') config.movement = 'stick';
-          if (typeof saved.visible === 'boolean') config.visible = saved.visible;
+          if (typeof saved.visible === 'boolean') config.visible = touch.matches && saved.visible;
+          for (const key of ['controller','performance','autoHide']) if (typeof saved[key] === 'boolean') config[key]=saved[key];
+          if (saved.edits && typeof saved.edits==='object' && !Array.isArray(saved.edits)) config.edits = saved.edits;
           for (const key of ['size','opacity','dead']) {
             if (Number.isFinite(saved[key])) {
               fields[key].value = saved[key];
@@ -347,6 +437,9 @@ export function setupTouchPlayer(player, stage, frame) {
     },
     close() {
       active = false;
+      editor.close();
+      controller(false);
+      bar.update(null);
       settings(false);
       stopStick();
       resume?.();

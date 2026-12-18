@@ -1,6 +1,7 @@
 import { finishLessonSaving } from './persistence.js';
 import { createLoader } from "./loading.js";
 import { setupTouchPlayer } from "./touch-player.js";
+import { importLessonSaves } from "./backup.js";
 import { prepareLessons, preparePackedScope } from "./boot.js";
 const player = document.getElementById("player");
 const stage = document.getElementById("player-stage");
@@ -9,7 +10,18 @@ const muteButton = document.getElementById("mute-lesson");
 let currentLesson = null;
 let loader;
 let frame;
-const touchPlayer = setupTouchPlayer(player, stage, () => frame);
+const touchPlayer = setupTouchPlayer(player, stage, () => frame, restoreSaves);
+async function restoreSaves(data) {
+  const lesson = currentLesson;
+  const saved = document.getElementById('favorite-lesson')?.getAttribute('aria-pressed') === 'true';
+  closeLesson();
+  const request = launchId;
+  const task = releasing.then(()=>importLessonSaves(data));
+  releasing = task.catch(()=>{});
+  try { await task; }
+  catch (error) { window.alert('Restore failed: '+error.message); }
+  finally { if (request === launchId) await openLesson(lesson,saved); }
+}
 let desktopFrame, desktopLesson;
 let addFilesButton;
 let launchId = 0;
@@ -64,6 +76,7 @@ function finishLoading() {
   loader?.hide();
   const firstReady = !stage.classList.contains('is-ready');
   stage.classList.add("is-ready");
+  touchPlayer.ready();
   if (firstReady && window.ubichiPreferences.getSettings().gameAutoFullscreen) setImmersive(true);
   frame?.focus();
 }
@@ -243,19 +256,6 @@ export function closeLesson({ animate = false } = {}) {
   frame = null;
   if (fullscreenElement()) exitFullscreen();
 }
-function canvasTarget() {
-  if (currentLesson?.local) return player;
-  if (matchMedia("(pointer: coarse)").matches || window.innerWidth <= 700)
-    return player;
-  try {
-    return (
-      stage.querySelector("iframe").contentDocument.querySelector("canvas") ||
-      player
-    );
-  } catch {
-    return player;
-  }
-}
 function fullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
 }
@@ -296,7 +296,7 @@ async function fullscreenLesson() {
     setImmersive(false);
     return;
   }
-  const target = canvasTarget();
+  const target = player;
   const request = target.requestFullscreen || target.webkitRequestFullscreen;
   if (
     (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&

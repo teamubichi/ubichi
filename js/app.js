@@ -4,6 +4,7 @@ import './text-map.js';
 import './panic.js';
 import './controls.js';
 import './glass.js';
+import './phone-glass.js';
 import './tabs.js';
 import { setupMotion, updateSelectionIndicators } from './motion.js';
 import { applyCursor } from './cursor.js';
