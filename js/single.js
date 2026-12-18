@@ -72,7 +72,7 @@ async function boot(){
     document.head.append(link)
   }
   document.body.dataset.page='home'
-  document.body.innerHTML=icons.replace('<svg ','<svg hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replace('src="assets/cursors/', 'src="'+root+'assets/cursors/')
+  document.body.innerHTML=icons.replace('<svg ','<svg id="ubichi-symbols" hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replace('src="assets/cursors/', 'src="'+root+'assets/cursors/')
   const message=(element,subject)=>element.replaceChildren(subject+' doesnt seem to work on single file :c',document.createElement('br'),'try on a domain or self host to make this work!')
   const proxy=document.createElement('p')
   proxy.style.cssText='position:absolute;inset:0;top:50%;bottom:auto;transform:translateY(-50%);text-align:center;padding:24px;line-height:1.6;color:var(--muted)'
@@ -701,8 +701,12 @@ window.gamePage=async lesson=>{
     }
     if(lesson.id==='megabonk'&&url.endsWith('/engine.js'))content=content.replaceAll('location.href','document.baseURI')
     if(url.endsWith('/promos.js')){
+      const saves=blob(await text('js/math/saves.js'),'text/javascript')
+      gameURLs.push(saves)
+      content=content.replace("'./saves.js'",JSON.stringify(saves))
       content=content.replace("new URL('../../assets/symbols.svg', import.meta.url).href","''")
-      doc.body.prepend(document.getElementById('ubichi-symbols').cloneNode(true))
+      const icons=document.getElementById('ubichi-symbols')
+      if(icons&&!doc.getElementById('ubichi-symbols'))doc.body.prepend(doc.importNode(icons,true))
     }
     if(url.endsWith('/audio.js'))content=content.replace('event.origin === location.origin',"(event.origin===location.origin || (event.origin==='null' && location.origin==='file://'))")
     if(lesson.id==='osu'&&url.endsWith('/main.js')){

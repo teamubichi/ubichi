@@ -188,6 +188,7 @@ function warmArtwork() {
   }
 }
 function queueArtwork() {
+  if (matchMedia('(pointer: coarse)').matches || navigator.connection?.saveData) return;
   for (const lesson of lessons) for (const source of [lesson.cover, lesson.card]) {
     if (!source || warmedArtwork.has(source)) continue;
     warmedArtwork.add(source); artworkQueue.push(source);
@@ -242,8 +243,10 @@ function renderLessons() {
     const card = previous || template.content.firstElementChild.cloneNode(true);
     card.dataset.lessonId = lesson.id;
     const name = card.querySelector(".lesson-name");
-    name.textContent = lesson.name;
-    name.title = lesson.name;
+    if (!previous || name.title !== lesson.name) {
+      name.textContent = lesson.name;
+      name.title = lesson.name;
+    }
     for (const button of card.querySelectorAll(".lesson-launch")) {
       button.setAttribute('aria-label', `Play ${lesson.name}`);
       if (!previous) button.addEventListener('click', () => launchLesson(lesson));

@@ -6,6 +6,7 @@ function motionEnabled() {
 }
 export function updateSelectionIndicators(animate = true) {
   if (document.documentElement.dataset.theme === 'windows7') return;
+  const changes = [];
   for (const group of document.querySelectorAll(".site-nav, .lesson-filters")) {
     if (group.classList.contains('is-swiping')) continue;
     if (!group.offsetWidth) continue;
@@ -15,22 +16,23 @@ export function updateSelectionIndicators(animate = true) {
     const nested = target !== button;
     const skipAnimation =
       !animate || !motionEnabled() || !group.classList.contains('has-indicator');
+    const x = button.offsetLeft + (nested ? target.offsetLeft : 0);
+    const y = button.offsetTop + (nested ? target.offsetTop : 0);
+    changes.push({group, skipAnimation, x, y, width:target.offsetWidth, height:target.offsetHeight});
+  }
+  for (const {group, skipAnimation, x, y, width, height} of changes) {
     if (skipAnimation) group.classList.add('no-selection-motion');
-    group.style.setProperty(
-      '--selection-x',
-      `${button.offsetLeft + (nested ? target.offsetLeft : 0)}px`,
-    );
-    group.style.setProperty(
-      '--selection-y',
-      `${button.offsetTop + (nested ? target.offsetTop : 0)}px`,
-    );
-    group.style.setProperty('--selection-width', `${target.offsetWidth}px`);
-    group.style.setProperty('--selection-height', `${target.offsetHeight}px`);
+    group.style.setProperty('--selection-x', `${x}px`);
+    group.style.setProperty('--selection-y', `${y}px`);
+    group.style.setProperty('--selection-width', `${width}px`);
+    group.style.setProperty('--selection-height', `${height}px`);
     group.classList.add('has-indicator');
-    if (skipAnimation) {
-      group.getBoundingClientRect();
-      group.classList.remove('no-selection-motion');
-    }
+  }
+  if (changes.some(change => change.skipAnimation)) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const {group, skipAnimation} of changes)
+        if (skipAnimation) group.classList.remove('no-selection-motion');
+    }));
   }
 }
 const hoverGroups = [
@@ -129,7 +131,14 @@ export function setupMotion(readSetting) {
   setupHover();
   window.addEventListener('ubichi:settings-change', () => setupHover());
   setupMaterialEffects(readSetting);
-  window.addEventListener('resize', () => updateSelectionIndicators(false));
+  let resizeFrame;
+  window.addEventListener('resize', () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      updateSelectionIndicators(false);
+    });
+  });
   reducedMotion.addEventListener('change', () => updateSelectionIndicators(false));
   document.fonts?.ready.then(() => updateSelectionIndicators(false));
 }

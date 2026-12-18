@@ -1794,3 +1794,161 @@ html[data-page='science'] main { padding: 0; max-width: none; }
 .wordmark-shape { display: block; width: 249.252px; height: 106px; flex: none; overflow: visible; pointer-events: none; }
 .wordmark-ink { fill: currentColor; pointer-events: visiblePainted; }
 .wordmark:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.turn-phone:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--background);
+  color: var(--muted);
+  font-size: 15px;
+}
+.turn-phone strong { font-size: 21px; color: var(--text); }
+.turn-phone svg { width: 42px; height: 42px; color: var(--accent); margin-bottom: 12px; }
+.player.portrait-game :is(.player-stage,.lesson-loading) { display: none; }
+.player-stage:not(.is-ready) .touch-pad { display: none; }
+.touch-pad {
+  --key: clamp(44px, calc(13dvh * var(--pad-size, 1)), min(72px, 12vw));
+  position: absolute;
+  inset: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch-pad button {
+  pointer-events: auto;
+  touch-action: none;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: top;
+  width: var(--key);
+  height: var(--key);
+  padding: 0;
+  border-radius: 38%;
+  background: color-mix(in srgb, var(--surface-high) 87%, transparent);
+  color: var(--text);
+  box-shadow: 0 1px 4px #0003;
+  transition: none;
+}
+.touch-pad svg { width: 26px; height: 26px; pointer-events: none; }
+.touch-pad .pad-toggle, .touch-pad .pad-layout {
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+}
+.touch-pad .pad-layout { margin-left: 5px; }
+.touch-pad .pad-toggle[aria-pressed=true], .touch-pad .pad-actions button:first-child,
+.touch-pad[data-layout=Drive] .pad-move button {
+  background: color-mix(in srgb, var(--accent) 92%, transparent);
+  color: var(--on-accent);
+}
+.touch-pad button.pressed, .touch-pad button:active:not(:disabled),
+.touch-pad .pad-actions button.pressed:first-child,
+.touch-pad[data-layout=Drive] .pad-move button.pressed {
+  background: var(--container);
+  color: var(--accent);
+  border-radius: 22%;
+}
+.touch-pad > div:not([hidden]) {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(2,auto);
+  gap: 5px;
+  opacity: var(--pad-opacity, 1);
+}
+.pad-stick {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: min(calc(var(--key) * 2.55), 44dvh);
+  aspect-ratio: 1;
+  pointer-events: auto;
+  touch-action: none;
+  isolation: isolate;
+  opacity: var(--pad-opacity, 1);
+}
+.pad-stick .back {
+  background: var(--surface-high) !important;
+  opacity: .85 !important;
+  box-shadow: inset 0 0 0 2px var(--outline);
+}
+.pad-stick .front { background: var(--accent) !important; opacity: 1 !important; }
+.pad-settings {
+  position: absolute;
+  z-index: 2;
+  top: 50px;
+  left: 0;
+  width: min(312px, 100%);
+  max-height: calc(100% - 50px);
+  padding: 0 16px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  border-radius: 24px;
+  background: var(--surface-high);
+  color: var(--text);
+  box-shadow: 0 4px 22px #0004;
+  font-size: 14px;
+}
+.pad-settings header, .pad-settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+}
+.pad-settings header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-high);
+  padding-block: 4px;
+}
+.pad-settings strong { margin-right: auto; font-size: 16px; }
+.pad-settings header button {
+  background: transparent;
+  width: 44px;
+  height: 44px;
+  box-shadow: none;
+  border-radius: 50%;
+}
+.pad-settings svg { width: 21px; height: 21px; }
+.pad-settings select, .pad-settings input {
+  width: 62%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.pad-settings select {
+  background: var(--surface);
+  color: var(--text);
+  border: 0;
+  border-radius: 15px;
+  padding-inline: 10px;
+  font-size: 16px;
+}
+.pad-settings small { color: var(--muted); }
+.pad-actions { right: 0; }
+.pad-move { left: 0; }
+.touch-pad > div:is(.wide,.direction-pad):not([hidden]) { grid-template-columns: repeat(3,auto); }
+.direction-pad button:nth-child(2) { grid-area: 1/2; }
+.direction-pad button:first-child { grid-area: 2/1; }
+.direction-pad button:nth-child(3) { grid-area: 2/2; }
+.direction-pad button:nth-child(4) { grid-area: 2/3; }
+.touch-pad[data-layout=Drive] [data-key] { width: calc(var(--key) * 1.45); border-radius: 100px; }
+.touch-pad[data-layout=Rhythm] .pad-actions button:nth-child(-n+2) { grid-row: 2; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 360px) {
+  .player-toolbar { gap: 0; overflow-y: auto; }
+  .player-toolbar .icon-button { height: 44px; }
+  .player-actions { gap: 0; flex-shrink: 0; }
+}
+@media (pointer: coarse) {
+  .player-toolbar, .player-stage iframe, .lesson-card, .lesson-card img { animation: none; transition: none; }
+  .is-playing .site-nav { visibility: hidden; }
+}

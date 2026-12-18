@@ -1,5 +1,6 @@
 import { finishLessonSaving } from './persistence.js';
 import { createLoader } from "./loading.js";
+import { setupTouchPlayer } from "./touch-player.js";
 import { prepareLessons, preparePackedScope } from "./boot.js";
 const player = document.getElementById("player");
 const stage = document.getElementById("player-stage");
@@ -8,6 +9,7 @@ const muteButton = document.getElementById("mute-lesson");
 let currentLesson = null;
 let loader;
 let frame;
+const touchPlayer = setupTouchPlayer(player, stage, () => frame);
 let desktopFrame, desktopLesson;
 let addFilesButton;
 let launchId = 0;
@@ -96,6 +98,8 @@ export async function openLesson(lesson, saved = false) {
     addFilesButton.hidden = true;
   } else addFilesButton?.remove();
   setPlayerFavorite(saved);
+  await touchPlayer.open(lesson);
+  if (request !== launchId) return;
   loader = createLoader(loading, lesson, {
     skip: lesson.local ? undefined : finishLoading,
     skipId: "skip-loading",
@@ -215,6 +219,7 @@ function hidePlayer() {
 }
 export function closeLesson({ animate = false } = {}) {
   launchId++;
+  touchPlayer.close();
   addFilesButton?.remove();
   loader?.dispose();
   loading.hidden = true;
