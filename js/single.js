@@ -83,12 +83,8 @@ async function boot(){
   const status=document.getElementById('your-lessons-status')
   status.style.cssText='white-space:pre-line;line-height:1.6'
   // A file URL cannot register the isolation worker used by the Windows runtime.
-  const programsBase=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-    ? new URL('./',location.href) : new URL('https://ubichi.xyz/')
-  status.textContent='Choose your files in a new tab at '+programsBase.host+'. Programs stay in that browser library.'
-  for(const [id,kind] of [['import-lesson-folder','folder'],['import-your-lesson','exe']]){
-    document.getElementById(id).onclick=()=>window.open(new URL('?programs='+kind+'#lessons',programsBase),'_blank','noopener,noreferrer')
-  }
+  status.textContent='this doesnt work in a single file :ccc play on a domain or self host to make this work!!'
+  document.querySelector('.lesson-import-actions')?.remove()
   const entry=root+'js/app.js'
   const script=document.createElement('script')
   script.textContent=prefs.replaceAll('assets/symbols.svg#','#')
