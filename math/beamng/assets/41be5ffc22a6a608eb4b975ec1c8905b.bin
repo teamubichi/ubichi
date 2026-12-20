@@ -1,0 +1,195 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+brow1
+  rotate: false
+  xy: 1447, 534
+  size: 42, 23
+  orig: 42, 23
+  offset: 0, 0
+  index: -1
+brow2
+  rotate: false
+  xy: 2, 2
+  size: 43, 26
+  orig: 43, 26
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2004, 1927
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+exclemationmark
+  rotate: false
+  xy: 2855, 1534
+  size: 42, 67
+  orig: 42, 67
+  offset: 0, 0
+  index: -1
+eyes
+  rotate: false
+  xy: 2557, 1294
+  size: 96, 47
+  orig: 96, 47
+  offset: 0, 0
+  index: -1
+floorfog
+  rotate: false
+  xy: 2, 3009
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+fringe1
+  rotate: false
+  xy: 3926, 2874
+  size: 75, 133
+  orig: 75, 133
+  offset: 0, 0
+  index: -1
+fringe2
+  rotate: false
+  xy: 2448, 1152
+  size: 90, 125
+  orig: 90, 125
+  offset: 0, 0
+  index: -1
+hanleft
+  rotate: true
+  xy: 1891, 724
+  size: 119, 99
+  orig: 119, 99
+  offset: 0, 0
+  index: -1
+headricky
+  rotate: false
+  xy: 3110, 1658
+  size: 256, 267
+  orig: 256, 267
+  offset: 0, 0
+  index: -1
+l1
+  rotate: false
+  xy: 2, 30
+  size: 442, 284
+  orig: 442, 284
+  offset: 0, 0
+  index: -1
+l2
+  rotate: false
+  xy: 1447, 559
+  size: 442, 284
+  orig: 442, 284
+  offset: 0, 0
+  index: -1
+lowerarmleft
+  rotate: true
+  xy: 2004, 863
+  size: 128, 260
+  orig: 128, 260
+  offset: 0, 0
+  index: -1
+lowerarmright
+  rotate: false
+  xy: 2557, 1343
+  size: 296, 258
+  orig: 296, 258
+  offset: 0, 0
+  index: -1
+mouth
+  rotate: true
+  xy: 4006, 3961
+  size: 128, 85
+  orig: 128, 85
+  offset: 0, 0
+  index: -1
+playercharacter
+  rotate: false
+  xy: 2, 1927
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+questionmark
+  rotate: true
+  xy: 3110, 1614
+  size: 42, 67
+  orig: 42, 67
+  offset: 0, 0
+  index: -1
+ricky
+  rotate: true
+  xy: 2, 316
+  size: 527, 890
+  orig: 527, 890
+  offset: 0, 0
+  index: -1
+rocks
+  rotate: false
+  xy: 2004, 3009
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+sb1
+  rotate: false
+  xy: 2004, 993
+  size: 442, 284
+  orig: 442, 284
+  offset: 0, 0
+  index: -1
+sb2
+  rotate: false
+  xy: 2004, 1603
+  size: 551, 322
+  orig: 551, 322
+  offset: 0, 0
+  index: -1
+sb2l1
+  rotate: false
+  xy: 894, 521
+  size: 551, 322
+  orig: 551, 322
+  offset: 0, 0
+  index: -1
+sb2l2
+  rotate: false
+  xy: 2004, 1279
+  size: 551, 322
+  orig: 551, 322
+  offset: 0, 0
+  index: -1
+sb2l3
+  rotate: false
+  xy: 2557, 1603
+  size: 551, 322
+  orig: 551, 322
+  offset: 0, 0
+  index: -1
+sky
+  rotate: false
+  xy: 2, 845
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+upperarmleft
+  rotate: true
+  xy: 446, 195
+  size: 119, 285
+  orig: 119, 285
+  offset: 0, 0
+  index: -1
+upperarmright
+  rotate: false
+  xy: 894, 319
+  size: 207, 200
+  orig: 207, 200
+  offset: 0, 0
+  index: -1

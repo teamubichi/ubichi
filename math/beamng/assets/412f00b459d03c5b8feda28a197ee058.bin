@@ -1,0 +1,69 @@
+{
+    "type": "postfx",
+    "name": "dof",
+    "title": "Depth of Field",
+    "settings": [
+        {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "bool",
+            "default": false,
+            "tsVar": "$PostFXManager::PostFX::EnableDOF",
+            "shaderObject": "DOFPostEffect"
+        },
+        {
+            "name": "enableDebugMode",
+            "title": "Debug Viz",
+            "type": "bool",
+            "default": false,
+            "tsVar": "$DOFPostFx::EnableDebugMode",
+            "onChangeExecuteTS": "DOFPostEffect.setDebugMode( $DOFPostFx::EnableDebugMode );"
+        },
+        {
+            "name": "focusSettings",
+            "title": "Focus Settings",
+            "settings": [
+                {
+                    "name": "farBlurMin",
+                    "title": "Near Blur",
+                    "range": [0, 1],
+                    "default": 0,
+                    "tsVar": "$DOFPostFx::BlurMin",
+                    "onChangeExecuteTS": "DOFPostEffect.setFocusParams( $DOFPostFx::BlurMin, $DOFPostFx::BlurMax, $DOFPostFx::FocusRangeMin, $DOFPostFx::FocusRangeMax, -($DOFPostFx::BlurCurveNear), $DOFPostFx::BlurCurveFar );"
+                },
+                {
+                    "name": "farBlurMax",
+                    "title": "Far Blur",
+                    "range": [0, 1],
+                    "default": 0,
+                    "tsVar": "$DOFPostFx::BlurMax",
+                    "onChangeExecuteTS": "DOFPostEffect.setFocusParams( $DOFPostFx::BlurMin, $DOFPostFx::BlurMax, $DOFPostFx::FocusRangeMin, $DOFPostFx::FocusRangeMax, -($DOFPostFx::BlurCurveNear), $DOFPostFx::BlurCurveFar );"
+                },
+                {
+                    "name": "blurCurveFar",
+                    "title": "Aperture",
+                    "range": [1, 500],
+                    "default": 0,
+                    "tsVar": "$DOFPostFx::BlurCurveFar",
+                    "onChangeExecuteTS": "DOFPostEffect.setFocusParams( $DOFPostFx::BlurMin, $DOFPostFx::BlurMax, $DOFPostFx::FocusRangeMin, $DOFPostFx::FocusRangeMax, -($DOFPostFx::BlurCurveNear), $DOFPostFx::BlurCurveFar );"
+                },
+                {
+                    "name": "focusRangeMin",
+                    "title": "Aperture Fine",
+                    "range": [0, 100],
+                    "default": 0.01,
+                    "tsVar": "$DOFPostFx::FocusRangeMin",
+                    "onChangeExecuteTS": "DOFPostEffect.setFocusParams( $DOFPostFx::BlurMin, $DOFPostFx::BlurMax, $DOFPostFx::FocusRangeMin, $DOFPostFx::FocusRangeMax, -($DOFPostFx::BlurCurveNear), $DOFPostFx::BlurCurveFar );"
+                },
+                {
+                    "name": "focusRangeMax",
+                    "title": "Focus Distance",
+                    "range": [0, 1000],
+                    "default": 0.01,
+                    "tsVar": "$DOFPostFx::FocusRangeMax",
+                    "onChangeExecuteTS": "DOFPostEffect.setFocusParams( $DOFPostFx::BlurMin, $DOFPostFx::BlurMax, $DOFPostFx::FocusRangeMin, $DOFPostFx::FocusRangeMax, -($DOFPostFx::BlurCurveNear), $DOFPostFx::BlurCurveFar );"
+                }
+            ]
+        }
+    ]
+}

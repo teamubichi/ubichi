@@ -1,0 +1,111 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm1
+  rotate: true
+  xy: 2, 210
+  size: 584, 850
+  orig: 584, 850
+  offset: 0, 0
+  index: -1
+background
+  rotate: false
+  xy: 2004, 2960
+  size: 1911, 1080
+  orig: 1911, 1080
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1878
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2960
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+hand
+  rotate: false
+  xy: 1924, 2108
+  size: 1099, 850
+  orig: 1099, 850
+  offset: 0, 0
+  index: -1
+head
+  rotate: true
+  xy: 3025, 1859
+  size: 1099, 850
+  orig: 1099, 850
+  offset: 0, 0
+  index: -1
+leags
+  rotate: true
+  xy: 854, 210
+  size: 584, 850
+  orig: 584, 850
+  offset: 0, 0
+  index: -1
+line1
+  rotate: false
+  xy: 3016, 356
+  size: 505, 400
+  orig: 505, 400
+  offset: 0, 0
+  index: -1
+line2
+  rotate: false
+  xy: 3523, 356
+  size: 505, 400
+  orig: 505, 400
+  offset: 0, 0
+  index: -1
+line3
+  rotate: false
+  xy: 1706, 2
+  size: 505, 400
+  orig: 505, 400
+  offset: 0, 0
+  index: -1
+midground
+  rotate: false
+  xy: 2, 796
+  size: 1911, 1080
+  orig: 1911, 1080
+  offset: 0, 0
+  index: -1
+oberarm
+  rotate: false
+  xy: 1924, 1256
+  size: 1099, 850
+  orig: 1099, 850
+  offset: 0, 0
+  index: -1
+rickytorso
+  rotate: false
+  xy: 1915, 404
+  size: 1099, 850
+  orig: 1099, 850
+  offset: 0, 0
+  index: -1
+sb
+  rotate: false
+  xy: 2213, 2
+  size: 505, 400
+  orig: 505, 400
+  offset: 0, 0
+  index: -1
+unterarm
+  rotate: true
+  xy: 3025, 758
+  size: 1099, 850
+  orig: 1099, 850
+  offset: 0, 0
+  index: -1

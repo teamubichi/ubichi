@@ -1,0 +1,63 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local C = {}
+C.name = 'ConvertUnit'
+C.description = "Translates Units to user preference."
+C.category = 'repeat_instant'
+C.tmpSecondPassFlag = true
+C.color = ui_flowgraph_editor.nodeColors.career
+C.pinSchema = {
+  { dir = 'in', type = 'number', name = 'value', description = 'Value to convert.' },
+  { dir = 'in', type = 'bool', name = 'velocity', default = false, hidden = true, description = 'Using velocity instead of distance' },
+  { dir = 'in', type = 'bool', name = 'big', default = false, hidden = true, description = 'Using big result (km, mi, h)' },
+  { dir = 'out', type = 'number', name = 'value', description = 'Numerical value' },
+  { dir = 'out', type = 'string', name = 'unit', description = 'Unit' },
+}
+
+-- returns translated value, unit, system, big
+local function translateDistance(value, big)
+  local target = settings.getValue('uiUnitLength')
+  value = value or 0
+  if target == 'metric' then
+    if big then
+      return value*0.001, "km", target, true
+    else
+      return value, "m", target, false
+    end
+  elseif target == 'imperial' then
+    if big then
+      return value * 0.00062137, "mi", target, true
+    else
+      return value * 3.2808, "ft", target, false
+    end
+  end
+end
+
+-- returns translated value, unit, system, big
+local function translateVelocity(value, big)
+  local value, unit, system = translateDistance(value, big)
+  if system == 'metric' then
+    if big then
+      return value*3600, "km/h", system, big
+    else
+      return value, "m/s", system, big
+    end
+  else
+    if big then
+      return value*3600, "mph", system, big
+    else
+      return value, "ft/s", system, big
+    end
+  end
+end
+
+function C:work()
+  local fun = self.pinIn.velocity.value and translateVelocity or translateDistance
+  local value, unit = fun(self.pinIn.value.value, self.pinIn.big.value)
+  self.pinOut.value.value = value
+  self.pinOut.unit.value = unit
+end
+
+return _flowgraph_createNode(C)

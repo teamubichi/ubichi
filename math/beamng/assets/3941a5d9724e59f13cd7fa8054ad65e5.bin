@@ -1,0 +1,43 @@
+<div layout="row" layout-align="center center" style="position:absolute;width:500px;height:50px;left:150px;z-index:50;padding:5px;background-color:rgba(255, 255, 255, 0.9);border-right:1px solid #aaa;border-left:1px solid #aaa;border-bottom:1px solid #aaa;border-bottom-right-radius: 15px;border-bottom-left-radius: 15px;">
+  <md-input-container style="padding:inherit !important;">
+    <md-select
+    style="width: 150px; margin: 0px; color:black; background:white;"
+    ng-model="activeLayoutId"
+    ng-change="changeLayout(activeLayoutId)"
+    >
+      <md-optgroup label="Gameplay">
+        <md-option ng-value="id" ng-repeat="(id, layout) in UIAppStorage.availableLayouts" ng-if="!layout.devonly">
+          <span ng-switch on="layout.title !== undefined">
+            <span ng-switch-when="true">{{layout.title}}</span>
+            <span ng-switch-default>Type {{layout.type}}</span>
+          </span>
+        </md-option>
+      </md-optgroup>
+      <md-optgroup label="Advanced / dev only">
+        <md-option ng-value="id" ng-repeat="(id, layout) in UIAppStorage.availableLayouts" ng-if="layout.devonly">
+          <span ng-switch on="layout.title !== undefined">
+            <span ng-switch-when="true">{{layout.title}}</span>
+            <span ng-switch-default>Type {{layout.type}}</span>
+          </span>
+        </md-option>
+      </md-optgroup>
+    </md-select>
+      
+    <md-tooltip md-direction="bottom">Allows changing the layout</md-tooltip>
+  </md-input-container>
+
+  <md-button ui-sref="appselect" style="transition:none" class="md-accent md-raised">
+    <md-icon class="material-icons">add</md-icon>
+    <md-tooltip>{{"ui.appselect.add" | translate}}</md-tooltip>
+  </md-button>
+
+  <md-button ng-click="delete()" style="transition:none" class="">
+    <md-icon class="material-icons">delete</md-icon>
+    <md-tooltip>{{"ui.appselect.reset" | translate}}</md-tooltip>
+  </md-button>
+
+  <md-button class="md-primary md-raised" ui-sref="menu" style="background-color:rgba(39, 128, 39, 0.9)">
+    <md-icon class="material-icons">done</md-icon>
+    <md-tooltip>{{"ui.appselect.done" | translate}}</md-tooltip>
+  </md-button>
+</div>

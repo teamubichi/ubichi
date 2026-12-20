@@ -1,0 +1,111 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+-- extensions.util_createDoc.dumpDoc()
+
+local function getParentClasses(cls)
+  local res = {}
+  if not cls then return res end
+  if rawget(cls, '___super') and cls.___super.___type then
+    local clsName = string.match(cls.___super.___type, 'class<([^>]+)>')
+    if clsName then
+      table.insert(res, clsName)
+    end
+    for _,v in pairs(getParentClasses(cls.___super)) do
+      table.insert(res, v)
+    end
+  end
+  return res
+end
+
+local ignoreKeywords = {
+  ['___type'] = 1,
+  ['___doc'] = 1,
+  ['___getters'] = 1,
+  ['___setters'] = 1,
+  ['__gc'] = 1,
+  ['__index'] = 1,
+  ['__newindex'] = 1,
+  ['___const'] = 1,
+  ['___super'] = 1,
+}
+
+local function classVisible(className)
+  if className:sub(1, 3) == 'Gui' then return false end
+  return true
+end
+
+local function dumpDoc()
+  local classes = {}
+  for k,v in pairs(getmetatable(ColorI).___module) do
+    local v2 = getmetatable(_G[k])
+    if v2 then
+      local typeStr = rawget(v2, '___type')
+      if typeStr then
+        local name = ''
+        if typeStr then
+          typeStr, name = typeStr:match('([^<]*)%<([^>]*)%>')
+        end
+
+        if typeStr == 'static_class' or typeStr == 'class' then
+          local class = rawget(v2, '___class')
+          if class then
+            local docClass = {}
+            local className = class.___type:match('class%<([^>]*)%>')
+
+            if classVisible(className) then
+
+              local hasThings = false
+              local functions = {}
+              for kc, vc in pairs(class) do
+                if type(kc) == 'string' and not ignoreKeywords[kc] then
+                  table.insert(functions, kc)
+                end
+              end
+              if #functions > 0 then
+                docClass.functions = functions
+              end
+
+              local attributes = {}
+              for kc, vc in pairs(class.___getters) do
+                if type(kc) == 'string' and not ignoreKeywords[kc] then
+                  table.insert(attributes, kc)
+                end
+              end
+              if #attributes > 0 then
+                docClass.attributes = attributes
+              end
+
+              docClass.parentClasses = getParentClasses(v2.___class)
+
+              classes[className] = docClass
+            end
+          end
+        else
+          print('unkown type: ' .. tostring(rawget(v2, '___type')))
+        end
+      end
+    end
+  end
+  jsonWriteFile('ingame_docs.json', classes, true)
+
+
+  local G_filtered = {}
+  for k, v in pairs(_G) do
+    local add = true
+    if type(v) == 'table' and v.___type then
+      add = false
+    end
+    if add then
+      G_filtered[k] = v
+    end
+  end
+
+  writeFile('G.json', dumpsz(_G, 3))
+end
+
+M.dumpDoc = dumpDoc
+return M

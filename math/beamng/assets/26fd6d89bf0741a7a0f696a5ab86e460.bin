@@ -1,0 +1,20 @@
+
+background.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/bg
+  rotate: false
+  xy: 2, 2
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+Images/dust
+  rotate: false
+  xy: 2004, 2
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1

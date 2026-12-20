@@ -1,0 +1,92 @@
+#ifndef HLSL_H
+#define HLSL_H
+
+#if defined(BGE_HLSL_MODEL)
+   #if BGE_HLSL_MODEL >= 6
+      #define REGISTER(X, S) register(X, S)
+   #else
+      #define REGISTER(X, S) register(X)
+   #endif
+#else
+    #define BGE_HLSL_MODEL 5
+    #define REGISTER(X, S) register(X)
+#endif
+
+// Base include for handle HLSL versions
+
+struct SamplerTexture2D
+{
+    SamplerState _filter;
+    Texture2D _texture;
+};
+
+struct SamplerTexture1D
+{
+    SamplerState _filter;
+    Texture1D _texture;
+};
+
+struct SamplerTexture3D
+{
+    SamplerState _filter;
+    Texture3D _texture;
+};
+
+struct SamplerTextureCube
+{
+    SamplerState _filter;
+    TextureCube _texture;
+};
+
+#define uniform_sampler1D( NAME, REG ) uniform SamplerState NAME##_sampler_ : register(s##REG);   \
+        uniform Texture1D NAME##Tex : register(t##REG);   \
+        static SamplerTexture1D NAME = { NAME##_sampler_, NAME##Tex}
+#define uniform_sampler2D( NAME, REG ) uniform SamplerState NAME##_sampler_ : register(s##REG);   \
+        uniform Texture2D NAME##Tex : register(t##REG);   \
+        static SamplerTexture2D NAME = { NAME##_sampler_, NAME##Tex}
+#define uniform_sampler2D_NoReg( NAME ) uniform SamplerState NAME##_sampler_;   \
+        uniform Texture2D NAME##Tex;   \
+        static SamplerTexture2D NAME = { NAME##_sampler_, NAME##Tex}
+#define uniform_sampler3D( NAME, REG ) uniform SamplerState NAME##_sampler_ : register(s##REG);   \
+        uniform Texture3D NAME##Tex : register(t##REG);   \
+        static SamplerTexture3D NAME = { NAME##_sampler_, NAME##Tex}
+#define uniform_samplerCUBE( NAME, REG ) uniform SamplerState NAME##_sampler_ : register(s##REG);  \
+        uniform TextureCube NAME##Tex : register(t##REG);   \
+        static SamplerTextureCube NAME = { NAME##_sampler_, NAME##Tex}
+
+//#define POSITION SV_Position
+
+SamplerTexture2D createSamplerTexture2D(SamplerState s, Texture2D t) {
+    SamplerTexture2D o = { s, t};
+    return o;
+}
+
+#define tex1D( SAMPLER, UV ) SAMPLER._texture.Sample( SAMPLER._filter, UV )
+#define tex2D( SAMPLER, UV ) SAMPLER._texture.Sample( SAMPLER._filter, UV )
+#define texCUBE( SAMPLER, UV ) SAMPLER._texture.Sample( SAMPLER._filter, UV )
+float4 tex2Dlod( in SamplerTexture2D SAMPLER, in float4 UV )
+{
+    return SAMPLER._texture.SampleLevel( SAMPLER._filter, UV.xy, UV.z, 0 );
+}
+
+float4 tex2Dproj( in SamplerTexture2D SAMPLER, in float4 UV )
+{
+    return SAMPLER._texture.Sample( SAMPLER._filter, UV.xy/UV.w );
+}
+
+float4 tex1Dlod( in SamplerTexture1D SAMPLER, in float4 UV )
+{
+    return SAMPLER._texture.SampleLevel( SAMPLER._filter, UV.x, UV.y, UV.z );
+}
+
+float4 texCUBElod( in SamplerTextureCube SAMPLER, in float4 UV )
+{
+    return SAMPLER._texture.SampleLevel( SAMPLER._filter, UV.xyz, UV.w );
+}
+
+#define sampler1D SamplerTexture1D
+#define sampler2D SamplerTexture2D
+#define sampler3D SamplerTexture3D
+#define samplerCUBE SamplerTextureCube
+
+#endif //HLSL_H

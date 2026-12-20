@@ -1,0 +1,374 @@
+{
+  "header": {
+    "type": "campaign",
+    "version": 2
+  },
+  "title": "campaigns.utah.chapter_2.title",
+  "description": "campaigns.utah.chapter_2.description",
+  "summaryHeading": "campaigns.utah.chapter_2.summaryHeading",
+  "summaryMessage": " campaigns.utah.chapter_2.summaryMessage",
+  "authors": "BeamNG",
+  "difficulty": "50",
+  "date": 1482321600,
+  "startingLocation": "subsection_general.ram",
+  "subsections": {
+    "subsection_general": {
+      "minimap": {
+        "image": "/levels/Utah/utah_minimap.png",
+        "worldCoord": {
+          "x": -1000,
+          "y": -1000,
+          "w": 2000,
+          "h": 2000
+        }
+      },
+      "locations": {
+        "ram": {
+          "info": {
+            "title": "scenarios.utah.chapter_2.chapter_2_1_ram.title",
+            "description": "scenarios.utah.chapter_2.chapter_2_1_ram.description",
+            "typeName": "ui.mission.type.custom",
+            "type": "custom"
+          },
+          "path": "levels/Utah/scenarios/chapter_2/chapter_2_1_ram.json",
+          "nextScenario": "subsection_general",
+          "exitLocation": "chapter_2_1_trigger_end",
+          "onEvent": {
+            "onIntro": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/Intro.ogg",
+                "path": "campaigns/chapter2/cutscenes/Intro",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4"
+                ]
+              }
+            },
+            "onSucceed": {
+              "nextScenario": "subsection_general",
+              "endOptions": [
+                "next"
+              ],
+              "disableEndUI": true,
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/Intro2.ogg",
+                "path": "campaigns/chapter2/cutscenes/Intro2",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3"
+                ]
+              }
+            },
+            "onFail": {
+              "nextScenario": "subsection_general",
+              "endOptions": [
+                "retry",
+                "skip"
+              ],
+              "disableEndUI": false
+            }
+          }
+        },
+        "mixed": {
+          "info": {
+            "title": "scenarios.utah.chapter_2.chapter_2_2_mixed.title",
+            "description": "scenarios.utah.chapter_2.chapter_2_2_mixed.description",
+            "typeName": "ui.mission.type.race",
+            "type": "race",
+            "distance": 2250
+          },
+          "path": "levels/Utah/scenarios/chapter_2/chapter_2_2_mixed.json",
+          "nextScenario": "subsection_general",
+          "entryMarker": "chapter_2_2_triggers_entry",
+          "exitLocation": "chapter_2_2_trigger_end",
+          "onEvent": {
+            "onIntro": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/race1.ogg",
+                "path": "campaigns/chapter2/cutscenes/race1",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4"
+                ]
+              }
+            },
+            "onSucceed": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/race2.ogg",
+                "path": "campaigns/chapter2/cutscenes/race2",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3"
+                ]
+              },
+              "endOptions": [
+                "next"
+              ],
+              "disableEndUI": true,
+              "rewards": []
+            },
+            "onFail": {
+              "endOptions": [
+                "retry",
+                "exploration",
+                "skip"
+              ],
+              "disableEndUI": false
+            }
+          }
+        },
+        "crawl": {
+          "info": {
+            "title": "scenarios.utah.chapter_2.chapter_2_3_crawl.title",
+            "description": "scenarios.utah.chapter_2.chapter_2_3_crawl.description",
+            "typeName": "ui.mission.type.race",
+            "type": "race",
+            "distance": 2580
+          },
+          "requires": [
+            {
+              "type": "hidden",
+              "dataType": "scenarios",
+              "data": [
+                "mixed"
+              ]
+            }
+          ],
+          "path": "levels/Utah/scenarios/chapter_2/chapter_2_3_crawl.json",
+          "nextScenario": "subsection_general",
+          "entryMarker": "chapter_2_3_triggers_entry",
+          "exitLocation": "chapter_2_3_trigger_end",
+          "onEvent": {
+            "onIntro": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/crawl.ogg",
+                "path": "campaigns/chapter2/cutscenes/crawl",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4"
+                ]
+              }
+            },
+            "onFail": {
+              "endOptions": [
+                "retry",
+                "exploration",
+                "skip"
+              ],
+              "disableEndUI": false
+            }
+          }
+        },
+        "delivery": {
+          "info": {
+            "title": "scenarios.utah.chapter_2.chapter_2_4_delivery.title",
+            "description": "scenarios.utah.chapter_2.chapter_2_4_delivery.description",
+            "typeName": "ui.mission.type.delivery",            
+            "type": "delivery",
+            "distance": 1161
+          },
+          "path": "levels/Utah/scenarios/chapter_2/chapter_2_4_delivery.json",
+          "nextScenario": "subsection_general",
+          "entryMarker": "chapter_2_4_triggers_entry",
+          "exitLocation": "chapter_2_4_trigger_end",
+          "onEvent": {
+            "onIntro": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/delivery.ogg",
+                "path": "campaigns/chapter2/cutscenes/delivery",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4",
+                  "panel5"
+                ]
+              }
+            },
+            "onSucceed": {
+              "nextScenario": "subsection_general",
+              "rewards": []
+            },
+            "onFail": {
+              "endOptions": [
+                "retry",
+                "exploration",
+                "skip"
+              ],
+              "disableEndUI": false
+            }
+          }
+        },
+        "roll": {
+          "info": {
+            "title": "scenarios.utah.chapter_2.chapter_2_5_roll.title",
+            "description": "scenarios.utah.chapter_2.chapter_2_5_roll.description",
+            "typeName": "ui.mission.type.race",
+            "type": "race",
+            "distance": 1270
+          },
+          "path": "levels/Utah/scenarios/chapter_2/chapter_2_5_roll.json",
+          "nextScenario": "subsection_general",
+          "entryMarker": "chapter_2_5_triggers_entry",
+          "exitLocation": "chapter_2_5_trigger_end",
+          "onEvent": {
+            "onIntro": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/roll.ogg",
+                "path": "campaigns/chapter2/cutscenes/roll",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3"
+                ]
+              }
+            },
+            "onSucceed": {
+              "endOptions": [
+                "next",
+                "retry"
+              ],
+              "disableEndUI": false,
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/roll2.ogg",
+                "path": "campaigns/chapter2/cutscenes/roll2",
+                "order": [
+                  "panel1",
+                  "panel2a"
+                ]
+              }
+            },
+            "onFail": {
+              "endOptions": [
+                "retry",
+                "exploration",
+                "skip"
+              ],
+              "disableEndUI": false,
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/roll2.ogg",
+                "path": "campaigns/chapter2/cutscenes/roll2",
+                "order": [
+                  "panel1",
+                  "panel2b"
+                ]
+              }
+            }
+          }
+        },
+        "canyon": {
+          "info": {
+            "title": "scenarios.utah.chapter_2.chapter_2_6_canyon.title",
+            "description": "scenarios.utah.chapter_2.chapter_2_6_canyon.description",
+            "typeName": "ui.mission.type.race",
+            "type": "race",
+            "distance": 3701
+          },
+          "path": "levels/Utah/scenarios/chapter_2/chapter_2_6_canyon.json",
+          "requires": [
+            {
+              "type": "hidden",
+              "dataType": "scenarios",
+              "data": [
+                "mixed",
+                "crawl",
+                "delivery",
+                "roll"
+              ]
+            }
+          ],
+          "nextScenario": "END",
+          "entryMarker": "chapter_2_6_triggers_entry",
+          "onEvent": {
+            "onIntro": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/lastrace.ogg",
+                "path": "campaigns/chapter2/cutscenes/lastrace",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4"
+                ]
+              }
+            },
+            "onSucceed": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/outro1version1.ogg",
+                "path": "campaigns/chapter2/cutscenes/outro1version1",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4",
+                  "panel5"
+                ]
+              },
+              "endOptions": [
+                "next"
+              ],
+              "disableEndUI": true,
+              "achievements": [
+                {
+                  "key": "CHAPTER2_COMPLETE",
+                  "requires": [
+                    {
+                      "type": "hidden",
+                      "dataType": "statistics",
+                      "data": "overall_pass"
+                    }
+                  ]
+                }
+              ]
+            },
+            "onFail": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/outro1version2.ogg",
+                "path": "campaigns/chapter2/cutscenes/outro1version2",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4",
+                  "panel5"
+                ]
+              },
+              "endOptions": [
+                "retry",
+                "finish"
+              ],
+              "disableEndUI": false
+            },
+            "onCollision": {
+              "comic": {
+                "backgroundSound": "campaigns/chapter2/audio/outro2.ogg",
+                "path": "campaigns/chapter2/cutscenes/outro2",
+                "order": [
+                  "panel1",
+                  "panel2",
+                  "panel3",
+                  "panel4",
+                  "panel5",
+                  "panel6",
+                  "panel7"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "triggers": [
+        "levels/Utah/scenarios/chapter_2/chapter_2_triggers.prefab"
+      ],
+      "level": "Utah"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+#ifndef _BASIC_H_HLSL_
+#define _BASIC_H_HLSL_
+
+#define BGE_USE_SCENE_CBUFFER
+#include "shaders/common/bge.hlsl"
+
+// this struct match the c++ struct we use
+// to upload the triangle data
+cbuffer drawCBuffer : register(b1) {
+    int2 drawCBuffer_screenResolution;
+}
+
+struct vertexIA {
+    // POSITION0 id is used for the IA can composite the vertex
+    // from the buffers format we use in c++
+    // order of declaration need to match c++
+    float3 posGeometry : POSITION;
+    // per line data below
+    float3 pos1 : TANGENT;
+    float3 pos2 : NORMAL;
+    float4 color : COLOR;
+    float width : TEXCOORD;
+};
+
+struct vertexVS {
+    // SV_POSITION id identify pos as screen space
+    // position we output from the VS and the SP input
+    float4 pos : SV_POSITION;
+    float4 color : COLOR;
+};
+
+#endif //_BASIC_H_HLSL_

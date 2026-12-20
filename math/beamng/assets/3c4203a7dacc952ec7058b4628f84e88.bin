@@ -1,0 +1,21 @@
+#ifndef _CLOUDLAYER_H_HLSL_
+#define _CLOUDLAYER_H_HLSL_
+
+//-----------------------------------------------------------------------------
+// Uniforms                                                                        
+//-----------------------------------------------------------------------------
+uniform float4x4  modelview;
+uniform float3    eyePosWorld;
+uniform float3    sunVec;
+uniform float2    texOffset0;
+uniform float2    texOffset1;
+uniform float2    texOffset2;
+uniform float3    texScale;
+
+uniform float3    ambientColor;
+uniform float3    sunColor;
+uniform float     cloudCoverage;
+uniform float3    cloudBaseColor;
+uniform float	  cloudExposure;
+
+#endif // _CLOUDLAYER_H_HLSL_

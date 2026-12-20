@@ -1,0 +1,1732 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local M = {}
+
+local logTag = 'traffic'
+
+local traffic, group  = {}, {}
+local trafficList, sleepQueue, positionsCache = {}, {}, {}
+local mapNodes, mapGp
+
+-- const vectors --
+local vecUp = vec3(0, 0, 1)
+local vecY = vec3(0, 1, 0)
+
+-- common functions --
+local min = math.min
+local max = math.max
+local sqrt = math.sqrt
+
+--------
+
+local numOfTraffic = 0
+local queuedVehicle = 0
+local spawnDelay = -1
+local lastTimeDay = 0
+local minRadius = 2.5
+local damageUnit = 1000
+local state = 'off'
+local internalMode = 'none'
+local colBlack = ColorF(0, 0, 0, 1)
+local colWhite = ColorF(1, 1, 1, 1)
+local staticMode = true
+local freeCamMode = true
+local nightMode = false
+local debugMode = false
+local refreshTrafficData = false
+local policeExists = false
+local spawnArgs
+local nextSleepId
+
+local arrestLimitBase = 5
+local evadeLimitBase = 60
+local crawlSpeed = 3
+local nearDist = 100
+local spawnAreaCoef = 1
+
+local player = {pos = vec3(), dirVec = vec3(), vel = vec3()}
+local cam = {pos = vec3(), dirVec = vec3()}
+local pursuitRanks = {50, 250, 1000} -- "scores" that advance the pursuit levels
+local daylightValues = {0.22, 0.78} -- sunset & sunrise
+local defaultCountries = {usa = 'United States', germany = 'Germany', italy = 'Italy', japan = 'Japan'} -- temporary country list
+local defaultFilters = {Type = {car = 1, truck = 0.35}}
+local defaultPoliceCar = {'fullsize', 'police'} -- ideal police car
+local defaultSpawnLimits = {width = 2, length = 5, drivability = 0}
+local pursuit
+local vars = {
+  baseAggro = 0.3,
+  baseDrivability = 0.25,
+  spawnIn = 1,
+  spawnOut = 1,
+  policeScoreCoef = 1,
+  sleepQueueSize = 0,
+  aiMode = 'traffic',
+  aiAware = 'auto',
+  aiDebug = 'off',
+  useRoadRules = true,
+  useDensity = true,
+  allowSuspects = true, -- this should probably start as false, we may not want this in a lot of cases
+  allowPursuitStart = true,
+  allowPursuitEnd = true
+}
+
+local function getAmountFromSettings() -- gets saved or calculated amount of vehicles
+  local amount = core_settings_settings.getValue('trafficAmount') -- get amount from gameplay settings
+  if amount == 0 then -- use CPU-based value
+    amount = getMaxVehicleAmount(10)
+  end
+  return amount
+end
+
+local function getVehicleByIndex(idx) -- gets the vehicle ID from the table index
+  return trafficList[idx]
+end
+
+local function getCountry() -- gets the country from the info
+  local json = jsonReadFile(path.split(getMissionFilename())..'info.json')
+  if json and json.country then
+    local countryKey = string.match(json.country, '%w+.%w+.%w+.(%w+)')
+    local countryStr = 'default'
+    if countryKey and defaultCountries[countryKey] then
+      countryStr = defaultCountries[countryKey]
+    end
+    return countryStr and string.lower(countryStr) or countryKey
+  else
+    return 'default'
+  end
+end
+
+local function initPursuitData() -- default table of pursuit data
+  local timers = {main = 0, arrest = 0, evade = 0, arrestLimit = arrestLimitBase, evadeLimit = evadeLimitBase}
+  pursuit = {mode = 0, score = 0, addScore = 0, firstPolice = true, roadblockState = 0, hitCount = 0, offensesCount = 0, uniqueOffensesCount = 0, offenses = {}, timers = timers}
+end
+initPursuitData()
+
+local function updateMapData() -- updates or sets map and graphpath data
+  if not mapNodes or not next(mapNodes) then mapNodes = map.getMap().nodes end
+  if not mapGp or not next(mapGp.positions) then mapGp = map.getGraphpath() end
+end
+
+local function updatePlayerData(activeId) -- updates main player and camera
+  local obj = be:getObjectByID(activeId or 0)
+  cam.pos:set(getCameraPosition())
+  cam.dirVec:set(vecY:rotated(getCameraQuat()))
+
+  if obj and activeId == player.id then
+    player.pos:set(obj:getPosition())
+    player.dirVec:set(obj:getDirectionVector())
+    player.vel:set(obj:getVelocity())
+    player.speed = player.vel:length()
+    player.damage = map.objects[player.id] and map.objects[player.id].damage or 0
+  else -- use game camera as reference point
+    player.pos:set(cam.pos)
+    player.dirVec:set(cam.dirVec)
+    player.vel:set(cam.dirVec)
+    player.speed, player.damage = 0, 0
+  end
+end
+
+local function getPointDataOfPath(path, dist) -- returns the road data of the distant point along the path
+  if not path then return end
+  if not dist then dist = 0 end
+  local n1, n2, xnorm = map.getNodesFromPathDist(path, dist)
+
+  if n1 and n2 and mapNodes[n1] and mapNodes[n2] then
+    local link = mapNodes[n1].links[n2] or mapNodes[n2].links[n1]
+    if link then
+      local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+      local pos = linePointFromXnorm(p1, p2, xnorm)
+      local rot = (p2 - p1):normalized()
+      local slope = rot:dot(vecUp)
+      local radius = lerp(mapNodes[n1].radius, mapNodes[n2].radius, xnorm)
+
+      return {n1 = n1, n2 = n2, pos = pos, rot = rot, slope = slope, radius = radius, link = link}
+    end
+  end
+  return
+end
+
+local function getDensity(n1, n2, coef) -- sets the road density value (coefficient that raises spawn rates in dense areas)
+  if not vars.useDensity then return 1 end
+  local baseValue = 0.8
+  local branches = mapGp:getBranchNodesAround(n1, 200) -- value is number of found branches within area
+  branches = branches and #branches or 0
+
+  local link = mapNodes[n1].links[n2] or mapNodes[n2].links[n1]
+  if link and link.oneWay and mapNodes[n1].radius >= 3 then -- highway increases density value
+    baseValue = 1.05
+  end
+
+  return min(2, (baseValue + branches / 24) * coef)
+end
+
+local function setupSleepQueue() -- sets up the sleep queue
+  local minQueueSize = min(vars.sleepQueueSize, numOfTraffic)
+  for _, id in ipairs(trafficList) do
+    if #sleepQueue < min(vars.sleepQueueSize, numOfTraffic) then
+      if not arrayFindValueIndex(sleepQueue, id) then
+        table.insert(sleepQueue, id)
+        traffic[id].state = 'sleep'
+        be:getObjectByID(id):queueLuaCommand('obj:queueGameEngineLua("be:getObjectByID(tonumber("..objectId..")):setActive(0)")')
+      end
+    end
+    if #sleepQueue > min(vars.sleepQueueSize, numOfTraffic) then
+      local idx = arrayFindValueIndex(sleepQueue, id)
+      if idx then
+        table.remove(sleepQueue, idx)
+        traffic[id].state = 'postSleep'
+        be:getObjectByID(id):setActive(1)
+      end
+    end
+  end
+end
+
+local function updateSleepQueue(id) -- adds a vehicle ID to the sleep queue, and pops the queue if full
+  local minQueueSize = min(vars.sleepQueueSize, max(0, numOfTraffic - 1))
+  if vars.sleepQueueSize > 0 and #sleepQueue <= minQueueSize then
+    if not arrayFindValueIndex(sleepQueue, id) then
+      table.insert(sleepQueue, id)
+      traffic[id].state = 'sleep'
+      be:getObjectByID(id):setActive(0)
+    end
+  end
+  if #sleepQueue > minQueueSize then
+    id = sleepQueue[1]
+    table.remove(sleepQueue, 1)
+    traffic[id].state = 'postSleep'
+    be:getObjectByID(id):setActive(1)
+  end
+end
+
+local function checkVisibility(t) -- tests if the vehicle is within visibility radius or ready to respawn
+  local baseRadius = clamp(60 / t.spawnOut + 20, 40, 400) -- base radius for active area
+  local baseRadiusCoef = t.damageFlag and 1.5 or 1 -- if damaged, amplify the base radius
+  local dirVecFromCam = (t.pos - cam.pos):normalized()
+  local dotDirVecFromCam = cam.dirVec:dot(dirVecFromCam)
+  local rayDistMax = sqrt(t.distCamSq)
+  local rayDist = castRayStatic(cam.pos:toPoint3F(), dirVecFromCam:toPoint3F(), rayDistMax)
+  local heightValue = max(0, square(cam.pos.z - t.pos.z) / 8 * dotDirVecFromCam) -- camera height augments final distance if generally looking at vehicle
+  local rayValue = -1 -- change the sight radius whether the ray is blocked or not
+
+  if rayDist >= rayDistMax then
+    rayValue = t.sightStrength <= 0 and 1 or 0
+  end
+
+  t.sightDirValue = lerp(t.sightDirValue, dotDirVecFromCam * 200, 0.0075 * numOfTraffic) -- sight dir smoothing
+  t.sightStrength = max(-baseRadius, t.sightStrength + rayValue * numOfTraffic) -- numOfTraffic adjusts value due to queue
+  if t.sightStrength <= 0 then baseRadiusCoef = baseRadiusCoef * 0.6 end -- if ray is blocked, reduce the coefficient
+  local sightRadius = baseRadius + t.sightDirValue + t.sightStrength + heightValue -- virtual radius from vehicle
+
+  -- player radius, camera sight virtual radius
+  if t.distSq >= square(baseRadius * baseRadiusCoef) and t.distCamSq >= square(max(sightRadius, baseRadius * baseRadiusCoef)) then
+    t.state = 'fadeOut'
+  end
+end
+
+local function checkSpawn(pos, radius, minDist) -- tests if the spawn point interferes with other vehicles
+  if minDist then
+    if pos:squaredDistance(player.pos) < square(minDist) or pos:squaredDistance(cam.pos) < square(minDist) then return false end
+  end
+
+  for i, v in ipairs(positionsCache) do
+    if pos:squaredDistance(v) < square(radius) then return false end
+  end
+
+  for i, v in ipairs(getAllVehicles()) do
+    if not arrayFindValueIndex(sleepQueue, v:getID()) then
+      local vPos = vec3(v:getPosition())
+      local relSpeed = max(0, vec3(v:getVelocity()):dot((pos - vPos):normalized()))
+      if pos:squaredDistance(vPos) < square(min(100, square(relSpeed) / 24 + radius)) then return false end
+    end
+  end
+  return true
+end
+
+local function findSpawn(startPos, startDir, spawnValue, spawnLimits, useReverseDir) -- finds and returns a spawn point on the map
+  spawnValue = spawnValue or 1 -- higher values reduce the initial and final possible spawn distances
+  if spawnValue <= 0 then return end
+  startDir = startDir:z0():normalized()
+  spawnLimits = spawnLimits or defaultSpawnLimits
+
+  local foundSpawn = false
+  local speedValue = freeCamMode and 40 or min(80, player.speed * 1.2) -- velocity distance boost
+  local baseDist = 80 / spawnValue -- general distance value
+  local initialDist = clamp(baseDist, 40, 150) -- initial distance for spawn point checks
+  local finalDist = initialDist + clamp(speedValue * 0.5 + baseDist * 2.25, 80, 400) -- final distance for spawn point checks
+  local pathDist = max(200, finalDist * 2) -- length of spawn path
+  local stepDist = max(10, baseDist / 8) -- point step distance
+  local searchOffset = ((100 - speedValue) / 100) * 25 -- max offset distance to find closest road
+  local maxLoopCount = max(30, numOfTraffic)
+
+  local n1, n2 = map.findClosestRoad((math.random() * 2 - 1) * searchOffset * startDir:cross(vecUp) + startPos) -- can allow cars to spawn on the other side of highways and dual roads
+
+  if n1 and mapNodes[n1] then
+    local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+    if (p2 - p1):dot(startDir) < 0 then
+      n1, n2 = n2, n1
+      p1, p2 = p2, p1
+    end
+
+    -- spawn point is along path in direction set by second argument, with possible branching
+    local path = mapGp:getRandomPathG(n1, (useReverseDir and -1 or 1) * startDir, initialDist + pathDist, 1, 1, false)
+    local xnorm = clamp(startPos:xnormOnLine(p1, p2), 0, 1)
+    local offset = linePointFromXnorm(p1, p2, xnorm):distance(p1)
+    local randomDrivabilityValue = math.random() -- static drivability score to test with vehicle spawn scores
+    local loopCount = 1
+
+    while not foundSpawn do
+      local currentDist = initialDist + loopCount * stepDist
+
+      if loopCount > maxLoopCount or currentDist >= pathDist then break end
+
+      local data = getPointDataOfPath(path, offset + currentDist)
+      if data then
+        -- spawn check breaks if road is not suitable enough
+        local drivability = data.link.drivability
+        local oneWayValue = data.link.oneWay and 0.5 or 0.8 -- one way road coefficient
+        if spawnLimits.drivability and spawnLimits.drivability > 0 then -- skips the check if value is 0 or less
+          if data.link.type == 'private' or
+            data.radius < spawnLimits.width * oneWayValue or
+            drivability < vars.baseDrivability or
+            drivability < 1 and randomDrivabilityValue >= math.pow(drivability, 2 / spawnLimits.drivability) then
+            break
+          end
+        end
+
+        local relDot = startDir:dot((data.pos - startPos):normalized())
+        local heightValue = max(0, square(startPos.z - data.pos.z) / 8 * relDot) -- augments final distance with camera height if looking at point
+
+        if currentDist >= max(initialDist, finalDist * relDot) + heightValue then
+          foundSpawn = checkSpawn(data.pos, 15, initialDist)
+        else
+          local posUp = data.pos + vecUp * 2 -- raise height a bit to "look" over hills
+          local rayDirVecCross = (posUp - startPos):z0():normalized():cross(vecUp) -- side vector to test for narrow objects such as lampposts
+
+          for i = -1, 1 do -- three point check for static raycast (checks for thin statics such as trees)
+            local rayDirVec = (posUp + rayDirVecCross * i * 1.5) - startPos
+            local rayDistMax = rayDirVec:length()
+            rayDirVec = rayDirVec / (rayDistMax + 1e-30)
+            local rayDist = castRayStatic(startPos:toPoint3F(), rayDirVec:toPoint3F(), rayDistMax) -- tests if spawn point is blocked by ray from start position
+            if rayDist >= rayDistMax then
+              break
+            end
+
+            if i == 1 then
+              foundSpawn = checkSpawn(data.pos, 15, initialDist)
+            end
+          end
+        end
+
+        if foundSpawn then
+          return data
+        else
+          stepDist = stepDist * 1.25 -- amplify the step distance (can prevent a perfect line of newly respawned cars)
+        end
+      end
+      loopCount = loopCount + 1
+    end
+  end
+  return
+end
+
+local function placeOnRoad(spawnData, placeData) -- sets a position and rotation on road
+  local pos, laneValue, laneChoice, laneHalf, laneRadius, roadDir, laneSide, offset
+  local mode = placeData and placeData.mode
+  local rot = spawnData.rot or (mapNodes[spawnData.n2].pos - mapNodes[spawnData.n1].pos):normalized()
+  local radius = spawnData.radius
+  if not radius then radius = mapNodes[spawnData.n1] and lerp(mapNodes[spawnData.n1].radius, mapNodes[spawnData.n2].radius, 0.5) or minRadius end
+  local slope = spawnData.slope or 0
+  local dirBias = placeData and placeData.dirBias or 0
+  local origRot = rot
+  dirBias = -dirBias
+
+  if mode == 'roadblock' then -- police roadblock
+    rot = rot:z0():cross(vecUp)
+    laneValue = 0
+    laneChoice = 0
+    laneRadius = radius < 6 and min(2.4, radius / 2) or 1.6
+    roadDir = (spawnData.link and spawnData.link.oneWay) and -1 or sign2(math.random() * 2 - (1 - dirBias))
+    laneSide = (spawnData.link and spawnData.link.oneWay) and sign2(math.random() * 2 - 1) or roadDir
+  else -- standard spawning
+    laneValue = math.floor(max(3, radius) / 3) -- approximation of available lanes
+    laneChoice = math.random(1, laneValue) - 1 -- if possible, uses more lane points for wider roads
+    laneRadius = radius < 6 and min(2.4, radius / 2) or 1.6 -- lane radius (constrained for probable two-lane roads)
+
+    if spawnData.link and spawnData.link.oneWay then
+      roadDir = spawnData.link.inNode == spawnData.n1 and 1 or -1
+      laneSide = radius < minRadius and 1 or sign2(math.random() * 2 - 1)
+    elseif radius < minRadius then
+      roadDir, laneSide = 1, 1
+    else
+      if slope > 0.15 then
+        roadDir = -1
+      elseif slope < -0.15 then
+        roadDir = 1
+      else
+        roadDir = sign2(math.random() * 2 - (1 - dirBias)) -- drive direction
+      end
+      laneSide = roadDir -- left or right side of road
+    end
+  end
+
+  offset = radius > 2 and (laneChoice * laneRadius * 2 + laneRadius) * laneSide or 0 -- lateral offset
+  if placeData then -- custom placements
+    offset = placeData.offset or offset
+    roadDir = placeData.roadDir or roadDir
+  end
+
+  pos = spawnData.pos + origRot:z0():cross(vecUp) * offset
+  rot = rot * roadDir
+
+  local surfaceHeight = be:getSurfaceHeightBelow((pos + vecUp * 2.5):toPoint3F())
+  if surfaceHeight >= -1e6 then
+    pos.z = surfaceHeight
+  end
+  return pos, rot
+end
+
+local function setSpawn(id, spawnData, placeData) -- sets the new spawn point of a vehicle
+  updateMapData()
+  local t = traffic[id]
+  local obj = be:getObjectByID(id)
+
+  if obj then
+    if not player.id then updatePlayerData() end
+    if not spawnData then
+      local dirVec = freeCamMode and cam.dirVec or player.dirVec
+      local spawnScore = t and t.spawnIn or 1
+      local spawnLimits = t and t.spawnLimits
+      local useReverseDir = false
+      if staticMode and numOfTraffic - vars.sleepQueueSize >= 3 then useReverseDir = math.random(4) == 4 end -- one fourth chance to try spawning behind current dir
+
+      for i = 1, 2 do
+        spawnData = findSpawn(cam.pos, dirVec, spawnScore, spawnLimits, useReverseDir)
+        if spawnData then break end
+        useReverseDir = not useReverseDir -- reverse start search direction once
+      end
+    end
+
+    if spawnData then
+      if nextSleepId and id == sleepQueue[1] then
+        updateSleepQueue(nextSleepId) -- set this vehicle as active and the previous vehicle as inactive
+      end
+
+      local pos, rot = placeOnRoad(spawnData, placeData)
+      local normal = map.surfaceNormal(pos, 1)
+      local qRot = quatFromDir(vecY:rotated(quatFromDir(rot, normal)), normal)
+
+      spawn.safeTeleport(obj, pos, qRot, true)
+      -- obj:requestReset()
+      -- obj:setPositionRotation(pos.x, pos.y, pos.z, qRot.x, qRot.y, qRot.z, qRot.w)
+      -- obj:autoplace(false)
+      obj:queueLuaCommand('ai.reset()')
+      obj:resetBrokenFlexMesh()
+
+      table.insert(positionsCache, vec3(pos))
+
+      if t then -- if traffic data exists
+        if spawnData.n1 and spawnData.n2 then
+          local density = max(1, 2 - (numOfTraffic - vars.sleepQueueSize) / 4) -- boosts respawning values if there are only a few vehicles
+          density = nightMode and density * 0.5 or density
+          spawnAreaCoef = vars.spawnAreaCoef or getDensity(spawnData.n1, spawnData.n2, density) -- modifier depends on area density and night mode
+        end
+
+        if t.paintMode then
+          local paint = t.paints[math.random(1, #t.paints)]
+          obj.color = ColorF(paint.baseColor[1], paint.baseColor[2], paint.baseColor[3], paint.baseColor[4]):asLinear4F()
+          local metPaint = vehicleMetallicPaintString(paint.metallic, paint.roughness, paint.clearcoat, paint.clearcoatRoughness)
+          obj:setField("metallicPaintData", "0", metPaint)
+
+          if t.paintPaired then
+            obj.colorPalette0 = obj.color
+            obj:setField("metallicPaintData", "1", metPaint)
+          end
+        end
+
+        t.state = 'reset'
+      end
+    else
+      if t then
+        if nextSleepId then
+          traffic[nextSleepId].state = 'reset' -- if sleep queue exists and no valid spawn point found, reset vars for previous vehicle instead
+        else
+          t.state = 'reset'
+        end
+      end
+    end
+  end
+end
+
+local function getBestSpawnMode(useRoadRules) -- determines the type of spawn method to use for multiSpawn
+  updateMapData()
+  local pathAhead = true
+  local mode, dir
+  local pl = not commands.isFreeCamera() and be:getPlayerVehicle(0)
+  local tempPos = pl and vec3(pl:getPosition()) or vec3(getCameraPosition())
+  local tempRot = pl and vec3(pl:getDirectionVector()) or vecY:rotated(getCameraQuat())
+  local n1, n2 = map.findClosestRoad(tempPos)
+
+  if n1 and mapNodes[n1] then
+    local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+    if (p2 - p1):dot(tempRot) < 0 then n1, n2 = n2, n1 end
+    local radius = mapNodes[n1].radius
+    local link = mapNodes[n1].links[n2] or mapNodes[n2].links[n1]
+
+    if link then
+      if useRoadRules and link.oneWay then
+        dir = link.inNode == n2 and -1 or 1
+      elseif mapNodes[n1].radius < minRadius then
+        dir = 1
+      end
+    end
+  end
+
+  if pl and vec3(pl:getVelocity()):length() > crawlSpeed then pathAhead = false end -- if player is driving
+
+  if pathAhead and not dir then
+    mode = 'traffic' -- ideal spawn mode
+  else
+    mode = pathAhead and 'roadAhead' or 'roadBehind'
+    if dir and dir == -1 then mode = mode..'Alt' end
+  end
+
+  return mode
+end
+
+local function forceTeleport(id, pos, rot) -- force teleports a traffic vehicle
+  updateMapData()
+  local obj = be:getObjectByID(id)
+  pos = pos or vec3(getCameraPosition())
+  rot = rot or vec3(vecY:rotated(getCameraQuat()))
+
+  if obj then
+    local tempPos = vec3(obj:getPosition())
+    obj:setPositionRotation(tempPos.x, tempPos.y, tempPos.z - 100, 0, 0, 0, 1) -- temporarily force it out of the way immediately
+
+    local data = findSpawn(pos, rot)
+    if data then
+      setSpawn(id, data)
+    else
+      pos = vec3(obj:getPosition())
+      obj:setPositionRotation(pos.x, pos.y, pos.z - 100, 0, 0, 0, 1) -- places it away from everything
+      if traffic[id] then
+        traffic[id].state = 'reset'
+        traffic[id]._movedAway = true
+      end
+    end
+  end
+end
+
+local function setPursuitMode(mode, policeId) -- sets pursuit mode; -1 = busted, 0 = off, 1 and higher = pursuit level
+  if not mode then mode = 0 end
+  mode = min(mode, 3)
+  --ui_message('Pursuit level: '..mode, 5)
+
+  for _, id in ipairs(trafficList) do
+    local t = traffic[id]
+
+    if t.role == 'police' and t.action ~= 'wrecked' and (not policeId or id == policeId) then
+      local obj = be:getObjectByID(id)
+      if mode == -1 then -- player is busted
+        obj:queueLuaCommand('ai.setMode("stop")')
+        obj:queueLuaCommand('electrics.set_lightbar_signal(1)')
+      elseif mode == 0 then
+        obj:queueLuaCommand('ai.setAggression('..vars.baseAggro..')')
+        obj:queueLuaCommand('ai.driveInLane("on")')
+        obj:queueLuaCommand('ai.setMode("traffic")')
+        obj:queueLuaCommand('electrics.set_lightbar_signal(0)')
+        t.action = 'none'
+      elseif mode >= 1 then
+        pursuit.score = pursuit.mode <= mode and max(pursuit.score, pursuitRanks[mode]) or min(pursuit.score, pursuitRanks[mode])
+        pursuit.firstPolice = false
+
+        if t.action == 'none' then -- only triggers at start of pursuit
+          obj:queueLuaCommand('ai.setSpeedMode("off")')
+          obj:queueLuaCommand('ai.setMode("chase")')
+          obj:queueLuaCommand('electrics.set_lightbar_signal(2)')
+          obj:queueLuaCommand('ai.setAggression(1)')
+          t.sightStrength = 500 -- reset sight strength so that it will chase the player for a while before respawning
+          t.action = 'chase'
+        end
+
+        if mode == 1 then
+          obj:queueLuaCommand('ai.driveInLane("on")')
+        elseif mode >= 2 then
+          obj:queueLuaCommand('ai.driveInLane("off")')
+        end
+      end
+    end
+  end
+
+  local cooldown = mode >= 0 and pursuit.mode == -1
+
+  if mode == -1 then
+    pursuit.timers.main = 0
+    pursuit.timers.arrest = 0
+  elseif mode == 0 then -- reset pursuit data
+    initPursuitData()
+    if player.road then player.road.driveScore = 10 end
+  end
+
+  if cooldown then -- after arrest state
+    be:getObjectByID(player.id):queueLuaCommand('controller.setFreeze(0)')
+    pursuit.timers.main = -15 -- pursuit cooldown time
+  end
+
+  pursuit.mode = mode
+  pursuit.nextMode = 0
+  pursuit.policeId = nil
+end
+
+local function resetAi(id, useRules) -- resets AI parameters for a vehicle
+  if not vars.useRoadRules then useRules = false end
+  local t = traffic[id]
+
+  if t then
+    local obj = be:getObjectByID(id)
+    if not useRules then
+      obj:queueLuaCommand('ai.setAggression(1)')
+      obj:queueLuaCommand('ai.setSpeedMode("off")')
+      obj:queueLuaCommand('ai.driveInLane("off")')
+    else
+      obj:queueLuaCommand('ai.setAggression('..vars.baseAggro..')')
+      obj:queueLuaCommand('ai.driveInLane("on")')
+    end
+    obj:queueLuaCommand('electrics.set_warn_signal(0)')
+    obj:queueLuaCommand('electrics.set_lightbar_signal(0)')
+
+    t.state = 'reset'
+  end
+end
+
+local function setAiMode(id, mode) -- sets the AI mode for a vehicle
+  resetAi(id, mode == 'traffic')
+  local t = traffic[id]
+  if t then
+    be:getObjectByID(id):queueLuaCommand('ai.setMode("'..mode..'")')
+  end
+end
+
+local function setAiAware(id, mode) -- sets the AI awareness for a vehicle in the traffic table
+  local t = traffic[id]
+  if t then
+    be:getObjectByID(id):queueLuaCommand('ai.setAvoidCars("'..mode..'")')
+    be:getObjectByID(id):queueLuaCommand('ai.reset()')
+  end
+end
+
+local function setDebugMode(value) -- sets the debug mode
+  if value then vars.aiDebug = 'traffic' end
+  debugMode = value
+end
+
+local function setVehicleVars(id, data) -- sets user-defined custom vehicle parameters
+  --[[
+  colorMode = enable or disable color changes at respawn (boolean)
+  role = job that the driver has ('none', 'police', 'suspect')
+  spawnDirBias = probability of initial drive direction (number; -1 = outgoing, 1 = incoming)
+  --]]
+
+  if type(data) ~= 'table' then return end
+  local t = traffic[id]
+  if t then
+    for k, v in pairs(data) do
+      t[k] = v
+    end
+
+    t.state = 'reset'
+  end
+end
+
+local function setTrafficVars(data) -- sets various traffic variables
+  if type(data) ~= 'table' then return end
+
+  for k, v in pairs(data) do
+    if k == 'aiMode' or k == 'aiDebug' or k == 'aiAware' then
+      v = type(v) == 'string' and string.lower(v) or v
+    end
+    vars[k] = v
+  end
+
+  if data.spawnValue then vars.spawnIn, vars.spawnOut = data.spawnValue, data.spawnValue end
+  if data.sleepQueueSize then vars.sleepQueueSize = max(0, data.sleepQueueSize) end
+
+  for _, id in ipairs(trafficList) do
+    local t = traffic[id]
+
+    if data.aiAware then
+      setAiAware(id, vars.aiAware)
+    end
+    if data.aiMode then
+      setAiMode(id, vars.aiMode)
+    end
+    if data.speedLimit or data.baseAggro then
+      resetAi(id, vars.aiMode and vars.aiMode == 'traffic')
+    end
+  end
+
+  setupSleepQueue()
+  refreshTrafficData = true
+end
+
+local function getJbeamInfo(jbeam, key) -- returns a value from the main info file
+  local json = jsonReadFile('vehicles/'..jbeam..'/info.json')
+  if json then
+    local value = json[key]
+    return type(value) == 'string' and string.lower(value) or value
+  end
+end
+
+local function getConfigInfo(jbeam, file, key) -- returns a value from the config info file
+  local config = string.match(file, 'vehicles/'..jbeam..'/([%w|_|%-|%s]+)')
+  if config then
+    local json = jsonReadFile('vehicles/'..jbeam..'/info_'..config..'.json')
+    if json then
+      local value = json[key]
+      return type(value) == 'string' and string.lower(value) or value
+    end
+  end
+end
+
+local function initPlayer() -- generates initial values in player table
+  local obj = be:getPlayerVehicle(0)
+  if obj then
+    player.id = obj:getID()
+    player.configType = getConfigInfo(obj.jbeam, obj.partConfig, 'Config Type') or 'unknown'
+    player.role = 'none'
+    if player.configType == 'police' or string.find(obj.partConfig, 'police') then
+      player.role = 'police'
+    end
+  else
+    player.id = 0
+  end
+
+  player.pos = vec3()
+  player.dirVec = vec3()
+  player.vel = vec3()
+  player.road = {dir = vec3(), side = 1, lastSide = 1, driveScore = 10, speedLimit = 20}
+  player.timers = {wrongWay = 0, tickShort = 0, tickLong = 0}
+end
+
+local function resetValues() -- resets necessary traffic values to default
+  setPursuitMode(0)
+  vars.sleepQueueSize = 0
+end
+
+local function insertTraffic(id) -- inserts new vehicles into the traffic table
+  local obj = type(id) == 'number' and be:getObjectByID(id)
+  if obj and not traffic[id] and obj.jbeam ~= 'unicycle' then
+    obj:setMeshAlpha(1, '')
+    obj.isTraffic = true
+
+    local vehType = getJbeamInfo(obj.jbeam, 'Type') or 'car'
+    local configType = getConfigInfo(obj.jbeam, obj.partConfig, 'Config Type') or 'unknown'
+    local width = obj.initialNodePosBB:getExtents().x
+    local length = obj.initialNodePosBB:getExtents().y
+    local role = 'none'
+    local drivabilityValue = 0.5
+    local paintsTable = getJbeamInfo(obj.jbeam, 'paints')
+    local paints = {}
+    local changePaints = false
+
+    if paintsTable then
+      for k, v in pairs(paintsTable) do
+        if k ~= 'Chrome' then
+          table.insert(paints, v) -- consider using the existing data from the vehicles module
+        end
+      end
+
+      if paints[1] and (configType == 'unknown' or configType == 'factory' or vehType == 'traffic') then
+        changePaints = true
+      end
+    end
+
+    if configType == 'police' or string.find(obj.partConfig, 'police') then
+      role = 'police'
+      drivabilityValue = 0.25 -- reduces spawning on low drivability roads
+    else
+      local score = getConfigInfo(obj.jbeam, obj.partConfig, 'Off-Road Score') or 25
+      drivabilityValue = clamp((score - length) / 36, 0.01, 1) -- length adds bias to this value (buses, semis, etc.)
+    end
+
+    traffic[id] = {
+      pos = vec3(),
+      dirVec = vec3(),
+      vel = vec3(),
+      configType = configType,
+      paints = paints,
+      paintMode = changePaints,
+      paintPaired = tostring(obj.color) == tostring(obj.colorPalette0), -- matching dual paint style (i.e. roamer)
+      state = 'reset',
+      role = role,
+      action = 'none',
+      distSq = 0,
+      distCamSq = 0,
+      alpha = 2,
+      damage = 0,
+      spawnIn = 1,
+      spawnOut = 1,
+      spawnDirBias = 0,
+      spawnLimits = {width = width, length = length, drivability = drivabilityValue},
+      timers = {arrest = 0, evade = 0},
+      hitFlag = false,
+      damageFlag = false
+    }
+
+    table.insert(trafficList, id)
+    numOfTraffic = #trafficList
+    setAiMode(id, vars.aiMode)
+
+    if state ~= 'on' then
+      extensions.hook('onTrafficStarted')
+      state = 'on'
+    end
+  end
+end
+
+local function removeTraffic(id) -- removes vehicles from the traffic table
+  if traffic[id] then
+    if arrayFindValueIndex(sleepQueue, id) then
+      table.remove(sleepQueue, arrayFindValueIndex(sleepQueue, id))
+      be:getObjectByID(id):setActive(1)
+      forceTeleport(id)
+    end
+    table.remove(trafficList, arrayFindValueIndex(trafficList, id))
+    if be:getObjectByID(id) then be:getObjectByID(id):setMeshAlpha(1, '') end
+    traffic[id] = nil
+    numOfTraffic = #trafficList
+
+    if state ~= 'off' and numOfTraffic == 0 then
+      resetValues()
+      extensions.hook('onTrafficStopped')
+      state = 'off'
+    end
+  end
+end
+
+local function checkPlayer(id) -- checks if the player data needs to be reset
+  local pl = be:getPlayerVehicle(0)
+  if pl and id == pl:getID() then
+    initPlayer()
+
+    if pursuit.mode == -1 then
+      pl:queueLuaCommand('controller.setFreeze(0)')
+      setPursuitMode(0)
+    elseif pursuit.mode > 0 then
+      for k, t in pairs(traffic) do
+        if t.role == 'police' and not arrayFindValueIndex(trafficList, id) then
+          be:getObjectByID(k):queueLuaCommand('ai.setTargetObjectID('..tostring(id)..')')
+        end
+      end
+    end
+  end
+end
+
+local function onVehicleSwitched(_, id)
+  checkPlayer(id)
+end
+
+local function onVehicleResetted(id)
+  checkPlayer(id)
+end
+
+local function onVehicleSpawned(id)
+  removeTraffic(id)
+end
+
+local function onVehicleDestroyed(id)
+  removeTraffic(id)
+end
+
+local function deleteVehicles() -- deletes all traffic vehicles
+  for _, id in ipairs(extensions.core_multiSpawn.getOtherVehicles()) do
+    local obj = be:getObjectByID(id)
+    if obj and (arrayFindValueIndex(trafficList, id) or obj.isTraffic) then
+      removeTraffic(id)
+      obj:delete()
+    end
+  end
+end
+
+local function refreshVehicles(forceReload) -- refreshes all other vehicles
+  local pl = be:getPlayerVehicle(0)
+  updateMapData()
+  updatePlayerData(pl and pl:getID())
+
+  if forceReload then
+    be:reloadAllVehicles()
+  end
+
+  local others = extensions.core_multiSpawn.getOtherVehicles()
+  local path, xnorm, offset
+  local n1, n2 = map.findClosestRoad(player.pos)
+
+  if n1 and mapNodes[n1] then
+    local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+    if (p2 - p1):dot(player.dirVec) < 0 then
+      n1, n2 = n2, n1
+      p1, p2 = p2, p1
+    end
+    xnorm = clamp(player.pos:xnormOnLine(p1, p2), 0, 1)
+    offset = linePointFromXnorm(p1, p2, xnorm):distance(p1)
+    path = mapGp:getRandomPathG(n1, player.dirVec, 400, nil, nil, false)
+  end
+
+  for i, id in ipairs(others) do
+    local data
+    if path then
+      data = getPointDataOfPath(path, offset + i * 15)
+      if data then
+        setSpawn(id, data)
+      end
+    end
+    if not data then
+      be:getObjectByID(id):queueLuaCommand('recovery.loadHome()')
+    end
+  end
+end
+
+local function activate(vehList) -- activates traffic mode, and adds specified vehicles to the traffic table
+  -- backwards compatible stuff
+  if vehList == nil or type(vehList) ~= 'table' or next(vehList) == nil then
+    vehList = extensions.core_multiSpawn.getOtherVehicles()
+    table.sort(vehList, function(a, b) return a > b end)
+  end
+
+  for _, id in ipairs(vehList) do
+    map.request(id, -1)
+    insertTraffic(id)
+  end
+
+  setupSleepQueue()
+end
+
+local function deactivate(stop) -- deactivates traffic mode for all vehicles
+  for _, id in ipairs(shallowcopy(trafficList)) do
+    removeTraffic(id)
+    if stop and be:getObjectByID(id) then
+      be:getObjectByID(id):queueLuaCommand('ai.setMode("stop")')
+    end
+  end
+end
+
+local function createTrafficGroup(amount, groupType) -- creates a traffic group with the use of some player settings
+  if not groupType then groupType = core_settings_settings.getValue('trafficSetup') end
+  groupType = groupType and string.lower(groupType) or 'default'
+  local allConfigs, modelPopPower, configPopPower
+  local allowMods = core_settings_settings.getValue('trafficAllowMods')
+  local filters = deepcopy(defaultFilters)
+
+  if string.find(groupType, 'smart') then
+    modelPopPower, configPopPower = 0.5, 0.9
+  end
+  if string.find(groupType, 'configs') then allConfigs = true end
+
+  if allowMods then
+    filters.Type = {car = 1, truck = 0.35, automation = 1}
+  end
+
+  return extensions.core_multiSpawn.createGroup(amount, allowMods, allConfigs, filters, getCountry(), modelPopPower, configPopPower)
+end
+
+local function createPoliceGroup(amount) -- creates a group of police vehicles
+  local allConfigs, modelPopPower, configPopPower = true, 0.5, 0.5
+  local allowMods = core_settings_settings.getValue('trafficAllowMods')
+  local country = getCountry()
+  local filters = deepcopy(defaultFilters)
+
+  if allowMods then
+    filters.Type = {car = 1, truck = 0.35, automation = 1}
+  end
+  if country ~= 'default' then
+    filters.Country = {[country] = 100, other = 0.1} -- other is 0.1 (not 0) just in case no country matches
+  end
+  filters['Config Type'] = {police = 1}
+
+  return extensions.core_multiSpawn.createGroup(amount, allowMods, allConfigs, filters, country, modelPopPower, configPopPower)
+end
+
+local function spawnTraffic(group, amount, mode) -- spawns a defined group of vehicles and sets them as traffic
+  if not amount then amount = max(1, getAmountFromSettings() - #extensions.core_multiSpawn.getOtherVehicles(true)) end
+  if not group then group = extensions.core_multiSpawn.createGroup(amount) end
+  state = 'spawning'
+  extensions.core_multiSpawn.setGroup('traffic', group)
+  extensions.core_multiSpawn.setupVehicles(amount, false, mode or getBestSpawnMode(true))
+end
+
+local function setupTraffic(maxAmount, policeRatio, extraAmount) -- prepares a group of vehicles for traffic, and displays a UI message
+  -- maxAmount automatically accounts for currently spawned non-traffic vehicles
+  if not maxAmount or maxAmount < 0 then maxAmount = getAmountFromSettings() end
+  if not extraAmount or extraAmount < 0 then extraAmount = 0 end
+
+  deleteVehicles() -- clear current traffic (only within this function)
+
+  local policeGroup
+  local policeAmount = 0
+  maxAmount = maxAmount - #extensions.core_multiSpawn.getOtherVehicles(true) + #trafficList -- adjust for amount of existing vehicles
+  if extraAmount == 0 and core_settings_settings.getValue('trafficExtraVehicles') then
+    extraAmount = clamp(maxAmount, 2, 8) -- capped amount for performance reasons
+  end
+  vars.sleepQueueSize = extraAmount
+
+  if policeRatio then
+    if type(policeRatio) ~= 'number' then policeRatio = 0.4 end -- default police ratio
+    local country = getCountry()
+    policeAmount = min(maxAmount, math.ceil(maxAmount * policeRatio))
+    policeGroup = createPoliceGroup(policeAmount)
+
+    if not policeGroup[1] or country == 'default' or country == 'united states' then -- temporary!
+      table.insert(policeGroup, 1, defaultPoliceCar)
+    end
+  end
+
+  if maxAmount > 0 then
+    -- ui_message('ui.traffic.spawnLoad', 3, 'traffic')
+    group = createTrafficGroup(maxAmount + extraAmount - policeAmount)
+
+    if policeGroup then
+      local groupIdx = 1
+      while #group < maxAmount + extraAmount do
+        groupIdx = policeGroup[groupIdx + 1] and groupIdx + 1 or 1
+        table.insert(group, policeGroup[groupIdx]) -- insert police vehicle into main group until full
+      end
+    end
+
+    guihooks.trigger('menuHide')
+    guihooks.trigger('app:waiting', true) -- shows the loading icon
+    spawnArgs = {group = group, amount = maxAmount + extraAmount}
+    state = 'loading'
+    spawnDelay = 10 -- forced delay to allow UI to process
+    --spawnTraffic(group, maxAmount + extraAmount)
+  else
+    ui_message('ui.traffic.spawnLimit', 6, 'traffic')
+  end
+end
+
+local function setupCustomTraffic(amount, allMods, allConfigs, filters, baseCountry, modelPopPower, configPopPower) -- spawns a group of vehicles for traffic, with custom parameters
+  if not amount or amount < 0 then amount = getAmountFromSettings() end
+  if not type(filters) == 'table' then filters = nil end
+  local country = baseCountry or getCountry()
+
+  group = extensions.core_multiSpawn.createGroup(amount, allMods, allConfigs, filters, country, modelPopPower, configPopPower)
+  spawnTraffic(group, amount)
+end
+
+local function setBudget(amount, usePooling) -- creates or deletes traffic vehicles to fit given amount (can also use vehicle pooling system)
+  if not amount or amount < 0 then amount = getAmountFromSettings() end
+  local sleepQueueAmount = #sleepQueue
+  local difference = amount - (#extensions.core_multiSpawn.getOtherVehicles(true) - sleepQueueAmount)
+
+  if difference > 0 then
+    if usePooling then
+      vars.sleepQueueSize = max(0, sleepQueueAmount - difference)
+      if difference - sleepQueueAmount > 0 then -- more vehicles need to be spawned
+        spawnTraffic(createTrafficGroup(difference, groupType), difference)
+      end
+    else
+      spawnTraffic(createTrafficGroup(difference, groupType), difference)
+    end
+
+  elseif difference < 0 then
+    if usePooling then
+      vars.sleepQueueSize = sleepQueueAmount - difference
+    else
+      for i = -difference, 1, -1 do
+        local temp = shallowcopy(trafficList)
+        if temp[i] then be:getObjectByID(temp[i]):delete() end
+      end
+    end
+
+    setupSleepQueue()
+  end
+end
+
+local function fadeMesh(id, rate, out) -- fades the vehicle mesh in or out
+  local fade = (rate or 0.1) * (out and -1 or 1)
+  traffic[id].alpha = traffic[id].alpha + fade
+  be:getObjectByID(id):setMeshAlpha(clamp(traffic[id].alpha, 0, 1), '')
+end
+
+local function getPursuitData() -- returns all pursuit data
+  return pursuit
+end
+
+local function triggerOffense(key) -- triggers a pursuit offense
+  if not key then return end
+
+  if not arrayFindValueIndex(pursuit.offenses, key) then
+    table.insert(pursuit.offenses, key)
+  end
+  pursuit.offensesCount = pursuit.offensesCount + 1
+  pursuit.uniqueOffensesCount = #pursuit.offenses
+  pursuit.offenseFlag = true
+end
+
+local function checkOffenses(id, dt) -- tests for player actions around police
+  -- speeding, racing, hitPolice, hitTraffic, reckless, wrongWay
+  local t = traffic[id]
+  local limit = max(13.8889, player.road.speedLimit)
+  local scoreCoef = player.role == 'police' and 0.4 or 1
+  local speedCoef = player.role == 'police' and 1.5 or 1.2
+  local altScoreCoef = scoreCoef * vars.policeScoreCoef
+  -- maybe include other emergency vehicles here
+
+  if player.speed >= limit * speedCoef then
+    if not arrayFindValueIndex(pursuit.offenses, 'speeding') then
+      triggerOffense('speeding')
+    end
+    if player.speed >= limit * 2 and not arrayFindValueIndex(pursuit.offenses, 'racing') then
+      triggerOffense('racing')
+    end
+    pursuit.addScore = pursuit.addScore + min(3, player.speed / player.road.speedLimit) * 0.25 -- gradual increase while speeding
+  end
+
+  if not t.hitFlag and map.objects[id] and map.objects[id].objectCollisions[player.id] == 1 then
+    pursuit.addScore = pursuit.addScore + 75
+    pursuit.hitCount = pursuit.hitCount + 1
+    triggerOffense('hitPolice')
+    t.hitFlag = true
+  end
+
+  for _, id in ipairs(trafficList) do
+    if traffic[id].role ~= 'police' and not traffic[id].hitFlag and map.objects[id] and map.objects[id].objectCollisions[player.id] == 1 then
+      pursuit.addScore = pursuit.addScore + 50 * scoreCoef
+      pursuit.hitCount = pursuit.hitCount + 1
+      triggerOffense('hitTraffic')
+      traffic[id].hitFlag = true
+    end
+  end
+
+  if player.road.driveScore <= -5 + min(7, altScoreCoef * 5) and not arrayFindValueIndex(pursuit.offenses, 'reckless') then
+    pursuit.addScore = pursuit.addScore + 100 * scoreCoef
+    triggerOffense('reckless')
+  end
+
+  if player.timers.wrongWay >= 10 - min(7, altScoreCoef * 2.5) and not arrayFindValueIndex(pursuit.offenses, 'wrongWay') then
+    pursuit.addScore = pursuit.addScore + 50 * scoreCoef
+    triggerOffense('wrongWay')
+  end
+end
+
+local function doPolice(dt) -- various logic for while the AI police is chasing the player
+  local chaseDist = nearDist * 0.5
+  local nearPolice = false
+  local rayHit = false
+  local bestDistSq = 1e6
+  local bestDist, bestId
+
+  for _, id in ipairs(trafficList) do
+    local t = traffic[id]
+
+    if t.role == 'police' and t.action ~= 'wrecked' then
+      local obj = be:getObjectByID(id)
+      if t.distSq <= bestDistSq then
+        bestDistSq = t.distSq
+        bestId = id
+      end
+
+      if pursuit.mode >= 1 and t.action ~= 'none' then
+        if t.damage <= damageUnit * 20 then
+          if t.action == 'lead' and (player.speed <= 9 or t.distSq <= 225) then -- force main chase mode
+            obj:queueLuaCommand('ai.setSpeedMode("off")')
+            obj:queueLuaCommand('ai.setMode("chase")')
+            t.action = 'chase'
+          end
+
+          if player.speed <= crawlSpeed and t.distSq <= square(max(t.speed * 2, chaseDist)) then -- police pull over player
+            if t.action == 'chase' then
+              obj:queueLuaCommand('ai.setMode("follow")')
+              t.action = 'stop'
+            end
+          else
+            if t.action == 'stop' then
+              obj:queueLuaCommand('ai.setMode("chase")')
+              t.action = 'chase'
+            end
+          end
+        else
+          if t.state == 'active' and t.action ~= 'wrecked' then -- wrecked police are inactive
+            obj:queueLuaCommand('ai.setMode("stop")')
+            obj:queueLuaCommand('electrics.set_lightbar_signal(1)')
+            t.action = 'wrecked'
+          end
+        end
+      end
+    end
+  end
+
+  bestDist = sqrt(bestDistSq)
+  if bestDist <= chaseDist or pursuit.mode == -1 then
+    nearPolice = true
+  end
+
+  if pursuit.roadblockState == 1 then -- mobilize vehicles for next roadblock; TODO: improvements needed
+    for _, id in ipairs(trafficList) do
+      if traffic[id].role == 'police' and traffic[id].spawnOut > 0 then
+        traffic[id].spawnOut = 3
+        pursuit.roadblockState = 2
+      end
+    end
+  end
+
+  if nearPolice then
+    local arrestCoef = 2
+    if traffic[bestId].targetVisible then arrestCoef = 0.08 end
+
+    if pursuit.mode >= 1 then
+      pursuit.timers.arrestLimit = arrestLimitBase + bestDist * arrestCoef -- dynamic arrest time limit
+    end
+
+    if vars.allowPursuitEnd then
+      if pursuit.timers.arrest >= pursuit.timers.arrestLimit and pursuit.mode >= 1 then
+        if pursuit.mode == 1 then
+          ui_message('ui.traffic.policeTicket', 5, 'traffic')
+        else
+          ui_message('ui.traffic.policeArrest', 5, 'traffic')
+        end
+
+        if pursuit.offenses[1] then
+          local str = translateLanguage('ui.traffic.infractions.title', 'Infractions:')
+          str = str..' '
+
+          for i, v in ipairs(pursuit.offenses) do
+            str = str..translateLanguage('ui.traffic.infractions.'..v, v)
+            if i < pursuit.uniqueOffensesCount then
+              str = str..', '
+            end
+          end
+
+          ui_message(str, 5, 'trafficInfractions')
+        end
+        be:getObjectByID(player.id):queueLuaCommand('controller.setFreeze(1)')
+
+        setPursuitMode(-1)
+      end
+
+      if pursuit.timers.arrest >= arrestLimitBase and pursuit.mode == -1 then
+        ui_message('ui.traffic.driveAway', 5, 'traffic')
+
+        setPursuitMode(0)
+        refreshTrafficData = true
+      end
+    end
+
+    if pursuit.mode >= 1 and player.speed > crawlSpeed then
+      pursuit.timers.arrest = 0
+    end
+    pursuit.timers.evade = 0
+
+    pursuit.timers.arrest = pursuit.timers.arrest + dt
+  else
+    if vars.allowPursuitEnd then
+      if pursuit.timers.evade >= pursuit.timers.evadeLimit then
+        setPursuitMode(0)
+        pursuit.timers.evade = 0
+        refreshTrafficData = true
+
+        ui_message('ui.traffic.policeEvade', 5, 'traffic')
+      end
+    end
+  end
+
+  if pursuit.roadblockState == 3 then
+    if pursuit.roadblockData and (player.pos + player.vel * 1.25):squaredDistance(pursuit.roadblockData.pos) <= 10000 then -- reset roadblock state if too near
+      pursuit.roadblockData = nil
+      pursuit.roadblockState = 0
+    end
+  end
+
+  pursuit.timers.evade = pursuit.timers.evade + dt
+end
+
+local function doTraffic(dt) -- various logic for traffic; also handles when to respawn traffic
+  local pl = be:getPlayerVehicle(0)
+  local activeId = (pl and map.objects[pl:getID()]) and pl:getID()
+  updatePlayerData(activeId)
+  policeExists = false
+  pursuit.addScore = 0
+
+  for i, id in ipairs(trafficList) do
+    local t = traffic[id]
+    local obj = be:getObjectByID(id)
+
+    if id == activeId then -- player switched to traffic vehicle
+      obj:setMeshAlpha(1, '')
+    elseif map.objects[id] and t.state ~= 'sleep' then
+      t.pos:set(obj:getPosition())
+      t.dirVec:set(obj:getDirectionVector())
+      t.vel:set(obj:getVelocity())
+      t.distSq = t.pos:squaredDistance(player.pos)
+      t.distCamSq = t.pos:squaredDistance(cam.pos)
+      t.speed = t.vel:length()
+      t.damage = map.objects[id].damage or 0
+
+      if t.role == 'police' then
+        t.targetVisible = false
+        policeExists = true
+      end
+
+      if t.state == 'postSleep' then
+        forceTeleport(id)
+      end
+
+      if t.state == 'reset' or refreshTrafficData then
+        local marker = core_settings_settings.getValue('trafficMinimap') and 'default' or 'hidden'
+        map.setUIMarkerState(id, marker)
+
+        if vars.aiDebug == 'traffic' then
+          setDebugMode(true)
+          obj:queueLuaCommand('ai.setVehicleDebugMode({debugMode = "off"})')
+        else
+          setDebugMode(false)
+          obj:queueLuaCommand('ai.setVehicleDebugMode({debugMode = "'..vars.aiDebug..'"})')
+        end
+
+        if vars.speedLimit then
+          if vars.speedLimit >= 0 then
+            obj:queueLuaCommand('ai.setSpeedMode("limit")')
+            obj:queueLuaCommand('ai.setSpeed('..vars.speedLimit..')')
+          else -- force legal speed
+            obj:queueLuaCommand('ai.setSpeedMode("legal")')
+          end
+        end
+
+        local headlights = nightMode and 'electrics.setLightsState(1)' or 'electrics.setLightsState(0)'
+        obj:queueLuaCommand(headlights)
+        obj:queueLuaCommand('electrics.set_warn_signal(0)')
+        t.spawnDirBias = vars.spawnDirBias or t.spawnDirBias -- use traffic global spawn values if they exist
+        t.spawnIn = min(3, vars.spawnIn * spawnAreaCoef) -- respawn plan coefficient
+        t.spawnOut = min(3, vars.spawnOut * spawnAreaCoef) -- pre-respawn plan coefficient
+
+        if t.role == 'police' then
+          if vars.allowPursuitStart then -- enable these automatic variables
+            t.spawnDirBias = pursuit.mode >= 1 and -1 + pursuit.mode * 0.25 or 0
+            if t.spawnOut > 0 then
+              t.spawnOut = pursuit.mode >= 1 and pursuit.mode * 0.2 or 0.75
+            end
+          end
+
+          if pursuit.mode >= 1 and t.action ~= 'none' then
+            if t.action == 'roadblock' then
+              t.spawnOut = 0.1 -- prevents police from respawning too easily if in a roadblock
+              obj:queueLuaCommand('ai.setMode("stop")')
+              t.action = 'chase'
+            else
+              if player.dirVec:dot(t.dirVec) > 0 and player.dirVec:dot(t.pos - player.pos) > 0 then -- police vehicle is ahead
+                t.action = 'lead'
+                obj:queueLuaCommand('ai.setMode("random")')
+                obj:queueLuaCommand('ai.setSpeedMode("limit")')
+                obj:queueLuaCommand('ai.setSpeed('..tostring(player.road.speedLimit * 0.7)..')') -- slow lead until player gets near
+              else
+                t.action = 'chase'
+                obj:queueLuaCommand('ai.setMode("chase")')
+                obj:queueLuaCommand('ai.setSpeedMode("off")')
+              end
+            end
+            obj:queueLuaCommand('electrics.set_lightbar_signal(2)')
+          end
+
+          if pursuit.mode <= 0 then
+            if t.action ~= 'none' then
+              obj:queueLuaCommand('ai.setMode("traffic")')
+              obj:queueLuaCommand('ai.driveInLane("on")')
+              t.action = "none"
+            end
+          elseif pursuit.mode >= 3 then
+            if pursuit.roadblockState == 0 and math.random(4) == 4 then pursuit.roadblockState = 1 end -- set up a roadblock at next respawn
+          end
+        end
+
+        if pursuit.roadblockState >= 4 then
+          pursuit.roadblockData = nil
+          pursuit.roadblockState = 0
+        end
+
+        if vars.allowSuspects then
+          if t.role == 'suspect' then -- clears previous suspect role
+            obj:queueLuaCommand('controller.setFreeze(0)')
+            setAiMode(id, vars.aiMode)
+            t.role = 'none'
+            internalMode = 'none'
+          else
+            if internalMode == 'none' and player.role == 'police' and t.role == 'none' and math.random() <= 0.35 / numOfTraffic then -- random fleeing suspect
+              t.role = 'suspect'
+              internalMode = 'chaseSuspect'
+            end
+          end
+        end
+
+        if t._movedAway then
+          obj:queueLuaCommand('ai.setMode("traffic")')
+          t._movedAway = false
+        end
+
+        t.sightStrength = max(500, 200 + sqrt(t.distCamSq))
+        t.sightDirValue = 200
+        t.damage = 0
+        t.hitFlag = false
+        t.damageFlag = false
+        t.timers = {arrest = 0, evade = 0}
+        t.state = 'fadeIn'
+      end
+
+      if t.state == 'fadeOut' then
+        fadeMesh(id, 0.1, true)
+        if t.alpha <= 0 then
+          if t.role == 'police' and pursuit.roadblockState >= 2 and pursuit.roadblockState <= 3 then -- police roadblock positioning
+            local width = max(2.4, t.spawnLimits.width * 1.2)
+            if pursuit.roadblockData then -- secondary police vehicle
+              pursuit.roadblockData.pos = pursuit.roadblockData.pos + pursuit.roadblockData.rot * width
+              t.action = 'roadblock'
+              pursuit.roadblockState = 4
+              setSpawn(id, pursuit.roadblockData, {offset = -width, roadDir = -1, mode = 'roadblock'})
+            else -- primary police vehicle
+              local data = findSpawn(cam.pos, cam.dirVec, 0.5, t.spawnLimits)
+              if data and data.radius >= 4 then
+                pursuit.roadblockData = deepcopy(data)
+                data.pos = data.pos + data.rot * -width
+                t.action = 'roadblock'
+                pursuit.roadblockState = 3
+                setSpawn(id, data, {offset = width, roadDir = 1, mode = 'roadblock'})
+              else
+                setSpawn(id, nil, {dirBias = t.spawnDirBias})
+              end
+            end
+          else
+            local dirBias = staticMode and 0.5 or t.spawnDirBias -- staticMode makes vehicles more likely to respawn facing the player
+            local newId = sleepQueue[1] or id
+            nextSleepId = sleepQueue[1] and id
+            setSpawn(newId, nil, {dirBias = dirBias})
+            nextSleepId = nil
+          end
+        end
+      end
+
+      if t.state == 'fadeIn' then
+        fadeMesh(id, 0.1, false)
+        if t.alpha >= 1 then
+          t.state = 'active'
+        end
+      end
+
+      if t.state == 'active' and t.spawnOut > 0 then
+        if t.sightStrength > 0 then
+          t.sightStrength = t.sightStrength - dt * t.spawnOut * 40 -- linear reduce base sight strength after vehicle is active (prevents rapid respawning if out of range)
+        end
+        if i == queuedVehicle then
+          checkVisibility(t)
+        end
+      end
+
+      if t.damage >= damageUnit then
+        t.damageFlag = true
+      end
+
+      -- police unit in traffic
+      if vars.allowPursuitStart and t.role == 'police' and t.action ~= 'wrecked' and pursuit.mode >= 0 then
+        if (t.pos + t.dirVec * 20):squaredDistance(player.pos) <= 3600 and pursuit.timers.main >= 0 then
+          local rayDistPoliceMax = sqrt(t.distSq)
+          local rayDistPolice = castRayStatic((t.pos + vecUp):toPoint3F(), (player.pos - t.pos):normalized():toPoint3F(), rayDistPoliceMax)
+
+          if rayDistPolice >= rayDistPoliceMax then
+            t.targetVisible = true
+            if pursuit.addScore == 0 then
+              checkOffenses(id, dt)
+            end
+          end
+        end
+      end
+
+      if vars.allowSuspects and player.configType == 'police' and t.role == 'suspect' and t.distSq <= square(nearDist) then
+        if t.timers.evade == 0 then
+          obj:queueLuaCommand('ai.setAggression(1)')
+          obj:queueLuaCommand('ai.setSpeedMode("off")')
+          obj:queueLuaCommand('ai.driveInLane("off")')
+          obj:queueLuaCommand('ai.setMode("flee")')
+        else
+          if t.distSq <= square(nearDist * 0.5) and t.speed <= crawlSpeed then
+            if t.timers.arrest >= arrestLimitBase then
+              obj:queueLuaCommand('controller.setFreeze(1)')
+              ui_message('ui.traffic.playerArrestAI', 5, 'traffic')
+              t.timers.arrest = -1e3
+            end
+            t.timers.arrest = t.timers.arrest + dt
+          else
+            t.timers.arrest = 0
+          end
+        end
+
+        t.timers.evade = t.timers.evade + dt
+      end
+    end
+  end
+
+  if refreshTrafficData then refreshTrafficData = false end
+
+  if pursuit.mode >= 0 then
+    local addScore = 0
+    if pursuit.mode == 0 and pursuit.addScore == 0 then
+      addScore = dt * -2.5 -- police score drops if no pursuit started (for forgiveness)
+    else
+      addScore = (pursuit.addScore + dt * 5) * vars.policeScoreCoef -- police score rises over time
+    end
+    pursuit.score = max(0, pursuit.score + addScore)
+
+    if pursuit.nextMode == 0 then
+      for i, v in ipairs(pursuitRanks) do
+        if pursuit.mode < i and pursuit.score >= v then
+          pursuit.nextMode = i
+          break
+        end
+      end
+
+      if pursuit.mode == 1 and pursuit.offenseFlag and not pursuit.firstPolice then -- reapply pursuit mode
+        pursuit.nextMode = 1
+      end
+
+      if pursuit.nextMode > 0 and pursuit.firstPolice then -- trigger police by nearest one
+        local bestDistSq = math.huge
+
+        for _, id in ipairs(trafficList) do
+          local t = traffic[id]
+          if t.role == 'police' then
+            if t.distSq <= bestDistSq then
+              bestDistSq = t.distSq
+              pursuit.policeId = id
+            end
+          end
+        end
+      end
+
+      pursuit.offenseFlag = false
+    end
+  end
+
+  if player.timers.tickShort == 0 then -- half second tick
+    local n1, n2 = map.findClosestRoad(player.pos)
+    if n1 and mapNodes[n1] then
+      local link = mapNodes[n1].links[n2] or mapNodes[n2].links[n1]
+      if link then
+        player.road.speedLimit = max(crawlSpeed, link.speedLimit)
+
+        if link.oneWay and link.inNode == n2 then
+          n1, n2 = n2, n1
+        end
+
+        local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+        player.road.dir:set((p2 - p1):z0():normalized())
+        local xnorm = clamp(player.pos:xnormOnLine(p1, p2), 0, 1)
+        local roadPos = linePointFromXnorm(p1, p2, xnorm)
+        local radius = lerp(mapNodes[n1].radius, mapNodes[n2].radius, xnorm)
+
+        if player.speed > crawlSpeed and player.pos:squaredDistance(roadPos) <= square(radius + 1) then -- player is on road
+          if not link.oneWay then
+            player.road.side = player.dirVec:z0():cross(vecUp):dot((player.pos - roadPos):z0()) >= 0 and 1 or -1 -- legal or illegal side
+          else
+            player.road.side = player.dirVec:dot(player.road.dir) >= 0.8 and 1 or -2 -- legal or illegal direction
+          end
+        else
+          player.road.side = 1
+        end
+
+        if player.road.side < 0 then
+          player.timers.wrongWay = player.timers.wrongWay - player.road.side
+        else
+          player.timers.wrongWay = 0
+        end
+
+        -- reduces score if player is driving recklessly
+        local addScore = player.road.side == -2 and 1.5 or 1
+        if player.road.side ~= player.road.lastSide then
+          player.road.driveScore = max(-10, player.road.driveScore - addScore)
+        else
+          player.road.driveScore = min(10, player.road.driveScore + 0.1)
+        end
+      end
+    end
+    player.road.lastSide = player.road.side
+
+    freeCamMode = commands.isFreeCamera() or activeId == 0
+    staticMode = freeCamMode or player.speed <= 0.5 -- special mode during no player vehicle action
+
+    if pursuit.mode == 0 and player.speed > 5 and pursuit.timers.main < 0 then
+      pursuit.timers.main = 0 -- removes cooldown mode
+    end
+    if pursuit.nextMode > 0 then
+      setPursuitMode(pursuit.nextMode, pursuit.policeId)
+    end
+  end
+
+  if player.timers.tickLong == 0 then -- 10 second tick
+    local timeDay = core_environment.getTimeOfDay()
+    if timeDay and timeDay.time and lastTimeDay ~= timeDay.time then
+      nightMode = timeDay.time >= daylightValues[1] and timeDay.time <= daylightValues[2] and true or false
+      local command = nightMode and 'electrics.setLightsState(1)' or 'electrics.setLightsState(0)'
+      for _, id in ipairs(trafficList) do
+        be:getObjectByID(id):queueLuaCommand(command) -- maybe randomize timer for this?
+      end
+      lastTimeDay = timeDay.time
+    end
+  end
+
+  if pursuit.mode ~= 0 then -- pursuit is active
+    doPolice(dt)
+  end
+
+  ---- queues and timers ----
+  queuedVehicle = queuedVehicle + 1
+  if queuedVehicle > numOfTraffic then
+    queuedVehicle = 1
+  end
+
+  player.timers.tickShort = player.timers.tickShort + dt
+  player.timers.tickLong = player.timers.tickLong + dt
+  if player.timers.tickShort >= 0.5 then
+    player.timers.tickShort = 0
+  end
+  if player.timers.tickLong >= 10 then
+    player.timers.tickLong = 0
+  end
+  if pursuit.mode > 0 or pursuit.timers.main < 0 then
+    pursuit.timers.main = pursuit.timers.main + dt
+  end
+end
+
+local function showDebug() -- traffic debug text
+  if policeExists then
+    local str = 'policeLevel: '..pursuit.mode..', score: '..math.ceil(pursuit.score)..', offenses: '..pursuit.uniqueOffensesCount
+    debugDrawer:drawTextAdvanced(player.pos:toPoint3F(), String(str), colWhite, true, false, ColorI(0, 0, 0, 255))
+  end
+
+  for i, id in ipairs(trafficList) do
+    local t = traffic[id]
+    if t.state ~= 'sleep' then
+      local distCam = sqrt(t.distCamSq)
+      if distCam <= 500 then
+        local txtColor = t.targetVisible and ColorF(0.25, 1, 0.25, 1) or colWhite
+        local speed = t.speed or 0
+        debugDrawer:drawTextAdvanced(t.pos:toPoint3F(), String('['..i..']: '..math.ceil(distCam)..' m, '..math.ceil(speed * 3.6)..' km/h'), txtColor, true, false, ColorI(0, 0, 0, 255))
+      end
+    end
+  end
+end
+
+local function onClientEndMission() -- force clears vars
+  mapNodes, mapGp = nil, nil
+  state = 'off'
+end
+
+local function onVehicleGroupSpawned(data)
+  if state == 'spawning' then
+    activate(data)
+    spawnDelay = -1
+  end
+end
+
+local function onUpdate(dtReal, dtSim)
+  if spawnDelay > 0 then
+    spawnDelay = spawnDelay - 1
+  elseif spawnDelay == 0 then
+    spawnTraffic(spawnArgs.group, spawnArgs.amount, spawnArgs.mode)
+    guihooks.trigger('app:waiting', false)
+    spawnArgs = nil
+    spawnDelay = -1
+  end
+
+  if state == 'on' and numOfTraffic > 0 then
+    if be:getEnabled() then doTraffic(dtSim) end
+    if debugMode then showDebug() end
+  end
+
+  if positionsCache[1] then table.clear(positionsCache) end
+end
+
+local function toggleState(stopAi) -- toggles the traffic system in freeroam (key binding)
+  if core_gamestate.state.state == 'freeroam' then
+    if state == 'off' then
+      activate(true)
+    elseif state == 'on' then
+      if stopAi then
+        for _, id in ipairs(trafficList) do
+          be:getObjectByID(id):queueLuaCommand('ai.setMode("stop")') -- all traffic vehicles stop
+        end
+      end
+      deactivate()
+    end
+  end
+end
+
+local function getState() -- gets traffic system state
+  return state
+end
+
+local function getNumOfTraffic() -- gets traffic table quantity
+  return numOfTraffic
+end
+
+local function getTrafficList() -- gets traffic list of ids
+  return trafficList
+end
+
+local function onTrafficStarted()
+  -- map.assureLoad()
+  updateMapData()
+  updatePlayerData()
+  initPlayer()
+  setPursuitMode(0)
+end
+
+local function onSerialize()
+  return {state = state, traffic = trafficList, sleepQueue = sleepQueue, vars = vars}
+end
+
+local function onDeserialized(data)
+  if data.state == 'on' and data.traffic then
+    activate(data.traffic)
+    sleepQueue = data.sleepQueue
+    setTrafficVars(data.vars)
+  end
+end
+
+-- public interface
+M.spawnTraffic = spawnTraffic
+M.setupTraffic = setupTraffic
+M.setupCustomTraffic = setupCustomTraffic
+M.setBudget = setBudget
+M.insertTraffic = insertTraffic
+M.removeTraffic = removeTraffic
+M.deleteVehicles = deleteVehicles
+M.refreshVehicles = refreshVehicles
+M.activate = activate
+M.deactivate = deactivate
+
+M.setSpawn = setSpawn
+M.forceTeleport = forceTeleport
+M.resetAi = resetAi
+M.setAiMode = setAiMode
+M.setAiAware = setAiAware
+M.setPursuitMode = setPursuitMode
+M.getPursuitData = getPursuitData
+M.setTrafficVars = setTrafficVars
+M.setVehicleVars = setVehicleVars
+M.getVehicleByIndex = getVehicleByIndex
+M.getNumOfTraffic = getNumOfTraffic
+M.getTrafficList = getTrafficList
+M.getAmountFromSettings = getAmountFromSettings
+M.getState = getState
+M.toggleState = toggleState
+M.setDebugMode = setDebugMode
+
+M.onUpdate = onUpdate
+M.onClientEndMission = onClientEndMission
+M.onVehicleSwitched = onVehicleSwitched
+M.onVehicleResetted = onVehicleResetted
+M.onVehicleSpawned = onVehicleSpawned
+M.onVehicleDestroyed = onVehicleDestroyed
+M.onVehicleGroupSpawned = onVehicleGroupSpawned
+M.onTrafficStarted = onTrafficStarted
+M.onSerialize = onSerialize
+M.onDeserialized = onDeserialized
+
+return M

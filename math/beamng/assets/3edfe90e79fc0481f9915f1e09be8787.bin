@@ -1,0 +1,125 @@
+
+skeleton.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 2, 46
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2166, 966
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+eye1
+  rotate: true
+  xy: 2283, 54
+  size: 71, 63
+  orig: 71, 63
+  offset: 0, 0
+  index: -1
+eye2
+  rotate: true
+  xy: 2166, 38
+  size: 87, 64
+  orig: 87, 64
+  offset: 0, 0
+  index: -1
+eyebrow1
+  rotate: true
+  xy: 2232, 19
+  size: 106, 49
+  orig: 106, 49
+  offset: 0, 0
+  index: -1
+eyebrow2
+  rotate: false
+  xy: 2283, 2
+  size: 77, 50
+  orig: 77, 50
+  offset: 0, 0
+  index: -1
+fringe1
+  rotate: false
+  xy: 3170, 173
+  size: 138, 310
+  orig: 138, 310
+  offset: 0, 0
+  index: -1
+fringe2
+  rotate: true
+  xy: 3122, 485
+  size: 229, 329
+  orig: 229, 329
+  offset: 0, 0
+  index: -1
+l1
+  rotate: false
+  xy: 2166, 127
+  size: 500, 308
+  orig: 500, 308
+  offset: 0, 0
+  index: -1
+l2
+  rotate: false
+  xy: 2668, 127
+  size: 500, 308
+  orig: 500, 308
+  offset: 0, 0
+  index: -1
+lsb2
+  rotate: false
+  xy: 3693, 632
+  size: 369, 145
+  orig: 369, 145
+  offset: 0, 0
+  index: -1
+pieces
+  rotate: true
+  xy: 3453, 345
+  size: 369, 145
+  orig: 369, 145
+  offset: 0, 0
+  index: -1
+rickyhed
+  rotate: false
+  xy: 2670, 468
+  size: 450, 496
+  orig: 450, 496
+  offset: 0, 0
+  index: -1
+rickylowerarm
+  rotate: true
+  xy: 2166, 437
+  size: 527, 502
+  orig: 527, 502
+  offset: 0, 0
+  index: -1
+rickytorso
+  rotate: true
+  xy: 1084, 46
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+sb1
+  rotate: false
+  xy: 3693, 779
+  size: 300, 185
+  orig: 300, 185
+  offset: 0, 0
+  index: -1
+upperarm
+  rotate: true
+  xy: 3122, 716
+  size: 248, 569
+  orig: 248, 569
+  offset: 0, 0
+  index: -1

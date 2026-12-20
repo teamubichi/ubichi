@@ -1,0 +1,44 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+
+
+C.name = 'Pursuit Information'
+C.description = 'Gives information about the pursuit state'
+C.category = 'repeat_instant'
+C.tmpSecondPassFlag = true
+C.color = ui_flowgraph_editor.nodeColors.traffic
+C.icon = ui_flowgraph_editor.nodeIcons.traffic
+C.pinSchema = {
+  {dir = 'out', type = 'flow', impulse = true, name = 'pursuitDetected', description = "Sends an impulse whenever the player is being chased"},
+  {dir = 'out', type = 'flow', impulse = true, name = 'evadedDetected', description = "Sends an impulse whenever the player evades the police"},
+  {dir = 'out', type = 'flow', impulse = true, name = 'bustedDetected', description = "Sends an impulse whenever the player is busted"},
+  {dir = 'out', type = 'number', name = 'pursuitMode', description = "0 = off, 1 - 3 = chase (heat levels), -1 = busted"},
+}
+
+C.tags = {'ai'}
+
+function C:_executionStarted()
+  self.lastFramePursuitData = deepcopy(gameplay_traffic.getPursuitData())
+end
+
+function C:work()
+  local currPursuitData = deepcopy(gameplay_traffic.getPursuitData())
+
+  self.pinOut.pursuitDetected.value = (self.lastFramePursuitData.mode < 1 or self.lastFramePursuitData.mode > 3) and currPursuitData.mode >= 1 and currPursuitData.mode <= 3 and self.lastFramePursuitData.mode ~= currPursuitData.mode
+
+  self.pinOut.evadedDetected.value = self.lastFramePursuitData.mode ~= -1 and currPursuitData.mode == 0 and self.lastFramePursuitData.mode ~= currPursuitData.mode
+
+  self.pinOut.bustedDetected.value = currPursuitData.mode == -1 and self.lastFramePursuitData.mode ~= currPursuitData.mode
+
+  self.lastFramePursuitData = currPursuitData
+
+  self.pinOut.pursuitMode.value = currPursuitData.mode
+end
+
+
+return _flowgraph_createNode(C)

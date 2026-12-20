@@ -1,0 +1,65 @@
+{
+  "header":{"type":"campaign", "version": 1},
+  "title": "campaigns.west_coast_usa.bus_minichapter.title",
+  "description": "campaigns.west_coast_usa.bus_minichapter.description",
+  "authors": "BeamNG",
+  "difficulty": "90",
+  "date":1520415369,
+  "startingLocation": "subsection_main.busdriver_stunt_minspeed",
+  "subsections": {
+    "subsection_main": {
+      "locations": {
+        "busdriver_stunt_minspeed":
+        {
+          "title": "campaigns.west_coast_usa.bus_minichapter.busdriver_stunt_minspeed.title",
+          "description": "",
+          "path": "levels/west_coast_usa/scenarios/busdriver_stunt/busdriver_stunt_minspeed.json",
+          "nextScenario": "busdriver_stunt_follow"
+        },
+        
+        "busdriver_stunt_follow":
+        {
+          "title": "campaigns.west_coast_usa.bus_minichapter.busdriver_stunt_follow.title",
+          "description": "",
+          "path": "levels/west_coast_usa/scenarios/busdriver_stunt/busdriver_stunt_follow.json",
+          "nextScenario": "busdriver_stunt_course"
+        },
+
+        "busdriver_stunt_course":
+        {
+          "title": "campaigns.west_coast_usa.bus_minichapter.busdriver_stunt_course.title",
+          "description": "",
+          "path": "levels/west_coast_usa/scenarios/busdriver_stunt/busdriver_stunt_course.json",
+          "nextScenario": "busdriver_stunt_jump"
+        },
+
+        "busdriver_stunt_jump":
+        {
+          "title": "campaigns.west_coast_usa.bus_minichapter.busdriver_stunt_jump.title",
+          "description": "",
+          "path": "levels/west_coast_usa/scenarios/busdriver_stunt/busdriver_stunt_jump.json",
+          "nextScenario": "busdriver_stunt_crush"
+        },
+
+        "busdriver_stunt_crush":
+        {
+          "title": "campaigns.west_coast_usa.bus_minichapter.busdriver_stunt_crush.title",
+          "description": "",
+          "path": "levels/west_coast_usa/scenarios/busdriver_stunt/busdriver_stunt_crush.json",
+          "nextScenario": "busdriver_stunt_ballistic"
+        },
+
+        "busdriver_stunt_ballistic":
+        {
+          "title": "campaigns.west_coast_usa.bus_minichapter.busdriver_stunt_ballistic.title",
+          "description": "",
+          "path": "levels/west_coast_usa/scenarios/busdriver_stunt/busdriver_stunt_ballistic.json",
+          "achievements": [
+            {"key": "BUS_COMPLETE", "requires":[{ "type": "hidden", "dataType":"statistics", "data": "overall_pass" }]}
+          ]   
+        },
+
+      } 
+    }
+  }
+}

@@ -1,0 +1,23 @@
+
+#ifndef _SCATTER_SKY_H_HLSL_
+#define _SCATTER_SKY_H_HLSL_
+
+  
+uniform float4 colorize;
+
+uniform float4x4 modelView;
+uniform float4 misc;
+uniform float4 sphereRadii;
+uniform float4 scatteringCoeffs;
+uniform float3 camPos;
+uniform float3 lightDir;
+uniform float4 invWaveLength;
+
+
+uniform float4 nightColor;
+uniform float2 nightInterpAndExposure;
+uniform float useCubemap;
+uniform float3 sunDir;
+uniform float4 debugColor;
+
+#endif //_SCATTER_SKY_H_HLSL_

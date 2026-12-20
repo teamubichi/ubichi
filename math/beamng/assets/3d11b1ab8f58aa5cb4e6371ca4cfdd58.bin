@@ -1,0 +1,180 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local C = {}
+C.moduleOrder = 50 -- low first, high later
+
+function C:init()
+  self.prefabs = {}
+  self.sortedIds = {}
+  self.flags = {}
+  self:clear()
+end
+
+function C:clear()
+  table.clear(self.prefabs)
+  table.clear(self.flags)
+  table.clear(self.sortedIds)
+end
+
+function C:afterTrigger()
+  if self.flags.reloadCollisionOnAfterTrigger then
+    self.flags.reloadCollisionOnAfterTrigger = false
+    be:reloadCollision()
+  end
+  if self.flags.rebuildNavgraphOnAfterTrigger then
+    self.flags.rebuildNavgraphOnAfterTrigger = false
+    map.reset()
+  end
+end
+
+local function findObjectsRecursive(obj, list)
+  if obj:isSubClassOf("SimSet") or obj:isSubClassOf("SimGroup") or obj:isSubClassOf("Prefab") then
+    for i = 0, obj:size() - 1 do
+      local child = obj:at(i)
+      findObjectsRecursive(child, list)
+    end
+  end
+
+  local cn = obj:getClassName()
+  list[cn] = list[cn] or {}
+  table.insert(list[cn],obj:getID())
+
+end
+
+local function findAllObjects(obj)
+  local objectsByType = {}
+  findObjectsRecursive(obj, objectsByType)
+  return objectsByType
+end
+
+
+   -- find out if any colliders are contained.
+local function containsColliders(data)
+  local contains = false
+  for _, id in ipairs(data.allChildrenIds['TSStatic'] or {}) do
+    if not contains then
+      local static = scenetree.findObjectById(id)
+      if static then
+        contains = static:getField('collisionType','') ~= "None"
+      end
+    end
+  end
+
+  return contains
+end
+
+function C:originalVehicleTransforms(data)
+  local transforms = {}
+  for _, id in ipairs(data.allChildrenIds['BeamNGVehicle'] or {}) do
+    local veh = scenetree.findObjectById(id)
+    if veh then
+      veh = Sim.upcast(veh)
+      transforms[id] = {
+        pos = vec3(veh:getPosition()),
+        rot = quat(veh:getRotation())
+      }
+      self.mgr.modules.vehicle:addVehicle(veh, {dontDelete = true})
+    end
+  end
+  return transforms
+end
+
+local function requiresNavgraphReload(data)
+  local requires = false
+
+  for _, id in ipairs(data.allChildrenIds['BeamNGWaypoint'] or {}) do
+    if not requires then
+      local wp = scenetree.findObjectById(id)
+      if wp and not wp.excludeFromMap then
+        requires = true
+      end
+    end
+  end
+
+  if not requires then
+    for _, id in ipairs(data.allChildrenIds['DecalRoad'] or {}) do
+      if not requires then
+        local dr = scenetree.findObjectById(id)
+        if dr and dr.drivability > 0 then
+          requires = true
+        end
+      end
+    end
+  end
+
+  return requires
+end
+
+function C:getPrefab(id)
+  return self.prefabs[id] or {}
+end
+
+function C:addPrefab(id, moreData)
+  local data = {
+    id = id
+  }
+  for k, v in pairs(moreData or {}) do data[k] = v end
+  local obj = scenetree.findObjectById(id)
+  data.allChildrenIds = findAllObjects(obj)
+  data.containsColliders = containsColliders(data)
+  data.originalVehicleTransforms = self:originalVehicleTransforms(data)
+  data.requiresNavgraphReload = requiresNavgraphReload(data)
+
+  self.prefabs[data.id] = data
+  table.insert(self.sortedIds, data.id)
+
+  if data.containsColliders then
+    if self.mgr.modules.isLoadingLevel then
+      if not self.flags.reloadCollisionOnLevelLoading then
+        self.mgr.modules.level:delayOrInstantFunction(function() be:reloadCollision()  end)
+        self.flags.reloadCollisionOnLevelLoading = true
+      end
+    else
+      self.flags.reloadCollisionOnAfterTrigger = true
+    end
+  end
+
+  if data.requiresNavgraphReload then
+    if self.mgr.modules.isLoadingLevel then
+      if not self.flags.rebuildNavgraphOnLevelLoading then
+        self.mgr.modules.level:delayOrInstantFunction(function() map.reset() end)
+        self.flags.rebuildNavgraphOnLevelLoading = true
+      end
+    else
+      self.flags.rebuildNavgraphOnAfterTrigger = true
+    end
+  end
+
+end
+
+function C:restoreVehiclePositions(id)
+  local data = self.prefabs[id]
+  if data then
+    for vid, val in pairs(data.originalVehicleTransforms or {}) do
+      if scenetree.findObjectById(vid) then
+        be:getObjectByID(vid):requestReset(RESET_PHYSICS)
+        vehicleSetPositionRotation(vid, val.pos.x, val.pos.y, val.pos.z,  val.rot.x, val.rot.y, val.rot.z, val.rot.w)
+      end
+    end
+  end
+end
+
+
+function C:executionStopped()
+  for _, id in ipairs(self.sortedIds) do
+    local data = self.prefabs[id]
+    if not data.dontDelete then
+      local obj = scenetree.findObjectById(id)
+      if obj then
+        if editor and editor.onRemoveSceneTreeObjects then
+          editor.onRemoveSceneTreeObjects({id})
+        end
+        obj:delete()
+      end
+    end
+  end
+  self:clear()
+end
+
+return _flowgraph_createModule(C)

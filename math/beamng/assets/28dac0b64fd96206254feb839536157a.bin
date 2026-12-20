@@ -1,0 +1,45 @@
+angular.module('beamng.stuff')
+
+.controller('fadeScreen', ['$scope', '$rootScope', '$state', '$stateParams', function ($scope, $rootScope, $state, $stateParams) {
+  var vm = this;
+  var data = $stateParams;
+
+  vm.main = document.getElementsByClassName('fade-screen-element')[0];
+  vm.main.style.backgroundColor = data.fadeIn > 0 ? 'transparent' : 'black';
+  vm.fade = 0;
+
+  var startFade = function() {
+    vm.main.style.transition = 'background-color ' + data.fadeIn + 's linear';
+    vm.main.style.backgroundColor = 'black';
+    vm.fade = data.fadeIn * 1000;
+
+    setTimeout(function() {
+      pauseFade();
+      bngApi.engineLua('extensions.hook("onScreenFadeState", 1)');
+    }, vm.fade + 1000 / 30);
+  };
+
+  var pauseFade = function() {
+    vm.fade = data.pause * 1000;
+
+    setTimeout(function() {
+      stopFade();
+      bngApi.engineLua('extensions.hook("onScreenFadeState", 2)');
+    }, vm.fade + 1000 / 30);
+  };
+
+  var stopFade = function() {
+    vm.main.style.transition = 'background-color ' + data.fadeOut + 's linear';
+    vm.main.style.backgroundColor = 'transparent';
+    vm.fade = data.fadeOut * 1000;
+
+    setTimeout(function() {
+      bngApi.engineLua('extensions.hook("onScreenFadeState", 3)');
+      $rootScope.$broadcast('MenuToggle', false);
+    }, vm.fade + 1000 / 30);
+  };
+
+  setTimeout(function() { // helps style transition to work properly?
+    startFade();
+  }, 1000 / 30); // 1/30 s
+}]);

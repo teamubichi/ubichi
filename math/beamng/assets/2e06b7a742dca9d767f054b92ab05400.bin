@@ -1,0 +1,22 @@
+{
+    "type": "postfx",
+    "name": "colorCorrection",
+    "title": "Color Correction",
+    "settings": [
+        {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "bool",
+            "default": false,
+            "tsVar": "$PostFXManager::PostFX::EnableDOF",
+            "shaderObject": "DOFPostEffect"
+        },
+        {
+            "name": "colorCorrectionRamp",
+            "title": "Color Correction Ramp",
+            "type": "filename",
+            "default": "core/scripts/client/postFx/default_color_ramp.png",
+            "tsVar": "HDRPostFX::colorCorrectionRamp"
+        }
+    ]
+}

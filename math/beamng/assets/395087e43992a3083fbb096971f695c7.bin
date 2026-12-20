@@ -1,0 +1,109 @@
+#ifndef _MATRIX_UTILS_H_HLSL_
+#define _MATRIX_UTILS_H_HLSL_
+
+/// Convert a float4 quaternion into a 3x3 matrix.
+float3x3 quatToMat( float4 quat )
+{
+   float xs = quat.x * 2.0f;
+   float ys = quat.y * 2.0f;
+   float zs = quat.z * 2.0f;
+
+   float wx = quat.w * xs;
+   float wy = quat.w * ys;
+   float wz = quat.w * zs;
+
+   float xx = quat.x * xs;
+   float xy = quat.x * ys;
+   float xz = quat.x * zs;
+
+   float yy = quat.y * ys;
+   float yz = quat.y * zs;
+   float zz = quat.z * zs;
+
+   float3x3 mat;
+
+   mat[0][0] = 1.0f - (yy + zz);
+   mat[0][1] = xy - wz;
+   mat[0][2] = xz + wy;
+
+   mat[1][0] = xy + wz;
+   mat[1][1] = 1.0f - (xx + zz);
+   mat[1][2] = yz - wx;
+
+   mat[2][0] = xz - wy;
+   mat[2][1] = yz + wx;
+   mat[2][2] = 1.0f - (xx + yy);
+
+   return mat;
+}
+
+float3 getMatrixPosition(float4x4 m)
+{
+   return float3(m[0][3], m[1][3], m[2][3]);
+}
+
+float4x4 setMatrixPosition(float4x4 m, float3 pos)
+{
+    m[0][3] = pos.x;
+    m[1][3] = pos.y;
+    m[2][3] = pos.z;
+    return m;
+}
+
+float4x4 setMatrixscale(float4x4 m, float3 scale)
+{
+    m[0][0] *= scale.x; m[1][0] *= scale.y; m[2][0] *= scale.z;
+    m[0][1] *= scale.x; m[1][1] *= scale.y; m[2][1] *= scale.z;
+    m[0][2] *= scale.x; m[1][2] *= scale.y; m[2][2] *= scale.z;
+    m[0][3] *= scale.x; m[1][3] *= scale.y; m[2][3] *= scale.z;
+    return m;
+}
+
+float4x4 buildMatrixAxis(float3 xaxis, float3 yaxis, float3 zaxis)
+{
+    return float4x4(
+		xaxis.x, yaxis.x, zaxis.x, 0,
+		xaxis.y, yaxis.y, zaxis.y, 0,
+		xaxis.z, yaxis.z, zaxis.z, 0,
+		0, 0, 0, 1
+	);
+}
+
+float4x4 buildMatrix( float3 pos, float3 scale, float3 direction, float3 up )
+{
+   float4x4 outMatrix = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+   float3 xaxis = normalize(cross(direction, up));
+   float3 yaxis = direction;
+   float3 zaxis = normalize(cross(xaxis, yaxis));
+   outMatrix = buildMatrixAxis(xaxis, yaxis, zaxis);
+   outMatrix = setMatrixscale(outMatrix, scale);
+   outMatrix = setMatrixPosition(outMatrix, pos);
+
+   return outMatrix;
+}
+
+float3 getMatrixScale(float4x4 m) {
+
+    float sx = length(float3(m[0][0], m[0][1], m[0][2]));
+    float sy = length(float3(m[1][0], m[1][1], m[1][2]));
+    float sz = length(float3(m[2][0], m[2][1], m[2][2]));
+
+    // if determine is negative, we need to invert one scale
+    float det = determinant(m);
+    if (det < 0) {
+        sx = -sx;
+    }
+    return float3(sx, sy, sz);
+}
+
+float4x4 getBillboardTransform(float4x4 worldMatrix, float3 camPos, bool zAxis)
+{
+   float3 pos = getMatrixPosition(worldMatrix);
+   float3 direction = normalize(camPos - pos);
+   if(zAxis) {
+      direction = normalize(float3(direction.x, direction.y, 0));
+   }
+   return buildMatrix(pos, getMatrixScale(worldMatrix), direction, float3(0, 0, 1));
+}
+
+#endif //_MATRIX_UTILS_H_HLSL_

@@ -1,0 +1,85 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+
+C.name = 'Groundmarkers'
+C.icon = "navigation"
+C.description = 'Creates markers that show the way to the chosen waypoint.'
+C.category = 'repeat_instant'
+C.color = im.ImVec4(1, 1, 0, 0.75)
+C.pinSchema = {
+    { dir = 'in', type = 'flow', name = 'flow', description = nil },
+    { dir = 'in', type = 'flow', name = 'reset', description = "Reset the markers", impulse = true },
+    { dir = 'in', type = 'string', name = 'waypoint', description = "The name of the waypoint to navigate to" },
+    { dir = 'in', type = 'color', name = 'color', hidden = true, default = { 0.2, 0.53, 1, 1 }, hardcoded = true, description = "Color of the markings (Optional)" },
+    { dir = 'in', type = 'vec3', name = 'pos', hidden = true, description = "Target Position (Optional)" },
+    { dir = 'in', type = 'number', name = 'cutOffDrivability', hidden = true, description = "The drivability value, above which the road is penalized in planning (Optional)" },
+    { dir = 'in', type = 'number', name = 'penaltyAboveCutoff', hidden = true, description = "The penalty above the cutoff drivability (Optional)" },
+    { dir = 'in', type = 'number', name = 'penaltyBelowCutoff', hidden = true, description = "The penalty below the cutoff drivability (Optional)" }
+}
+
+C.tags = {'arrow', 'path', 'destination', 'navigation'}
+C.dependencies = {'core_groundMarkers'}
+
+function C:init(mgr, ...)
+  self.data.step = 8
+  self.data.fadeStart = 100
+  self.data.fadeEnd = 150
+  self.data.color = {0.2, 0.53, 1, 1}
+end
+
+function C:drawMiddle(builder, style)
+end
+
+function C:work(args)
+  if self.pinIn.reset.value then
+    core_groundMarkers.resetAll()
+    self.targetWp = nil
+    self.lastEp = nil
+  end
+
+  if self.pinIn.flow.value then
+    local wp = self.pinIn.waypoint.value
+    if not wp and self.pinIn.pos.value then
+      local name_a,name_b,distance = map.findClosestRoad(vec3(self.pinIn.pos.value))
+      if not name_a or not name_b or not distance then return end
+      wp = name_a
+    end
+    if not wp then
+      return
+    end
+    local ep = self.pinIn.pos.value and vec3(self.pinIn.pos.value) or nil
+    local focus = self.targetWp ~= wp
+    if not focus and ep then
+      if self.lastEp then
+        focus = (self.lastEp-ep):length() > 0.1
+      end
+    end
+    if focus then
+      self.targetWp = wp
+      if ep then
+        self.lastEp = vec3(ep)
+      end
+      local target = self.pinIn.pos.value and vec3(self.pinIn.pos.value) or wp
+      core_groundMarkers.setFocus(target, self.data.step, self.data.fadeStart,
+                                  self.data.fadeEnd, ep, nil, self.pinIn.color.value, self.pinIn.cutOffDrivability.value,
+                                  self.pinIn.penaltyAboveCutoff.value, self.pinIn.penaltyBelowCutoff.value)
+    end
+  end
+end
+
+function C:_executionStopped()
+  if core_groundMarkers then
+    core_groundMarkers.resetAll()
+  end
+end
+function C:_executionStarted()
+  self.targetWp = nil
+  self.lastEp = nil
+end
+
+return _flowgraph_createNode(C)

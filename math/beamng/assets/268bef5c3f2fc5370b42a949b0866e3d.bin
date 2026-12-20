@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 250 250" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g id="Variant_1">
+        <g id="Button_Back">
+            <g transform="matrix(0.91975,0,0,0.91975,10.0312,10.0312)">
+                <circle cx="125" cy="125" r="125" style="fill:rgb(68,68,68);"/>
+            </g>
+            <g transform="matrix(1,0,0,1,-0.196988,-0.0067267)">
+                <g transform="matrix(0.915881,0,0,1.31849,5.31854,-32.2668)">
+                    <path d="M161.213,85.346C161.213,81.059 156.204,77.579 150.033,77.579L74.407,77.579C68.236,77.579 63.226,81.059 63.226,85.346L63.226,121.589C63.226,125.875 68.236,129.355 74.407,129.355L150.033,129.355C156.204,129.355 161.213,125.875 161.213,121.589L161.213,85.346Z" style="fill:rgb(68,68,68);stroke:white;stroke-width:13.21px;"/>
+                </g>
+                <g transform="matrix(0.915881,0,0,1.31849,39.5155,9.43818)">
+                    <path d="M161.213,85.346C161.213,81.059 156.204,77.579 150.033,77.579L74.407,77.579C68.236,77.579 63.226,81.059 63.226,85.346L63.226,121.589C63.226,125.875 68.236,129.355 74.407,129.355L150.033,129.355C156.204,129.355 161.213,125.875 161.213,121.589L161.213,85.346Z" style="fill:rgb(68,68,68);stroke:white;stroke-width:13.21px;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
