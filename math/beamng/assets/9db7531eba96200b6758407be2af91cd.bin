@@ -1,0 +1,725 @@
+local M = {}
+local vEditor
+local imguiUtils = require('ui/imguiUtils')
+local dbgdraw = require('utils/debugDraw')
+local im = extensions.ui_imgui
+
+local nodeForceAvg = 1
+
+local btnSize = im.ImVec2(100,30)
+local toggleShowNodes = im.BoolPtr(true)
+local showNodesBtn = im.BoolPtr(false)
+local nodeAlpha = 0
+
+local nodeFilter = im.ImGuiTextFilter()
+local nodeFilter2 = im.ImGuiTextFilter()
+
+local nodeIdCurStateTbl = {}
+local nodeNameCurStateTbl = {}
+local nodeKeyValueCurStateTble = {}
+local currentNode
+
+local editEnded = im.BoolPtr(false)
+
+local function createCurStateTable()
+  local curState = {}
+  curState.nodeSphereDebug = ffi.new("bool[1]", true)
+  curState.nodeSphereSize = ffi.new("float[1]", 0.05)
+  curState.nodeDebugColor = ffi.new("float[4]", {[0] = 1.0, 0, 0, 0.3})
+  curState.nodeVeloDebug = ffi.new("bool[1]", false)
+  curState.nodeForcePlotLen = 400
+  curState.nodeForceOffset = 0
+  curState.active = false
+  curState.nodeForcePlot = nil
+  curState.selectedNodeId = 0
+  curState.nodeID = im.IntPtr(0)
+  return curState
+end
+
+function M.displayFiredata(nodeFire)
+  if nodeFire  then
+    if im.TreeNodeEx1('fire') then
+      imguiUtils.addRecursiveTreeTable(nodeFire,'',false)
+      im.TreePop()
+    end
+  else
+    im.Text('This node is not flammable')
+  end
+end
+
+local function getNodePosition(nodeID)
+  local pos = vEditor.vehicleNodes[nodeID]
+  return vec3(pos.x, pos.y, pos.z)
+end
+
+local function nodeLiveData()
+  local nodeId = vEditor.modeId
+  if not nodeID then return end
+  local vehCmdString = '"vEditor.nodeDebugModes.liveData = {};" ..' ..
+  '"vEditor.nodeDebugModes.liveData.mass =" .. obj:getNodeMass(' .. nodeId .. ')' ..
+  ' .. "; vEditor.nodeDebugModes.liveData.forceVec =" .. serialize(vec3(obj:getNodeForceVector(' .. nodeId .. ')))' ..
+  ' .. "; vEditor.nodeDebugModes.liveData.velocity =" .. serialize(vec3(obj:getNodeVelocityVector(' .. nodeId .. ')))' ..
+  ' .. "; vEditor.nodeDebugModes.liveData.nodeFire =" .. serialize(require("fire").debugData.flammableNodes[' .. nodeId .. '])'
+  vEditor.vehicle:queueLuaCommand("obj:queueGameEngineLua(" .. vehCmdString .. ")")
+--  visualization()
+
+  if im.TreeNodeEx1("Live data###"..nodeId, im.TreeNodeFlags_DefaultOpen) then
+    if vEditor.nodeDebugModes.liveData then
+      im.Columns(2, "nodelivetable") -- im.ColumnsFlags_NoResize)
+      im.SetColumnWidth(0, 200)
+      im.SetColumnWidth(1, 1000)
+      ----------------------------Mass----------------------------------
+      imguiUtils.cell("Mass", tostring(vEditor.nodeDebugModes.liveData.mass) .. " kg")
+      local pos = getNodePosition(nodeId)
+      local pos1 = pos - vec3(vEditor.vehicle:getPosition())
+      imguiUtils.cell("absPos", string.format("% 10f, % 10f, % 10f", pos.x, pos.y, pos.z))
+      imguiUtils.cell("Pos1", string.format("% 10f, % 10f, % 10f", pos1.x, pos1.y, pos1.z))
+
+      --------------------------velocity----------------------------------
+      local vecVel = vec3(vEditor.vehicle:getVelocity())
+      local vel = vec3(vEditor.vehicle:getNodeVelocity(nodeId)) - vecVel
+      im.Text("Velocity")
+      im.NextColumn()
+      imguiUtils.SampleFloatDisplay("Velocity"..tostring(nodeId), vel:length(), 0.6)
+      im.NextColumn()
+      --imguiUtils.cell("Velocity", tostring(vel:length()))
+      --local mat = particles.getMaterialByID(v.materials, vEditor.vehData.nodes[nodeId].nodeMaterial)
+      --imguiUtils.cell("materials", mat.name)
+      --------------------------fire-------------------------
+      im.Columns(1)
+      im.Separator()
+      im.TextColored(im.ImVec4(1.0, 1.0, 0.0, 1.0), "Fire Data")
+      M.displayFiredata(vEditor.nodeDebugModes.liveData.nodeFire)
+    end
+    im.TreePop()
+  end
+end
+
+
+local function showNodeData(node)
+  local hardCodedKeys = {}
+  local nodeData = {}
+  for k, v in pairs(node) do
+    if k == "pos" or k == "collision" or k == "selfCollision" or k == "frictionCoef" or k == "nodeWeight" or k == "group" or k == "partName" then
+      hardCodedKeys[k] = v
+    else
+      nodeData[k] = v
+    end
+  end
+  vEditor.modeId = node.cid
+  vEditor.selection.primaryData = hardCodedKeys
+  vEditor.selection.selecteddata = nodeData
+  vEditor.selection.liveData = nodeLiveData
+end
+
+local function selectNode(node)
+  currentNode = node
+  showNodeData(currentNode)
+end
+
+local function findNodeByName()
+  local nid = currentNode and currentNode.cid or 0
+  nodeIdCurStateTbl.active = false
+  nodeKeyValueCurStateTble.active = false
+  nodeNameCurStateTbl.active  = true
+  if im.TreeNodeEx1("find node by name##nodenamefilter",im.TreeNodeFlags_DefaultOpen) then
+    local filterchanged = false
+    if im.ImGuiTextFilter_Draw(nodeFilter, "filter") then
+      filterchanged = true
+      nid = nil
+    end
+    if im.IsItemHovered() then
+      im.BeginTooltip()
+      im.Text([[Filter usage:
+      ""         display all lines"
+      "xxx"      display lines containing "xxx"
+      "xxx,yyy"  display lines containing "xxx" or "yyy"
+      "-xxx"     hide lines containing "xxx"]])
+      im.EndTooltip()
+    end
+
+    im.BeginChild1("##nodefilterresults1", im.ImVec2(0, 200))
+    im.Columns(3,"nodefiltertable1", im.ColumnsFlags_NoResize)
+    im.SetColumnWidth(0, 80)
+    im.SetColumnWidth(1, 50)
+    im.SetColumnWidth(2, 50)
+
+    im.Separator()
+    im.Text('Name')
+    im.NextColumn()
+    im.Text('Id')
+    im.NextColumn()
+    -- button column
+    im.NextColumn()
+    im.Separator()
+    im.Separator()
+
+    for lnid = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+      local node = vEditor.vehData.nodes[lnid]
+      if node.name and im.ImGuiTextFilter_PassFilter(nodeFilter, node.name) then
+        if (filterchanged and not nid) or nid == node.cid then
+          nid = node.cid
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+        else
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.6, 0.6, 0.6, 1))
+        end
+        im.Text(tostring(node.name))
+        im.NextColumn()
+        im.Text(tostring(node.cid))
+        im.NextColumn()
+        if im.SmallButton('sel##nodeselect'..tostring(node.cid)) then
+          nid = node.cid
+          if nid and nid >= 0 and nid < tableSizeC(vEditor.vehData.nodes) then
+            selectNode(node)
+          end
+        end
+        im.PopStyleColor()
+        im.NextColumn()
+      end
+    end
+    im.Columns(1)
+    im.EndChild()
+    im.TreePop()
+  end
+  if currentNode then
+    nodeNameCurStateTbl.selectedNodeId = nid
+    vEditor.modeId = nid
+    im.Separator()
+    im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+    im.Text("Selected node: " .. tostring(currentNode.name) .. ' [' .. tostring(currentNode.cid) .. ']')
+    im.PopStyleColor()
+    im.Separator()
+  else
+    im.Text('No node selected')
+  end
+  if im.Button("Node Visualization & live data") then
+    vEditor.openVis()
+  end
+end
+
+local function findNodeById()
+  local nid = nodeIdCurStateTbl.nodeID[0]
+  nodeIdCurStateTbl.active  = true
+  nodeNameCurStateTbl.active = false
+  nodeKeyValueCurStateTble.active = false
+  nodeIdCurStateTbl.nodeID[0] = currentNode and currentNode.cid or 0
+  if im.InputInt("input int", nodeIdCurStateTbl.nodeID) then
+    nid = nodeIdCurStateTbl.nodeID[0]
+    if nid and nid >= 0 and nid < tableSizeC(vEditor.vehData.nodes) then
+      selectNode(vEditor.vehData.nodes[nid])
+    end
+  end
+  if currentNode then
+    im.Text("node: " .. tostring(currentNode.cid))
+    nodeIdCurStateTbl.selectedNodeId = nid
+    vEditor.modeId = nid
+    im.Separator()
+    im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+    im.Text("Selected node: " .. tostring(currentNode.name) .. ' [' .. tostring(currentNode.cid) .. ']')
+    im.PopStyleColor()
+    im.Separator()
+  end
+  if im.Button("Node Visualization & live data") then
+    vEditor.openVis()
+  end
+end
+
+local function findNodeByKeyValue()
+  nodeIdCurStateTbl.active  = false
+  nodeNameCurStateTbl.active = false
+  nodeKeyValueCurStateTble.active = true
+  local nid = currentNode and currentNode.cid or 0
+  if im.TreeNodeEx1("find node by key/property##nodenamefilter",im.TreeNodeFlags_DefaultOpen) then
+    local filterchanged = false
+    if im.ImGuiTextFilter_Draw(nodeFilter2, "filter") then
+      filterchanged = true
+      nid = nil
+    end
+    if im.IsItemHovered() then
+      im.BeginTooltip()
+      im.Text([[Searches the leaf keys/values. First 300 results only. Filter usage:
+      ""         display all lines"
+      "xxx"      display lines containing "xxx"
+      "xxx,yyy"  display lines containing "xxx" or "yyy"
+      "-xxx"     hide lines containing "xxx"]])
+      im.EndTooltip()
+    end
+
+    im.BeginChild1("##nodefilterresults2", im.ImVec2(0, 200))
+    im.Columns(3, "nodefiltertable2")  -- im.ColumnsFlags_NoResize)
+    im.SetColumnWidth(0, 300)
+    im.SetColumnWidth(1, 200)
+    im.SetColumnWidth(2, 60)
+
+    im.Separator()
+    im.Text('Key Path')
+    im.NextColumn()
+    im.Text('Value')
+    im.NextColumn()
+    im.NextColumn()
+    im.Separator()
+    im.Separator()
+    local colorHit = im.ImVec4(0.5, 1, 0.5, 1)
+    local colorMiss = im.ImVec4(0.6, 0.8, 0.8, 1)
+    local results = 0
+    local function matchRecurive(node,t, fullpath)
+      for nk, vk in pairs(t) do
+        if type(vk) == 'table' then
+          matchRecurive(node,vk, fullpath .. '/' .. tostring(nk) .. '/')
+        else
+          local hitKey = im.ImGuiTextFilter_PassFilter(nodeFilter2, tostring(nk))
+          local hitValue = im.ImGuiTextFilter_PassFilter(nodeFilter2, tostring(vk))
+          if (hitKey or hitValue) and results < 300 then
+            results = results + 1
+            if (filterchanged and not nid) or nid == node.cid then
+              nid = node.cid
+            end
+            if hitKey then
+              im.PushStyleColor2(im.Col_Text, colorHit)
+            else
+              im.PushStyleColor2(im.Col_Text, colorMiss)
+            end
+            im.Text(tostring(results) .. ' - ' .. fullpath .. tostring(nk))
+            im.PopStyleColor()
+            im.NextColumn()
+            if hitValue then
+              im.PushStyleColor2(im.Col_Text, colorHit)
+            else
+              im.PushStyleColor2(im.Col_Text, colorMiss)
+            end
+            im.Text(tostring(vk))
+            im.PopStyleColor()
+            im.NextColumn()
+            if node.cid then
+              if im.SmallButton('sel##nodeselectByKey'.. tostring(node.cid) .. tostring(results)) then
+                nid = node.cid
+                if nid and nid >= 0 and nid < tableSizeC(vEditor.vehData.nodes) then
+                  selectNode(node)
+                end
+              end
+            end
+            im.NextColumn()
+          end
+        end
+      end
+    end
+    for lnid = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+      local node = vEditor.vehData.nodes[lnid]
+      matchRecurive(node,node, '/nodes/' .. tostring(node.cid) .. '/')
+    end
+    im.Columns(1)
+    im.EndChild()
+    if currentNode then
+      nodeKeyValueCurStateTble.selectedNodeId = currentNode.cid
+      vEditor.modeId = currentNode.cid
+      local node = currentNode
+      im.Separator()
+      im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+      im.Text("Selected node: " .. tostring(node.name) .. ' [' .. tostring(nodeKeyValueCurStateTble.selectedNodeId) .. ']')
+      im.PopStyleColor()
+      im.Separator()
+      showNodeData(node)
+    else
+      im.Text('No node selected')
+    end
+    im.TreePop()
+  end
+end
+
+local function pointToLine(nodePos,startPos,endPos)
+  local v = endPos - startPos
+  local w = nodePos - startPos
+  local c1 = w:dot(v)
+  local c2 = v:dot(v)
+  local b = c1/c2
+  local p = startPos + b * v
+  return nodePos:distance(p) --nodePos:distanceToLine(startPos,endPos)
+end
+
+
+local function getClickedNode(partNodes)
+  local res
+  local ray = getCameraMouseRay()
+  local startPos = vec3(ray.pos)
+  local endPos = startPos + vec3(ray.dir) * 100
+  if endPos then
+    partNodes = partNodes or vEditor.vehData.nodes
+    for _, node in pairs(partNodes) do
+      local absPos = vEditor.vehicleNodes[node.cid]
+      absPos = vec3(absPos.x, absPos.y, absPos.z)
+      local dis = pointToLine(absPos, startPos, endPos)
+      if dis > 0.025 and dis < 1 then
+        dbgdraw.Sphere(absPos.x, absPos.y, absPos.z, 0.03, 1, 0, 0, 1)
+      end
+      if dis <= 0.025 then
+        dbgdraw.Sphere(absPos.x, absPos.y, absPos.z, 0.05, 0, 1, 0, 1)
+        if im.IsMouseClicked(0) then
+          res = node
+        end
+      end
+    end
+  end
+  return res
+end
+
+local function selectNodeByMouse(nodes)
+	local node = getClickedNode(nodes)
+  if node then
+    selectNode(node)
+  end
+end
+
+local function visualization()
+  if not vEditor.modeId then return end
+  local curState = {}
+  if nodeIdCurStateTbl.active then
+    curState = nodeIdCurStateTbl
+  elseif nodeNameCurStateTbl.active then
+    curState = nodeNameCurStateTbl
+  elseif nodeKeyValueCurStateTble.active then
+    curState = nodeKeyValueCurStateTble
+  end
+  if im.TreeNodeEx1("Visualization"..vEditor.modeId, im.TreeNodeFlags_DefaultOpen) then
+    im.Checkbox("Sphere", curState.nodeSphereDebug)
+    if curState.nodeSphereDebug[0] then
+      im.SameLine()
+      im.PushItemWidth(200)
+      im.SliderFloat("Size", curState.nodeSphereSize, 0.01, 1.0, "%.3f", 2)
+      im.SameLine()
+      im.ColorEdit4("Color", curState.nodeDebugColor, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+      local pos = vEditor.vehicleNodes[vEditor.modeId]
+      dbgdraw.Sphere(pos.x, pos.y, pos.z, curState.nodeSphereSize[0],
+                      curState.nodeDebugColor[0], curState.nodeDebugColor[1], curState.nodeDebugColor[2], curState.nodeDebugColor[3])
+    end
+    im.Checkbox("Velocities", curState.nodeVeloDebug)
+    if curState.nodeVeloDebug[0] then
+      local vecVel = vec3(vEditor.vehicle:getVelocity())
+      local vel = (vec3(vEditor.vehicle:getNodeVelocity(vEditor.modeId)) - vecVel)
+      local cc = math.min(255, vel:length() * 10)
+      local col = {cc, 0, 0, cc + 60}
+      local pos = vEditor.vehicleNodes[vEditor.modeId]
+      dbgdraw.Sphere(pos.x, pos.y, pos.z, 0.02, col[1], col[2], col[3], col[4])
+      dbgdraw.Line(pos.x, pos.y, pos.z, pos.x + vel.x * 0.8, pos.y + vel.y * 0.8, pos.z + vel.z * 0.8, col[1], col[2], col[3], col[4])
+    end
+    im.TreePop()
+  end
+  if im.TreeNodeEx1("Plots", im.TreeNodeFlags_DefaultOpen) then
+    im.SameLine()
+    im.Text("frames: " .. tostring(curState.nodeForcePlotLen))
+    if not curState.nodeForcePlot then
+      curState.nodeForcePlot = ffi.new("float[" .. curState.nodeForcePlotLen .. "]", 0)
+    end
+
+    vEditor.vehicle:queueLuaCommand('obj:queueGameEngineLua("vEditor.nodes.nodeForce =" .. serialize(vec3(obj:getNodeForceVector( ' .. vEditor.modeId .. '))))')
+    local frc = vec3(0,0,0)
+    if vEditor.nodes.nodeForce then
+      frc = vec3(vEditor.nodes.nodeForce)
+    end
+    curState.nodeForcePlot[curState.nodeForceOffset] = frc:length()
+    curState.nodeForceOffset = curState.nodeForceOffset + 1
+    if curState.nodeForceOffset >= curState.nodeForcePlotLen then
+      curState.nodeForceOffset = 0
+    end
+    im.PlotLines1("m/s", curState.nodeForcePlot, curState.nodeForcePlotLen, curState.nodeForceOffset, "forces", FLT_MAX, FLT_MAX, im.ImVec2(300, 100))
+    im.TreePop()
+  end
+end
+
+local function calculateNodesWeight(nodesTbl)
+  if not nodesTbl then nodesTbl = vEditor.vehData.nodes end
+  local totalWeight = 0
+  local max = -math.huge
+  local min = math.huge
+  for _,node in pairs(nodesTbl) do
+    totalWeight = totalWeight + obj:getNodeMass(node.cid)
+    if obj:getNodeMass(node.cid) > max then max = obj:getNodeMass(node.cid) end
+    if obj:getNodeMass(node.cid) < min then min = obj:getNodeMass(node.cid) end
+  end
+ -- totalWeight = totalWeight/#nodesTbl
+  return totalWeight,min, max
+end
+
+local function getPartNodes(part)
+  local partNodes={}
+  for _,node in pairs(vEditor.vehData.nodes) do
+    if type(node.group) == "table" then
+      if node.partOrigin == part then
+        table.insert(partNodes,node)
+      end
+    end
+  end
+  return partNodes
+end
+
+local function partNodes()
+  if toggleShowNodes[0] then
+    if im.Button("Show Nodes",btnSize) then
+      showNodesBtn[0] = not showNodesBtn[0]
+      toggleShowNodes[0] = false
+      nodeAlpha = 1
+    end
+    else
+    if im.Button("Hide Nodes",btnSize) then
+      toggleShowNodes[0] = true
+      showNodesBtn[0] = not showNodesBtn[0]
+      nodeAlpha = 0
+    end
+  end
+  if showNodesBtn[0] then
+    local nodes = getPartNodes(vEditor.partName)
+      for _,n in pairs(nodes) do
+        local nid = n.cid
+        local pos = vEditor.vehicleNodes[nid]
+        dbgdraw.Sphere(pos.x, pos.y, pos.z, 0.05, 51/255, 153/255, 1, nodeAlpha)
+      end
+      if im.TreeNodeEx1("Weights") then
+        local w, min,max = calculateNodesWeight(nodes)
+        im.TextColored(im.ImVec4(1,1,0,1),"Total Weight: ")
+        im.SameLine()
+        im.Text(string.format("%.2fkg",w))
+        im.TextColored(im.ImVec4(1,1,0,1),"Min Weight: ")
+        im.SameLine()
+        im.Text(string.format("%0.2fkg", min))
+        im.TextColored(im.ImVec4(1,1,0,1),"Max Weight: ")
+        im.SameLine()
+        im.Text(string.format("%0.2fkg", max))
+        --im.Text(tostring(max))
+        im.TreePop()
+      end
+      vEditor.mouseRayTest()
+      bdebug.loaded = true
+      selectNodeByMouse(nodes)
+    end
+end
+
+local function nodeWeights(nodesTbl)
+  if not nodesTbl then nodesTbl = vEditor.vehData.nodes end
+  local w = calculateNodesWeight()
+  w = w / #nodesTbl
+  for _, node in pairs(nodesTbl) do
+    local c = {0,255,255,150}
+    local r = (obj:getNodeMass(node.cid) / w) ^ 0.4 * 0.05
+    if node.fixed then
+      c = {255,0,255,200}
+    elseif node.collision then
+      c = {255,0,0,200}
+    elseif node.selfcollision then
+      c = {255,0,255,200}
+    end
+    local pos = vEditor.vehicleNodes[node.cid]
+    dbgdraw.Sphere(pos.x, pos.y, pos.z, r, c[1], c[2], c[3], c[4])
+  end
+end
+
+local function forceOldVis(nodesTbl)
+  if not nodesTbl then nodesTbl = vEditor.vehData.nodes end
+  local frc, c, col
+  local newAvg = 0
+  local nodeCount = 0
+  local invAvgNodeForce = 1 / nodeForceAvg
+  local frcMultiplier = float3(invAvgNodeForce, invAvgNodeForce, invAvgNodeForce)
+  for _, node in pairs(nodesTbl) do
+    frc = obj:getNodeForceVector(node.cid)
+    local frc_length = frc:length()
+    newAvg = newAvg + frc_length
+    nodeCount = nodeCount + 1
+    c = math.min(255, (frc_length * invAvgNodeForce) * 255)
+    col = color(c,0,0,c+100)
+    obj.debugDrawProxy:drawNodeSphere(node.cid, 0.01, col)
+    obj.debugDrawProxy:drawNodeVector3d(0.01, node.cid, frc * frcMultiplier, col)
+  end
+  im.Text("Average force: " .. string.format("%0.1f", nodeForceAvg))
+  nodeForceAvg = (newAvg / (nodeCount + 1e-30)) * 10 + 300
+end
+
+local function maxVelocity(nodesTbl)
+  if not nodesTbl then nodesTbl = vEditor.vehData.nodes end
+  local vel
+  local max = -1
+  for _,node in pairs(nodesTbl) do
+    local vecVel = obj:getVelocity()
+    vel = (obj:getNodeVelocityVector(node.cid) - vecVel):length()
+    if vel > max then
+      max = vel
+    end
+  end
+  im.Text('Max Velocity '..tostring(vel))
+end
+
+local function velocitiesOldVis(nodesTbl)
+  if not nodesTbl then nodesTbl = vEditor.vehData.nodes end
+  local vel, c, col
+  local vecVel = obj:getVelocity()
+  for _, node in pairs(nodesTbl) do
+    vel = (obj:getNodeVelocityVector(node.cid) - vecVel)
+    c = math.min(255, vel:length() * 10)
+    col = color(c,0,0,c+60)
+    obj.debugDrawProxy:drawNodeSphere(node.cid, 0.02, col)
+    obj.debugDrawProxy:drawNodeVector(node.cid, vel * float3(0.3,0.3,0.3), col)
+  end
+end
+
+local function densityOldVis(nodesTbl)
+  if not nodesTbl then nodesTbl = vEditor.vehData.nodes end
+  local col
+  local colorWater = color(255,0,0,200)
+  local colorAir   = color(0,200,0,200)
+  for _, node in pairs(nodesTbl) do
+    local inWater = obj:inWater(node.cid)
+    if inWater then
+      col = colorWater
+    else
+      col = colorAir
+    end
+    obj.debugDrawProxy:drawNodeSphere(node.cid, 0.02, col)
+  end
+end
+
+local function addRange(mode, name)
+  local rangeListInfo = {}
+  local count = 0
+  for k,val in ipairs(mode.rangeList) do
+    if val.addRangeActive then
+      count = count + 1
+      editor.uiDragFloat2("range##o".. k, val.value, mode.dragFloat, mode.min, mode.max, "%.3f", nil, editEnded)
+      if editEnded[0] then
+        editor.setPreference("veEditor.nodes." .. name .. "RangeList", vEditor.getNodeDebugPreferences(mode))
+      end
+      im.SameLine()
+      if im.Button('Remove##k'..k) then
+        val.addRangeActive= false
+        val.value[0] = mode.min
+        val.value[1] = 0
+        editor.setPreference("veEditor.nodes." .. name .. "RangeList", vEditor.getNodeDebugPreferences(mode))
+      end
+      im.SameLine()
+
+      editor.uiColorEdit4("Color"..k, val.col, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_AlphaBar), editEnded)
+      if editEnded[0] then
+        editor.setPreference("veEditor.nodes." .. name .. "RangeList", vEditor.getNodeDebugPreferences(mode))
+      end
+      --[[for _, node in pairs(vEditor.vehData.nodes) do
+        if mode.weightModeActive then
+          local modeVal = obj:getNodeMass(node.cid)
+          local r = (obj:getNodeMass(node.cid) / (mode.totalWeight/tableSizeC(vEditor.vehData.nodes))) ^ 0.4 * 0.05
+          if (modeVal >= val.value[0] and modeVal <= val.value[1]) then
+            obj.debugDrawProxy:drawNodeSphere(node.cid,r, color(val.col[0]*255, val.col[1]*255, val.col[2]*255, val.col[3]*255))
+          end
+        end
+        if mode.velocityModeActive then
+          local vecVel = obj:getVelocity()
+          local modeVal = (obj:getNodeVelocityVector(node.cid) - vecVel)
+          if (modeVal:length() >= val.value[0] and modeVal:length() <= val.value[1]) then
+            obj.debugDrawProxy:drawNodeSphere(node.cid, 0.02, color(val.col[0]*255, val.col[1]*255, val.col[2]*255, val.col[3]*255))
+            obj.debugDrawProxy:drawNodeVector(node.cid, modeVal * float3(0.3,0.3,0.3), color(val.col[0]*255, val.col[1]*255, val.col[2]*255, val.col[3]*255))
+          end
+        end
+        if mode.forceModeActive then
+          local frc = obj:getNodeForceVector(node.cid)
+          local frc_length = frc:length()
+          local invAvgNodeForce = 1 / nodeForceAvg
+          local frcMultiplier = float3(invAvgNodeForce, invAvgNodeForce, invAvgNodeForce)
+          if (frc_length >= val.value[0] and frc_length <= val.value[1]) then
+            obj.debugDrawProxy:drawNodeSphere(node.cid, 0.01, color(val.col[0]*255, val.col[1]*255, val.col[2]*255, val.col[3]*255))
+            obj.debugDrawProxy:drawNodeVector3d(0.01, node.cid, frc * frcMultiplier, color(val.col[0]*255, val.col[1]*255, val.col[2]*255, val.col[3]*255))
+          end
+        end
+      end]]
+    end
+  end
+  if count < 3 then
+    if im.Button('Add range##difkey') then
+      mode.rangeList[count+1].addRangeActive = true
+      editor.setPreference("veEditor.nodes." .. name .. "RangeList", vEditor.getNodeDebugPreferences(mode))
+    end
+    if im.IsItemHovered() then
+      im.BeginTooltip()
+      im.Text('you can add up to 3 ranges')
+      im.EndTooltip()
+    end
+  end
+end
+
+function M.initialize(editorInstance)
+  vEditor = editorInstance
+  vEditor.modesButtons.nodes = {}
+  vEditor.nodeData = nodeData
+  vEditor.selectNodeByMouse = selectNodeByMouse
+  vEditor.findNodeById = findNodeById
+  vEditor.findNodeByName = findNodeByName
+  vEditor.findNodeByKeyValue = findNodeByKeyValue
+  vEditor.getPartNodes = getPartNodes
+  vEditor.calculateNodesWeight = calculateNodesWeight
+  vEditor.nodeWeights = nodeWeights
+  vEditor.forceOldVis = forceOldVis
+  vEditor.maxVelocity = maxVelocity
+  vEditor.velocitiesOldVis = velocitiesOldVis
+  vEditor.densityOldVis = densityOldVis
+  vEditor.addRange = addRange
+  vEditor.displayLiveData = nodeliveData
+  nodeIdCurStateTbl = createCurStateTable()
+  nodeNameCurStateTbl = createCurStateTable()
+  nodeKeyValueCurStateTble = createCurStateTable()
+  vEditor.registerInspectorTypeHandler("Nodes", visualization)
+  vEditor.find['Nodes'] = {{ item = "find Node By ID",actionFunc = findNodeById },{ item = "Find Node By Name",actionFunc = findNodeByName },{item = "Find Node By key/value",actionFunc = findNodeByKeyValue}}
+  vEditor.part['Nodes'] = {{item = 'Part Nodes', actionFunc = partNodes }}
+end
+
+local function getValues(tbl)
+ local res = {}
+  for k,v in pairs(tbl) do
+    res[k] = v
+  end
+  return res
+end
+
+
+function M.onSerialize()
+  return{
+    modeId = vEditor.modeId,
+    nIdactive = nodeIdCurStateTbl.active,
+    nNameactive = nodeNameCurStateTbl.active,
+    nKVactive = nodeKeyValueCurStateTble.active,
+   -- nodeIdnodeSphereDebug =  nodeIdCurStateTbl.nodeSphereDebug[0],
+  --  nNamenodeSphereDebug = nodeNameCurStateTbl.nodeSphereDebug[0],
+  --  nKVnodeSphereDebug = nodeKeyValueCurStateTble.nodeSphereDebug[0],
+    --[[nodeIdnodeSphereSize= nodeIdCurStateTbl.nodeSphereSize,
+    nodeIdnodeDebugColor0 = nodeIdCurStateTbl.nodeDebugColor[0],
+    nodeIdnodeDebugColor1 = nodeIdCurStateTbl.nodeDebugColor[1],
+    nodeIdnodeDebugColor2 = nodeIdCurStateTbl.nodeDebugColor[2],
+    nodeIdnodeDebugColor3 = nodeIdCurStateTbl.nodeDebugColor[3],
+    nodeIdnodeVeloDebug= nodeIdCurStateTbl.nodeVeloDebug[0],
+    nodeIdnodeForcePlotLen= nodeIdCurStateTbl.nodeForcePlotLen,
+    nodeIdnodeForceOffset= nodeIdCurStateTbl.nodeForceOffset,
+    nodeIdactive= nodeIdCurStateTbl.active,
+    nodeIdnodeForcePlot = nodeIdCurStateTbl.nodeForcePlot,
+    nodeIdselectedNodeId = nodeIdCurStateTbl.selectedNodeId,
+    nodeIdnodeID = nodeIdCurStateTbl.nodeID[0],--]]
+  }
+
+end
+
+function M.onDeserialized(data)
+  vEditor.modeId = data.modeId
+ -- nodeIdCurStateTbl.nodeSphereDebug[0] = data.nodeIdnodeSphereDebug
+ -- nodeNameCurStateTbl.nodeSphereDebug[0] =  data.nNamenodeSphereDebug
+ -- nodeKeyValueCurStateTble.nodeSphereDebug[0] = data.nKVnodeSphereDebug
+  nodeIdCurStateTbl.active = data.nIdactive
+  nodeNameCurStateTbl.active = data.nNameactive
+  nodeKeyValueCurStateTble.active =  data.nKVactive
+ --[[ nodeIdCurStateTbl.nodeSphereSize =  data.nodeIdnodeSphereSize
+  nodeIdCurStateTbl.nodeDebugColor[0] = data.nodeIdnodeDebugColor0
+  nodeIdCurStateTbl.nodeDebugColor[1] = data.nodeIdnodeDebugColor1
+  nodeIdCurStateTbl.nodeDebugColor[2] = data.nodeIdnodeDebugColor2
+  nodeIdCurStateTbl.nodeDebugColor[3] = data.nodeIdnodeDebugColor3
+  nodeIdCurStateTbl.nodeVeloDebug[0] = data.nodeIdnodeVeloDebug
+  nodeIdCurStateTbl.nodeForceOffset = data.nodeIdnodeForceOffset
+  nodeIdCurStateTbl.nodeForcePlotLen = data.nodeIdnodeForcePlotLen
+  nodeIdCurStateTbl.nodeForcePlot = data.nodeIdnodeForcePlot
+  nodeIdCurStateTbl.active = data.nodeIdactive
+  nodeIdCurStateTbl.selectedNodeId = data.nodeIdselectedNodeId
+  nodeIdCurStateTbl.nodeID[0] = data.nodeIdnodeID--]]
+end
+
+
+return M

@@ -1,0 +1,131 @@
+{
+    "type": "postfx",
+    "name": "hdr",
+    "title": "HDR",
+    "settings": [
+        {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "bool",
+            "default": true,
+            "tsVar": "$PostFXManager::PostFX::EnableDOF",
+            "shaderObject": "HDRPostFX"
+        },
+        {
+            "name": "debug",
+            "title": "Debug",
+            "type": "bool",
+            "default": false,
+            "shaderObject": "LuminanceVisPostFX"
+        },
+        {
+            "name": "brightness",
+            "title": "Brightness",
+            "settings": [
+                {
+                    "name": "toneMappingAmount",
+                    "title": "Tone Mapping Contrast",
+                    "range": [0, 1],
+                    "default": 0,
+                    "tsVar": "$HDRPostFX::enableToneMapping"
+                },
+                {
+                    "name": "keyValue",
+                    "title": "Key Value",
+                    "range": [0, 1],
+                    "default": 0.515306,
+                    "tsVar": "$HDRPostFX::keyValue"
+                },
+                {
+                    "name": "minLuminance",
+                    "title": "Minimum Luminance",
+                    "range": [0, 1],
+                    "default": 0.193878,
+                    "tsVar": "$HDRPostFX::minLuminace"
+                },
+                {
+                    "name": "whiteCutoff",
+                    "title": "White Cutoff",
+                    "range": [0, 1],
+                    "default": 1,
+                    "tsVar": "$HDRPostFX::whiteCutoff"
+                },
+                {
+                    "name": "colorCorrectionStrength",
+                    "title": "Color Correction Strength",
+                    "range": [0, 1],
+                    "default": 1,
+                    "tsVar": "$HDRPostFX::colorCorrectionStrength"
+                },
+                {
+                    "name": "brightnessAdaptRate",
+                    "title": "Brightness adapt rate",
+                    "range": [0.1, 10],
+                    "default": 2,
+                    "tsVar": "$HDRPostFX::adaptRate"
+                }
+            ]
+        },
+        {
+            "name": "bloom",
+            "title": "Bloom",
+            "settings": [
+                {
+                    "name": "enable",
+                    "title": "Enable Bloom",
+                    "type": "bool",
+                    "default": false,
+                    "tsVar": "$HDRPostFX::enableBloom"
+                },
+                {
+                    "name": "blurMultiplier",
+                    "title": "Blur Multiplier",
+                    "range": [0, 0.2],
+                    "default": 0.15,
+                    "tsVar": "$HDRPostFX::gaussMultiplier"
+                },
+                {
+                    "name": "blurMean",
+                    "title": "Blur 'mean' value",
+                    "range": [0, 0.1],
+                    "default": 0.08,
+                    "tsVar": "$HDRPostFX::gaussMean"
+                },
+                {
+                    "name": "blurStdDev",
+                    "title": "Blur 'Std Dev' value",
+                    "range": [0, 0.1],
+                    "default": 0.02,
+                    "tsVar": "$HDRPostFX::gaussStdDev"
+                },
+                {
+                    "name": "brightPassThreshold",
+                    "title": "Bright pass threshold",
+                    "range": [0, 5],
+                    "default": 1.18421,
+                    "tsVar": "$HDRPostFX::brightPassThreshold"
+                }
+            ]
+        },
+        {
+            "name": "effects",
+            "title": "Effects",
+            "settings": [
+                {
+                    "name": "enableColorShift",
+                    "title": "Enable Color Shift",
+                    "type": "bool",
+                    "default": false,
+                    "tsVar": "$HDRPostFX::enableBlueShift"
+                },
+                {
+                    "name": "blueShiftColor",
+                    "title": "Color",
+                    "type": "color",
+                    "default": [1, 0, 0.0235294, 1],
+                    "tsVar": "$HDRPostFX::blueShiftColor"
+                }
+            ]
+        }
+    ]
+}

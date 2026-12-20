@@ -1,0 +1,138 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armr1
+  rotate: false
+  xy: 2, 3169
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+background
+  rotate: false
+  xy: 2004, 3169
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 85
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+p1
+  rotate: false
+  xy: 3470, 2769
+  size: 621, 398
+  orig: 621, 398
+  offset: 0, 0
+  index: -1
+p1lane1
+  rotate: false
+  xy: 3470, 2369
+  size: 621, 398
+  orig: 621, 398
+  offset: 0, 0
+  index: -1
+p1laned2
+  rotate: false
+  xy: 3470, 1969
+  size: 621, 398
+  orig: 621, 398
+  offset: 0, 0
+  index: -1
+p1laned4
+  rotate: false
+  xy: 3470, 1569
+  size: 621, 398
+  orig: 621, 398
+  offset: 0, 0
+  index: -1
+p1laned5
+  rotate: false
+  xy: 3470, 1169
+  size: 621, 398
+  orig: 621, 398
+  offset: 0, 0
+  index: -1
+p2
+  rotate: false
+  xy: 1924, 2
+  size: 906, 296
+  orig: 906, 296
+  offset: 0, 0
+  index: -1
+p2lane1
+  rotate: false
+  xy: 2832, 2
+  size: 906, 296
+  orig: 906, 296
+  offset: 0, 0
+  index: -1
+ricky
+  rotate: true
+  xy: 2, 1167
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickyarm2
+  rotate: true
+  xy: 869, 1167
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickyhead
+  rotate: true
+  xy: 1736, 1167
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickylegs
+  rotate: false
+  xy: 1924, 300
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocks2
+  rotate: true
+  xy: 2603, 1167
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 2048,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+p2lane2
+  rotate: false
+  xy: 1048, 546
+  size: 906, 296
+  orig: 906, 296
+  offset: 0, 0
+  index: -1
+player
+  rotate: false
+  xy: 2, 2
+  size: 521, 840
+  orig: 521, 840
+  offset: 0, 0
+  index: -1
+playerarm
+  rotate: false
+  xy: 525, 2
+  size: 521, 840
+  orig: 521, 840
+  offset: 0, 0
+  index: -1

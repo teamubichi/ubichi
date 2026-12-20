@@ -1,0 +1,110 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm
+  rotate: false
+  xy: 2, 2594
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+arm1
+  rotate: false
+  xy: 2004, 2594
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+bg
+  rotate: false
+  xy: 2, 1730
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+carson
+  rotate: false
+  xy: 2004, 1730
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+carsonhead
+  rotate: false
+  xy: 2, 866
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+carsonneck
+  rotate: false
+  xy: 2004, 866
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+forehead
+  rotate: false
+  xy: 2, 2
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+line1
+  rotate: false
+  xy: 2, 3458
+  size: 971, 417
+  orig: 971, 417
+  offset: 0, 0
+  index: -1
+line2
+  rotate: false
+  xy: 975, 3458
+  size: 971, 417
+  orig: 971, 417
+  offset: 0, 0
+  index: -1
+line3
+  rotate: false
+  xy: 1948, 3458
+  size: 971, 417
+  orig: 971, 417
+  offset: 0, 0
+  index: -1
+mouth
+  rotate: false
+  xy: 2004, 2
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1
+speech2
+  rotate: false
+  xy: 2921, 3458
+  size: 971, 417
+  orig: 971, 417
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+camera
+  rotate: false
+  xy: 2, 866
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+rock
+  rotate: false
+  xy: 2, 2
+  size: 2000, 862
+  orig: 2000, 862
+  offset: 0, 0
+  index: -1

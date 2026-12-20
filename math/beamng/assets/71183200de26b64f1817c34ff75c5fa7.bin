@@ -1,0 +1,124 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+background
+  rotate: false
+  xy: 2, 727
+  size: 2000, 866
+  orig: 2000, 866
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1595
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+car
+  rotate: false
+  xy: 2, 2677
+  size: 3821, 1403
+  orig: 3821, 1403
+  offset: 0, 0
+  index: -1
+carson
+  rotate: false
+  xy: 1924, 1810
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+carsonhead
+  rotate: false
+  xy: 2004, 943
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+carsonlowerleft
+  rotate: false
+  xy: 2004, 76
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+line1
+  rotate: true
+  xy: 3825, 3466
+  size: 614, 268
+  orig: 614, 268
+  offset: 0, 0
+  index: -1
+line2
+  rotate: true
+  xy: 3825, 2850
+  size: 614, 268
+  orig: 614, 268
+  offset: 0, 0
+  index: -1
+mountains
+  rotate: false
+  xy: 2, 2
+  size: 2000, 723
+  orig: 2000, 723
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+carsonlowerright
+  rotate: false
+  xy: 2, 1139
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+carsonupperleft
+  rotate: false
+  xy: 2, 272
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+carsonupperright
+  rotate: false
+  xy: 2004, 1139
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+ground
+  rotate: false
+  xy: 2, 127
+  size: 2000, 143
+  orig: 2000, 143
+  offset: 0, 0
+  index: -1
+mouth
+  rotate: false
+  xy: 2004, 272
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+pieces3
+  rotate: false
+  xy: 2004, 90
+  size: 619, 180
+  orig: 619, 180
+  offset: 0, 0
+  index: -1
+sb1
+  rotate: false
+  xy: 2625, 2
+  size: 614, 268
+  orig: 614, 268
+  offset: 0, 0
+  index: -1

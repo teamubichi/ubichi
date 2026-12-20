@@ -1,0 +1,46 @@
+Texture2D<float4> inputTex : register(t0);
+RWTexture2D<float4> destTex : register(u0);
+
+cbuffer RuntimeSettingsCBuffer : register(b0)
+{
+   float2 oneOverTargetSize;
+};
+
+static float2 gTapOffsets[16] =
+{
+   { -1.5, -1.5 }, { -0.5, -1.5 }, { 0.5, -1.5 }, { 1.5, -1.5 },
+   { -1.5, -0.5 }, { -0.5, -0.5 }, { 0.5, -0.5 }, { 1.5, -0.5 },
+   { -1.5, 0.5 },  { -0.5, 0.5 },  { 0.5, 0.5 },  { 1.5, 0.5 },
+   { -1.5, 1.5 },  { -0.5, 1.5 },  { 0.5, 1.5 },  { 1.5, 1.5 }
+};
+
+SamplerState samplerState
+{
+   Filter = MIN_MAG_MIP_LINEAR;
+   AddressU = CLAMP;
+   AddressV = CLAMP;
+};
+
+// Define the number of threads to be executed in a single thread group when we dispatch the compute shader.
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+   const uint2 storePos = uint2(dispatchThreadID.xy);
+
+   uint destTexWidth;
+   uint destTexHeight;
+   destTex.GetDimensions(destTexWidth, destTexHeight);
+
+   // Calculate uv position of current pixel.
+   const float2 uv = (storePos + 0.5) * (1.0 / float2(destTexWidth, destTexHeight));
+
+   float average = 0.0;
+
+   for ( int i = 0; i < 16; i++ )
+   {
+      float lum = inputTex.SampleLevel(samplerState, uv + (gTapOffsets[i] * oneOverTargetSize), 0).r;
+      average += lum;
+   }
+
+   destTex[storePos] = float4(average / 16.0, 0.0, 0.0, 1.0);
+}

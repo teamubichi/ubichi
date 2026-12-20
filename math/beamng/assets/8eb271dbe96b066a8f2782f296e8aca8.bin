@@ -1,0 +1,151 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.dependencies = {"editor_veMain"}
+
+M.menuEntry = "Debug Apps/Aero/Aero Debug" -- what the menu item will be
+
+local im = extensions.ui_imgui
+local imguiUtils = require('ui/imguiUtils')
+local wndName = "Vehicle Aero Debug"
+
+local aeroData = nil
+local changed = false
+local wheelNamePtrFR = im.IntPtr(-1)
+local wheelNamePtrFL = im.IntPtr(-1)
+local wheelNamePtrRR = im.IntPtr(-1)
+local wheelNamePtrRL = im.IntPtr(-1)
+
+local function formatVec3(x, y, z)
+  local formatStringX = (sign(x) ~= -1 and " " or "") .. "%.2f"
+  local formatStringY = (sign(y) ~= -1 and " " or "") .. "%.2f"
+  local formatStringZ = (sign(z) ~= -1 and " " or "") .. "%.2f"
+  return string.format(formatStringX .. ", " .. formatStringY .. ", " .. formatStringZ, x, y, z)
+end
+
+local function onEditorGui(dt)
+  if not vEditor or not vEditor.vehicle then return end
+  vEditor.vehicle:queueLuaCommand('obj:queueGameEngineLua("vEditor.aeroData =" .. serialize(extensions.aeroDebug.getAeroData()))')
+  -- window
+  local wind = vec3(0,0,0)
+  if editor.beginWindow(wndName, wndName) then
+    if vEditor.aeroData and vEditor.aeroData.wheelNameStrings and vEditor.aeroData.totalAeroForce then
+      im.TextColored(im.ImVec4(0.0, 1.0, 0.0, 1.0),"Vehicle Aero Forces")
+      im.Columns(2, "Data")
+      im.SetColumnWidth(0, 200)
+      im.SetColumnWidth(1, 1000)
+      local totalAeroForce = vEditor.aeroData.totalAeroForce
+      local totalAeroForceVeh = vEditor.aeroData.totalAeroForceVehicle
+      local totalAeroTorque = vEditor.aeroData.totalAeroTorque
+      local totalAeroTorqueVeh = vEditor.aeroData.totalAeroTorqueVehicle
+      im.Separator()
+      imguiUtils.cell("Total Aero Force(N) (world)", formatVec3(totalAeroForce.x, totalAeroForce.y, totalAeroForce.z))
+      im.Separator()
+      imguiUtils.cell("Total Aero Force (N) (vehicle)", formatVec3(totalAeroForceVeh.x, totalAeroForceVeh.y, totalAeroForceVeh.z))
+      im.Separator()
+      imguiUtils.cell("Total Aero Torque (N) (world)", formatVec3(totalAeroTorque.x, totalAeroTorque.y, totalAeroTorque.z))
+      im.Separator()
+      imguiUtils.cell("Total Aero Torque (N) (vehicle)", formatVec3(totalAeroTorqueVeh.x, totalAeroTorqueVeh.y, totalAeroTorqueVeh.z))
+      im.Separator()
+      im.Columns(1, "Data")
+      im.PushItemWidth(100)
+      im.TextColored(im.ImVec4(0.0, 1.0, 0.0, 1.0),"Axle Configuration")
+
+      local wheelNameStringArray = im.ArrayCharPtrByTbl(vEditor.aeroData.wheelNameStrings)
+      if im.Combo1("FL Wheel Name", wheelNamePtrFL, wheelNameStringArray) then
+        vEditor.wheelNameFL = vEditor.aeroData.wheelNameStrings[wheelNamePtrFL[0]+1]
+      end
+      im.SameLine()
+      if im.Combo1("FR Wheel Name", wheelNamePtrFR, wheelNameStringArray) then
+        vEditor.wheelNameFR = vEditor.aeroData.wheelNameStrings[wheelNamePtrFR[0]+1]
+      end
+      if im.Combo1("RL Wheel Name", wheelNamePtrRL, wheelNameStringArray) then
+        vEditor.wheelNameRL = vEditor.aeroData.wheelNameStrings[wheelNamePtrRL[0]+1]
+      end
+      im.SameLine()
+      if im.Combo1("RR Wheel Name", wheelNamePtrRR, wheelNameStringArray) then
+        vEditor.wheelNameRR = vEditor.aeroData.wheelNameStrings[wheelNamePtrRR[0]+1]
+      end
+      local setWheels = im.Button("Set Wheels", im.ImVec2(150, 25))
+      if setWheels then
+        changed = true
+      end
+      if changed then
+        if vEditor.wheelNameFR and vEditor.wheelNameFL and vEditor.wheelNameRR and vEditor.wheelNameRL then
+          vEditor.vehicle:queueLuaCommand('aeroDebug.setWheelNames("' .. vEditor.wheelNameFR .. '","' .. vEditor.wheelNameFL .. '","' .. vEditor.wheelNameRR .. '","' .. vEditor.wheelNameRL .. '")')
+
+        end
+        changed = false
+      end
+      im.TextColored(im.ImVec4(0.0, 1.0, 0.0, 1.0),"Axle Aero Forces")
+      im.Columns(2, "Data")
+      im.SetColumnWidth(0, 200)
+      im.SetColumnWidth(1, 1000)
+      local rearDownForce = vEditor.aeroData.rearDownForce
+      local frontDownForce = vEditor.aeroData.frontDownForce
+      local percentFront = vEditor.aeroData.percentFront
+      local percentRear = vEditor.aeroData.percentRear
+      im.Separator()
+      imguiUtils.cell("Front Axle Downforce (N)", string.format("%.2f", frontDownForce))
+      im.Separator()
+      imguiUtils.cell("Rear Axle Downforce (N)", string.format("%.2f", rearDownForce))
+      im.Separator()
+      imguiUtils.cell('Front Axle Downforce (%%)', string.format("%.2f", percentFront))
+      im.Separator()
+      imguiUtils.cell('Rear Axle Downforce (%%)', string.format("%.2f", percentRear))
+      im.Separator()
+      --if im.SliderFloat("wind", wind, -100, 100)
+      --  vEditor.vehicle:queueLuaCommand('obj:setWind("' .. wind .. '", "' .. wind.y .. '", "' .. wind.z .. '" )')
+      --end
+    end
+  end
+  editor.endWindow()
+end
+
+-- helper function to open the window
+local function open()
+  vEditor.vehicle:queueLuaCommand('extensions.aeroDebug.enable()')
+  editor.showWindow(wndName)
+  --changed = true
+end
+
+-- called when the extension is loaded (might be invisible still)
+local function onExtensionLoaded()
+  --updateVehicleData()
+end
+
+local function onEditorInitialized()
+  editor.registerWindow(wndName, im.ImVec2(500,500))
+  --editor.addWindowMenuItem(wndName, open, {groupMenuName = 'Aero'})
+end
+
+local function onVehicleSwitched(oldVehicle, newVehicle, player)
+  if editor and editor.isEditorActive and editor.isEditorActive() then
+    --updateVehicleData()
+  end
+end
+
+local function onEditorDeactivated()
+  if vEditor and vEditor.vehicle then
+    vEditor.vehicle:queueLuaCommand('extensions.aeroDebug.disable()')
+  end
+end
+
+local function onEditorActivated()
+  --updateVehicleData()
+end
+
+-- public interface
+M.onExtensionLoaded = onExtensionLoaded
+M.onEditorInitialized = onEditorInitialized
+M.onEditorGui = onEditorGui
+M.onDebugDrawActive = onDebugDrawActive
+M.onVehicleSwitched = onVehicleSwitched
+M.onEditorDeactivated = onEditorDeactivated
+M.onEditorActivated = onEditorActivated
+
+M.open = open
+
+return M

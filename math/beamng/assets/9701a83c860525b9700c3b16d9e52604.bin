@@ -1,0 +1,54 @@
+#ifndef BRDF_SPEC_H
+#define BRDF_SPEC_H
+
+#include "shaders/common/constants.h.hlsl"
+
+float specularD( float roughness, float dotNH  )
+{
+    float perceptualLinearRoughness = roughness * roughness;
+    float a2 = perceptualLinearRoughness * perceptualLinearRoughness;
+    float temp = dotNH * dotNH * (a2 - 1) + 1;
+    return a2 / (PI * temp * temp);
+}
+
+float specularG( float roughness, float dotNV, float dotNL )
+{
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float ggxV = (2 * dotNV) / (dotNV + sqrt(a2 + (1 - a2) * dotNV * dotNV));
+    float ggxL = (2 * dotNL) / (dotNL + sqrt(a2 + (1 - a2) * dotNL * dotNL));
+    return ggxV * ggxL;
+}
+
+// include denominator
+float specularGWithDenominator( float roughness, float dotNV, float dotNL )
+{
+    float perceptualLinearRoughness = roughness * roughness;
+    float a2 = perceptualLinearRoughness * perceptualLinearRoughness;
+    float ggxV = dotNV + sqrt(a2 + (1.0 - a2) * dotNV * dotNV);
+    float ggxL = dotNL + sqrt(a2 + (1.0 - a2) * dotNL * dotNL);
+    return 1 / (ggxV * ggxL);
+}
+
+float3 specularF( float3 f0, float VoH )
+{
+    float f = pow(1.0 - VoH, 5.0);
+    return f + f0 * (1.0 - f);
+}
+float specularDenominator()
+{
+    return 1.0f;
+}
+
+
+float3 EnvironmentBRDF_Aprox( float3 specColor, float roughness, float dotNV)
+{
+    float4 t = float4( 1/0.96, 0.475, (0.0275 -0.25 * 0.04)/0.96, 0.25 );
+    t *= (1 - roughness);
+    t += float4(0, 0, (0.015 -0.75 * 0.04)/0.96, 0.75 );
+    float a0 = t.x * min( t.y, exp2( -9.28 * dotNV ) ) + t.z;
+    float a1 = t.w;
+    return saturate( a0 + specColor * ( a1 - a0 ));
+}
+
+#endif // BRDF_SPEC_H

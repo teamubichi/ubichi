@@ -1,0 +1,87 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local editor
+local defaultFilename = "art/datablocks/managedDatablocks.cs";
+
+local function createDataBlock(name, type, copyFrom, filename)
+  local command
+  if copyFrom and copyFrom ~= "" then
+    command = 'datablock ' .. type .. '("' .. name .. '": ' .. copyFrom .. ') {};'
+  else
+    command = 'datablock ' .. type .. '("' .. name .. '") {};'
+  end
+
+  --TODO: remove TS in the future
+  TorqueScript.eval(command)
+
+  local dataBlock = Sim.getDataBlockSet():at(Sim.getDataBlockSet():size()-1)
+  editor.setDirty()
+  scenetree.dataBlockPersistMan:setDirty(dataBlock, filename or defaultFilename)
+  dataBlock:setFileName(filename or defaultFilename)
+  return dataBlock:getID()
+end
+
+local function saveDirtyDataBlock(dataBlock)
+  scenetree.dataBlockPersistMan:saveDirtyObject(dataBlock)
+end
+
+local function removeDataBlockFromFile(dataBlock)
+  Sim.getDataBlockSet():removeObject(dataBlock)
+  if dataBlock:getFileName() ~= "" then
+    scenetree.dataBlockPersistMan:removeObjectFromFileLua(dataBlock)
+  end
+end
+
+local function addDatablockToFile(dataBlock, filename)
+  Sim.getDataBlockSet():addObject(dataBlock)
+  scenetree.dataBlockPersistMan:setDirty(dataBlock, filename or dataBlock:getFileName())
+end
+
+local function saveDataBlockToFile(dataBlock, filename)
+  scenetree.dataBlockPersistMan:setDirty(dataBlock, filename or dataBlock:getFileName())
+  scenetree.dataBlockPersistMan:saveDirtyObject(dataBlock)
+end
+
+local function isDataBlockDirty(dataBlock)
+  return scenetree.dataBlockPersistMan:isDirty(dataBlock)
+end
+
+local function setDataBlockDirty(dataBlock)
+  scenetree.dataBlockPersistMan:setDirty(dataBlock, dataBlock:getFileName() or defaultFilename)
+end
+
+local function getDataBlocks()
+  return Sim.getDataBlockSet()
+end
+
+local function findDataBlock(name)
+  for index = 0, Sim.getDataBlockSet():size() - 1 do
+    local dataBlock = Sim.getDataBlockSet():at(index)
+    if dataBlock:getName() == name then return dataBlock end
+  end
+end
+
+local function initialize(editorInstance)
+  if not scenetree.dataBlockPersistMan then
+    local persistenceMgr = PersistenceManager()
+    persistenceMgr:registerObject('dataBlockPersistMan')
+  end
+
+  editor = editorInstance
+  editor.createDataBlock = createDataBlock
+  editor.removeDataBlockFromFile = removeDataBlockFromFile
+  editor.saveDirtyDataBlock = saveDirtyDataBlock
+  editor.getDataBlocks = getDataBlocks
+  editor.findDataBlock = findDataBlock
+  editor.addDataBlockToFile = addDataBlockToFile
+  editor.saveDataBlockToFile = saveDataBlockToFile
+  editor.isDataBlockDirty = isDataBlockDirty
+  editor.setDataBlockDirty = setDataBlockDirty
+end
+
+local M = {}
+M.initialize = initialize
+
+return M

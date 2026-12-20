@@ -1,0 +1,16 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local function updateCameraData(data)
+  if not data.veh then return end
+  local distance = data.pos:distance(data.res.pos)
+  guihooks.trigger('cameraDistance', math.floor(distance * 100) * 0.01) -- TODO: convert into stream
+end
+
+-- public interface
+M.updateCameraData = updateCameraData
+
+return M

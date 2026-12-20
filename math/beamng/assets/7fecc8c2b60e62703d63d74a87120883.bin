@@ -1,0 +1,47 @@
+local M = {}
+local im = extensions.ui_imgui
+
+local wndName = "Data Inspector"
+
+local function onEditorGui()
+  if not vEditor.find or not vEditor.find[vEditor.mode] then return end
+  if editor.beginWindow(wndName,wndName) then
+    if im.BeginTabBar("Find"..tostring(vEditor.mode)) then
+      for k, v in pairs(vEditor.find[vEditor.mode]) do
+        if im.BeginTabItem(v.item) then
+          if v.actionFunc then
+            v.actionFunc()
+          end
+          im.EndTabItem()
+        end
+      end
+      im.EndTabBar()
+    end
+  end
+  editor.endWindow()
+end
+
+local function open()
+  editor.showWindow(wndName)
+end
+
+function M.onEditorInitialized()
+  if vEditor.modesButtons then
+    vEditor.addModesButton("Find Beams",open,vEditor.modesButtons.beams)
+    vEditor.addModesButton("Find Nodes",open,vEditor.modesButtons.nodes)
+    vEditor.addModesTabItem("Beams",vEditor.modesButtons.beams)
+    vEditor.addModesTabItem("Nodes",vEditor.modesButtons.nodes)
+    vEditor.addModesButton("Find Triangle",open,vEditor.modesButtons.triangles)
+    vEditor.addModesTabItem("Triangles",vEditor.modesButtons.triangles)
+    vEditor.initializeBeams()
+  end
+  editor.registerWindow(wndName, im.ImVec2(600,500),im.ImVec2(2,180))
+end
+
+function M.onExtensionLoaded()
+
+end
+
+M.onEditorGui = onEditorGui
+
+return M

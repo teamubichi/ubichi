@@ -1,0 +1,103 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im = ui_imgui
+
+local C = {}
+
+C.name = 'Spawn Vehicle Group'
+C.description = 'Spawns a group of vehicles; use the Set Vehicle Group node for the group data.'
+C.color = ui_flowgraph_editor.nodeColors.traffic
+C.icon = ui_flowgraph_editor.nodeIcons.traffic
+C.category = 'once_p_duration'
+C.tags = { 'spawn', 'vehicle', 'group', 'traffic' }
+
+C.pinSchema = {
+  { dir = 'in', type = 'flow', name = 'flow' },
+  { dir = 'in', type = 'flow', name = 'reset', impulse = true, description = 'Deletes previously spawned vehicles, and resets this node.' },
+  { dir = 'in', type = 'table', name = 'group', description = 'Vehicle group data; if none given, a default group will spawn.' },
+  { dir = 'in', type = 'number', name = 'quantity', description = 'Number of new vehicles to spawn; set to -1 to use traffic value from Options.' },
+  { dir = 'in', type = 'bool', name = 'shuffle', description = 'If true, randomize the spawning order of the group.' },
+  { dir = 'in', type = 'string', name = 'spawnMode', default = 'road', description = 'Spawn mode; see Node Properties for list.' },
+  { dir = 'in', type = 'number', name = 'spawnGap', default = 15, description = 'Distance between vehicle spawn points.' },
+  { dir = 'in', type = 'bool', name = 'dontDelete', hidden = true, default = false, description = 'If true, the vehicle will not be deleted when you stop the project.' },
+
+  { dir = 'out', type = 'flow', name = 'flow' },
+  { dir = 'out', type = 'table', name = 'newIds', description = 'Array of newly spawned vehicle IDs.' }
+}
+
+C.dependencies = {'core_multiSpawn'}
+
+local spawnModes = {'road', 'traffic', 'lineAhead', 'lineBehind', 'lineLeft', 'lineRight', 'raceGrid', 'raceGridAlt'}
+
+function C:init()
+  self.ready = false
+  self.spawning = false
+  self.dontDelete = false
+  self.newIds = {}
+end
+
+function C:postInit()
+  local t = {}
+  for _, v in ipairs(spawnModes) do
+    table.insert(t, {value = v})
+  end
+  self.pinInLocal.spawnMode.hardTemplates = t
+end
+
+function C:_executionStopped()
+  self.ready = false
+  self.spawning = false
+  self.newIds = {}
+end
+
+function C:onVehicleGroupSpawned(spawnedVehicles)
+  for _, v in ipairs(spawnedVehicles) do
+    self.mgr.modules.vehicle:addVehicle(be:getObjectByID(v), {dontDelete = self.dontDelete})
+  end
+  self.newIds = deepcopy(spawnedVehicles)
+  self.pinOut.newIds.value = self.newIds
+  self.ready = true
+end
+
+function C:work()
+  if self.pinIn.dontDelete.value ~= nil then self.dontDelete = self.pinIn.dontDelete.value end
+
+  if self.pinIn.reset.value then
+    for _, v in ipairs(self.newIds) do
+      local obj = scenetree.findObjectById(v)
+      if obj then
+        if editor and editor.onRemoveSceneTreeObjects then
+          editor.onRemoveSceneTreeObjects({v})
+        end
+        obj:delete()
+      end
+    end
+
+    self.ready = false
+    self.spawning = false
+    self.newIds = {}
+  end
+
+  if self.pinIn.flow.value then
+    if not self.spawning then
+      local group = self.pinIn.group.value or {}
+      core_multiSpawn.setGroup(group.name, group.data)
+
+      local quantity = self.pinIn.quantity.value
+      if not quantity or quantity < 0 then
+        local maxQuantity = core_settings_settings.getValue('trafficAmount')
+        if maxQuantity == 0 then maxQuantity = getMaxVehicleAmount() end
+        quantity = maxQuantity - #core_multiSpawn.getOtherVehicles(true)
+      end
+
+      core_multiSpawn.setupVehicles(quantity, not self.pinIn.shuffle.value, self.pinIn.spawnMode.value, self.pinIn.spawnGap.value)
+      self.spawning = true
+    end
+  end
+
+  self.pinOut.flow.value = self.ready
+end
+
+return _flowgraph_createNode(C)

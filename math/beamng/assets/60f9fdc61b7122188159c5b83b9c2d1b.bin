@@ -1,0 +1,69 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+background
+  rotate: false
+  xy: 2, 2682
+  size: 2000, 1338
+  orig: 2000, 1338
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2004, 518
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+cars
+  rotate: false
+  xy: 2004, 224
+  size: 700, 292
+  orig: 700, 292
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2004, 1600
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+flags
+  rotate: false
+  xy: 2706, 202
+  size: 448, 314
+  orig: 448, 314
+  offset: 0, 0
+  index: -1
+flags2
+  rotate: false
+  xy: 3156, 257
+  size: 429, 259
+  orig: 429, 259
+  offset: 0, 0
+  index: -1
+foreground
+  rotate: false
+  xy: 2, 1342
+  size: 2000, 1338
+  orig: 2000, 1338
+  offset: 0, 0
+  index: -1
+midground
+  rotate: false
+  xy: 2004, 2682
+  size: 2000, 1338
+  orig: 2000, 1338
+  offset: 0, 0
+  index: -1
+skyb
+  rotate: false
+  xy: 2, 2
+  size: 2000, 1338
+  orig: 2000, 1338
+  offset: 0, 0
+  index: -1

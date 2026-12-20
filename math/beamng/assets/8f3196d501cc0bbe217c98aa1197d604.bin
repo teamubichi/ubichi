@@ -1,0 +1,60 @@
+#ifndef BEAMNG_VEHICLE_H
+#define BEAMNG_VEHICLE_H
+
+struct VehicleVertexLocator
+{
+    float3 coords;
+    float ref;
+    float3 normal;
+    float nx;
+    float3 tangent;
+    float ny;
+
+    float nz;
+    //float3 tangent_binormal;
+    float noDeformation;
+
+    float _padding[2];
+};
+
+StructuredBuffer<VehicleVertexLocator> VehicleVertexLocatorsBuffer;
+#define getVehicleVertexLocators(x) VehicleVertexLocatorsBuffer[x]
+
+StructuredBuffer<float3> VehicleNodesBuffer;
+#define getVehicleNodesPos(x) VehicleNodesBuffer[x]
+
+static const uint startVertexId = 0;
+
+void updateVehicleVertex( out float3 pos, out float3 normal, out float3 tangent, uint vertexID )
+{
+    vertexID += startVertexId;
+    VehicleVertexLocator loc = getVehicleVertexLocators(vertexID);
+    float3 refPos = getVehicleNodesPos(loc.ref).xyz;
+    float3 refx = getVehicleNodesPos(loc.nx).xyz;
+    float3 refy = getVehicleNodesPos(loc.ny).xyz;
+    float3 refz = getVehicleNodesPos(loc.nz).xyz;
+
+    float3 nx = refx - refPos;
+    float3 ny = refy - refPos;
+    float3 nz;
+    float3 nzNormal = normalize( cross(nx, ny ) );
+
+    if(loc.nz == -1) {
+        // fallback: calculate nz
+        nz = nzNormal;
+    }
+    else {
+        // nz provided
+        nz = refz - refPos;
+    }
+
+    //////////////////////////////////////////////////////////////////////////
+    // tangents Tangent
+    normal = normalize( (nx * loc.normal.x) + (ny * loc.normal.y) + (nzNormal * loc.normal.z) );
+    tangent = normalize( (nx * loc.tangent.x) + (ny * loc.tangent.y) + (nzNormal * loc.tangent.z) );
+
+    // and the positions:
+    pos = (nx * loc.coords.x) + (ny * loc.coords.y) + (nz * loc.coords.z) + refPos;
+}
+
+#endif //BEAMNG_VEHICLE_H

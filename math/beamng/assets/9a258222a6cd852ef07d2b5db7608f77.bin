@@ -1,0 +1,175 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+
+C.name = 'Generate Vehicle Group'
+C.description = 'Generates vehicle group data either from a file or from custom data.'
+C.color = ui_flowgraph_editor.nodeColors.traffic
+C.icon = ui_flowgraph_editor.nodeIcons.traffic
+C.category = 'provider'
+C.tmpSecondPassFlag = true
+C.pinSchema = {
+  {dir = 'out', type = 'table', name = 'group', description = 'Vehicle group data.'}
+}
+
+C.tags = {'spawn', 'vehicle', 'group', 'traffic'}
+
+local defaultFile = 'settings/vehicleGroupsDefault.json'
+local userFile = 'settings/editor/vehicleGroups.json'
+
+function C:init(mgr, ...)
+  self.mode = 'file'
+  self.count = 0
+  self.group = {name = 'No Group', data = {}}
+end
+
+function C:drawCustomProperties()
+  -- mode select
+  im.PushItemWidth(im.GetContentRegionAvailWidth())
+  if im.BeginCombo('Mode', self.mode == 'file' and 'From File' or 'Custom') then
+    if im.Selectable1('From File', self.mode == 'file') then
+      self.mode = 'file'
+      self:updatePins(self.count, 0)
+      self.group.name = 'No Group'
+      self.group.data = {}
+    end
+    if im.Selectable1('Custom', self.mode == 'custom') then
+      self.mode = 'custom'
+      self:updatePins(self.count, 1)
+      self.group.name = 'No Group'
+      self.group.data = {}
+    end
+    im.EndCombo()
+  end
+  im.PopItemWidth()
+  if self.mode == 'file' then
+    -- load groups and let user select group
+    self:loadGroups()
+    im.PushItemWidth(im.GetContentRegionAvailWidth())
+    if im.BeginCombo('Group', self.group.name) then
+      for _, name in ipairs(self._sortedNames) do
+        if im.Selectable1(name, name == self.group.name) then
+          local data = self._groups[self._nameToIndex[name]].data
+          if not data then
+            data = core_multiSpawn.createGroup(unpack(self._groups[self._nameToIndex[name]].generator or {20}))
+          end
+
+          self.group.name = name
+          self.group.data = data
+        end
+      end
+      im.EndCombo()
+    end
+    im.PopItemWidth()
+    im.TextWrapped('Use the Multi-Vehicle Spawner to manage groups.')
+    if im.Button('Open Multi-Vehicle Spawner') then
+      if editor_multiSpawnManager then
+        editor_multiSpawnManager.onWindowMenuItem()
+      end
+    end
+  else
+    -- select amount of pins
+    local count = im.IntPtr(self.count)
+    if im.InputInt('Count', count) then
+      self:updatePins(self.count, math.max(1, count[0]))
+    end
+  end
+end
+
+function C:onStateStarted()
+  self.done = false
+end
+
+function C:loadGroups()
+  if not self._groups then
+    self._groups = jsonReadFile(userFile) or jsonReadFile(defaultFile)
+    self._sortedNames = {}
+    self._nameToIndex = {}
+    for k, v in pairs(self._groups) do
+      table.insert(self._sortedNames, v.name)
+      self._nameToIndex[v.name] = k
+    end
+
+    table.sort(self._sortedNames)
+  end
+end
+
+function C:updatePins(old, new)
+  if new < old then
+    for i = old, new + 1, -1 do
+      for _, link in pairs(self.graph.links) do
+        if link.targetPin == self.pinInLocal['model_'..i] then
+          self.graph:deleteLink(link)
+        end
+        if link.targetPin == self.pinInLocal['config_'..i] then
+          self.graph:deleteLink(link)
+        end
+      end
+      self:removePin(self.pinInLocal['model_'..i])
+      self:removePin(self.pinInLocal['config_'..i])
+    end
+  else
+    for i = old + 1, new do
+      -- direction, type, name, default, description, autoNumber
+      self:createPin('in', 'string', 'model_'..i)
+      self:createPin('in', {'string', 'table'}, 'config_'..i)
+    end
+  end
+  self.count = new
+end
+
+function C:_executionStarted()
+  self.done = false
+end
+
+function C:buildGroup()
+  self.group.name = 'Custom Group'
+  table.clear(self.group.data)
+  for i = 1, self.count do
+    local m, v = self.pinIn['model_'..i].value, self.pinIn['config_'..i].value
+    -- if the config is a table. serialize it to a string for vehicle spawning later.
+    if v and not string.endswith(v, '.pc') then
+      v = string.gsub(serialize(v), '\n', '')
+    end
+    -- only add to group when a model is given.
+    if m then
+      table.insert(self.group.data, {m, v})
+    end
+  end
+end
+
+function C:work()
+  -- only set out pin once per execution.
+  if not self.done then
+    if self.mode == 'custom' then
+      self:buildGroup()
+    end
+    self.pinOut.group.value = self.group
+  end
+end
+
+function C:_onSerialize(res)
+  res.mode = self.mode
+  -- store group if we read it from a file; saves us to open the file when we load the node again.
+  if self.mode == 'file' then
+    res.group = self.group
+  else
+    res.count = self.count
+  end
+end
+
+function C:_onDeserialized(data)
+  self.mode = data.mode
+  if self.mode == 'file' then
+    self.group = data.group
+  else
+    self:updatePins(self.count, data.count)
+  end
+end
+
+
+return _flowgraph_createNode(C)

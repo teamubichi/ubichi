@@ -1,0 +1,3 @@
+<link href="/ui/modules/fadeScreen/fadeScreen.css" rel="stylesheet" />
+
+<div class="fade-screen-element" bng-nav-root layout="row" layout-align="center center"></div>

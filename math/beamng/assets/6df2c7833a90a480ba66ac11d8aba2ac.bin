@@ -1,0 +1,170 @@
+{
+"skeleton": { "hash": "mmxigqTjQvk75Y1c8uGr5NJ7BFM", "spine": "3.5.43", "width": 2159.96, "height": 1212.95, "images": "" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "anna", "parent": "root", "length": 1714.61, "rotation": 87.21, "x": -1283.38, "y": -401.3 },
+	{ "name": "arm1", "parent": "anna", "length": 750.28, "rotation": 175.77, "x": 1115.15, "y": 361.15 },
+	{ "name": "arm2", "parent": "anna", "length": 604.36, "rotation": -167.21, "x": 1160.19, "y": -292.93 },
+	{ "name": "bg", "parent": "root", "length": 741.96, "rotation": 7.77, "x": -686.07, "y": 1486.71 },
+	{ "name": "bone", "parent": "anna", "length": 384.83, "rotation": -171.34, "x": 187.11, "y": 66.5 },
+	{ "name": "fade", "parent": "root", "length": 63.89, "rotation": 27.65, "x": -358.81, "y": 493.21 },
+	{ "name": "floor", "parent": "root", "length": 772.85, "rotation": -0.93, "x": -2419.53, "y": 196.01 },
+	{ "name": "head", "parent": "anna", "length": 381.28, "rotation": -1.55, "x": 1407.7, "y": 68.28 },
+	{ "name": "house", "parent": "root", "length": 1333.25, "rotation": 1.97, "x": -168.12, "y": 998 },
+	{ "name": "truck", "parent": "house", "length": 1117.02, "rotation": 1.24, "x": 474.74, "y": -777.04 }
+],
+"slots": [
+	{ "name": "bg", "bone": "bg", "attachment": "bg" },
+	{ "name": "floor", "bone": "floor", "attachment": "floor" },
+	{ "name": "house", "bone": "house", "attachment": "house" },
+	{ "name": "truck", "bone": "truck", "attachment": "truck" },
+	{ "name": "anna", "bone": "anna", "attachment": "anna" },
+	{ "name": "leg", "bone": "bone", "attachment": "leg" },
+	{ "name": "annahead", "bone": "head", "attachment": "annahead" },
+	{ "name": "anna1", "bone": "arm1", "attachment": "anna1" },
+	{ "name": "arm2anna", "bone": "arm2", "attachment": "arm2anna" },
+	{ "name": "fade", "bone": "fade", "attachment": "fade" },
+	{ "name": "camera", "bone": "root", "attachment": "camera" }
+],
+"skins": {
+	"default": {
+		"anna": {
+			"anna": { "x": 876.23, "y": -902.38, "rotation": -87.21, "width": 1920, "height": 1020 }
+		},
+		"anna1": {
+			"anna1": { "x": 127.06, "y": 1307.79, "rotation": 97.03, "width": 1920, "height": 1080 }
+		},
+		"annahead": {
+			"annahead": { "x": -512.04, "y": -948.93, "rotation": -85.66, "width": 1920, "height": 1080 }
+		},
+		"arm2anna": {
+			"arm2anna": { "x": 405.72, "y": 519.56, "rotation": 80.01, "width": 1920, "height": 1080 }
+		},
+		"bg": {
+			"bg": { "x": 347.42, "y": -739.14, "scaleX": 1.01, "scaleY": 1.095, "rotation": -7.77, "width": 2000, "height": 543 }
+		},
+		"camera": {
+			"camera": { "x": -154.13, "y": 470.28, "width": 1920, "height": 1080 }
+		},
+		"fade": {
+			"fade": { "x": 151.08, "y": -106.52, "rotation": -27.65, "width": 2000, "height": 1080 }
+		},
+		"floor": {
+			"floor": { "x": 2213.63, "y": 286.55, "rotation": 0.93, "width": 1920, "height": 1080 }
+		},
+		"house": {
+			"house": { "x": -59.88, "y": -524.55, "rotation": -1.97, "width": 2000, "height": 865 }
+		},
+		"leg": {
+			"leg": { "x": -543.92, "y": 1065.67, "rotation": 84.13, "width": 1920, "height": 1080 }
+		},
+		"truck": {
+			"truck": { "x": -571.68, "y": 249.66, "rotation": -3.22, "width": 2000, "height": 865 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"fade": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 0.8333, "color": "ffffffff" },
+					{ "time": 1.1667, "color": "ffffff00" }
+				]
+			}
+		},
+		"bones": {
+			"bg": {
+				"translate": [
+					{ "time": 0.4333, "x": -94.99, "y": 186.59 }
+				],
+				"scale": [
+					{ "time": 0.4333, "x": 1.397, "y": 1.604 }
+				]
+			},
+			"anna": {
+				"translate": [
+					{
+						"time": 0.4333,
+						"x": -218.25,
+						"y": 7.69,
+						"curve": [ 0.253, 0, 0.622, 0.48 ]
+					},
+					{ "time": 2.6, "x": -229.12, "y": 7.69 }
+				],
+				"scale": [
+					{ "time": 0.4333, "x": 1.071, "y": 1.591 }
+				],
+				"shear": [
+					{ "time": 0.4333, "x": 0, "y": -1.01 }
+				]
+			},
+			"truck": {
+				"translate": [
+					{ "time": 0.4333, "x": 6.49, "y": -69.27 }
+				],
+				"scale": [
+					{ "time": 0.4333, "x": 0.973, "y": 1.162 }
+				]
+			},
+			"house": {
+				"translate": [
+					{
+						"time": 0.4333,
+						"x": 12.56,
+						"y": 129.97,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 2.6, "x": 51.26, "y": 126.17 }
+				],
+				"scale": [
+					{ "time": 0.4333, "x": 1.169, "y": 1.256 }
+				]
+			},
+			"floor": {
+				"translate": [
+					{ "time": 0.4333, "x": -474.91, "y": -79.9 }
+				],
+				"scale": [
+					{ "time": 0.4333, "x": 1.333, "y": 1.456 }
+				]
+			},
+			"head": {
+				"rotate": [
+					{ "time": 0, "angle": 2.55 }
+				],
+				"translate": [
+					{ "time": 0, "x": -37.17, "y": -16.85 }
+				]
+			},
+			"arm2": {
+				"rotate": [
+					{ "time": 0, "angle": 0.61 }
+				],
+				"translate": [
+					{ "time": 0, "x": 60.3, "y": 0 },
+					{ "time": 0.4333, "x": 60.3, "y": 20.41 }
+				],
+				"shear": [
+					{ "time": 0, "x": 0, "y": -14.63 },
+					{ "time": 0.4333, "x": 1.36, "y": -14.63 }
+				]
+			},
+			"arm1": {
+				"translate": [
+					{ "time": 0, "x": -17.27, "y": 0 }
+				],
+				"shear": [
+					{ "time": 0, "x": -0.2, "y": 0.08 }
+				]
+			},
+			"bone": {
+				"translate": [
+					{ "time": 0, "x": 13.17, "y": 0 }
+				]
+			}
+		}
+	}
+}
+}

@@ -1,0 +1,14 @@
+
+#include "basic.h.hlsl"
+
+vertexVS main(vertexIA inVtx) {
+    vertexVS outVtx;
+
+    // create a matrix to transform from object space to screen space
+    float4x4 objToCamera = mul( worldToCamera, drawCBuffer_objTransform );
+    float4x4 objToScreen = mul(cameraToScreen, objToCamera);
+
+    // convert our vertex to screen space
+    outVtx.pos = mul(objToScreen, float4(inVtx.pos.xyz, 1));
+    return outVtx;
+}

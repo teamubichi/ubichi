@@ -1,0 +1,153 @@
+
+Characters.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+but
+  rotate: false
+  xy: 1841, 679
+  size: 68, 60
+  orig: 68, 60
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 741
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+hit
+  rotate: false
+  xy: 2, 8
+  size: 55, 63
+  orig: 55, 63
+  offset: 0, 0
+  index: -1
+it
+  rotate: false
+  xy: 3894, 1773
+  size: 29, 48
+  orig: 29, 48
+  offset: 0, 0
+  index: -1
+just
+  rotate: false
+  xy: 3760, 1756
+  size: 132, 65
+  orig: 132, 65
+  offset: 0, 0
+  index: -1
+not
+  rotate: false
+  xy: 228, 86
+  size: 74, 41
+  orig: 74, 41
+  offset: 0, 0
+  index: -1
+pklayerkegs
+  rotate: true
+  xy: 2, 129
+  size: 610, 1034
+  orig: 610, 1034
+  offset: 0, 0
+  index: -1
+player
+  rotate: false
+  xy: 1924, 787
+  size: 610, 1034
+  orig: 610, 1034
+  offset: 0, 0
+  index: -1
+playerarm
+  rotate: false
+  xy: 2536, 787
+  size: 610, 1034
+  orig: 610, 1034
+  offset: 0, 0
+  index: -1
+playerjacket
+  rotate: false
+  xy: 3148, 787
+  size: 610, 1034
+  orig: 610, 1034
+  offset: 0, 0
+  index: -1
+quick
+  rotate: true
+  xy: 1730, 242
+  size: 132, 65
+  orig: 132, 65
+  offset: 0, 0
+  index: -1
+remember
+  rotate: false
+  xy: 2, 73
+  size: 224, 54
+  orig: 224, 54
+  offset: 0, 0
+  index: -1
+ricky
+  rotate: true
+  xy: 1038, 2
+  size: 372, 690
+  orig: 372, 690
+  offset: 0, 0
+  index: -1
+rickyarmright
+  rotate: true
+  xy: 1924, 413
+  size: 372, 690
+  orig: 372, 690
+  offset: 0, 0
+  index: -1
+rickyhead
+  rotate: true
+  xy: 2616, 413
+  size: 372, 690
+  orig: 372, 690
+  offset: 0, 0
+  index: -1
+rickylegs
+  rotate: true
+  xy: 3308, 413
+  size: 372, 690
+  orig: 372, 690
+  offset: 0, 0
+  index: -1
+rickylowerarm
+  rotate: true
+  xy: 1841, 39
+  size: 372, 690
+  orig: 372, 690
+  offset: 0, 0
+  index: -1
+rickyupperarm
+  rotate: true
+  xy: 2533, 39
+  size: 372, 690
+  orig: 372, 690
+  offset: 0, 0
+  index: -1
+speechb
+  rotate: false
+  xy: 1038, 376
+  size: 801, 363
+  orig: 801, 363
+  offset: 0, 0
+  index: -1
+to
+  rotate: false
+  xy: 3760, 1698
+  size: 59, 56
+  orig: 59, 56
+  offset: 0, 0
+  index: -1
+too
+  rotate: false
+  xy: 3225, 359
+  size: 71, 52
+  orig: 71, 52
+  offset: 0, 0
+  index: -1

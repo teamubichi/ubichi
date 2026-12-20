@@ -1,0 +1,128 @@
+-- Reports live BeamNG screen state to Stellite's CEF bridge for adaptive mobile controls
+local M = {}
+
+local lastScreen = nil
+local lastPaused = nil
+local lastWalking = nil
+local lastLevel = nil
+local elapsed = 0
+local syncElapsed = 0
+
+local function currentLevel()
+  if type(getMissionFilename) ~= "function" then return "" end
+  local ok, m = pcall(getMissionFilename)
+  if not ok or type(m) ~= "string" then return "" end
+  return m:match("levels/([^/]+)/") or ""
+end
+
+local function isWalking()
+  if type(gameplay_walk) == "table" and type(gameplay_walk.isWalking) == "function" then
+    local ok, w = pcall(gameplay_walk.isWalking)
+    if ok then return w == true end
+  end
+  return false
+end
+
+local function isRadialOpen()
+  if type(core_quickAccess) == "table" and type(core_quickAccess.isEnabled) == "function" then
+    local ok, r = pcall(core_quickAccess.isEnabled)
+    if ok then return r == true end
+  end
+  return false
+end
+
+local function isPaused()
+  if type(bullettime) == "table" and type(bullettime.getPause) == "function" then
+    local ok, p = pcall(bullettime.getPause)
+    if ok then return p == true end
+  end
+  return false
+end
+
+local function isMenuVisible()
+  if type(ui_visibility) == "table" and type(ui_visibility.getCef) == "function" then
+    local ok, v = pcall(ui_visibility.getCef)
+    if ok and v == false then return false end
+  end
+  if type(core_gamestate) == "table" and type(core_gamestate.state) == "table" then
+    local st = core_gamestate.state.state
+    if st == "menu" or st == "mainmenu" then return true end
+  end
+  return false
+end
+
+local function computeState()
+  local wrs = rawget(_G, "worldReadyState")
+  local lvl = currentLevel()
+  local paused = isPaused()
+  local walking = isWalking()
+  local screen = "menu"
+  if wrs == 0 or wrs == 1 then
+    screen = "loading"
+  elseif lvl == "" or wrs == -1 or isMenuVisible() then
+    screen = "menu"
+  elseif isRadialOpen() then
+    screen = "radial"
+  elseif paused then
+    screen = "paused"
+  elseif walking then
+    screen = "walking"
+  else
+    screen = "driving"
+  end
+  return screen, paused, walking, lvl
+end
+
+local function pushState(force)
+  if type(be) ~= "userdata" and type(be) ~= "table" then return end
+  if type(be.executeJS) ~= "function" then return end
+  local screen, paused, walking, lvl = computeState()
+  if not force and screen == lastScreen and paused == lastPaused and walking == lastWalking and lvl == lastLevel then
+    return
+  end
+  local safeLvl = lvl:gsub("[^%w_%-]", "")
+  local js = string.format(
+    "window.__stelliteState&&window.__stelliteState({screen:'%s',paused:%s,walking:%s,level:'%s'})",
+    screen,
+    paused and "true" or "false",
+    walking and "true" or "false",
+    safeLvl
+  )
+  local ok = pcall(function() be:executeJS(js) end)
+  if ok then
+    lastScreen = screen
+    lastPaused = paused
+    lastWalking = walking
+    lastLevel = lvl
+  end
+end
+
+local function resetAndPush()
+  lastScreen = nil
+  pushState(true)
+end
+
+M.onInit = function()
+  resetAndPush()
+end
+
+M.onUpdate = function(dtReal)
+  local dt = tonumber(dtReal) or 0
+  elapsed = elapsed + dt
+  syncElapsed = syncElapsed + dt
+  if elapsed < 0.12 then return end
+  elapsed = 0
+  if syncElapsed >= 2.5 then
+    syncElapsed = 0
+    pushState(true)
+  else
+    pushState(false)
+  end
+end
+
+M.onClientPreStartMission = resetAndPush
+M.onClientStartMission = resetAndPush
+M.onClientEndMission = resetAndPush
+M.onWorldReadyState = function() pushState(true) end
+
+return M

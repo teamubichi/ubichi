@@ -1,0 +1,8 @@
+#ifndef _BLEND_H_HLSL_
+#define _BLEND_H_HLSL_
+
+uniform float2 texScale;
+uniform float texId;
+uniform float layerSize;
+
+#endif //_BLEND_H_HLSL_

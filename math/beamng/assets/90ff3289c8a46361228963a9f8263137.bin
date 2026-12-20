@@ -1,0 +1,79 @@
+local M = {}
+
+local im = extensions.ui_imgui
+
+local imgui_true = ffi.new("bool", true)
+local imgui_false = ffi.new("bool", false)
+local tabBar = im.BoolPtr(true)
+local wndName = "Vehicle Inspector"
+
+local function tabBarItems()
+  if im.BeginTabBar("main Menu##") then
+    for k,v in pairs(vEditor.modesTabItem) do
+      if im.BeginTabItem(k) then
+        vEditor.mode = k
+        for _,val in ipairs(v) do
+          if im.Button(val.itemText) then
+            if val.actionFunc then  vEditor.selection = {} val.actionFunc() end
+          end
+          im.SameLine()
+        end
+        im.EndTabItem()
+      end
+    end
+     im.EndTabBar()
+  end
+end
+
+local function onEditorGui()
+  if not editor.isWindowVisible("vehicleEditor") then
+    return
+  end
+  if editor.beginWindow(wndName, wndName) then
+    tabBarItems()
+  end
+  editor.endWindow()
+end
+
+local function addMainWindow()
+  editor.registerWindow(wndName, im.ImVec2(220,50), im.ImVec2(200,200))
+  editor.showWindow(wndName)
+end
+
+function M.onEditorInitialized()
+  addMainWindow()
+  vEditor.addMainWindow = addMainWindow
+end
+
+local function getValues(tbl)
+  local res = {}
+  if tbl then
+    for k,v in pairs(tbl) do
+      res[k] = v
+    end
+  end
+  return res
+end
+
+function M.onSerialize()
+  return{
+  tabBar = tabBar[0] ,
+  mode = vEditor.mode,
+  ptr = getValues(vEditor.modesTabItem),
+  active = vEditor.active
+  }
+end
+
+function M.onDeserialized(data)
+  tabBar[0] = data.tabBar
+  vEditor.mode = data.mode
+  vEditor.active = data.active
+  vEditor.modesTabItem = {}
+  for k,v in pairs(data.ptr) do
+    vEditor.modesTabItem[k] = v
+  end
+end
+
+M.onEditorGui = onEditorGui
+
+return M

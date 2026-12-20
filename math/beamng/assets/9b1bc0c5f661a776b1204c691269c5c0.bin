@@ -1,0 +1,1222 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local editor
+local ffi = require('ffi')
+local imgui = ui_imgui
+local imguiUtils = require('ui/imguiUtils')
+
+local displaySize
+local atlas
+local atlasPath = "/core/art/gui/images/iconAtlas.png"
+local atlasJsonPath = "/core/art/gui/images/iconAtlas.json"
+local windowsStateFileName = "/settings/editor/windowsState.json"
+local defaultwindowsStateFileName = "settings/editor/layouts/Default/windowsState.json"
+local iconsTex = nil
+local icon_width = 48
+local icon_height = 48
+local canvasObject
+local dockOpen = imgui.BoolPtr(true)
+local windowsState = {}
+local fileDialogContexts = {}
+local windowVisibleStack = {} -- used for beginWindow/endWindow
+local defaultIconButtonSize = imgui.ImVec2(32, 32)
+local WindowsStateFileFormatVersion = 1
+
+local function texObj(path)
+  local res = {}
+  res.file = string.match(path, "^.+/(.+)$")
+  res.path = path
+  res.tex = imgui.ImTextureHandler(path)
+  if not res.tex then return nil end
+  res.texId = res.tex:getID()
+  res.size = res.tex:getSize()
+  res.format = ffi.string(res.tex:getFormat())
+  return res
+end
+
+local function getFileName(path, withoutExtension)
+  local filename = path:match("^.+/(.+)$")
+  if withoutExtension then
+    filename = string.sub(filename, 1, #filename - 4)
+  end
+  filename = filename:gsub("%s+", "")
+  return filename
+end
+
+local function setDefaultIconButtonSize(size)
+  defaultIconButtonSize = imgui.ImVec2(size, size)
+end
+
+local function createIconAtlas()
+  -- the icon atlas is generated from svg files by the jenkins tools
+  -- for devs: the material and editor icons are found in gitlab/beamng.ui/content.icons/tree/master/src/Sprites
+  editor.icons = {}
+
+  local atlasInfo = jsonReadFile(atlasJsonPath)
+  editor.icons = atlasInfo.icons
+  local iconsCount = tableSize(editor.icons)
+
+  if atlasInfo.iconDuplicates then
+    editor.logError("Duplicate editor icons: " .. tostring(atlasInfo.iconDuplicates))
+  end
+
+  local iconsPerRow = atlasInfo.atlasWidth / icon_width
+  local iconsPerCol = atlasInfo.atlasHeight / icon_height
+  editor.atlasWidth = atlasInfo.atlasWidth
+  editor.atlasHeight = atlasInfo.atlasHeight
+  atlas = GBitmap()
+  if atlas then
+    atlas:init(editor.atlasWidth, editor.atlasHeight, true)
+    atlas:loadFile(atlasPath)
+    iconsTex = imguiUtils.texObj(atlasPath)
+  else
+    editor.logError("Cannot create GBitmap for icon atlas")
+  end
+end
+
+local function uiTextUnformattedRightAlign(string_label, bool_sameLine, offset)
+  if not string_label then return end
+  if bool_sameLine == true then
+    imgui.SameLine()
+  end
+  imgui.SetCursorPosX(imgui.GetCursorPosX() + imgui.GetContentRegionAvailWidth() - imgui.CalcTextSize(string_label).x + ((offset) and offset or 0))
+  imgui.TextUnformatted(string_label)
+end
+
+local function uiButtonRightAlign(string_label, ImVec2_size, bool_sameLine, id, offset)
+  if not string_label then return end
+  if bool_sameLine == true then
+    imgui.SameLine()
+  end
+  imgui.SetCursorPosX(imgui.GetCursorPosX() + imgui.GetContentRegionAvailWidth() - ((ImVec2_size and ImVec2_size.x > 0) and ImVec2_size.x or (imgui.CalcTextSize(string_label).x +  2*imgui.GetStyle().FramePadding.x)) + ((offset) and offset or 0))
+  if imgui.Button((id) and string_label .. "##" .. id or string_label, ImVec2_size) then
+    return true
+  end
+end
+
+local function uiIconImage(icon, size, col, borderCol, label)
+  if not size then size = imgui.ImVec2(32 * imgui.uiscale[0], 32 * imgui.uiscale[0]) else size = imgui.ImVec2(size.x * imgui.uiscale[0], size.y * imgui.uiscale[0]) end
+  if not col then col = imgui.GetStyleColorVec4(imgui.Col_Text) end
+  --if not borderCol then borderCol = imgui.GetStyleColorVec4(imgui.Col_Border) end
+  local ux = icon.x / editor.atlasWidth
+  local uy = icon.y / editor.atlasHeight
+  local vx = (icon.x + icon_width) / editor.atlasWidth
+  local vy = (icon.y + icon_height) / editor.atlasHeight
+  if imgui.Image(iconsTex.texId, size, imgui.ImVec2(ux, uy), imgui.ImVec2(vx, vy), col, borderCol) then return true end
+  if label then imgui.SameLine() imgui.Text(label) end
+end
+
+local function uiHighlightedText(text, highlightText, textColor)
+  if not textColor then textColor = imgui.GetStyleColorVec4(imgui.Col_Text) end
+  if highlightText and highlightText ~= '' then
+    imgui.BeginGroup()
+    imgui.PushStyleVar2(imgui.StyleVar_ItemSpacing, imgui.ImVec2(0, 0))
+    local pos1 = 1
+    local pos2 = 0
+    local textLower = text:lower()
+    local highlightLower = highlightText:lower()
+    local highlightLowerLen = string.len(highlightLower) - 1
+    for i = 0, 6 do -- up to 6 matches overall ...
+      pos2 = textLower:find(highlightLower, pos1, true)
+      if not pos2 then
+        imgui.TextColored(textColor, text:sub(pos1))
+        break
+      elseif pos1 < pos2 then
+        imgui.TextColored(textColor, text:sub(pos1, pos2 - 1))
+        imgui.SameLine()
+      end
+
+      local pos3 = pos2 + highlightLowerLen
+      imgui.TextColored(imgui.ImVec4(1, 1, 0, 1), text:sub(pos2, pos3))
+      imgui.SameLine()
+      pos1 = pos3 + 1
+    end
+    imgui.PopStyleVar()
+    imgui.EndGroup()
+  else
+    imgui.TextColored(textColor, text)
+  end
+end
+
+local function uiIconImageButton(icon, size, col, label, backgroundCol, id, textColor, textBG, onRelease, highlightText)
+  if not size then size = defaultIconButtonSize end
+  if not col then col = imgui.GetStyleColorVec4(imgui.Col_Text) end
+  if not backgroundCol then backgroundCol = imgui.GetStyleColorVec4(imgui.Col_Button) end
+  local ux = icon.x / editor.atlasWidth
+  local uy = icon.y / editor.atlasHeight
+  local vx = (icon.x + icon_width) / editor.atlasWidth
+  local vy = (icon.y + icon_height) / editor.atlasHeight
+  if label then
+    imgui.BeginGroup()
+    uiIconImage(icon, size, col)
+    imgui.SameLine()
+    if textBG then
+      local textSize = imgui.CalcTextSize(label)
+      local topLeft = imgui.GetCursorScreenPos()
+      local bottomRight = imgui.ImVec2(topLeft.x + textSize.x, topLeft.y + textSize.y)
+      imgui.ImDrawList_AddRectFilled(imgui.GetWindowDrawList(), topLeft, bottomRight, textBG, 0, nil)
+    end
+
+    uiHighlightedText(label, highlightText, textColor)
+    imgui.EndGroup()
+    if onRelease then
+      if imgui.IsItemHovered() and imgui.IsMouseReleased(0) and not imgui.IsMouseDragging(0) then
+        return true
+      end
+    else
+      if imgui.IsItemClicked(0) then return true end
+    end
+  else
+    size = imgui.ImVec2(size.x * imgui.uiscale[0], size.y * imgui.uiscale[0])
+    if id then imgui.PushID1(id) end
+    imgui.ImageButton(iconsTex.texId, size, imgui.ImVec2(ux, uy), imgui.ImVec2(vx, vy), 0, backgroundCol, col)
+    if id then imgui.PopID() end
+    if onRelease then
+      if imgui.IsItemHovered() and imgui.IsMouseReleased(0) and not imgui.IsMouseDragging(0) then
+        return true
+      end
+    else
+      if imgui.IsItemClicked(0) then return true end
+    end
+  end
+  return false
+end
+
+local function showVizHelperWindow()
+  if editor_vizHelper then
+    editor_vizHelper.openWindow()
+  end
+end
+
+local function uiVertSeparator(float_height, vec2_offset, width)
+  imgui.SameLine()
+  local winPos = imgui.GetWindowPos()
+  local cursor = imgui.GetCursorPos()
+  imgui.ImDrawList_AddLine(
+    imgui.GetWindowDrawList(),
+    (vec2_offset and imgui.ImVec2(winPos.x + cursor.x + vec2_offset.x, winPos.y + cursor.y + vec2_offset.y) or imgui.ImVec2(winPos.x + cursor.x, winPos.y + cursor.y)),
+    (vec2_offset and imgui.ImVec2(winPos.x + cursor.x + vec2_offset.x, winPos.y + cursor.y + imgui.uiscale[0] * (float_height or imgui.GetFontSize()) + vec2_offset.y) or imgui.ImVec2(winPos.x + cursor.x, winPos.y + cursor.y + imgui.uiscale[0] * (float_height or imgui.GetFontSize()))),
+    imgui.GetColorU321(imgui.Col_Separator),
+    width or 1
+  )
+  imgui.SetCursorPosX(cursor.x + (1 + imgui.GetStyle().ItemSpacing.x))
+end
+
+-- TODO: move this to gizmo.lua
+local function drawBrush(brushType, pos, radius, numberOfSegments, color, terrainBlock, brushRatio, brushRotation, onlyTerrain)
+  if not pos then return end
+  if not radius then return end
+  if not numberOfSegments then numberOfSegments = 128 end
+  if not color then color = ColorF(1, 1, 1, 1) end
+  if not brushRatio then brushRatio = 1 end
+  if not brushRotation then brushRotation = 0 end
+  if brushType == 'ellipse' then
+    for i=0, numberOfSegments-1, 1 do
+      local fromPoint = vec3(
+        pos.x + radius * ((brushRatio > 1) and  (2-brushRatio) or 1) * math.cos(i/numberOfSegments * 2 * math.pi + brushRotation/180*math.pi),
+        pos.y + radius * ((brushRatio < 1) and brushRatio or 1) * math.sin(i/numberOfSegments * 2 * math.pi + brushRotation/180*math.pi),
+        pos.z + 0.1
+      )
+      local toPoint = vec3(
+        pos.x + radius * ((brushRatio > 1) and (2-brushRatio) or 1) * math.cos((i+1)/numberOfSegments* 2 * math.pi + brushRotation/180*math.pi),
+        pos.y + radius * ((brushRatio < 1) and brushRatio or 1) * math.sin((i+1)/numberOfSegments* 2 * math.pi + brushRotation/180*math.pi),
+        pos.z + 0.1
+      )
+      if onlyTerrain then
+        if terrainBlock then
+          fromPoint.z = terrainBlock:getHeight(vec3(fromPoint.x,fromPoint.y,0):toPoint3F()) + 0.1
+          toPoint.z = terrainBlock:getHeight(vec3(toPoint.x,toPoint.y,0):toPoint3F()) + 0.1
+        end
+      else
+        local rayStart = fromPoint:toPoint3F()
+        rayStart.z = rayStart.z + radius
+        local rayDir = Point3F(0,0,-1)
+        local rayDist = castRayStatic(rayStart, rayDir, radius*2)
+        if rayDist < radius*2 then
+          fromPoint.z = rayStart.z - rayDist + 0.1
+        end
+
+        local rayStart = toPoint:toPoint3F()
+        rayStart.z = rayStart.z + radius
+        local rayDist = castRayStatic(rayStart, rayDir, radius*2)
+        if rayDist < radius*2 then
+          toPoint.z = rayStart.z - rayDist + 0.1
+        end
+      end
+
+      debugDrawer:drawLine(fromPoint:toPoint3F(), toPoint:toPoint3F(), color)
+    end
+  elseif brushType == 'box' then
+    local line1 = {}
+    for i = 0, numberOfSegments, 1 do
+      table.insert(line1, vec3(
+        pos.x - radius,
+        pos.y - radius + (i*2*radius/numberOfSegments),
+        pos.z + 0.1
+      ))
+    end
+    local line2 = {}
+    for i = 0, numberOfSegments, 1 do
+      table.insert(line2, vec3(
+        pos.x - radius + (i*2*radius/numberOfSegments),
+        pos.y + radius,
+        pos.z + 0.1
+      ))
+    end
+    local line3 = {}
+    for i = 0, numberOfSegments, 1 do
+      table.insert(line3, vec3(
+        pos.x + radius,
+        pos.y + radius - (i*2*radius/numberOfSegments),
+        pos.z + 0.1
+      ))
+    end
+    local line4 = {}
+    for i = 0, numberOfSegments, 1 do
+      table.insert(line4, vec3(
+        pos.x + radius - (i*2*radius/numberOfSegments),
+        pos.y - radius,
+        pos.z + 0.1
+      ))
+    end
+
+    if terrainBlock then
+      for k,v in ipairs(line1) do
+        v.z = terrainBlock:getHeight(vec3(v.x,v.y,0):toPoint3F()) + 0.1
+      end
+      for k,v in ipairs(line2) do
+        v.z = terrainBlock:getHeight(vec3(v.x,v.y,0):toPoint3F()) + 0.1
+      end
+      for k,v in ipairs(line3) do
+        v.z = terrainBlock:getHeight(vec3(v.x,v.y,0):toPoint3F()) + 0.1
+      end
+      for k,v in ipairs(line4) do
+        v.z = terrainBlock:getHeight(vec3(v.x,v.y,0):toPoint3F()) + 0.1
+      end
+    end
+
+    for i=1, #line1-1, 1 do
+      debugDrawer:drawLine(line1[i]:toPoint3F(), line1[i+1]:toPoint3F(), color)
+    end
+    for i=1, #line2-1, 1 do
+      debugDrawer:drawLine(line2[i]:toPoint3F(), line2[i+1]:toPoint3F(), color)
+    end
+    for i=1, #line3-1, 1 do
+      debugDrawer:drawLine(line3[i]:toPoint3F(), line3[i+1]:toPoint3F(), color)
+    end
+    for i=1, #line4-1, 1 do
+      debugDrawer:drawLine(line4[i]:toPoint3F(), line4[i+1]:toPoint3F(), color)
+    end
+  end
+end
+
+local function windowResized(size)
+  -- check if windows are out of bounds and move them accordingly
+  --[[
+    -- TODO: FIXME
+  local i = 0
+  while imgui.GetWindow(i) ~= nil do
+    local window = imgui.GetWindow(i)
+    if window[0].Pos.x < 0 then window[0].Pos.x = 0 end
+    if window[0].Pos.y < 0 then window[0].Pos.y = 0 end
+    if window[0].Pos.x + window[0].Size.x > size.x then window[0].Pos.x = size.x - window[0].Size.x end
+    if window[0].Pos.y + window[0].Size.y > size.y  then window[0].Pos.y = size.y - window[0].Size.y end
+    i = i + 1
+  end
+  --]]
+end
+
+local function checkWindowResize()
+  local imguiIO = imgui.GetIO()
+  if not displaySize then displaySize = {x=imguiIO.DisplaySize.x, y=imguiIO.DisplaySize.y} end
+
+  if displaySize.x ~= imguiIO.DisplaySize.x or displaySize.y ~= imguiIO.DisplaySize.y then
+    extensions.hook("onWindowResized", imguiIO.DisplaySize)
+    windowResized(imguiIO.DisplaySize)
+  end
+  displaySize = {x=imguiIO.DisplaySize.x, y=imguiIO.DisplaySize.y}
+end
+
+local function isViewportHovered()
+  return not (imgui.IsAnyItemHovered() or imgui.IsWindowHovered(imgui.HoveredFlags_AnyWindow))
+end
+
+local function isViewportFocused()
+  return not imgui.IsAnyItemActive()
+end
+
+local function presentGui(dtReal, dtSim, dtRaw)
+  -- enable the dockspace
+  local io = imgui.GetIO()
+
+  if bit.band(io.ConfigFlags, imgui.ConfigFlags_DockingEnable) ~= 0 then
+    -- this adds a transparent window we can dock into
+    local viewport = imgui.GetMainViewport()
+    imgui.SetNextWindowPos(viewport.Pos);
+    imgui.SetNextWindowSize(viewport.Size);
+    imgui.SetNextWindowViewport(viewport.ID);
+    imgui.PushStyleVar1(imgui.StyleVar_WindowRounding, 0)
+    imgui.PushStyleVar1(imgui.StyleVar_WindowBorderSize, 0)
+    imgui.PushStyleVar2(imgui.StyleVar_WindowPadding, imgui.ImVec2(0, 0))
+    local window_flags = bit.bor(imgui.WindowFlags_MenuBar, imgui.WindowFlags_NoDocking, imgui.WindowFlags_NoTitleBar, imgui.WindowFlags_NoCollapse, imgui.WindowFlags_NoResize, imgui.WindowFlags_NoMove, imgui.WindowFlags_NoBringToFrontOnFocus, imgui.WindowFlags_NoNavFocus, imgui.WindowFlags_NoBackground, imgui.WindowFlags_NoFocusOnAppearing)
+    imgui.Begin("MainDockSpace", dockOpen, window_flags);
+    imgui.PopStyleVar(3)
+    -- init the dockspace
+    imgui.DockSpace(imgui.GetID1("MainDockspace1"), imgui.ImVec2(0, 0), imgui.DockNodeFlags_PassthruCentralNode)
+    imgui.End()
+  end
+
+  extensions.hook("onEditorGuiMainMenu")
+  extensions.hook("onEditorGuiToolBar")
+  extensions.hook("onEditorGui", dtReal, dtSim, dtRaw)
+  extensions.hook("onEditorGuiStatusBar")
+  checkWindowResize()
+end
+
+local function screenToClient(pt2i)
+  --TODO: remove any Canvas usage, maybe use imgui
+  if not canvasObject then canvasObject = scenetree.findObject("Canvas") end
+  return canvasObject:screenToClient(pt2i)
+end
+
+-----------------------
+-- Editing Wrappers
+-----------------------
+local function uiDragFloat(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragFloat(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragFloat2(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragFloat2(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragFloat3(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragFloat3(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragFloat4(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragFloat4(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragFloatRange2(label, v_current_min, v_current_max, v_speed, v_min, v_max, format, format_max, flags, editEnded)
+  local res = imgui.DragFloatRange2(label, v_current_min, v_current_max, v_speed, v_min, v_max, format, format_max, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragInt(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragInt(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragInt2(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragInt2(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragInt3(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragInt3(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragInt4(label, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragInt4(label, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragIntRange2(label, v_current_min, v_current_max, v_speed, v_min, v_max, format, format_max, flags, editEnded)
+  local res = imgui.DragIntRange2(label, v_current_min, v_current_max, v_speed, v_min, v_max, format, format_max, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragScalar(label, data_type, v, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragScalar(label, data_type, v, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiDragScalarN(label, data_type, v, components, v_speed, v_min, v_max, format, flags, editEnded)
+  local res = imgui.DragScalarN(label, data_type, v, components, v_speed, v_min, v_max, format, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+
+-- Widgets: Input with Keyboard
+local function uiInputText(label, buf, buf_size, flags, callback, user_data, editEnded)
+  local res =  imgui.InputText(label, buf, buf_size, flags, callback, user_data)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputTextMultiline(label, buf, buf_size, size, flags, callback, user_data, editEnded)
+  local res =  imgui.InputTextMultiline(label, buf, buf_size, size, flags, callback, user_data)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputTextMultilineReadOnly(label, buf, size, flags, callback, user_data, editEnded)
+  local res =  imgui.InputTextMultilineReadOnly(label, buf, size, flags, callback, user_data)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputFloat(label, v, step, step_fast, format, extra_flags, editEnded)
+  if not extra_flags then extra_flags = imgui.InputTextFlags_None end
+  local res =  imgui.InputFloat(label, v, step, step_fast, format, extra_flags)
+  if editEnded then
+    if bit.band(extra_flags, imgui.InputTextFlags_EnterReturnsTrue) ~= 0 then
+      editEnded[0] = imgui.IsItemDeactivatedAfterEdit() or res
+    else
+      editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+    end
+  end
+  return res
+end
+local function uiInputFloat2(label, v, format, extra_flags, editEnded)
+  local res =  imgui.InputFloat2(label, v, format, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputFloat3(label, v, format, extra_flags, editEnded)
+  local res =  imgui.InputFloat3(label, v, format, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputFloat4(label, v, format, extra_flags, editEnded)
+  local res =  imgui.InputFloat4(label, v, format, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputInt(label, v, step, step_fast, extra_flags, editEnded)
+  if not extra_flags then extra_flags = imgui.InputTextFlags_None end
+  local res =  imgui.InputInt(label, v, step, step_fast, extra_flags)
+  if editEnded then
+    if bit.band(extra_flags, imgui.InputTextFlags_EnterReturnsTrue) ~= 0 then
+      editEnded[0] = imgui.IsItemDeactivatedAfterEdit() or res
+    else
+      editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+    end
+  end
+  return res
+end
+local function uiInputInt2(label, v, extra_flags, editEnded)
+  local res =  imgui.InputInt2(label, v, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputInt3(label, v, extra_flags, editEnded)
+  local res =  imgui.InputInt3(label, v, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputInt4(label, v, extra_flags, editEnded)
+  local res =  imgui.InputInt4(label, v, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputDouble(label, v, step, step_fast, format, extra_flags, editEnded)
+  local res =  imgui.InputDouble(label, v, step, step_fast, format or "%.6f", extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputScalar(label, data_type, v, step, step_fast, format, extra_flags, editEnded)
+  local res =  imgui.InputScalar(label, data_type, v, step, step_fast, format, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputScalarN(label, data_type, v, components, step, step_fast, format, extra_flags, editEnded)
+  local res =  imgui.InputScalarN(label, data_type, v, components, step, step_fast, format, extra_flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiInputSearch(label, text, width, extra_flags, editEnded)
+  local style = imgui.GetStyle()
+  local dispErase = ffi.string(text):len() > 0
+  local uiScale = ui_imgui.GetIO().FontGlobalScale --editor.getPreference("ui.general.scale")
+  local imgsize = (imgui.CalcTextSize("yes").y + style.FramePadding.y * 2)
+  imgui.BeginChild1("", imgui.ImVec2(width, imgsize), false)
+  local frame = imgui.GetStyleColorVec4(imgui.Col_FrameBg)
+  local bgcol = imgui.ImVec4(frame.x, frame.y, frame.z, frame.w)
+  bgcol.w = bgcol.w * 0.6 --because of reasons
+  imgui.PushStyleColor2(imgui.Col_Button, bgcol)
+  imgui.PushStyleVar2(imgui.StyleVar_ItemSpacing,imgui.ImVec2(0, 0))
+  local res = editor.uiIconImageButton(editor.icons.search, {x=imgsize/ uiScale, y=imgsize/ uiScale})
+  imgui.SameLine()
+  if label and label ~= "" then
+    imgui.tooltip(label)
+  end
+  imgui.PushItemWidth(width- imgsize*(dispErase and 2 or 1))
+  local txtres = imgui.InputText("##" .. (label or ""), text, extra_flags)
+  imgui.SameLine()
+  if dispErase and editor.uiIconImageButton(editor.icons.close, {x=imgsize/ uiScale, y=imgsize/ uiScale}) then --editor.icons.backspace
+    ffi.copy(text, "")
+    res = true
+  end
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  imgui.PopStyleVar()
+  imgui.PopStyleColor()
+  imgui.EndChild()
+  return res or txtres
+end
+local function uiInputSearchTextFilter(label, txtfilter, width, extra_flags, editEnded)
+  local text = imgui.ArrayChar(256, ffi.string(imgui.TextFilter_GetInputBuf(txtfilter)))
+  local r = uiInputSearch(label, text, width, extra_flags, editEnded)
+  if r then
+    imgui.TextFilter_SetInputBuf(txtfilter, ffi.string(text))
+    imgui.ImGuiTextFilter_Build(txtfilter)
+  end
+  return r
+end
+
+
+-- Widgets: Sliders
+local function uiSliderFloat(label, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.SliderFloat(label, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderFloat2(label, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.SliderFloat2(label, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderFloat3(label, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.SliderFloat3(label, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderFloat4(label, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.SliderFloat4(label, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderAngle(label, v_rad, v_degrees_min, v_degrees_max, editEnded)
+  local res = imgui.SliderAngle(label, v_rad, v_degrees_min or -360.0, v_degrees_max or 360.0)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderInt(label, v, v_min, v_max, format, editEnded)
+  local res =  imgui.SliderInt(label, v, v_min, v_max, format)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderInt2(label, v, v_min, v_max, format, editEnded)
+  local res =  imgui.SliderInt2(label, v, v_min, v_max, format)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderInt3(label, v, v_min, v_max, format, editEnded)
+  local res =  imgui.SliderInt3(label, v, v_min, v_max, format)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderInt4(label, v, v_min, v_max, format, editEnded)
+  local res =  imgui.SliderInt4(label, v, v_min, v_max, format)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderScalar(label, data_type, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.SliderScalar(label, data_type, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiSliderScalarN(label, data_type, v, components, v_min, v_max, format, power, editEnded)
+  local res = imgui.SliderScalarN(label, data_type, v, components, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiVSliderFloat(label, size, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.VSliderFloat(label, size, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiVSliderInt(label, size, v, v_min, v_max, format, editEnded)
+  local res = imgui.VSliderInt(label, size, v, v_min, v_max, format)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiVSliderScalar(label, size, data_type, v, v_min, v_max, format, power, editEnded)
+  local res = imgui.VSliderScalar(label, size, data_type, v, v_min, v_max, format, power)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+
+-- Widgets: Color Editor/Picker
+local function uiColorEdit3(label, col, flags, editEnded)
+  local res = imgui.ColorEdit3(label, col, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiColorEdit4(label, col, flags, editEnded)
+  local res = imgui.ColorEdit4(label, col, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+
+local function uiColorEdit8(label, col, flags, editEnded)
+  if imgui.ColorButton(label..'clrButton', imgui.ImVec4(col.clr[0], col.clr[1], col.clr[2], col.clr[3]), flags) then
+    imgui.OpenPopup(label..'##colorEdit8')
+  end
+  imgui.Button(string.format("Metal: %0.1f | Rough: %0.1f | Coat: %0.1f | CoatRough: %0.1f", col.pbr[1][0], col.pbr[2][0], col.pbr[3][0], col.pbr[4][0]))
+  if imgui.IsItemClicked() then
+    imgui.OpenPopup(label..'##colorEdit8')
+  end
+
+  if imgui.BeginPopup(label..'##colorEdit8') then
+    editor.uiColorPicker4(label, col.clr, flags, nil, editEnded)
+    if editEnded then editEnded[0] = editEnded[0] or imgui.IsItemDeactivatedAfterEdit() end
+
+    uiSliderFloat(label..'##clrMetallic', col.pbr[1], 0, 1, "Metallic: %0.3f", nil)
+    if editEnded then editEnded[0] = editEnded[0] or imgui.IsItemDeactivatedAfterEdit() end
+    uiSliderFloat(label..'##clrRoughness', col.pbr[2], 0, 1, "Roughness: %0.3f", nil)
+    if editEnded then editEnded[0] = editEnded[0] or imgui.IsItemDeactivatedAfterEdit() end
+    uiSliderFloat(label..'##clrClearcoat', col.pbr[3], 0, 1, "Clearcoat: %0.3f", nil)
+    if editEnded then editEnded[0] = editEnded[0] or imgui.IsItemDeactivatedAfterEdit() end
+    uiSliderFloat(label..'##clrClearcoatRoughness', col.pbr[4], 0, 1, "Clearcoat Roughness: %0.3f", nil)
+    if editEnded then editEnded[0] = editEnded[0] or imgui.IsItemDeactivatedAfterEdit() end
+    imgui.EndPopup()
+  end
+  return nil
+end
+
+local function uiColorPicker3(label, col, flags, editEnded)
+  local res = imgui.ColorPicker3(label, col, flags)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiColorPicker4(label, col, flags, ref_col, editEnded)
+  local res = imgui.ColorPicker4(label, col, flags, ref_col)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+local function uiColorButton(desc_id, col, flags, size, editEnded)
+  local res = imgui.ColorButton(desc_id, col, flags, size)
+  if editEnded then
+    editEnded[0] = imgui.IsItemDeactivatedAfterEdit()
+  end
+  return res
+end
+
+local function uiPlotLines1(string_label, float_values, int_values_count, int_values_offset, string_overlay_text, float_scale_min, float_scale_max, ImVec2_graph_size, int_stride, auto_resize)
+  if int_values_offset == nil then int_values_offset = 0 end
+  if float_scale_min == nil then float_scale_min = FLT_MAX end
+  if float_scale_max == nil then float_scale_max = FLT_MAX end
+  if ImVec2_graph_size == nil then
+    if auto_resize then
+      ImVec2_graph_size = imgui.ImVec2(imgui.GetWindowSize().x - 2*imgui.GetStyle().WindowPadding.x - imgui.CalcTextSize(string_label).x, imgui.GetWindowSize().y - 5*imgui.GetStyle().WindowPadding.y)
+    else
+      ImVec2_graph_size = imgui.ImVec2(0,0)
+    end
+  end
+  if int_stride == nil then int_stride = ffi.sizeof('float') end
+  imgui.PlotLines1(string_label, float_values, int_values_count, int_values_offset, string_overlay_text, float_scale_min, float_scale_max, ImVec2_graph_size, int_stride)
+end
+
+local function IsItemDoubleClicked(int_mouse_button)
+  if not int_mouse_button then int_mouse_button = 0 end
+  return imgui.IsItemHovered() and imgui.IsMouseDoubleClicked(int_mouse_button)
+end
+
+local function IsItemClicked(int_mouse_button)
+  if not int_mouse_button then int_mouse_button = 0 end
+  return imgui.IsItemHovered() and imgui.IsMouseClicked(int_mouse_button)
+end
+
+local function getFontList()
+  local fonts = {}
+  for i = 0, imgui.IoFontsGetCount() - 1 do
+    table.insert(fonts,
+    {
+      name = ffi.string(imgui.IoFontsGetName(i))
+    })
+  end
+
+  return fonts
+end
+
+local function registerWindow(windowName, defaultSize, defaultPos, defaultVisibleBoolean)
+  local prevVis = defaultVisibleBoolean or false
+  if windowsState[windowName] then prevVis = windowsState[windowName].visible[0] end
+  windowsState[windowName] =
+  {
+    visible = imgui.BoolPtr(prevVis),
+    backupVisible = prevVis, -- used to check if window was closed by X, to trigger window close hook
+    defaultSize = defaultSize,
+    defaultPos = defaultPos
+  }
+end
+
+local function checkAndTriggerWindowHooks(wndName, wnd)
+  if not wnd or not wnd.visible then return end
+  if wnd.backupVisible ~= wnd.visible[0] then
+    if wnd.visible[0] then
+      extensions.hook("onEditorToolWindowShow", wndName)
+    else
+      extensions.hook("onEditorToolWindowLostFocus", wndName)
+      extensions.hook("onEditorToolWindowHide", wndName)
+    end
+  end
+  wnd.backupVisible = wnd.visible[0]
+end
+
+local function unregisterWindow(windowName)
+  windowsState[windowName] = nil
+end
+
+local function isWindowVisible(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return false
+  else
+    checkAndTriggerWindowHooks(windowName, wnd)
+    return wnd.visible[0]
+  end
+end
+
+local function getWindowVisibleBoolPtr(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return nil
+  else
+    return wnd.visible
+  end
+end
+
+local function hideWindow(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return
+  else
+    wnd.visible[0] = false
+  end
+end
+
+local function hideAllWindows()
+  for key, val in pairs(windowsState) do
+    if val.visible[0] then
+      -- just lose focus and call hide, but do not set visible to false
+      extensions.hook("onEditorToolWindowLostFocus", key)
+      extensions.hook("onEditorToolWindowHide", key)
+    end
+  end
+end
+
+local function showWindow(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return
+  else
+    wnd.visible[0] = true
+  end
+end
+
+local function setupWindow(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then return end
+
+  checkAndTriggerWindowHooks(windowName, wnd)
+
+  if wnd.defaultSize then
+    imgui.SetNextWindowSize(wnd.defaultSize, imgui.Cond_FirstUseEver)
+  end
+  if wnd.defaultPos then
+    imgui.SetNextWindowPos(wnd.defaultPos, imgui.Cond_FirstUseEver)
+  end
+end
+
+local function checkWindowFocus(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then return end
+
+  if imgui.IsWindowFocused(imgui.FocusedFlags_RootAndChildWindows) then
+    if not wnd.focused then
+      wnd.focused = true
+      extensions.hook("onEditorToolWindowGotFocus", windowName)
+    end
+  else
+    if wnd.focused then
+      wnd.focused = false
+      extensions.hook("onEditorToolWindowLostFocus", windowName)
+    end
+  end
+end
+
+local function beginWindow(windowName, title, flags, noClose)
+  -- push windowName's visibility bool in a table stack so endWindow can grab it and check if window is visible
+  local isWndVisible = isWindowVisible(windowName)
+  table.insert(windowVisibleStack, isWndVisible)
+  if not isWndVisible then return false end
+  --TODO: maybe send the actual object ref, not name
+  setupWindow(windowName)
+  local visPtr = nil
+  if not noClose then visPtr = getWindowVisibleBoolPtr(windowName) end
+  local ret = imgui.Begin(title, visPtr, flags)
+  if ret then checkWindowFocus(windowName) end
+  return ret
+end
+
+local function endWindow()
+  local isWndVisible = table.remove(windowVisibleStack, #windowVisibleStack)
+  if isWndVisible then imgui.End() end
+end
+
+local function saveWindowsState(customFilename)
+  -- we must collapse the visible imgui.BoolPtr to a normal bool
+  local state = {}
+  state.version = WindowsStateFileFormatVersion
+  for key, val in pairs(windowsState) do
+    -- we do this because we cant serialize ffi and C++ objects
+    val.isVisible = val.visible[0]
+    if val.defaultSize then
+      val.defaultWindowSize = {x = val.defaultSize.x, y = val.defaultSize.y}
+    end
+    if val.defaultPos then
+      val.defaultWindowPos = {x = val.defaultPos.x, y = val.defaultPos.y}
+    end
+  end
+  -- let extensions save their gui instances info
+  state.guiInstancers = {}
+  extensions.hook("onEditorSaveGuiInstancerState", state.guiInstancers)
+  extensions.hook("onEditorSaveWindowsState", windowsState)
+  state.windowsState = windowsState
+  writeJsonFile(customFilename or windowsStateFileName, state, true)
+end
+
+local function loadWindowsState(customFilename)
+  local wstate = readJsonFile(customFilename or windowsStateFileName) or {}
+  if wstate.version ~= WindowsStateFileFormatVersion then
+    editor.logWarn("Editor windows state file format version mismatch. Expected: " .. WindowsStateFileFormatVersion .. " File: " .. tostring(wstate.version) .. ", will upgrade.")
+    wstate = readJsonFile(defaultwindowsStateFileName)
+    --TODO: upgrade code for older versions of the file
+  end
+
+  for key, val in pairs(wstate.windowsState or {}) do
+    windowsState[key] = val
+  end
+
+  for key, val in pairs(windowsState) do
+    if val.visible == nil then
+      val.visible = imgui.BoolPtr(val.isVisible or false)
+    end
+    if val.defaultWindowSize and val.defaultWindowSize.x and val.defaultWindowSize.y then
+      val.defaultSize = imgui.ImVec2(val.defaultWindowSize.x, val.defaultWindowSize.y)
+    end
+    if val.defaultWindowPos and val.defaultWindowPos.x and val.defaultWindowPos.y then
+      val.defaultPos = imgui.ImVec2(val.defaultWindowPos.x, val.defaultWindowPos.y)
+    end
+    -- delete the serialized bool member
+    val.isVisible = nil
+  end
+  extensions.hook("onEditorLoadWindowsState", wstate.windowsState or {})
+  extensions.hook("onEditorLoadGuiInstancerState", wstate.guiInstancers or {})
+end
+
+local function callShowWindowHookForVisibleWindows()
+  for key, val in pairs(windowsState) do
+    if val.visible[0] then
+      extensions.hook("onEditorToolWindowShow", key)
+    end
+  end
+end
+
+local function defocusFocusedWindow()
+  for key, val in pairs(windowsState) do
+    if val.focused then
+      val.focused = false
+      extensions.hook("onEditorToolWindowLostFocus", key)
+    end
+  end
+end
+
+local function addWindowsStateApi()
+  editor.registerWindow = registerWindow
+  editor.unregisterWindow = unregisterWindow
+  editor.isWindowVisible = isWindowVisible
+  editor.getWindowVisibleBoolPtr = getWindowVisibleBoolPtr
+  editor.hideWindow = hideWindow
+  editor.hideAllWindows = hideAllWindows
+  editor.callShowWindowHookForVisibleWindows = callShowWindowHookForVisibleWindows
+  editor.showWindow = showWindow
+  editor.setupWindow = setupWindow
+  editor.saveWindowsState = saveWindowsState
+  editor.loadWindowsState = loadWindowsState
+  editor.getWindowsState = function() return windowsState end
+  editor.checkWindowFocus = checkWindowFocus
+  editor.beginWindow = beginWindow
+  editor.endWindow = endWindow
+  editor.defocusFocusedWindow = defocusFocusedWindow
+end
+
+local function addGuiCoreApi()
+  editor.checkWindowResize = checkWindowResize
+  editor.texObj = texObj
+  editor.showVizHelperWindow = showVizHelperWindow
+  editor.createIconAtlas = createIconAtlas
+  editor.isViewportFocused = isViewportFocused
+  editor.isViewportHovered = isViewportHovered
+  editor.screenToClient = screenToClient
+  editor.getFontList = getFontList
+end
+
+local function addUndoReadyWidgetsApi()
+  editor.setDefaultIconButtonSize = setDefaultIconButtonSize
+  editor.uiHighlightedText = uiHighlightedText
+  editor.uiIconImage = uiIconImage
+  editor.uiIconImageButton = uiIconImageButton
+  editor.uiDragFloat = uiDragFloat
+  editor.uiDragFloat2 = uiDragFloat2
+  editor.uiDragFloat3 = uiDragFloat3
+  editor.uiDragFloat4 = uiDragFloat4
+  editor.uiDragFloatRange2 = uiDragFloatRange2
+  editor.uiDragInt = uiDragInt
+  editor.uiDragInt2 = uiDragInt2
+  editor.uiDragInt3 = uiDragInt3
+  editor.uiDragInt4 = uiDragInt4
+  editor.uiDragIntRange2 = uiDragIntRange2
+  editor.uiDragScalar = uiDragScalar
+  editor.uiDragScalarN = uiDragScalarN
+  editor.uiInputText = uiInputText
+  editor.uiInputTextMultiline = uiInputTextMultiline
+  editor.uiInputTextMultilineReadOnly = uiInputTextMultilineReadOnly
+  editor.uiInputFloat = uiInputFloat
+  editor.uiInputFloat2 = uiInputFloat2
+  editor.uiInputFloat3 = uiInputFloat3
+  editor.uiInputFloat4 = uiInputFloat4
+  editor.uiInputInt = uiInputInt
+  editor.uiInputInt2 = uiInputInt2
+  editor.uiInputInt3 = uiInputInt3
+  editor.uiInputInt4 = uiInputInt4
+  editor.uiInputDouble = uiInputDouble
+  editor.uiInputScalar = uiInputScalar
+  editor.uiInputScalarN = uiInputScalarN
+  editor.uiInputSearch = uiInputSearch
+  editor.uiInputSearchTextFilter = uiInputSearchTextFilter
+  editor.uiSliderFloat = uiSliderFloat
+  editor.uiSliderFloat2 = uiSliderFloat2
+  editor.uiSliderFloat3 = uiSliderFloat3
+  editor.uiSliderFloat4 = uiSliderFloat4
+  editor.uiSliderAngle = uiSliderAngle
+  editor.uiSliderInt = uiSliderInt
+  editor.uiSliderInt2 = uiSliderInt2
+  editor.uiSliderInt3 = uiSliderInt3
+  editor.uiSliderInt4 = uiSliderInt4
+  editor.uiSliderScalar = uiSliderScalar
+  editor.uiSliderScalarN = uiSliderScalarN
+  editor.uiVSliderFloat = uiVSliderFloat
+  editor.uiVSliderInt = uiVSliderInt
+  editor.uiVSliderScalar = uiVSliderScalar
+  editor.uiColorEdit3 = uiColorEdit3
+  editor.uiColorEdit4 = uiColorEdit4
+  editor.uiColorEdit8 = uiColorEdit8
+  editor.uiColorPicker3 = uiColorPicker3
+  editor.uiColorPicker4 = uiColorPicker4
+  editor.uiColorButton = uiColorButton
+  editor.uiPlotLines1 = uiPlotLines1
+  editor.IsItemDoubleClicked = IsItemDoubleClicked
+  editor.IsItemClicked = IsItemClicked
+  editor.uiTextUnformattedRightAlign = uiTextUnformattedRightAlign
+  editor.uiButtonRightAlign = uiButtonRightAlign
+  editor.uiVertSeparator = uiVertSeparator
+end
+
+local function setKeyModifier(mod, pressed)
+  pressed = pressed == 1
+  if mod == editor.KeyModifier_LShift then editor.keyModifiers.shift = pressed editor.keyModifiers.lShift = pressed end
+  if mod == editor.KeyModifier_LCtrl then editor.keyModifiers.ctrl = pressed editor.keyModifiers.lCtrl = pressed end
+  if mod == editor.KeyModifier_LAlt then editor.keyModifiers.alt = pressed editor.keyModifiers.lAlt = pressed end
+  if mod == editor.KeyModifier_RShift then editor.keyModifiers.shift = pressed editor.keyModifiers.rShift = pressed end
+  if mod == editor.KeyModifier_RCtrl then editor.keyModifiers.ctrl = pressed editor.keyModifiers.rCtrl = pressed end
+  if mod == editor.KeyModifier_RAlt then editor.keyModifiers.alt = pressed editor.keyModifiers.rAlt = pressed end
+end
+
+local defaultAlternateRowsColors = { imgui.ImVec4(48/255,48/255,48/255,0.6), imgui.ImVec4(0,0,0,0) }
+
+-- Render alternate-color rows current window/child
+-- Based on approach in https://github.com/ocornut/imgui/issues/2668
+-- IMPORTANT: Requires to be surrounded by Begin/BeginChild, End/EndChild
+local function uiRenderAlternateRows(lineHeight, mOddColor, mEvenColor)
+  -- Handles optional arguments. Supported types ImVec4 and ImColor.
+  if mOddColor == nil then mOddColor = defaultAlternateRowsColors[1] end
+  if mEvenColor == nil then mEvenColor = defaultAlternateRowsColors[2] end
+  if type(mOddColor) ~= 'cdata' or type(mEvenColor) ~= "cdata" then return end
+  local function testOddImColor() mOddColor = mOddColor.Value end
+  local status, msg = pcall(testOddImColor)
+  if not status then
+    local function testOddImVec4() local tmp = mOddColor.x end
+    status, msg = pcall(testOddImVec4)
+    if not status then return end
+  end
+  local function testEvenImColor() mEvenColor = mEvenColor.Value end
+  status, msg = pcall(testEvenImColor)
+  if not status then
+    local function testEvenImVec4() local tmp = mEvenColor.x end
+    status, msg = pcall(testEvenImVec4)
+    if not status then return end
+  end
+  -- End arguments handling
+  local mDrawList = imgui.GetWindowDrawList()
+  local mStyle = imgui.GetStyle()
+  if lineHeight == nil then lineHeight = imgui.GetTextLineHeight() end
+  -- Somehow, using this approach seems working for height calculation ¯\_(ツ)_/¯
+  lineHeight = lineHeight + mStyle.ItemSpacing.y
+  local uiScaling = editor.getPreference("ui.general.scale") or defaultUiScale
+  local mHeight = math.floor(lineHeight + mStyle.ItemSpacing.y * uiScaling / 2)
+  -- Calculates rows area
+  local scrollOffsetH = imgui.GetScrollX()
+  local scrollOffsetV = imgui.GetScrollY()
+  local scrolledOutLines = math.floor(scrollOffsetV / mHeight)
+  scrollOffsetV = scrollOffsetV - mHeight * scrolledOutLines
+  local winPos = imgui.GetWindowPos()
+  local clipRectMin = imgui.ImVec2(winPos.x, winPos.y)
+  local clipRectMax = imgui.ImVec2(winPos.x + imgui.GetWindowWidth(), winPos.y + imgui.GetWindowHeight())
+  if imgui.GetScrollMaxY() > 0 then -- Doesn't highlight the area under the scrollbar
+    clipRectMax.x = clipRectMax.x - mStyle.ScrollbarSize
+  end
+  imgui.ImDrawList_PushClipRect(mDrawList, clipRectMin, clipRectMax)
+
+  local yMin = clipRectMin.y - scrollOffsetV + imgui.GetCursorPosY()
+  local yMax = clipRectMax.y - scrollOffsetV + lineHeight
+  local xMin = clipRectMin.x + scrollOffsetH + imgui.GetWindowContentRegionMin().x
+  local xMax = clipRectMax.x + scrollOffsetH + imgui.GetWindowContentRegionMax().x
+
+  local y = yMin                            -- running height
+  local isOdd = scrolledOutLines % 2 ~= 0   -- alternation indicator
+  while y < yMax do
+    local mColor = imgui.ColorConvertFloat4ToU32(not isOdd and mEvenColor or mOddColor)
+    imgui.ImDrawList_AddRectFilled(mDrawList, imgui.ImVec2(xMin, y - mStyle.ItemSpacing.y), imgui.ImVec2(xMax, y + mHeight), mColor)
+
+    y = y + mHeight     -- increments running height for next iteration
+    isOdd = not isOdd   -- inverts alternation for next iteration
+  end
+
+  imgui.ImDrawList_PopClipRect(mDrawList)
+end
+
+local function initialize(editorInstance)
+  log('D', 'gui', "initialize")
+  editor = editorInstance
+  --TODO: do we init imgui there in that file
+  require('editor/api/guiTheme')
+
+  editor.drawBrush = drawBrush
+
+  addWindowsStateApi()
+  addGuiCoreApi()
+  addUndoReadyWidgetsApi()
+  createIconAtlas()
+  editor.uiRenderAlternateRows = uiRenderAlternateRows
+  if editor.setupEditorGuiTheme then
+    editor.setupEditorGuiTheme()
+  end
+
+  editor.KeyModifier_LShift = 4
+  editor.KeyModifier_LCtrl = 5
+  editor.KeyModifier_LAlt = 6
+  editor.KeyModifier_RShift = 7
+  editor.KeyModifier_RCtrl = 8
+  editor.KeyModifier_RAlt = 9
+  editor.keyModifiers = {}
+  editor.keyModifiers.shift = false
+  editor.keyModifiers.ctrl = false
+  editor.keyModifiers.alt = false
+  editor.keyModifiers.lShift = false
+  editor.keyModifiers.lCtrl = false
+  editor.keyModifiers.lAlt = false
+  editor.keyModifiers.rShift = false
+  editor.keyModifiers.rCtrl = false
+  editor.keyModifiers.rAlt = false
+  editor.setKeyModifier = setKeyModifier
+end
+
+local M = {}
+M.initialize = initialize
+M.presentGui = presentGui
+
+return M

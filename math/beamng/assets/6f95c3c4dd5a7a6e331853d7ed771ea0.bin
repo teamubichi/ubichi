@@ -1,0 +1,96 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+audience
+  rotate: false
+  xy: 2004, 3213
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1916
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+cars
+  rotate: false
+  xy: 2, 1049
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+cars2
+  rotate: false
+  xy: 2, 182
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+dust
+  rotate: false
+  xy: 2004, 2346
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+exhaust
+  rotate: false
+  xy: 2004, 1479
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+exhaust2
+  rotate: false
+  xy: 2004, 612
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2998
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+mountains1
+  rotate: false
+  xy: 2004, 307
+  size: 700, 303
+  orig: 700, 303
+  offset: 0, 0
+  index: -1
+sky
+  rotate: false
+  xy: 2706, 307
+  size: 700, 303
+  orig: 700, 303
+  offset: 0, 0
+  index: -1
+street
+  rotate: false
+  xy: 2004, 2
+  size: 700, 303
+  orig: 700, 303
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 2048,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+mountains2
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1

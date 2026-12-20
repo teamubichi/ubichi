@@ -1,0 +1,64 @@
+.md-select-menu-container md-content {
+  max-height: none;
+  min-height: none;
+}
+
+.md-select-menu-container md-select-menu {
+  max-height: 40vh;
+}
+
+.photomode-settings {
+  position: absolute;
+  bottom: 50px;
+  right: 50px;
+  width: auto;
+  height: auto;
+  max-height: 80vh;
+  overflow-x: hidden;
+  padding: 10px;
+  background-color: rgba(255, 255, 255, 1);
+  opacity: 0.75;
+  transition: opacity 2s;
+  transition-delay: 2s;
+  z-index: top;
+  border-radius: 2px;
+}
+
+.photomode-settings:hover {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+.vertical-divider {
+  border-right: 1px solid rgba(0, 0, 0, 0.25);
+  height: 30px;
+  position: relative;
+  top: 7.5px;
+  margin: 0px 5px;
+}
+
+.horizontal-divider {
+  border-color: rgba(0, 0, 0, 0.25);
+  margin: 2.5px;
+}
+
+.postfx-frame {
+  padding: 5px;
+}
+
+.photomode-icons {
+  position: relative;
+  bottom: 1px;
+  right: 5px;
+  margin-right: 4px;
+}
+
+.photomode-close {
+  min-width: 16px;
+  line-height: 16px;
+  min-height: 10px;
+  margin: 0px;
+  padding: 0px;
+  position: relative;
+  right: -95%;
+}

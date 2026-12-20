@@ -1,0 +1,53 @@
+
+local M = {}
+local im = extensions.ui_imgui
+local beamInspectorWindow = im.BoolPtr(false)
+local imguiUtils = require('ui/imguiUtils')
+local wndName
+
+local function showExploreWindow(wndName)
+  if editor.beginWindow(wndName, wndName) then
+    if not tableIsEmpty(vEditor.selection) then
+      if im.TreeNodeEx1("Primary data", im.TreeNodeFlags_DefaultOpen) then
+        imguiUtils.addRecursiveTreeTable(vEditor.selection.primaryData, '', false)
+        im.TreePop()
+      end
+      if im.TreeNodeEx1("All jbeam data",im.TreeNodeFlags_DefaultOpen) then
+        imguiUtils.addRecursiveTreeTable(vEditor.selection.selecteddata, '', false)
+        im.TreePop()
+      end
+      if vEditor.selection.liveData then vEditor.selection.liveData() end
+    end
+  end
+  editor.endWindow()
+end
+
+local function onEditorGui()
+  if not editor.isWindowVisible("vehicleEditor") then
+    return
+  end
+  showExploreWindow(wndName)
+end
+
+
+function M.onEditorInitialized()
+  wndName = vEditor.openInspector()
+end
+
+function M.onExtensionLoaded()
+
+end
+
+function M.onSerialize()
+  return{
+
+  }
+end
+
+function M.onDeserialized(data)
+
+end
+
+M.onEditorGui = onEditorGui
+
+return M

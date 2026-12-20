@@ -1,0 +1,39 @@
+<div class="start-menu">
+
+    <div class="menu-title">
+        QUICKPLAY
+    </div>
+    <div class="tile" id="quickplay-campaigns-tile">
+      <div class="header">CAMPAIGNS</div>
+      <div class="description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?</div>
+      <div class="animation-bar-1">
+        <span style="width:100%"></span>
+      </div>
+    </div>
+    <div class="tile" id="quickplay-scenarios-tile">
+      <div class="header">SCENARIOS</div>
+      <div class="description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?</div>
+      <div class="animation-bar-1">
+        <span style="width:100%"></span>
+      </div>
+    </div>
+    <div class="tile" id="quickplay-time-trials-tile">
+      <div class="header">TIME TRIALS</div>
+      <div class="description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?</div>
+      <div class="animation-bar-1">
+        <span style="width:100%"></span>
+      </div>
+    </div>
+    <div class="tile" id="quickplay-light-runner-tile">
+      <div class="header">LIGHT RUNNER</div>
+      <div class="description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio rem alias fuga dicta tempore delectus dignissimos sed impedit error molestias optio odit, iure voluptatum laborum omnis pariatur sint. Dolores, adipisci?</div>
+      <div class="animation-bar-1">
+        <span style="width:100%"></span>
+      </div>
+    </div>
+    <div class="tile" ng-mouseover="changeSlideDirection();" ng-mouseleave="changeSlideDirection();" id="start-exit-tile" ui-sref="menu.menu2view.mainMenu2">
+      <div>
+        Back
+      </div>
+    </div>
+</div>

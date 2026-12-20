@@ -1,0 +1,34 @@
+<link type="text/css" rel="stylesheet" href="/ui/modules/freeplay-spawn/freeplay-spawn.css">
+<div class=start-menu>
+
+    <div class="menu-title">
+        SPAWNPOINTS
+    </div>
+
+    <div class="spawnpoint-image">
+        <img src="{{fpsctrl.selected.previews[0]}}" alt="">
+    </div>
+
+    <div class="spawnpoint-description">
+        <h3>{{(fpsctrl.selected.translationId === undefined ? fpsctrl.selected.name : fpsctrl.selected.translationId) | translate }}</h3>
+    </div>
+
+    <div class="spawnpoint-list">
+        <div class="spawnpoint-tile" ng-repeat="spawnpoint in fpsctrl.level.spawnPoints"
+            bng-all-clicks single="fpsctrl.select(spawnpoint)" double="fpsctrl.launch(spawnpoint)"
+            ng-mouseover="fpsctrl.select(spawnpoint)">
+            {{(spawnpoint.translationId === undefined ? spawnpoint.name : spawnpoint.translationId) | translate }}
+        </div>
+    </div>
+
+    <div class="tile" ng-mouseover="changeSlideDirection();" ng-mouseleave="changeSlideDirection();" id="start-exit-tile" ui-sref="menu.menu2view.freePlay">
+        <div>
+            Back
+        </div>
+    </div>
+    <div class="spawn-tile" ng-click="fpsctrl.launch(fpsctrl.selected)">
+        <div>
+            Start
+        </div>
+    </div>
+</div>

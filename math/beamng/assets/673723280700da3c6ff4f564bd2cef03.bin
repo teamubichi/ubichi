@@ -1,0 +1,323 @@
+{
+"defaultLaps":1,
+"pathnodes":[
+  {
+    "normal":[
+      0,
+      -1,
+      0
+    ],
+    "pos":[
+      460,
+      480,
+      7.62939e-06
+    ],
+    "navRadiusScale":1,
+    "oldId":2,
+    "radius":6,
+    "name":"Pathnode 2",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      0,
+      -1,
+      1.25736e-06
+    ],
+    "pos":[
+      460,
+      380,
+      -7.62939e-06
+    ],
+    "navRadiusScale":1,
+    "oldId":3,
+    "radius":6,
+    "name":"Pathnode 3",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      0,
+      -1,
+      -1.31783e-06
+    ],
+    "pos":[
+      460,
+      280,
+      -7.62939e-06
+    ],
+    "navRadiusScale":1,
+    "oldId":5,
+    "radius":6,
+    "name":"Pathnode 5",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      0,
+      -1,
+      3.64705e-06
+    ],
+    "pos":[
+      460,
+      180,
+      -1.52588e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":7,
+    "radius":6,
+    "name":"Pathnode 7",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.447214,
+      -0.894427,
+      1.43395e-06
+    ],
+    "pos":[
+      410,
+      80,
+      -1.52588e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":9,
+    "radius":6,
+    "name":"Pathnode 9",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.707107,
+      -0.707107,
+      -2.52323e-06
+    ],
+    "pos":[
+      360,
+      -20,
+      1.52588e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":11,
+    "radius":6,
+    "name":"Pathnode 11",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.866025,
+      -0.5,
+      1.44562e-09
+    ],
+    "pos":[
+      245.424,
+      -120,
+      -1.52588e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":13,
+    "radius":6,
+    "name":"Pathnode 13",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0,
+      -1,
+      1.75995e-06
+    ],
+    "pos":[
+      360,
+      180,
+      -1.52588e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":15,
+    "radius":6,
+    "name":"Pathnode 15",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      0,
+      -1,
+      3.40154e-06
+    ],
+    "pos":[
+      290,
+      30,
+      -3.05176e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":17,
+    "radius":6,
+    "name":"Pathnode 17",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.999417,
+      0.0341508,
+      5.47341e-06
+    ],
+    "pos":[
+      153.327,
+      -120,
+      -2.28882e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":19,
+    "radius":6.9695,
+    "name":"Pathnode 19",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.494986,
+      -0.868901,
+      -1.27963e-06
+    ],
+    "pos":[
+      360,
+      300,
+      1.52588e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":22,
+    "radius":6,
+    "name":"Pathnode 22",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.205738,
+      -0.978607,
+      8.38129e-07
+    ],
+    "pos":[
+      280,
+      200,
+      -2.28882e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":24,
+    "radius":6,
+    "name":"Pathnode 24",
+    "mode":"manual"
+  }
+],
+"startPositions":[
+  {
+    "oldId":27,
+    "pos":[
+      459.949,
+      480.075,
+      -5.72205e-06
+    ],
+    "name":"Start Position 27",
+    "rot":[
+      6.91072e-09,
+      -1.67228e-06,
+      0.999991,
+      0.00413247
+    ]
+  }
+],
+"defaultStartPosition":27,
+"segments":[
+  {
+    "to":3,
+    "oldId":4,
+    "from":2,
+    "name":"Segment 4",
+    "mode":"waypoint"
+  },
+  {
+    "to":5,
+    "oldId":6,
+    "from":3,
+    "name":"Segment 6",
+    "mode":"waypoint"
+  },
+  {
+    "to":7,
+    "oldId":8,
+    "from":5,
+    "name":"Segment 8",
+    "mode":"waypoint"
+  },
+  {
+    "to":9,
+    "oldId":10,
+    "from":7,
+    "name":"Segment 10",
+    "mode":"waypoint"
+  },
+  {
+    "to":11,
+    "oldId":12,
+    "from":9,
+    "name":"Segment 12",
+    "mode":"waypoint"
+  },
+  {
+    "to":13,
+    "oldId":14,
+    "from":11,
+    "name":"Segment 14",
+    "mode":"waypoint"
+  },
+  {
+    "to":15,
+    "oldId":16,
+    "from":5,
+    "name":"Segment 16",
+    "mode":"waypoint"
+  },
+  {
+    "to":17,
+    "oldId":18,
+    "from":15,
+    "name":"Segment 18",
+    "mode":"waypoint"
+  },
+  {
+    "to":19,
+    "oldId":20,
+    "from":13,
+    "name":"Segment 20",
+    "mode":"waypoint"
+  },
+  {
+    "to":13,
+    "oldId":21,
+    "from":17,
+    "name":"Segment 21",
+    "mode":"waypoint"
+  },
+  {
+    "to":22,
+    "oldId":23,
+    "from":3,
+    "name":"Segment 23",
+    "mode":"waypoint"
+  },
+  {
+    "to":24,
+    "oldId":25,
+    "from":22,
+    "name":"Segment 25",
+    "mode":"waypoint"
+  },
+  {
+    "to":17,
+    "oldId":26,
+    "from":24,
+    "name":"Segment 26",
+    "mode":"waypoint"
+  }
+],
+"startNode":2,
+"name":"Racepath Branch Demo",
+"description":"Description"
+}

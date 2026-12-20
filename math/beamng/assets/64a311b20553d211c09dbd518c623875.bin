@@ -1,0 +1,89 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2004, 3033
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1736
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+car
+  rotate: false
+  xy: 2, 869
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+carricky
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+dustcar
+  rotate: true
+  xy: 4006, 3703
+  size: 195, 65
+  orig: 195, 65
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2818
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+plateau
+  rotate: false
+  xy: 2004, 2166
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+playeer
+  rotate: false
+  xy: 2004, 1299
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocks
+  rotate: false
+  xy: 2004, 432
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rocks2
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocksfg
+  rotate: false
+  xy: 2004, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1

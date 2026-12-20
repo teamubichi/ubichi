@@ -1,0 +1,44 @@
+#include "shaders/common/bge.hlsl"
+
+Texture2D<float4> inputTex : register(t0);
+RWTexture2D<float4> destTex : register(u0);
+
+SamplerState samplerState
+{
+   Filter = MIN_MAG_MIP_LINEAR;
+   AddressU = CLAMP;
+   AddressV = CLAMP;
+};
+
+// Define the number of threads to be executed in a single thread group when we dispatch the compute shader.
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+    const uint2 storePos = uint2(dispatchThreadID.xy);
+
+    uint destTexWidth;
+    uint destTexHeight;
+    destTex.GetDimensions(destTexWidth, destTexHeight);
+
+    // Calculate uv position of current pixel.
+    const float2 uv = (storePos + 0.5) * (1.0 / float2(destTexWidth, destTexHeight));
+
+    float2 texSize = float2( 1.0 / (destTexWidth - 1.0), 1.0 / (destTexHeight - 1.0) );
+
+    // Calculate the texture coords.
+    // This part has been done in the vertex shader before (see downScale4x4V.hlsl).
+    float2 texCoords[16];
+
+    for (uint i = 0; i < 16; i++) {
+        texCoords[i] = uv;
+        texCoords[i].x += (texSize.x + (((i % 4) - 1.5) * texSize.x));
+        texCoords[i].y += (texSize.y + (((i / 4) - 1.5) * texSize.y));
+    }
+
+    float4 sample = 0.0f;
+    for ( int j = 0; j < 16; j++ ) {
+        sample += inputTex.SampleLevel(samplerState, texCoords[j], 0);
+    }
+
+    destTex[storePos] = (sample / 16);
+}

@@ -1,0 +1,543 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local im = ui_imgui
+local logTag = "editor_multiSpawnManager"
+local toolModeName = "multiVehicleSpawner"
+local toolName = "Multi-Vehicle Spawner"
+
+local groups, options, currGroup, lastUsed = {}, {}, {}, {}
+local defaultFile = "settings/vehicleGroupsDefault.json"
+local userFile = "settings/editor/vehicleGroups.json"
+local groupName = "default"
+local spawnMode = "road"
+local editMode = false
+local spawnDelay = false
+local widthRatio = 0.6
+local quantityWarn = 12
+local defaultPaint = createVehiclePaint({x = 1, y = 1, z = 1, w = 1})
+
+options.groupNames = {default = "Default"}
+options.groupNameValue = options.groupNames.default
+options.spawnModes = {road = "Road", traffic = "Traffic", lineAhead = "Line (Ahead)", lineBehind = "Line (Behind)", lineLeft = "Line (Left)", lineRight = "Line (Right)", raceGrid = "Race Grid", raceGridAlt = "Race Grid (Alt)"}
+options.spawnModeValue = options.spawnModes.road
+options.models, options.configs, options.colors = {}, {}, {}
+
+options.groupName = im.ArrayChar(128)
+options.vehIdx = im.IntPtr(1)
+options.quantity = im.IntPtr(1)
+options.spawnGap = im.IntPtr(15)
+options.newOrder = im.BoolPtr(true)
+
+local selections = {
+  {name = "Model", key = "models", dataKey = "model", nameKey = "modelValue", default = "(None)", active = true},
+  {name = "Config", key = "configs", dataKey = "config", nameKey = "configValue", default = "(Default)", active = true},
+  {name = "Paint 1", key = "paints", dataKey = "paintName", customPaintKey = "paint", nameKey = "paintValue", default = "(Default)", active = true},
+  {name = "Paint 2", key = "paints", dataKey = "paintName2", customPaintKey = "paint2", nameKey = "paint2Value", default = "(Default)", active = false},
+  {name = "Paint 3", key = "paints", dataKey = "paintName3", customPaintKey = "paint3", nameKey = "paint3Value", default = "(Default)", active = false}
+}
+
+local function convertBaseColor(val) -- converts or gets the base color to the {x, y, z, w} format
+  if type(val) == "table" and val.baseColor then
+    if val.baseColor[4] then
+      return {x = val.baseColor[1], y = val.baseColor[2], z = val.baseColor[3], w = val.baseColor[4]}
+    end
+    if val.baseColor.x and val.baseColor.y and val.baseColor.z and val.baseColor.w then
+      return val.baseColor
+    end
+  else
+    return defaultPaint.baseColor
+  end
+end
+
+local function sortKeyPairs(old) -- returns a new table with values sorted in order (to ipairs)
+  -- {key = value} -> {{key, value}}
+  if not old or old[1] then return old end
+
+  local new = {}
+  for k, v in pairs(old) do
+    table.insert(new, {k, v})
+  end
+
+  table.sort(new, function(a, b) return a[2] < b[2] end)
+  return new
+end
+
+local function getListValue(tbl, key, swap) -- returns the value from the options list
+  if not tbl then return end
+  for i, v in ipairs(tbl) do
+    local val1, val2 = v[1], v[2]
+    if swap then val1, val2 = val2, val1 end
+
+    if key == val1 then
+      return val2
+    end
+  end
+end
+
+local function refineGroup(groupData) -- cleans up data in custom group
+  local final = {}
+
+  for i, v in ipairs(groupData) do
+    if v.model then
+      local data = {
+        model = v.model,
+        config = v.config,
+        paint = v.paint,
+        paint2 = v.paint2,
+        paint3 = v.paint3
+      }
+      data.paintName = not data.paint and v.paintName or nil
+      data.paintName2 = not data.paint2 and v.paintName2 or nil
+      data.paintName3 = not data.paint3 and v.paintName3 or nil
+
+      table.insert(final, data)
+    end
+  end
+  return final
+end
+
+local function paintToFloatPtr(old) -- converts a paint table to a floatPtr
+  if type(old) ~= "table" then old = defaultPaint end
+  local t = convertBaseColor(old)
+
+  return im.ImVec4ToFloatPtr(im.ImVec4(t.x or 1, t.y or 1, t.z or 1, t.w or 1))
+end
+
+local function paintToColor8(old) -- converts a paint table to a color8 table
+  if type(old) ~= "table" then old = defaultPaint end
+  local t = old
+  local bc = convertBaseColor(old)
+  local cTable = {clr = im.ArrayFloat(4), pbr = {}}
+
+  cTable.clr[0] = im.Float(tonumber(bc.x) or 1)
+  cTable.clr[1] = im.Float(tonumber(bc.y) or 1)
+  cTable.clr[2] = im.Float(tonumber(bc.z) or 1)
+  cTable.clr[3] = im.Float(tonumber(bc.w) or 1)
+
+  cTable.pbr[1] = im.FloatPtr(t.metallic or 0.2)
+  cTable.pbr[2] = im.FloatPtr(t.roughness or 0.5)
+  cTable.pbr[3] = im.FloatPtr(t.clearcoat or 0.8)
+  cTable.pbr[4] = im.FloatPtr(t.clearcoatRoughness or 0)
+
+  return cTable
+end
+
+local function updateOptionsValues(vehData) -- updates option values for the combo widgets
+  vehData.modelValue = getListValue(options.models, vehData.model)
+  vehData.configValue = getListValue(options.configs, vehData.config)
+  vehData.paintValue = vehData.paintName
+  vehData.paint2Value = vehData.paintName2
+  vehData.paint3Value = vehData.paintName3
+  return vehData
+end
+
+local function parseGroupData() -- loads and prepares the vehicle group data
+  if lastUsed.reset then lastUsed.reset = nil end
+
+  local idx = options.vehIdx[0]
+  if not currGroup[idx] then currGroup[idx] = {} end -- group initialization
+
+  if not lastUsed.idx then -- runs once to fetch model data
+    options.models = {none = "(None)"}
+
+    local modelsData = core_vehicles.getModelList().models
+    for _, m in pairs(modelsData) do
+      if m.Type == "Car" or m.Type == "Truck" or m.Type == "Automation" then
+        local name = m.key
+        if m.Name then
+          if m.Brand then
+            name = m.Brand.." "..m.Name
+          else
+            name = m.Name
+          end
+        end
+
+        options.models[string.lower(m.key)] = name.." ["..string.lower(m.key).."]"
+      end
+    end
+
+    options.models = sortKeyPairs(options.models)
+    lastUsed.idx = 0
+  end
+
+  if lastUsed.idx ~= idx then -- processes whenever vehicle index is updated
+    lastUsed.idx = idx
+    lastUsed.paints = {false, false, false}
+    currGroup[idx] = updateOptionsValues(currGroup[idx])
+  end
+
+  if not lastUsed.model or currGroup[idx].model ~= lastUsed.model then -- processes whenever model is updated to fetch all config and paint data
+    options.configs = {base = "(Default)"}
+    options.paints = {base = "(Default)", random = "(Random)", custom = "(Custom)"}
+
+    lastUsed.model = currGroup[idx].model
+    if lastUsed.model then
+      local configsData = core_vehicles.getModel(currGroup[idx].model).configs -- get list of model configs
+      for _, c in pairs(configsData) do
+        local name = c.Configuration or c.key
+        options.configs[c.key] = name.." ["..c.key.."]"
+      end
+
+      local paintsData = core_vehicles.getModel(currGroup[idx].model).model.paints -- get list of model paints
+      if paintsData then
+        for k, v in pairs(paintsData) do
+          options.paints[v] = k
+        end
+      end
+    end
+
+    options.configs = sortKeyPairs(options.configs)
+    options.paints = sortKeyPairs(options.paints)
+    currGroup[idx] = updateOptionsValues(currGroup[idx])
+  end
+end
+
+local function loadGroupsFile()
+  groups = jsonReadFile(userFile) or jsonReadFile(defaultFile)
+  if groups.names then -- deprecated format; restart with fresh file
+    groups = jsonReadFile(defaultFile)
+  end
+
+  for k, v in pairs(groups) do
+    options.groupNames[k] = v.name
+  end
+
+  options.groupNames = sortKeyPairs(options.groupNames)
+end
+
+local function saveGroupsFile()
+  currGroup = refineGroup(currGroup) -- saved currGroup data
+
+  if not currGroup or not currGroup[1] then
+    groups[groupName] = nil -- deletes the group from file
+  else
+    groups[groupName] = {name = options.groupNameValue, data = currGroup}
+    for i, v in ipairs(options.groupNames) do
+      if v[1] == groupName then
+        options.groupNames[i][2] = options.groupNameValue
+      end
+    end
+  end
+
+  if not options.groupNameValue then options.groupNameValue = "Default" end
+  jsonWriteFile(userFile, groups, true)
+end
+
+local function createGroup() -- creates a new vehicle group to edit
+  local count = 0
+  local newKey = "custom"
+  local newName = "Custom Group "
+
+  for k, v in pairs(options.groupNames) do
+    if string.find(v[1], "custom") then
+      count = count + 1
+    end
+  end
+
+  currGroup = {}
+  newKey = newKey..tostring(count + 1) -- sets to lowest unused suffix value
+  newName = newName..tostring(count + 1)
+  groupName = newKey
+  options.groupNameValue = newName
+  editMode = true
+
+  table.insert(options.groupNames, {newKey, newName})
+  table.sort(options.groupNames, function(a, b) return a[2] < b[2] end)
+end
+
+local function deleteGroup() -- deletes an existing vehicle group
+  local oldIdx = 0
+
+  for i, v in ipairs(options.groupNames) do
+    if v[1] == groupName then
+      oldIdx = i
+      groups[groupName] = nil
+      break
+    end
+  end
+
+  if oldIdx > 0 then table.remove(options.groupNames, oldIdx) end
+
+  saveGroupsFile()
+
+  currGroup = {}
+  groupName = "default"
+  options.groupNameValue = getListValue(options.groupNames, "default")
+  if not options.groupNameValue then options.groupNameValue = "Default" end
+end
+
+local function customGui()
+  if im.CollapsingHeader1("Customize##customGroup", im.TreeNodeFlags_DefaultOpen) then
+    if not next(lastUsed) then
+      currGroup = groups[groupName] and groups[groupName].data or {}
+      ffi.copy(options.groupName, options.groupNameValue)
+    end
+
+    local edited = im.BoolPtr(false)
+    im.PushItemWidth(im.GetWindowWidth() * widthRatio)
+    editor.uiInputText("Group Name##customGroup", options.groupName, nil, nil, nil, nil, edited)
+    im.PopItemWidth()
+    if edited[0] then
+      options.groupNameValue = ffi.string(options.groupName)
+    end
+
+    im.Dummy(im.ImVec2(0, 5))
+
+    if im.ArrowButton("##idxLeft", im.Dir_None) then options.vehIdx[0] = math.max(1, options.vehIdx[0] - 1) end
+    im.SameLine()
+    if im.ArrowButton("##idxRight", im.Dir_Left) then options.vehIdx[0] = options.vehIdx[0] + 1 end
+    im.SameLine()
+
+    im.TextUnformatted("Vehicle #"..tostring(options.vehIdx[0]))
+    parseGroupData()
+
+    local idx = options.vehIdx[0]
+    local showExtraButton = false
+
+    for i, sel in ipairs(selections) do
+      local key = sel.dataKey
+      if currGroup[idx] and sel.active then
+        local currPaint
+        local isHovered = false
+
+        if string.find(sel.key, "paint") then
+          currPaint = getListValue(options.paints, currGroup[idx][key], true) or defaultPaint
+        end
+
+        im.PushItemWidth(im.GetWindowWidth() * widthRatio)
+        if im.BeginCombo(sel.name, currGroup[idx][sel.nameKey] or sel.default) then
+          for _, v in ipairs(options[sel.key]) do
+            local selected = (currGroup[idx][sel.nameKey] == v[2])
+            if im.Selectable1(v[2], selected) then
+              currGroup[idx][sel.nameKey] = v[2]
+
+              if sel.customPaintKey then currGroup[idx][sel.customPaintKey] = nil end -- clear custom paint table from group data
+              if string.find(sel.key, "paint") then
+                currGroup[idx][key] = type(v[1]) == "string" and v[1] or v[2] -- if v[1] is "base", "random", or "custom", use it as the entry
+              else
+                currGroup[idx][key] = v[1]
+              end
+
+              if currGroup[idx][key] == "base" then currGroup[idx][key] = nil end -- clear entry if entry is "base"
+            end
+
+            if string.find(sel.key, "paint") and im.IsItemHovered() then
+              currPaint = v[1]
+              isHovered = true
+            end
+          end
+          im.EndCombo()
+        end
+        im.PopItemWidth()
+
+        if i == 1 and not currGroup[idx].model then break end
+
+        if currPaint then
+          if isHovered or currGroup[idx][key] ~= "custom" then
+            im.SameLine()
+            im.ColorEdit4("##color", paintToFloatPtr(currPaint), im.flags(im.ColorEditFlags_NoPicker, im.ColorEditFlags_NoInputs))
+          else
+            local j = i - 2
+            if not lastUsed.paints[j] then
+              lastUsed.paints[j] = paintToColor8(currPaint)
+            end
+
+            local editEnded = im.BoolPtr(false)
+            editor.uiColorEdit8("##color"..j, lastUsed.paints[j], nil, editEnded)
+            if editEnded[0] then
+              local cc = lastUsed.paints[j]
+              local baseColor = {x = cc.clr[0], y = cc.clr[1], z = cc.clr[2], w = cc.clr[3]}
+              local metallicData = {cc.pbr[1][0], cc.pbr[2][0], cc.pbr[3][0], cc.pbr[4][0]}
+              currGroup[idx][sel.customPaintKey] = createVehiclePaint(baseColor, metallicData)
+
+              lastUsed.paints[j] = paintToColor8(currGroup[idx][sel.customPaintKey])
+            end
+          end
+        end
+
+        if i == 2 then -- spacing
+          im.Dummy(im.ImVec2(0, 5))
+        end
+      else
+        showExtraButton = true
+      end
+    end
+
+    if showExtraButton then
+      if im.Button("Show More Options") then
+        for _, sel in ipairs(selections) do
+          sel.active = true
+        end
+      end
+    end
+
+    im.Dummy(im.ImVec2(0, 5))
+    if im.Button("Done##customGroup") then
+      saveGroupsFile()
+
+      currGroup, lastUsed = {}, {}
+      selections[4].active, selections[5].active = false, false
+      options.vehIdx[0] = 1
+      editMode = false
+    end
+    im.SameLine()
+
+    if im.Button("Reset##customGroup") then
+      currGroup, lastUsed = {}, {}
+      lastUsed.reset = true
+      options.vehIdx[0] = 1
+    end
+  end
+end
+
+local function onEditorGui()
+  if editor.beginWindow(toolModeName, toolName) then
+    if not groups or not next(groups) then -- load stuff here
+      options.spawnModes = sortKeyPairs(options.spawnModes)
+      loadGroupsFile()
+    end
+
+    if editMode then
+      customGui()
+    else
+      local disableEdit = groups[groupName] and groups[groupName].type == "locked"
+
+      if im.CollapsingHeader1("Select##multiSpawn", im.TreeNodeFlags_DefaultOpen) then
+        if not editMode then
+          im.PushItemWidth(im.GetWindowWidth() * widthRatio)
+          if im.BeginCombo("Vehicle Group", options.groupNameValue) then
+            for i, v in ipairs(options.groupNames) do
+              local selected = (options.groupNameValue == v[2])
+              if im.Selectable1(v[2], selected) then
+                options.groupNameValue = v[2]
+                groupName = v[1]
+              end
+              if selected then
+                im.SetItemDefaultFocus()
+              end
+            end
+            im.EndCombo()
+          end
+          im.PopItemWidth()
+
+          if disableEdit then im.BeginDisabled() end
+          if im.Button("Customize...") then
+            editMode = true
+          end
+          if disableEdit then im.EndDisabled() end
+          im.SameLine()
+
+          if im.Button("Create Group...") then
+            createGroup()
+          end
+          im.SameLine()
+
+          if disableEdit then im.BeginDisabled() end
+          if im.Button("Delete Group") then
+            deleteGroup()
+          end
+          if disableEdit then im.EndDisabled() end
+        end
+      end
+      im.Dummy(im.ImVec2(0, 5))
+
+      if im.CollapsingHeader1("Spawn##multiSpawn", im.TreeNodeFlags_DefaultOpen) then
+        im.PushItemWidth(im.GetWindowWidth() * widthRatio)
+
+        if im.BeginCombo("Spawn Mode", options.spawnModeValue) then
+          for i, v in ipairs(options.spawnModes) do
+            local selected = (options.spawnModeValue == v[2])
+            if im.Selectable1(v[2], selected) then
+              options.spawnModeValue = v[2]
+              spawnMode = v[1]
+            end
+            if selected then
+              im.SetItemDefaultFocus()
+            end
+          end
+          im.EndCombo()
+        end
+        im.PopItemWidth()
+
+        im.PushItemWidth(100)
+        im.InputScalar("Spawn Gap Distance", im.DataType_S32, options.spawnGap, im.IntPtr(1), nil, "%d")
+        im.PopItemWidth()
+        if options.spawnGap[0] <= 0 then
+          options.spawnGap[0] = 1
+        end
+
+        if disableEdit then
+          options.newOrder = im.BoolPtr(true)
+          im.BeginDisabled()
+        end
+        im.Checkbox("Shuffle Order", options.newOrder)
+        if disableEdit then im.EndDisabled() end
+        im.Separator()
+
+        im.PushItemWidth(100)
+        im.InputScalar("Amount", im.DataType_S32, options.quantity, im.IntPtr(1), nil, "%d")
+        im.PopItemWidth()
+
+        if options.quantity[0] > quantityWarn then
+          im.TextColored(im.ImVec4(1, 0, 0, 1), "Warning, high number of vehicles may result in poor performance!")
+        end
+        options.quantity[0] = clamp(options.quantity[0], 1, 50)
+
+        if spawnDelay then
+          if not scenetree.MissionGroup then
+            log("W", logTag, "MissionGroup does not exist!")
+            spawnDelay = false
+          else
+            if not groups[groupName].generator then
+              currGroup = refineGroup(groups[groupName].data)
+              extensions.core_multiSpawn.setGroup(groupName, currGroup)
+            else
+              extensions.core_multiSpawn.setGroup(groupName, extensions.core_multiSpawn.createGroup(unpack(groups[groupName].generator)))
+            end
+            extensions.core_multiSpawn.setupVehicles(options.quantity[0], not options.newOrder[0], spawnMode, options.spawnGap[0])
+          end
+        end
+
+        if im.Button("Spawn") then
+          spawnDelay = true
+        end
+        im.SameLine()
+
+        if im.Button("Delete") then
+          extensions.core_multiSpawn.deleteVehicles(options.quantity[0])
+        end
+
+        if spawnDelay then
+          im.TextUnformatted("Please wait...") -- for one frame
+        end
+      end
+    end
+  end
+  editor.endWindow()
+end
+
+local function onVehicleGroupSpawned()
+  spawnDelay = false
+end
+
+local function onWindowMenuItem()
+  editor.clearObjectSelection()
+  editor.showWindow(toolModeName)
+end
+
+local function onEditorInitialized()
+  editor.registerWindow(toolModeName, im.ImVec2(400, 360))
+  editor.addWindowMenuItem(toolName, onWindowMenuItem, {groupMenuName = "Gameplay"})
+end
+
+-- public interface
+M.onVehicleGroupSpawned = onVehicleGroupSpawned
+M.onWindowMenuItem = onWindowMenuItem
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+
+return M

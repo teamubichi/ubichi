@@ -1,0 +1,205 @@
+#include "shaders/common/gbuffer.h"
+
+cbuffer ViewConstantBuffer : register(b0)
+{
+    float4x4 cCameraToScreen;
+    float4x4 cWorldToCamera;
+    float4x4 ScreenToCamera;
+    float4 cProjParams;
+};
+
+#define pi (3.14)
+#define pi2 (pi * 2)
+
+#define FLAG_DEBUG_USE_MIPS (1 << 0)
+#define FLAG_DEBUG_KERNEL (1 << 2)
+#define FLAG_FAST_KERNEL (1 << 3)
+#define FLAG_DIABLE_DEPTH_DIFF (1 << 4)
+#define FLAG_DISABLE_DISTANCE_FALLOFF (1 << 5)
+
+
+Texture2D<float4> depthImage : register(t0);
+Texture2D<float4> normalsImage : register(t1);
+sampler baseSampler : register(s2);
+RWTexture2D<float4> destTex : register(u0);
+cbuffer SSAOConstantBuffer : register(b1)
+{
+    int sNumSamples;
+    uint flags;
+    int padding;
+    float sSampleRadius;
+    float ShadowScalar;
+    float ShadowFalloff;
+    float DepthThreshold;
+    float ShadowContrast;
+    float2 debugCoord;
+    float2 padding1;
+};
+
+uint2 imageSize(Texture2D<float4> Tex, uint Level)
+{
+    uint Param;
+    uint2 ret;
+    Tex.GetDimensions(Level, ret.x, ret.y, Param);
+    return ret;
+}
+
+uint2 imageSize(RWTexture2D<float4> Tex)
+{
+    uint2 ret;
+    Tex.GetDimensions(ret.x, ret.y);
+    return ret;
+}
+
+static const uint2 depthImageSize = imageSize(depthImage, 0);
+static const uint2 destTexSize = imageSize(destTex);
+
+float2 plasticSequence(uint index)
+{
+    const float p1 = 0.7548776662466927; // inverse of plastic number
+    const float p2 = 0.5698402909980532;
+    return frac(float2(p1 * index, p2 * index));
+}
+
+// Generate a random angle based on the XY XOR hash
+float randAngle(float2 hpos)
+{
+    uint x = uint(hpos.x) % 1024;
+    uint y = uint(hpos.y) % 1024;
+    return (30u * x ^ y + 10u * x * y);
+}
+
+float2 getSample(in uint i, in float2 hpos, in float2 uv, in float perspectiveRadius) {
+    float2 sE;
+    if((flags & FLAG_FAST_KERNEL) > 0) {
+        sE= (plasticSequence(i) - 0.5) * perspectiveRadius * 2;
+    }
+    else {
+        float2 E = plasticSequence(i) * float2(pi, pi2);
+        E.y += randAngle(hpos); // Apply random angle rotation
+        sE= float2(cos(E.y), sin(E.y)) * perspectiveRadius * cos(E.x);
+    }
+    float2 Sample = float2(uv.xy) + sE * float2(9.0/16.0, 1);
+
+    Sample = (uint2)(destTexSize * Sample) + 0.5;
+    Sample /= destTexSize;
+
+    return Sample;
+}
+
+float getDepthNDC(in float2 uv, in int mip) {
+    int2 texel = uv * (depthImageSize >> mip);
+    float depthNDC = depthImage.Load(int3(texel, mip)).r;
+    return depthNDC;
+}
+
+
+float3 getPositionVS(in float2 uv, float depthNDC)
+{
+    const float3 posNDC = float3(uv.x * 2 - 1, (1 - uv.y) * 2 - 1, depthNDC);
+    float4 posVS = mul((ScreenToCamera), float4(posNDC, 1));
+    posVS /= posVS.w;
+    return posVS.xyz;
+}
+
+
+float3 getPositionVS(in float2 uv, int mip)
+{
+    float depthNDC = getDepthNDC(uv, mip);
+    return getPositionVS(uv, depthNDC);
+}
+
+void getPositionNormalVS(in float2 uv, out float3 posVS, out float3 normalVS)
+{
+    posVS = getPositionVS(uv, 1);
+    const float3 normalWS = normalize(decodeNormalXY(normalsImage.SampleLevel(baseSampler, uv, 0).xy));
+    normalVS = normalize(mul((float3x3)cWorldToCamera, normalWS));
+}
+
+float getDepthVS(in float3 posVS) {
+    return posVS.y;
+}
+
+static const float3 debugColors[4] = {
+    float3(1, 0, 0),
+    float3(0, 0, 1),
+    float3(0, 1, 0),
+    float3(1, 1, 1),
+};
+
+float3 debugColor(float val) {
+    const int index = clamp(int(val * 4), 0, 3);
+    return debugColors[index];
+}
+
+float calculateDistanceFalloff(float dist2, float radius2, float Vn) {
+    return (1.0 / (dist2 + 0.01));
+}
+
+float getProjectionRadius(float3 camPos, float SampleRadius) {
+    float4 screenPos = mul(cCameraToScreen, float4(0, camPos.y, SampleRadius * 0.5, 1));
+    return (screenPos.y / screenPos.w) + 1e-16;
+}
+
+float alchemyAO(const float2 hpos, const float2 uv, const uint NumSamples, const float SampleRadius)
+{
+   float visibility = 0.0;
+   float3 P;
+   float3 N;
+   getPositionNormalVS(uv, P, N);
+   const float perspectiveRadius = getProjectionRadius(P, SampleRadius);
+   const float invNumSamples = 1 / NumSamples;
+   const uint mip = 1;
+   const float normalBias = 0.05 * mip;
+
+   float2 nextSample = getSample(0, hpos, uv, perspectiveRadius);
+   float nextDepthNDC = getDepthNDC(nextSample, mip);
+
+   for (uint i = 0; i < NumSamples; ++i) {
+        const float2 Sample = nextSample;
+        const float depthNDC = nextDepthNDC;
+
+        nextSample = getSample(i+1, hpos, uv, perspectiveRadius);
+        nextDepthNDC = getDepthNDC(nextSample, mip);
+
+        const float edgeError = step(0.0, Sample.x) * step(0.0, 1.0 - Sample.x) * step(0.0, Sample.y) * step(0.0, 1.0 - Sample.y);
+        const float3 Pi = getPositionVS(Sample, depthNDC);
+        const float3 V = Pi - P;
+        const float sqrLen = dot(V, V);
+        const float radius2 = SampleRadius * SampleRadius;
+        const float distanceFalloff = (step(1, flags & FLAG_DISABLE_DISTANCE_FALLOFF)) ? 1 : calculateDistanceFalloff(sqrLen, radius2, saturate(dot(N, V) - normalBias));
+
+        const float occlusion = saturate(max(dot(N, V) - normalBias, 0) * distanceFalloff * edgeError);
+        const float sampleVis = 1 - occlusion;
+
+        if((flags & FLAG_DEBUG_KERNEL) > 0) {
+            int2 texel = int2(destTexSize * Sample);
+            destTex[texel] = float4(debugColor(sampleVis), 1);
+        }
+        visibility += sampleVis;
+   }
+
+   visibility = clamp(pow(saturate(visibility / NumSamples), ShadowContrast), 0, 1);
+   return visibility.x;
+}
+
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+    const uint2 storePos = uint2(dispatchThreadID.xy);
+    const float2 uv = (storePos + 0.5) / float2(destTexSize);
+    if((((flags & FLAG_DEBUG_KERNEL) > 0)) && any(uint2(destTexSize * debugCoord) != storePos)) {
+        destTex[storePos] = 0;
+        return;
+    }
+
+    float ao = 1;
+    if(sNumSamples > 0) ao = 1 - alchemyAO(storePos, uv, sNumSamples, sSampleRadius);
+    float4 color = float4(ao.rrr, 1);
+
+    if((flags & FLAG_DEBUG_KERNEL) > 0) {
+        color = float4(float3(255,0, 200), 1 - ao);
+    }
+
+    destTex[storePos] = color;
+}

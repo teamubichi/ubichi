@@ -1,0 +1,145 @@
+{
+"defaultLaps":1,
+"pathnodes":[
+  {
+    "normal":[
+      0.0244495,
+      -0.999701,
+      1.81902e-06
+    ],
+    "pos":[
+      59.9895,
+      179.952,
+      1.14441e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":2,
+    "radius":4.19423,
+    "name":"Pathnode 2",
+    "mode":"manual"
+  },
+  {
+    "pos":[
+      59.9561,
+      100.417,
+      3.34662
+    ],
+    "navRadiusScale":1,
+    "oldId":3,
+    "radius":4,
+    "name":"Pathnode 3",
+    "mode":"manual"
+  },
+  {
+    "pos":[
+      59.9935,
+      70.4072,
+      3.50258
+    ],
+    "navRadiusScale":1,
+    "oldId":5,
+    "radius":4,
+    "name":"Pathnode 5",
+    "mode":"manual"
+  },
+  {
+    "pos":[
+      59.9955,
+      40.7697,
+      2.73005
+    ],
+    "navRadiusScale":1,
+    "oldId":7,
+    "radius":4,
+    "name":"Pathnode 7",
+    "mode":"manual"
+  },
+  {
+    "pos":[
+      60.0827,
+      7.39344,
+      3.37278
+    ],
+    "navRadiusScale":1,
+    "oldId":9,
+    "radius":4,
+    "name":"Pathnode 9",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.0555327,
+      -0.998457,
+      -1.78172e-06
+    ],
+    "pos":[
+      59.9857,
+      -51.75,
+      1.71661e-05
+    ],
+    "navRadiusScale":1,
+    "oldId":11,
+    "radius":5.35254,
+    "name":"Pathnode 11",
+    "mode":"manual"
+  }
+],
+"startPositions":[
+  {
+    "oldId":13,
+    "pos":[
+      60.1052,
+      180.052,
+      -1.90735e-06
+    ],
+    "name":"Start Position 13",
+    "rot":[
+      1.07397e-07,
+      2.96934e-06,
+      0.999347,
+      -0.0361451
+    ]
+  }
+],
+"defaultStartPosition":13,
+"segments":[
+  {
+    "to":3,
+    "oldId":4,
+    "from":2,
+    "name":"Segment 4",
+    "mode":"waypoint"
+  },
+  {
+    "to":5,
+    "oldId":6,
+    "from":3,
+    "name":"Segment 6",
+    "mode":"waypoint"
+  },
+  {
+    "to":7,
+    "oldId":8,
+    "from":5,
+    "name":"Segment 8",
+    "mode":"waypoint"
+  },
+  {
+    "to":9,
+    "oldId":10,
+    "from":7,
+    "name":"Segment 10",
+    "mode":"waypoint"
+  },
+  {
+    "to":11,
+    "oldId":12,
+    "from":9,
+    "name":"Segment 12",
+    "mode":"waypoint"
+  }
+],
+"startNode":2,
+"name":"Jumps",
+"description":"Description"
+}

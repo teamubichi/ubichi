@@ -1,0 +1,166 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2004, 3131
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 47
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+eyes
+  rotate: false
+  xy: 2, 3131
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+fringe
+  rotate: true
+  xy: 2, 1129
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+fringe2
+  rotate: true
+  xy: 869, 1129
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+mount
+  rotate: true
+  xy: 1736, 1129
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+parm2
+  rotate: false
+  xy: 1924, 262
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+phead
+  rotate: true
+  xy: 2603, 1129
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+sb1
+  rotate: false
+  xy: 1924, 2
+  size: 811, 258
+  orig: 811, 258
+  offset: 0, 0
+  index: -1
+sb1l1
+  rotate: false
+  xy: 2737, 2
+  size: 811, 258
+  orig: 811, 258
+  offset: 0, 0
+  index: -1
+sb2
+  rotate: true
+  xy: 3470, 2235
+  size: 894, 549
+  orig: 894, 549
+  offset: 0, 0
+  index: -1
+sb2l1
+  rotate: true
+  xy: 3470, 1339
+  size: 894, 549
+  orig: 894, 549
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+player
+  rotate: false
+  xy: 2, 3154
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+prm
+  rotate: false
+  xy: 2, 2287
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rick
+  rotate: false
+  xy: 2004, 3154
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickarm1
+  rotate: false
+  xy: 2, 1420
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickarm2
+  rotate: false
+  xy: 2004, 2287
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickeyebrows
+  rotate: false
+  xy: 2, 553
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickhead
+  rotate: false
+  xy: 2004, 1420
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+sb1l2
+  rotate: false
+  xy: 2004, 1160
+  size: 811, 258
+  orig: 811, 258
+  offset: 0, 0
+  index: -1
+sb1l3
+  rotate: false
+  xy: 898, 293
+  size: 811, 258
+  orig: 811, 258
+  offset: 0, 0
+  index: -1
+sb2l2
+  rotate: false
+  xy: 2, 2
+  size: 894, 549
+  orig: 894, 549
+  offset: 0, 0
+  index: -1

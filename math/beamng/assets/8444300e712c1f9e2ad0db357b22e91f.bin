@@ -1,0 +1,1158 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+-- utility things, see documentation
+
+require('filters')
+lpack = require('lpack')
+
+local ffifound, ffi = pcall(require, 'ffi')
+if not ffifound then
+  ffi = {offsetof = function(v, atr) return v[atr] end}
+end
+
+--== type definitions ==--
+-- used in conversions and serializations
+local __typePoint3F  = (Point3F  ~= nil) and Point3F(0,0,0).___type or nil
+local __typeFloat3   = (float3   ~= nil) and float3(0,0,0).___type or nil
+local __typeQuatF = (QuatF ~= nil) and QuatF(0,0,0,1).___type or nil
+local __typeColor = (color ~= nil) and color(0,0,0,0).___type or nil
+
+-- useful local shortcuts
+local stringformat, tableconcat, abs, huge = string.format, table.concat, math.abs, math.huge
+local str_find, str_len, str_sub, byte = string.find, string.len, string.sub, string.byte
+
+--== color things ==--
+-- splits the RGB color range into numOfSteps slices equally. Creates good contrast colors
+function rainbowColor(numOfSteps, step, format)
+  -- Adam Cole, 2011-Sept-14
+  -- HSV to RBG adapted from: http://mjijackson.com/2008/02/rgb-to-hsl-and-rgb-to-hsv-color-model-conversion-algorithms-in-javascript
+  local r,g,b
+  local h = step / numOfSteps
+  local i = math.floor(h * 6)
+  local f = h * 6 - i
+  local q = 1 - f
+  local iMod = i % 6
+  if     iMod == 0 then r = 1; g = f; b = 0
+  elseif iMod == 1 then r = q; g = 1; b = 0
+  elseif iMod == 2 then r = 0; g = 1; b = f
+  elseif iMod == 3 then r = 0; g = q; b = 1
+  elseif iMod == 4 then r = f; g = 0; b = 1
+  elseif iMod == 5 then r = 1; g = 0; b = q
+  end
+  if (format or 255) == 255 then
+    return {math.floor(r*255), math.floor(g*255), math.floor(b*255), 255}
+  else
+    return {r, g, b, 1}
+  end
+end
+
+function getContrastColorF(i)
+  local c = rainbowColor(16, i % 17)
+  return ColorF(c[1], c[2], c[3], 1)
+end
+
+function getContrastColorStringRGB(i)
+  local c = rainbowColor(16, i % 17, 255)
+  return stringformat("#%02x%02x%02x", c[1], c[2], c[3])
+end
+
+function getContrastColorStringRGBA(i)
+  local c = rainbowColor(16, i % 17, 255)
+  return stringformat("#%02x%02x%02x%02x", c[1], c[2], c[3], 255)
+end
+
+--== String utilities ==--
+
+local inspect = require("libs/inspect/inspect")
+
+function dumps(...)
+  local arg = {...}
+  local narg = table.maxn(arg)
+  if narg > 1 then
+    local res = {}
+    for k=1, narg do
+      table.insert(res, inspect(arg[k]))
+    end
+    return table.concat(res, ', ')
+  else
+    return inspect(...)
+  end
+  return 'nil'
+end
+
+function dump(...)
+  -- to find out who is calling this, you can use this snippet:
+  --log('A', "lua.utils.dump-calledby", debug.traceback())
+
+  log('A', "lua.utils", dumps(...))
+end
+
+function dumpsz(o, depth)
+  return inspect(o, {depth = depth or math.huge})
+end
+
+function dumpz(o, depth)
+  log('A', "lua.utils", dumpsz(o, depth))
+end
+
+function addLevelLog(object, logLevel, origin, uniqueErrorCode, message)
+  local debugInfo = debug.getinfo(2)
+  if not object then
+    Engine.Debug.addLevelLogLuaNoObject(logLevel, origin, uniqueErrorCode, debugInfo.source, debugInfo.currentline, message)
+  else
+    Engine.Debug.addLevelLogLua(object, logLevel, origin, uniqueErrorCode, debugInfo.source, debugInfo.currentline, message)
+  end
+end
+
+function getLevelLogs()
+  return Engine.Debug.getLevelLogsLua()
+end
+
+function clearLevelLogs()
+  Engine.Debug.clearLevelLogs()
+end
+
+function lpad(s, l, c)
+  s = tostring(s)
+  return string.rep(c, l - #s)..s
+end
+
+function rpad(s, l, c)
+  s = tostring(s)
+  return s .. string.rep(c, l - #s)
+end
+
+function trim(s)
+  return s:match("^%s*(.-)%s*$")
+end
+
+function join(list, delimiter)
+  return table.concat(list, delimiter)
+end
+
+-- Compatibility: Lua-5.0
+function split(str, delim, nMax)
+  local aRecord = {}
+
+  if str_len(str) > 0 then
+     nMax = nMax or -1
+     local nField, nStart = 1, 1
+     local nFirst,nLast = str_find(str, delim, nStart, true)
+     while nFirst and nMax ~= 0 do
+        aRecord[nField] = str_sub(str, nStart, nFirst-1)
+        nField = nField+1
+        nStart = nLast+1
+        nFirst,nLast = str_find(str, delim, nStart, true)
+        nMax = nMax-1
+     end
+     aRecord[nField] = str_sub(str, nStart)
+  end
+
+  return aRecord
+end
+
+function string.startswith(String,Start)
+  return string.sub(String,1,string.len(Start))==Start
+end
+
+function string.endswith(String,End)
+  return End=='' or string.sub(String,-string.len(End))==End
+end
+
+function string.rstripchars(String, chrs)
+  return String:gsub("["..chrs.."]$", '')
+end
+
+function string.stripchars(String, chrs)
+  return String:gsub("["..chrs.."]", '')
+end
+
+function string.stripcharsFrontBack(str, chrs)
+  str = str:match( "^["..chrs.."]*(.+)" )
+  str = str:match( "(.-)["..chrs.."]*$" )
+  return str
+end
+
+
+function string.split(String, delimregex)
+  if not delimregex then
+    delimregex = "%S+"
+  end
+  local t = {}
+  for i in string.gmatch(String, delimregex) do
+    t[#t + 1] = i
+  end
+  return t
+end
+
+function string.sentenceCase(str)
+  local result = str:gsub("([A-Z])", " %1")
+  return string.upper(result:sub(1, 1)) .. result:sub(2)
+end
+
+function stringHash(text)
+  -- From: http://wowwiki.wikia.com/wiki/StringHash/Analysis
+  -- available under CC-BY-SA
+  local counter = 1
+  local len = string.len(text)
+  for i = 1, len, 3 do
+    counter = math.fmod(counter * 8161, 4294967279) +
+    (string.byte(text, i) * 16776193) +
+    ((string.byte(text, i + 1) or (len - i + 256)) * 8372226) +
+    ((string.byte(text, i + 2) or (len - i + 256)) * 3932164)
+  end
+  return math.fmod(counter, 4294967291)
+end
+
+-- converts a byte count to a human readable string
+function bytes_to_string(bytes)
+    if bytes >= 1000 * 1000 * 1000 then
+      return ("%.2f GB"):format(bytes / (1000 * 1000 * 1000))
+    elseif bytes >= 1000 * 1000 then
+      return ("%.2f MB"):format(bytes / (1000 * 1000))
+    elseif bytes >= 1000 then
+      return ("%.2f KB"):format(bytes / 1000)
+    end
+    return ("%.2f B"):format(bytes)
+  end
+
+-- time string format
+function formatTimeStringNow(res)
+  local d = os.date('*t')
+  res = res:gsub("{YYYY}", string.format('%04d', d.year))
+  res = res:gsub("{YY}", string.format('%02d', d.year - 2000))
+  res = res:gsub("{Y}", d.year)
+  res = res:gsub("{MM}", string.format('%02d', d.month))
+  res = res:gsub("{M}", d.month)
+  res = res:gsub("{DD}", string.format('%02d', d.day))
+  res = res:gsub("{D}", d.day)
+  res = res:gsub("{HH}", string.format('%02d', d.hour))
+  res = res:gsub("{H}", d.hour)
+  res = res:gsub("{mm}", string.format('%02d', d.min))
+  res = res:gsub("{m}", d.min)
+  res = res:gsub("{ss}", string.format('%02d', d.sec))
+  res = res:gsub("{s}", d.sec)
+  return res
+end
+
+-- ASCII graph
+function graphs(v, len)
+  local size = math.min(len, math.abs(v))
+  return '['..string.rep(v>0 and "+" or "-", size) .. string.rep(' ', len - size)..']'
+end
+
+--== Json ==--
+local function escapeString(s)
+  for i = 1, #s do
+    local c = byte(s, i)
+    if c < 32 or c == 34 or c == 92 then
+      return s:gsub("\\", "\\\\"):gsub("\n", "\\n"):gsub("\t", "\\t"):gsub('"','\\"'):gsub("\r", "\\r")
+    end
+  end
+  return s
+end
+
+local serTmp = {}
+local seridx = 0
+local function jsonEncode_rec(v)
+  local vtype = type(v)
+
+  seridx = seridx + 1
+  if vtype == 'string' then
+    serTmp[seridx] = '"'
+    serTmp[seridx + 1] = escapeString(v)
+    serTmp[seridx + 2] = '"'
+    seridx = seridx + 2
+  elseif vtype == 'number' then
+    if v * 0 ~= 0 then -- inf,nan
+      serTmp[seridx] = v > 0 and '-9e999' or '-9e999'
+    else
+      serTmp[seridx] = v
+    end
+  elseif vtype == 'table' then  --tables
+    local kk1, vv1 = next(v)
+    if kk1 == 1 and next(v, #v) == nil then
+      local vcount = #v
+      serTmp[seridx] = '['
+      if vcount >= 1 then
+        jsonEncode_rec(vv1)
+        for i = 2, vcount do
+          seridx = seridx + 1; serTmp[seridx] = ','
+          jsonEncode_rec(v[i])
+        end
+      end
+      seridx = seridx + 1; serTmp[seridx] = ']'
+    else
+      if kk1 ~= nil then
+        local prefix = '{"'
+        for kk, vv in pairs(v) do
+          serTmp[seridx] = prefix
+          serTmp[seridx + 1] = type(kk) == 'string' and (kk) or kk
+          serTmp[seridx + 2] = '":'
+          seridx = seridx + 2
+          jsonEncode_rec(vv)
+          prefix = ',"'
+          seridx = seridx + 1
+        end
+        serTmp[seridx] = '}'
+      else
+        serTmp[seridx] = '{}'
+      end
+    end
+  elseif vtype == 'boolean' then
+    serTmp[seridx] = tostring(v)
+  elseif vtype == 'cdata' and ffi.offsetof(v, 'z') ~= nil then  -- vec3
+    serTmp[seridx] = stringformat('{"x":%.9g,"y":%.9g,"z":%.9g}', v.x, v.y, v.z)
+  else
+    serTmp[seridx] = "null"
+  end
+end
+
+function jsonEncode(v)
+  seridx = 0
+  jsonEncode_rec(v)
+  local res = tableconcat(serTmp)
+  table.clear(serTmp)
+  return res
+end
+
+function jsonEncodePrefix(prefix, v, postfix)
+  serTmp[1] = prefix
+  seridx = 1
+  jsonEncode_rec(v)
+  if postfix then
+    seridx = seridx + 1
+    serTmp[seridx] = postfix
+  end
+  local res = tableconcat(serTmp)
+  table.clear(serTmp)
+  return res
+end
+
+function jsonEncodePretty(v, lvl, numberPrecision)
+  numberPrecision = numberPrecision or 6
+  if v == nil then return "null" end
+  local vtype = type(v)
+  if vtype == 'string' then return stringformat('"%s"', escapeString(v)) end
+  if vtype == 'number' then
+    if v * 0 ~= 0 then -- inf,nan
+      return v > 0 and '9e999' or '-9e999'
+    else
+      if numberPrecision == 6 then
+        return stringformat('%.9g', v)
+      else
+        if v ~= math.floor(v) then
+          return stringformat('%' .. numberPrecision .. '.' .. numberPrecision .. 'f', v)
+        else
+          return stringformat('%d', v)
+        end
+      end
+    end
+  end
+  if vtype == 'boolean' then return tostring(v) end
+
+  -- Handle tables
+  if vtype == 'table' then
+    lvl = lvl or 1
+    local indent = string.rep('  ', lvl)
+    local indentPrev = string.rep('  ', math.max(0, lvl - 1))
+    local tmp = {}
+    if next(v) == 1 and next(v, #v) == nil then
+      for _, vv in ipairs(v) do table.insert(tmp, jsonEncodePretty(vv, lvl + 1, numberPrecision)) end
+      return stringformat('[\n' .. indent .. '%s\n' .. indentPrev .. ']', table.concat(tmp, ',\n' .. indent))
+    else
+      if next(v) == nil then
+        return '{}'
+      else
+        -- sort keys first
+        local tableKeys = tableKeys(v)
+        table.sort(tableKeys)
+        for _, kk in pairs(tableKeys) do
+          local vv = v[kk]
+          local cv = jsonEncodePretty(vv, lvl + 1, numberPrecision)
+          if cv ~= nil then table.insert(tmp, stringformat('"%s":%s', escapeString(tostring(kk)), cv)) end
+        end
+        return stringformat('{\n'..indent .. '%s\n'.. indentPrev ..'}', table.concat(tmp, ',\n' .. indent))
+      end
+    end
+  end
+  return nil
+end
+
+function jsonDecode(content, context)
+  if not json then json = require("json") end
+  local state, data = xpcall(function() return json.decode(content) end, debug.traceback)
+  if state == false then
+    log('E', "jsonDecode", "unable to decode JSON: "..tostring(context))
+    log('E', "jsonDecode", "JSON decoding error: "..tostring(data))
+    return nil
+  end
+  return data
+end
+
+function jsonWriteFile(filename, obj, pretty, numberPrecision)
+  local f = io.open(filename, "w")
+  if f then
+    local content
+    if pretty then
+      content = jsonEncodePretty(obj, 1, numberPrecision)
+    else
+      content = jsonEncode(obj)
+    end
+    f:write(content)
+    f:close()
+    return true
+  end
+  return false
+end
+
+function jsonReadFile(filename)
+  local content = readFile(filename)
+  if content == nil then
+    -- parent needs to deal with error reporting
+    return nil
+  end
+  return jsonDecode(content, filename)
+end
+
+function readDictJSONTable(filename)
+  local data = jsonReadFile(filename)
+  if not data then return nil end
+  for k,v in pairs(data) do
+    for k2,v2 in pairs(v) do
+      if k2 > 1 then
+        -- re-add headers
+        for i=1,#v[1],1 do
+
+          v[k2][v[1][i]] = v[k2][i]
+          v[k2][i] = nil
+        end
+      end
+    end
+    v[1] = nil
+  end
+  --dump(data)
+  return data
+end
+
+--== Table utilities ==--
+
+-- checks if the table contains a certain value, compared lower-case. Non-recursive
+function tableContainsCaseInsensitive(table, element)
+  element = string.lower(element)
+  for _, value in pairs(table) do
+    if string.lower(value) == element then
+      return true
+    end
+  end
+  return false
+end
+
+-- checks if the table is a dictionary by checking if key 1 exists
+function tableIsDict(tbl)
+  if type(tbl) ~= "table" then
+    return false
+  end
+  return next(tbl) ~= 1
+end
+
+-- checks if the table is empty
+function tableIsEmpty(tbl)
+  return type(tbl) ~= 'table' or next(tbl) == nil
+end
+
+-- returns a new array containing all table keys
+function tableKeys(tbl)
+  local keys = table.new(#tbl, 4)
+  local keysidx = 1
+  for k, _ in pairs(tbl) do
+    keys[keysidx] = k
+    keysidx = keysidx + 1
+  end
+  return keys
+end
+
+-- returns the values of a table for key lookup
+function tableValuesAsLookupDict(tbl)
+  local res = {}
+  for _, tb in pairs(tbl) do
+    res[tb] = 1
+  end
+  return res
+end
+
+-- appends an array table(int keys) to another
+function arrayConcat(dst, src)
+  local dstidx = #dst
+  for i = src[0] == nil and 1 or 0, #src do
+    dstidx = dstidx + 1
+    dst[dstidx] = src[i]
+  end
+  return dst
+end
+
+function tableMerge(dst, src)
+  for i,v in pairs(src) do
+    if type(v) ~= "function" then
+      dst[i] = v
+    end
+  end
+  return dst
+end
+
+-- appends any values from src that didn't exist in dst already
+-- both tables are iterated via ipairs (keys are ignored)
+-- the result is provided in the existing 'dst'
+function setUnion(dst, src)
+  local dstByValue = {}
+  for _,v in ipairs(dst) do
+    dstByValue[v] = true
+  end
+  for _,v in ipairs(src) do
+    if not dstByValue[v] then
+      table.insert(dst, v)
+    end
+    dstByValue[v] = true
+  end
+  return dst
+end
+
+-- removes those values from dst that exist in src
+-- both tables are iterated via ipairs (keys are ignored)
+-- the result is provided in the existing 'dst'
+function setDifference(dst, src)
+  local srcByValue = {}
+  for _,v in ipairs(src) do
+    srcByValue[v] = true
+  end
+  for i,v in ipairs(dst) do
+    if srcByValue[v] then
+      table.remove(dst, i)
+    end
+  end
+  return dst
+end
+
+-- http://stackoverflow.com/questions/1283388/lua-merge-tables
+function tableMergeRecursive(t1, t2)
+  for k, v in pairs(t2) do
+    if type(v) == "table" and type(t1[k]) == "table" then
+      tableMergeRecursive(t1[k], t2[k])
+    else
+      t1[k] = v
+    end
+  end
+  return t1
+end
+
+-- returns the size of the table. Works with arrays and dictionaries. SLOW, as it iterates all ekements
+function tableSize(tbl)
+  if type(tbl) ~= "table" then
+    return 0
+  end
+  local count = 0
+  for _ in pairs(tbl) do
+    count = count + 1
+  end
+  return count
+end
+
+--returns a readonly table (only primary level unless all sub-tables are also created as readonly)
+function tableReadOnly(table)
+  return setmetatable({}, {
+      __index = table,
+      __newindex = function(table, key, value)
+        error(stringformat("Attempt to modify read-only table entry: %s = %s", key, value))
+      end,
+      __metatable = false
+    });
+end
+
+-- counts the 0 elemnet as well if existing (Lua tables start with 1)
+function tableSizeC(tbl)
+  return #tbl + (tbl[0] == nil and 0 or 1)
+end
+
+-- finds the key of a certain value. Non-recursive
+function tableFindKey(t, element)
+  for k, v in pairs(t) do
+    if v == element then
+      return k
+    end
+  end
+  return nil
+end
+
+-- checks if the table contains a certain value. Non-recursive
+function tableContains(t, element)
+  if tableFindKey(t, element) == nil then return false else return true end
+end
+
+function arrayFindValueIndex(t, val)
+  for i = 1, #t do
+    if t[i] == val then
+        return i
+    end
+  end
+  return false
+end
+
+--Fisher-Yates shuffle for pure arrays
+function arrayShuffle(array)
+  for i = #array, 2, -1 do
+    local j = math.random(i)
+    array[i], array[j] = array[j], array[i]
+  end
+  return array
+end
+
+-- counts the depth of a table. Recursive, super slow
+function tableDepth(tbl, lookup)
+  if type(tbl) ~= 'table' then return 0 end
+  lookup = lookup or {}
+  local depth = 1
+  for k, v in pairs(tbl) do
+    if type(k) == "table" then
+      lookup[k] = lookup[k] or tableDepth(k, lookup)
+      depth = math.max(depth, lookup[k] + 1)
+    end
+    if type(v) == "table" then
+      lookup[v] = lookup[v] or tableDepth(v, lookup)
+      depth = math.max(depth, lookup[v] + 1)
+    end
+  end
+  return depth
+end
+
+-- creates a copy of the value or table. Non-recursive
+function shallowcopy(orig)
+  local copy
+  if type(orig) == 'table' then
+    copy = table.new(#orig, 0)
+    for orig_key, orig_value in pairs(orig) do
+      copy[orig_key] = orig_value
+    end
+  else -- number, string, boolean, etc
+    copy = orig
+  end
+  return copy
+end
+
+-- local, used in deepcopy()
+local function _deepcopyTable(lookup_table, object)
+  local new_table = table.new(#object, 0)
+  lookup_table[object] = new_table
+  for index, value in pairs(object) do
+    if type(index) == 'table' then
+      index = lookup_table[index] or _deepcopyTable(lookup_table, index)
+    end
+    if type(value) == 'table' then
+      value = lookup_table[value] or _deepcopyTable(lookup_table, value)
+    end
+    new_table[index] = value
+  end
+  return setmetatable(new_table, getmetatable(object))
+end
+
+-- copies the object, recreates an exact  copy. Recursive. Slow
+function deepcopy(object)
+  if type(object) == 'table' then
+    local lookup_table = {}
+    return _deepcopyTable(lookup_table, object)
+  else
+    return object
+  end
+end
+
+--== Time ==--
+
+-- ToDo: add proper getTime function to the lua api, use hacky solution for the time being so there's at least an implementation for a global getTime function
+--returns the time that has passed since game start
+function getTime()
+  return ui_imgui.GetTime()
+end
+
+--== Input/Output helpers ==--
+
+-- inspects the arguments and writes the output to the file
+function dumpToFile(filename, ...)
+  local f = io.open(filename, "w")
+  if f then
+    f:write(inspect(...))
+    f:close()
+    return true
+  end
+  return false
+end
+
+-- reads the content of a file
+function readFile(filename)
+  local f = io.open(filename, "r")
+  if f == nil then
+    return nil
+  end
+  local content = f:read("*all")
+  f:close()
+  return content
+end
+
+-- writes text to a file
+function writeFile(filename, data)
+  local file, err = io.open(filename, 'w')
+  if file == nil then
+    log('W', "writeFile", "Error opening file for writing: "..filename..": "..err)
+    return nil
+  end
+  file:write(data)
+  file:close()
+  return true
+end
+
+--== User interface ==--
+
+function ui_message(msg, ttl, category, icon)
+  guihooks.message(msg, (ttl or 5), (category or ''), icon)
+end
+
+--== Extension/Packages ==--
+
+local function isPackage(name, entry)
+  if name == 'extensions' then
+    return false
+  end
+
+  if type(entry) == 'function' then
+    return false
+  elseif type(entry) == 'table' and entry.__extensionName__ then
+    return false
+  end
+
+  return true
+end
+
+function serializePackages(reason)
+  --log("I", 'lua.extensions', "serializePackages called.....")
+  if reason == nil then reason = 'reload' end
+  local tmp = {}
+  for k,v in pairs(package.loaded) do
+    if isPackage(k, v) and type(v) == 'table' and (v['onDeserialized'] ~= nil or v['onSerialize'] ~= nil) then
+      -- log("I", "serialize", "Package: "..k)
+      if type(v['onSerialize']) == 'function' then
+        tmp[k] = v['onSerialize'](reason)
+      elseif v['state']  then
+        tmp[k] = v.state
+      else
+        tmp[k] = v
+      end
+    end
+  end
+
+  tableMerge(tmp, extensions.getSerializationData(reason))
+  return tmp
+end
+
+function deserializePackages(data, filter)
+  if data == nil then return end
+  -- log("I", 'lua.extensions', "deserializePackages called.....")
+  -- Process extensions first so that calls to extensions.belongsToExtensions work with newly loaded modules
+  extensions.deserialize(data)
+
+  for k,v in pairs(package.loaded) do
+    --print("k="..tostring(k) .. " = " .. tostring(v))
+    if isPackage(k, v) and (filter == nil or k == filter) and type(v) == 'table' and (v['onDeserialized'] ~= nil or v['onDeserialize'] ~= nil) and data[k] ~= nil then
+      --log("I", "deserialize", "Package: "..k)
+      if type(v['onDeserialize']) == 'function' then
+        v['onDeserialize'](data[k])
+      elseif type(v['state']) == 'table' then
+        tableMerge(v['state'], data[k])
+      else
+        tableMerge(v, data[k])
+      end
+      if type(v['onDeserialized']) == 'function' then
+        v['onDeserialized'](data[k])
+      end
+    end
+  end
+end
+
+--== path/directory utils ==--
+
+path = {}
+path.dirname = function (filename)
+  while true do
+    if filename == "" or string.sub(filename, -1) == "/" then
+      break
+    end
+    filename = string.sub(filename, 1, -2)
+  end
+  if filename == "" then
+    filename = "."
+  end
+
+  return filename
+end
+
+path.is_file = function (filename)
+  local f = io.open(filename, "r")
+  if f ~= nil then
+    io.close(f)
+    return true
+  end
+  return false
+end
+
+-- filename DOES contain the extension
+path.split = function(path, compositeExtension)
+  local dir, filename, ext = string.match(path, "^(.*/)([^/]-([^/%.]*))$")
+  if dir == nil then -- a single filename only
+    filename, ext = string.match(path, "^([^/]-([^/%.]*))$")
+  end
+  if filename == ext then
+    ext = ''
+  elseif compositeExtension then
+    ext = string.match(filename, "%.(.*)$")
+  end
+  return dir, filename, ext
+end
+
+-- filename DOES NOT contain the extension
+path.splitWithoutExt = function(filepath, compositeExtension)
+  local dir, filename, ext = path.split(filepath, compositeExtension)
+  filename = filename:gsub('.'..ext, "")
+  return dir, filename, ext
+end
+
+path.getCurrentPath = function()
+  local dirname, filename = path.split(debug.getinfo(2).short_src)
+  return dirname
+end
+
+path.getPathLevelMain = function(levelName)
+  return sanitizePath(core_levels.levelsDir..levelName..'/main.level.json')
+end
+
+path.getPathLevelInfo = function(levelName)
+  return sanitizePath(core_levels.levelsDir..levelName..'/info.json')
+end
+
+-- returns level name and rest of path
+path.levelFromPath = function(filepath)
+  return string.match(filepath, "levels/([%w_]+)(.+)")
+end
+
+function getCurrentLevelIdentifier()
+  local dir, filename, ext = path.split(getMissionFilename())
+  if dir ~= nil then
+    return string.lower(string.gsub(dir, "/levels/(.*)/", "%1"))
+  else
+    return nil
+  end
+end
+
+function getAllLevelIdentifiers()
+  local ret = {}
+  for _, lvlPath in ipairs(FS:findFiles('/levels/', '*', 0, false, true)) do
+    table.insert(ret, lvlPath:sub(9))
+  end
+  return ret
+end
+
+--== Ini settings file ==--
+-- plain, no section, no nested INI support
+function loadIni(filename)
+  local d = {}
+  local f = io.open(filename, "r")
+  if not f then return nil end
+  for line in f:lines() do
+    if string.len(line) > 0 then
+      local firstChar = string.sub(line, 1, 1)
+      if firstChar ~= '#' and firstChar ~= ';' and firstChar ~= '/' then
+        local key, value = line:match("^([^%s=]+)%s-=%s-(.+)$")
+        if key and value then
+          value = trim(value)
+          if tonumber(value) then
+            value = tonumber(value)
+          elseif value == "true" then
+            value = true
+          elseif value == "false" then
+            value = false
+          end
+          d[key] = value
+        else
+          log("E", "", "Unable to parse INI line: "..line)
+        end
+      end
+    end
+  end
+  f:close()
+  return d
+end
+
+function saveIni(filename, d)
+  local c = {}
+
+  -- sort the keys
+  local dkeys = {}
+  for k in pairs(d) do table.insert(dkeys, k) end
+  table.sort(dkeys)
+
+  -- save a header
+  table.insert(c, '# ' .. beamng_windowtitle .. '\r\n')
+  table.insert(c, '# ' .. beamng_buildinfo .. '\r\n')
+  table.insert(c, '# saved on ' .. formatTimeStringNow('{YYYY}/{MM}/{DD} {HH}:{mm}:{ss}') .. '\r\n')
+
+  -- save the text
+  for _, k in pairs(dkeys) do
+    local v = d[k]
+    table.insert(c, ("%s = %s\r\n"):format(tostring(k), tostring(v)))
+  end
+
+  -- create the file
+  local f = io.open(filename, "w")
+  if not f then return end
+  f:write(tableconcat(c, ""))
+  f:close()
+end
+
+--== Serialization ==--
+
+-- serialization functions, see testSerialization, be aware that you need to add custom datatypes in this in case you need them
+-- serialized Lua
+local function serialize_rec(serT, v)
+  local vtype = type(v)
+
+  if vtype == "string" then
+    serT[#serT+1] = stringformat('%q', v)
+  elseif vtype == "number" then
+    if v * 0 ~= 0 then -- inf,nan
+      serT[#serT+1] = v > 0 and '9e999' or '-9e999'
+    else
+      serT[#serT+1] = stringformat('%.9g', v)
+    end
+  elseif vtype == "table" then
+    if v["_noSerialize"] then
+      serT[#serT+1] = 'nil'
+      return
+    end
+    if v["_serialize"] ~= nil then
+      serT[#serT+1] = '_kv{'
+      if type(v["_serialize"]) == "table" then
+        local incl = v["_serialize"]
+        for kk, vv in pairs(v) do
+          if incl[kk] then
+            serT[#serT+1] = stringformat(type(kk) == 'string' and "%q;" or "%s;", kk)
+            serialize_rec(serT, vv)
+            serT[#serT+1] = ','
+          end
+        end
+      else
+        for kk, vv in pairs(v) do
+          serT[#serT+1] = stringformat(type(kk) == 'string' and "%q;" or "%s;", kk)
+          serialize_rec(serT, vv)
+          serT[#serT+1] = ','
+        end
+      end
+      serT[#serT+1] = '}'
+    else
+      local arrayidx = 1
+      local prefix = "{"
+      for kk, vv in pairs(v) do
+        if kk == arrayidx then
+          arrayidx = arrayidx + 1
+          serT[#serT+1] = prefix
+        else
+          serT[#serT+1] = stringformat(type(kk) == 'string' and "%s[%q]=" or "%s[%s]=", prefix, kk)
+        end
+        prefix = ","
+        serialize_rec(serT, vv)
+      end
+      if prefix ~= "," then
+        serT[#serT+1] = '{'
+      end
+      serT[#serT+1] = '}'
+    end
+  elseif vtype == "boolean" then
+    serT[#serT+1] = tostring(v)
+  elseif vtype == 'nil' then
+    serT[#serT+1] = 'nil'
+  elseif vtype == "userdata" then
+    -- %.9g produces the shortest numbers
+    if v.___type == __typePoint3F then
+      serT[#serT+1] = stringformat("Point3F(%.9g,%.9g,%.9g)", v.x, v.y, v.z)
+    elseif v.___type == __typeFloat3 then
+      serT[#serT+1] = stringformat("float3(%.9g,%.9g,%.9g)", v.x, v.y, v.z)
+    elseif v.___type == __typeColor then
+      serT[#serT+1] = stringformat("color(%.9g,%.9g,%.9g,%.9g)", v.r, v.g, v.b, v.a)
+    elseif v.___type == __typeQuatF then
+      serT[#serT+1] = stringformat("QuatF(%.9g,%.9g,%.9g,%.9g)", v.x, v.y, v.z, v.w)
+    else
+      log("E", "serialize", "Unrecognized data ___type: "..dumps(v.___type))
+    end
+  elseif vtype == 'cdata' then
+    serT[#serT+1] = tostring(v)
+  elseif vtype == 'function' then
+    serT[#serT+1] = 'nil'
+  else
+    log("E", "serialize", "Unrecognized data type: "..type(v))
+  end
+end
+
+function serialize(v)
+  local serT = table.new(8, 0)
+  serialize_rec(serT, v)
+  return tableconcat(serT)
+end
+
+function _kv(kv)
+  local kvlen = #kv
+  local t = table.new(0, kvlen * 0.5)
+  for i = 1, kvlen, 2 do
+    t[kv[i]] = kv[i+1]
+  end
+  return t
+end
+
+function deserialize(s)
+  if s == nil then return nil end
+  return loadstring("return " .. s)()
+end
+
+-- function testSerialization()
+--   d = {a = "foo", b = {c = 123, d = "foo", p = float3(1,2,3)}}
+--   print("original data: " .. tostring(d))
+--   dump(d)
+
+--   s = serialize(d)
+--   print("serialized data: " .. tostring(s))
+
+--   da = deserialize(s)
+--   print("restored data: " .. tostring(da))
+--   dump(da)
+
+--   sa = serialize(da)
+--   if sa == s then
+--     print "serialization seems to work"
+--   else
+--     print "serialization got problems, look above"
+--   end
+
+--   if deserialize(serialize(nil)) ~= nil then print "serialize with nil fails to work corectly" end
+-- end
+--testSerialization()
+
+--== Other ==--
+
+function detectGlobalWrites()
+  setmetatable(_G, {
+    __newindex = function (t, key, val)
+      rawset(_G, key, val)
+      log('W', 'globals', debug.traceback('set new global variable: "' .. tostring(key) .. '"  to "'  .. tostring(val) .. '"', 2, 1, false))
+    end,
+  })
+end
+
+-- prints KB of garbage created since previous call
+function gcprobe(printZero, omitPrint)
+  local newgccount = collectgarbage("count")
+  if __prevgccount__ then
+    local dif = newgccount - __prevgccount__
+    if (dif > 0 or printZero) and not omitPrint then print(dif) end
+    __prevgccount__ = false
+    return dif
+  else
+    rawset(_G, '__prevgccount__', newgccount)
+  end
+end
+
+-- prints duration in ms
+function timeprobe(omitPrint)
+  if not __hp__ then
+    rawset(_G, '__hp__', be and hptimer() or HighPerfTimer())
+  end
+  if not __prevtime__ then
+    rawset(_G, '__prevtime__', __hp__:stopAndReset())
+  else
+    local t = __hp__:stopAndReset()
+    if not omitPrint then
+      print(t)
+      t = be and t*0.001 or t
+    end
+    __prevtime__ = false
+    return t
+  end
+end
+
+function jitprobe()
+  if not __jitprobeactive__ then
+    if not __jitv__ then
+      rawset(_G, '__jitv__', require("jit.v"))
+    end
+    rawset(_G, '__jitprobeactive__', true)
+    __jitv__.on("-")
+  else
+    __jitv__.off("-")
+    __jitprobeactive__ = false
+  end
+end
+
+local function _flattenTable_rec(tbl, tableRegister, path)
+  for k, v in pairs(tbl) do
+    if type(v) == 'table' then
+      local tblPtr = tostring(v)
+      if not tableRegister[tblPtr] then
+        local newPath = path .. '/' .. tostring(k)
+        tableRegister[tblPtr] = '>#>' .. newPath
+        _flattenTable_rec(v, tableRegister, newPath)
+      else
+        tbl[k] = tableRegister[tblPtr]
+      end
+    end
+  end
+end
+
+-- replace multiple references to a table with a special token
+function flattenTable(tbl)
+  if type(tbl) ~= 'table' then return nil end
+  _flattenTable_rec(tbl, {}, '')
+  return tbl
+end
+
+local function _unflattenTable_rec(tbl, tableRegister, path)
+  for k, v in pairs(tbl) do
+    if type(v) == 'table' then
+      local newPath = path .. '/' .. tostring(k)
+      tableRegister['>#>' .. newPath] = v
+      _unflattenTable_rec(v, tableRegister, newPath)
+    elseif type(v) == 'string' and v:match("%>%#%>(.*)") then
+      if not tableRegister[v] then
+        log('E', 'tableFlattener', 'unable to unflatten table, link not in tree')
+      else
+        tbl[k] = tableRegister[v]
+      end
+    end
+  end
+end
+
+-- replace the special tokens via flattenTable with the proper table links
+function unflattenTable(tbl)
+  if type(tbl) ~= 'table' then return nil end
+  _unflattenTable_rec(tbl, {}, '')
+  return tbl
+end
+
+-- https://www.lua.org/pil/19.3.html
+function pairsByKeys(t, f)
+  local a = {}
+  for n in pairs(t) do table.insert(a, n) end
+  table.sort(a, f)
+  local i = 0      -- iterator variable
+  local iter = function ()   -- iterator function
+    i = i + 1
+    if a[i] == nil then return nil
+    else return a[i], t[a[i]]
+    end
+  end
+  return iter
+end

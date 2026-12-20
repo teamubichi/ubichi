@@ -1,0 +1,728 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local actionMapName = "AIPathEditor"
+local editModeName = "Edit AI path"
+local ffi = require('ffi')
+local roadRiverGui = extensions.editor_roadRiverGui
+local im = ui_imgui
+
+local sqdebugDrawDistance = square(600)
+local colLightGray = ColorF(0.9, 0.9, 0.9, 0.4)
+local colGrey = ColorF(0.5, 0.5, 0.5, 0.3)
+local colBlack = ColorF(0, 0, 0, 1)
+local col = ColorF(0, 0, 0, 0.5)
+
+local camPos
+local mapNodes
+
+local quadtree = require('quadtree')
+local qtNodes
+
+local selectedNode
+local hoveredNode
+local selectedLink
+local hoveredLink
+local focusPoint
+local mouseButtonHeldOnNode = false
+local dragMouseStartPos = vec3(0,0,0)
+local dragStartPosition
+local nodeOldPosition
+local lastMousePos = im.ImVec2(0,0)
+local oldNodeWidth
+local tempNodeIndex
+local drawMode = nil
+local drawModes = {
+  drivability = false,
+  type = false,
+  gatedRoads = false,
+  speedLimit = false
+}
+
+-- gets the color depending on the datas drivability, from red to green.
+local drivabilityColorCache = {}
+local function getDrivabilityColor(data)
+  if data.drivability == nil then return colLightGray end
+  if not drivabilityColorCache[data.drivability] then
+    local rainbow = rainbowColor(50, clamp(data.drivability,0,1)*15, 1)
+    drivabilityColorCache[data.drivability] = ColorF(rainbow[1],rainbow[2],rainbow[3],0.5)
+  end
+  return drivabilityColorCache[data.drivability]
+end
+
+-- gets the color depending on the datas type.
+local typeColors = {
+  public = ColorF(0,0,1,0.5),
+  private = ColorF(1,0,0,0.5)
+}
+local function getTypeColor(data)
+  if data.type == nil then return colLightGray end
+  return typeColors[data.type or 'public']
+end
+
+-- gets the color depending on whether the data is gatedRoad or not.
+local gatedColor = {
+  no = ColorF(0,0.25,1,0.5),
+  yes = ColorF(1,0,0,0.5)
+}
+local function getGatesRoadsColor(data)
+  if data.gatedRoad == nil then return colLightGray end
+  return gatedColor[data.gatedRoad and "yes" or "no"]
+end
+
+-- gets the color depending ont the datas speedLimit, as a gradient from red over green to blue.
+local speedLimitCache = {}
+local function getSpeedLimitColor(data)
+  if not speedLimitCache[data.speedLimit] then
+    local rainbow = rainbowColor(50, clamp(data.speedLimit,0,36), 1)
+    local clr = ColorF(rainbow[1],rainbow[2],rainbow[3],0.5)
+    speedLimitCache[data.speedLimit] = clr
+  end
+  return speedLimitCache[data.speedLimit]
+end
+
+-- selects the apropriate color-selecting function for a link.
+local drawFunctions = {
+  drivability = getDrivabilityColor,
+  type = getTypeColor,
+  gatedRoads = getGatesRoadsColor,
+  speedLimit = getSpeedLimitColor
+}
+local function getLinkColor(data)
+  if drawFunctions[drawMode] then return drawFunctions[drawMode](data) or colBlack end
+  return colBlack
+end
+
+-- returns the link-text that should be displayed up-close.
+local linkTextFunctions = {
+  drivability = function(data) if data.drivability == nil then return "-" else return string.format("%g", data.drivability) end end,
+  type = function(data) return data.type or "-" end,
+  gatedRoads = function(data) if data.gatedRoad == nil then return "-" else return data.gatedRoad and "gated" or "open" end end,
+  speedLimit = function(data) if data.speedLimit == nil then return "-" else return string.format("%g m/s", data.speedLimit) end end
+}
+local function getLinkText(data) return linkTextFunctions[drawMode](data) or "-" end
+
+local function selectNode(id)
+  if id == nil then
+    editor.selection.aiNode = nil
+    selectedNode = nil
+    return
+  end
+  if not editor.selection.aiNode then editor.selection.aiNode = {} end
+  if editor.keyModifiers.ctrl then
+    if editor.selection.aiNode[id] then
+      editor.selection.aiNode[id] = nil
+    else
+      editor.selection.aiNode[id] = true
+    end
+  else
+    editor.selection.aiNode = {}
+    editor.selection.aiNode[id] = true
+  end
+
+  if tableSize(editor.selection.aiNode) == 1 then
+    selectedNode = id
+  else
+    selectedNode = nil
+  end
+  if tableSize(editor.selection.aiNode) == 0 then editor.selection.aiNode = nil end
+end
+
+local function getOnlySelectedLink()
+  local result
+  for nid1, nodeLinks in pairs(editor.selection.aiLink) do
+    for nid2, _ in pairs(nodeLinks) do
+      if result then return nil end
+      result = {}
+      result["nid1"] = nid1
+      result["nid2"] = nid2
+    end
+  end
+  return result
+end
+
+local function isLinkSelectionEmpty()
+  for nid1, nodeLinks in pairs(editor.selection.aiLink) do
+    for nid2, _ in pairs(nodeLinks) do
+      return false
+    end
+  end
+  return true
+end
+
+local function selectLink(link)
+  if link == nil then
+    editor.selection.aiLink = nil
+    selectedLink = nil
+    return
+  end
+  if not editor.selection.aiLink then editor.selection.aiLink = {} end
+  if not editor.selection.aiLink[link.nid1] then
+    editor.selection.aiLink[link.nid1] = {}
+  end
+  if editor.keyModifiers.ctrl then
+    if editor.selection.aiLink[link.nid1][link.nid2] then
+      editor.selection.aiLink[link.nid1][link.nid2] = nil
+    else
+      editor.selection.aiLink[link.nid1][link.nid2] = true
+    end
+  else
+    editor.selection.aiLink = {}
+    editor.selection.aiLink[link.nid1] = {}
+    editor.selection.aiLink[link.nid1][link.nid2] = true
+  end
+
+  selectedLink = getOnlySelectedLink()
+  if isLinkSelectionEmpty() then editor.selection.aiLink = nil end
+end
+
+local function changeLinkDirection(link)
+  local linkData = mapNodes[link.nid1].links[link.nid2]
+  if linkData.inNode == link.nid1 then
+    linkData.inNode = link.nid2
+  else
+    linkData.inNode = link.nid1
+  end
+end
+
+-- Change Link Direction
+local function changeLinkDirectionActionUndo(actionData)
+  changeLinkDirection(actionData.link)
+end
+
+local changeLinkDirectionActionRedo = changeLinkDirectionActionUndo
+
+local function setLinkField(link, fieldName, value)
+  local linkData = mapNodes[link.nid1].links[link.nid2]
+  if linkData then
+    linkData[fieldName] = value
+  end
+end
+
+-- Change Link Field
+local function changeLinkFieldActionUndo(actionData)
+  setLinkField(actionData.link, actionData.fieldName, actionData.oldValue)
+end
+
+local function changeLinkFieldActionRedo(actionData)
+  setLinkField(actionData.link, actionData.fieldName, actionData.newValue)
+end
+
+
+local function setNodeField(nid, fieldName, value)
+  local node = mapNodes[nid]
+  if node then
+    node[fieldName] = value
+  end
+end
+
+-- Change Node Field
+local function changeNodeFieldActionUndo(actionData)
+  setNodeField(actionData.nid, actionData.fieldName, actionData.oldValue)
+end
+
+local function changeNodeFieldActionRedo(actionData)
+  setNodeField(actionData.nid, actionData.fieldName, actionData.newValue)
+end
+
+local function setNodePosition(nid, position, safeStartPos)
+  if safeStartPos then
+    dragStartPosition = dragStartPosition and dragStartPosition or mapNodes[nid].pos
+  end
+  mapNodes[nid].pos = position
+  --map.writeMapFile()
+end
+
+local function getConnectedLinks(nids)
+  local result = {}
+  for otherNid, node in pairs(mapNodes) do
+    for linkNid, linkData in pairs(node.links) do
+      if nids[linkNid] then
+        if not result[otherNid] then result[otherNid] = {} end
+        result[otherNid][linkNid] = linkData
+      end
+    end
+  end
+  return result
+end
+
+-- TODO
+local function addNode(pos, radius, nid)
+  nid = nid or map.nameNode("manual", "")
+  mapNodes[nid] = {pos = pos, radius = radius, normal = vec3(0,0,1), links = {}}
+  qtNodes = nil
+  return nid
+end
+
+-- TODO
+local function deleteNode(nid)
+  mapNodes[nid] = nil
+  qtNodes = nil
+end
+
+-- Add Node
+local function addNodeLinkActionUndo(actionData)
+  if actionData.nodeInfos then
+    for _, nodeInfo in ipairs(actionData.nodeInfos) do
+      deleteNode(nodeInfo.nid)
+    end
+  end
+  if actionData.linkInfos then
+    for otherNid, links in pairs(actionData.linkInfos) do
+      for nid, linkInfo in pairs(links) do
+        if mapNodes[otherNid] then
+          mapNodes[otherNid].links[nid] = nil
+        end
+      end
+    end
+  end
+  selectLink(nil)
+  selectNode(nil)
+end
+
+local function addNodeLinkActionRedo(actionData)
+  if actionData.nodeInfos then
+    for _, nodeInfo in ipairs(actionData.nodeInfos) do
+      addNode(nodeInfo.pos, nodeInfo.radius, nodeInfo.nid)
+      mapNodes[nodeInfo.nid].links = nodeInfo.links
+    end
+  end
+  if actionData.linkInfos then
+    for otherNid, links in pairs(actionData.linkInfos) do
+      for nid, linkInfo in pairs(links) do
+        mapNodes[otherNid].links[nid] = linkInfo
+      end
+    end
+  end
+end
+
+-- Delete Node
+local deleteNodeLinkActionUndo = addNodeLinkActionRedo
+local deleteNodeLinkActionRedo = addNodeLinkActionUndo
+
+local function drawNode(nid, n)
+  local nPosPoint3F = n.pos:toPoint3F()
+  local color = roadRiverGui.highlightColors.nodeTransparent
+  if hoveredNode == nid then color = roadRiverGui.highlightColors.hoveredNode end
+  if editor.selection.aiNode and editor.selection.aiNode[nid] then color = roadRiverGui.highlightColors.selectedNode end
+  debugDrawer:drawSphere(nPosPoint3F, n.radius, color)
+
+  local camNodeSqDist = camPos:squaredDistance(n.pos)
+  if camNodeSqDist < 160000 then
+    debugDrawer:drawText(nPosPoint3F, String(tostring(nid)), colBlack)
+  end
+
+  -- draw edges
+  for lid, data in pairs(n.links) do
+    if mapNodes[lid] then
+      local lidPos = mapNodes[lid].pos
+
+      local linkColor = getLinkColor(data)
+      if hoveredLink and hoveredLink.nid1 == nid and hoveredLink.nid2 == lid then
+        linkColor = roadRiverGui.highlightColors.hoveredNode
+      end
+      if editor.selection.aiLink and editor.selection.aiLink[nid] and editor.selection.aiLink[nid][lid] then
+        linkColor = roadRiverGui.highlightColors.selectedNode
+      end
+      debugDrawer:drawSquarePrism(nPosPoint3F, lidPos:toPoint3F(), Point2F(0.6, n.radius*2), Point2F(0.6, mapNodes[lid].radius*2), linkColor)
+
+      if data.oneWay then -- draw road direction arrows if the segment is one way
+        local inNodePos = mapNodes[data.inNode].pos
+        local edgeDirVec = mapNodes[data.inNode ~= lid and lid or nid].pos - inNodePos
+        local edgeLength = edgeDirVec:length()
+        edgeDirVec = edgeDirVec / (edgeLength + 1e-30)
+        debugDrawer:drawSquarePrism((inNodePos + 0.5*edgeDirVec):toPoint3F(), (inNodePos + math.min(2.5, 0.5*edgeLength)*edgeDirVec):toPoint3F(), Point2F(0.7, 1), Point2F(0.7, 0), colBlack)
+        if edgeLength > 100 then -- if edge is too long also place direction arrows at 70% distance
+          debugDrawer:drawSquarePrism((inNodePos + 0.7*edgeLength*edgeDirVec):toPoint3F(), (inNodePos + (0.7*edgeLength+2)*edgeDirVec):toPoint3F(), Point2F(0.7, 1), Point2F(0.7, 0), colBlack)
+        end
+      end
+      if camNodeSqDist < 10000 then
+        debugDrawer:drawText(((n.pos + lidPos)*0.5):toPoint3F(), String(getLinkText(data)), colBlack)
+      end
+    end
+  end
+end
+
+local function staticRayCast()
+  local rayCastHit
+  if core_forest.getForestObject() then core_forest.getForestObject():disableCollision() end
+  local rayCast = cameraMouseRayCast()
+  if core_forest.getForestObject() then core_forest.getForestObject():enableCollision() end
+
+  if rayCast then rayCastHit = vec3(rayCast.pos) end
+  return rayCastHit
+end
+
+local function onEditorGui()
+  local drawGraph = drawMode -- removed for now or (editor.editMode and (editor.editMode.displayName == editModeName))
+
+  if drawGraph then
+    mapNodes = map.getMap().nodes
+    if not qtNodes then
+      qtNodes = quadtree.newQuadtree()
+      for nid, n in pairs(mapNodes) do -- remember edges are now single sided
+        local nPos = n.pos
+        local radius = n.radius
+        qtNodes:preLoad(nid, quadtree.pointBBox(nPos.x, nPos.y, radius))
+      end
+      qtNodes:build()
+    end
+    camPos = vec3(getCameraPosition())
+  end
+
+  if editor.editMode and (editor.editMode.displayName == editModeName) then
+    focusPoint = staticRayCast()
+
+    local mousePos = im.GetMousePos()
+    local mouseMoved = true
+    if mousePos.x == lastMousePos.x and mousePos.y == lastMousePos.y then
+      mouseMoved = false
+    end
+    lastMousePos = mousePos
+
+    -- TODO: undo/redo history
+
+    -- Get hovered node
+    local rayDir = vec3(getCameraMouseRay().dir)
+    local minNodeHitDist = math.huge
+    local minLinkHitDist = math.huge
+    hoveredNode = nil
+    hoveredLink = nil
+    for nid in qtNodes:query(quadtree.pointBBox(camPos.x, camPos.y, 200)) do
+      local node = mapNodes[nid]
+      local distNodeToCam = (node.pos - camPos):length()
+      if distNodeToCam < minNodeHitDist then
+        local nodeRayDistance = (node.pos - camPos):cross(rayDir):length() / rayDir:length()
+        if nodeRayDistance <= node.radius then
+          hoveredNode = nid
+          minNodeHitDist = distNodeToCam
+        end
+      end
+
+      for otherNid, link in pairs(node.links) do
+        local linkDir = mapNodes[otherNid].pos - node.pos
+        local perpendicularDir = linkDir:normalized():cross(vec3(0,0,1))
+        local p1 = node.pos + perpendicularDir * node.radius
+        local p2 = node.pos + -perpendicularDir * node.radius
+        local p3 = mapNodes[otherNid].pos + -perpendicularDir * mapNodes[otherNid].radius
+        local p4 = mapNodes[otherNid].pos + perpendicularDir * mapNodes[otherNid].radius
+        local hitDist1 = intersectsRay_Triangle(camPos, rayDir, p1, p2, p3)
+        local hitDist2 = intersectsRay_Triangle(camPos, rayDir, p1, p3, p4)
+        local hitDist = math.min(hitDist1, hitDist2)
+        if hitDist < minLinkHitDist then
+          minLinkHitDist = hitDist
+          hoveredLink = {}
+          hoveredLink["nid1"] = nid
+          hoveredLink["nid2"] = otherNid
+        end
+      end
+    end
+    if hoveredNode then
+      hoveredLink = nil
+    end
+
+    if focusPoint then
+      if editor.keyModifiers.alt then
+        -- Hovers on the map
+        if not tempNodeIndex then
+          -- Add Node
+          tempNodeIndex = addNode(focusPoint, selectedNode and mapNodes[selectedNode].radius or 1)
+          selectNode(tempNodeIndex)
+
+        elseif not mouseButtonHeldOnNode and mouseMoved then
+          -- Create temporary node to show where the next one will be
+          setNodePosition(tempNodeIndex, focusPoint)
+        end
+      end
+
+      -- Mouse click on map
+      if im.IsMouseClicked(0) and not (im.IsAnyItemHovered() or im.IsWindowHovered(im.HoveredFlags_AnyWindow)) then
+        if editor.keyModifiers.alt then
+          -- Clicked while in create mode
+          if tempNodeIndex then
+            mouseButtonHeldOnNode = true
+            oldNodeWidth = mapNodes[tempNodeIndex].radius
+          end
+        end
+      end
+
+      if tempNodeIndex and (not editor.keyModifiers.alt) then
+        if tempNodeIndex then
+          deleteNode(tempNodeIndex)
+        end
+        selectNode(nil)
+        tempNodeIndex = nil
+        mouseButtonHeldOnNode = false
+      end
+    end
+
+    -- Handle mouse click
+    if im.IsMouseClicked(0) and not (im.IsAnyItemHovered() or im.IsWindowHovered(im.HoveredFlags_AnyWindow)) then
+      dragMouseStartPos = vec3(im.GetMousePos().x, im.GetMousePos().y, 0)
+      if not editor.keyModifiers.alt then
+        selectLink(hoveredLink)
+        selectNode(hoveredNode)
+        if hoveredNode then
+          mouseButtonHeldOnNode = true
+          if selectedNode then
+            nodeOldPosition = mapNodes[hoveredNode].pos
+          end
+        end
+      end
+    end
+
+    if mouseButtonHeldOnNode and im.IsMouseReleased(0) then
+      if editor.keyModifiers.alt then
+        -- Add new node to selectedRoad
+        selectNode(tempNodeIndex)
+        tempNodeIndex = nil
+
+        -- Undo action for placed node
+        local nodeInfo = {nid = selectedNode, pos = mapNodes[selectedNode].pos, radius = mapNodes[selectedNode].radius, links = mapNodes[selectedNode].links}
+        local nids = {}
+        nids[selectedNode] = true
+        editor.history:commitAction("AddAINode", {nodeInfos = {nodeInfo}, linkInfos = getConnectedLinks(nids)}, addNodeLinkActionUndo, addNodeLinkActionRedo, true)
+
+        --editor.setPreference("aiPathEditor.general.defaultRadius", nodeInfo.radius)
+
+      elseif (not dragMouseStartPos) and selectedNode then
+        editor.history:commitAction("PositionAINode", {nid = selectedNode, fieldName = "pos", oldValue = dragStartPosition, newValue = mapNodes[selectedNode].pos}, changeNodeFieldActionUndo, changeNodeFieldActionRedo, true)
+      end
+
+      mouseButtonHeldOnNode = false
+      dragMouseStartPos = nil
+      dragStartPosition = nil
+    end
+
+    -- The mouse button is down
+    if mouseButtonHeldOnNode and im.IsMouseDown(0) and mouseMoved then
+      local cursorPosImVec = im.GetMousePos()
+      local cursorPos = vec3(cursorPosImVec.x, cursorPosImVec.y, 0)
+
+      -- Set the width of the node by dragging
+      if editor.keyModifiers.alt then
+        if tempNodeIndex then -- editor.getPreference("aiPathEditor.general.dragWidth")
+          local width = math.max(oldNodeWidth + (cursorPos.x - dragMouseStartPos.x) / 10.0, 0)
+          mapNodes[tempNodeIndex].radius = width
+        end
+
+      -- Put the grabbed node on the position of the cursor
+      else
+        if not selectedNode then
+          mouseButtonHeldOnNode = false
+          dragMouseStartPos = nil
+          dragStartPosition = nil
+        elseif dragMouseStartPos and (dragMouseStartPos - cursorPos):length() <= 5 then
+          -- Snap the node to the old position, if it is close enough
+          setNodePosition(selectedNode, nodeOldPosition, true)
+        else
+          if focusPoint then
+            setNodePosition(selectedNode, focusPoint, true)
+          end
+          dragMouseStartPos = nil
+        end
+      end
+    end
+  end
+
+  if drawGraph then
+    -- Draw nodes
+    if qtNodes then
+      for nid in qtNodes:query(quadtree.pointBBox(camPos.x, camPos.y, 200)) do
+        local node = mapNodes[nid]
+        drawNode(nid, node)
+      end
+    end
+  end
+end
+
+local function onActivate()
+  editor.clearObjectSelection()
+end
+
+local function onDeactivate()
+end
+
+-- These methods are for the action map to call
+local function copySettingsAM()
+end
+
+
+local function cycleHoveredRoadsAM(value)
+end
+
+local function defaultWidthSlider()
+end
+
+local decalRoadsPtr = im.BoolPtr(false)
+local function onToolbar()
+  im.Text("AI Mode")
+  if im.Button("Import all decal roads") then
+    --TODO
+    print("Importing all decal roads...")
+  end
+  if im.Checkbox("Show decal roads", decalRoadsPtr) then
+    --TODO
+  end
+end
+
+local function onDuplicate()
+  if not editor.isViewportFocused() then return end
+end
+
+local function onEditorObjectSelectionChanged()
+  if not editor.editMode or (editor.editMode.displayName ~= editModeName) then
+    return
+  end
+end
+
+local function aiNodeInspectorGui(inspectorInfo)
+  if tableSize(editor.selection.aiNode) == 1 then
+    local nid = next(editor.selection.aiNode)
+    local node = mapNodes[nid]
+    local editEnded = im.BoolPtr(false)
+
+    -- name
+    im.Text("Node: " .. nid)
+
+    -- position
+    if node.pos then
+      local posArray = im.ArrayFloat(3)
+      posArray[0] = im.Float(node.pos.x)
+      posArray[1] = im.Float(node.pos.y)
+      posArray[2] = im.Float(node.pos.z)
+      editor.uiInputFloat3("Position", posArray, nil, nil, editEnded)
+      if editEnded[0] then
+        editor.history:commitAction("PositionAINode", {nid = nid, fieldName = "pos", oldValue = node.pos, newValue = vec3(posArray[0], posArray[1], posArray[2])}, changeNodeFieldActionUndo, changeNodeFieldActionRedo)
+      end
+    end
+
+    -- radius
+    local radPtr = im.FloatPtr(node.radius)
+    editor.uiInputFloat("Radius", radPtr, 0.1, 0.5, nil, nil, editEnded)
+    if editEnded[0] then
+      editor.history:commitAction("ChangeAINodeRadius", {nid = nid, fieldName = radius, oldValue = node.radius, newValue = radPtr[0]}, changeNodeFieldActionUndo, changeNodeFieldActionRedo)
+    end
+  end
+end
+
+local function aiLinkInspectorGui(inspectorInfo)
+  if selectedLink then
+    local linkData = mapNodes[selectedLink.nid1].links[selectedLink.nid2]
+    local editEnded = im.BoolPtr(false)
+
+    -- drivability
+    local drivabilityPtr = im.FloatPtr(linkData.drivability)
+    editor.uiInputFloat("Drivability", drivabilityPtr, 0.1, 0.5, nil, nil, editEnded)
+    if editEnded[0] then
+      editor.history:commitAction("ChangeAILinkDrivability", {link = selectedLink, fieldName = "drivability", oldValue = linkData.drivability, newValue = drivabilityPtr[0]}, changeLinkFieldActionUndo, changeLinkFieldActionRedo)
+    end
+
+    -- speed limit
+    local speedLimitPtr = im.FloatPtr(linkData.speedLimit)
+    editor.uiInputFloat("Speed Limit", speedLimitPtr, 0.1, 0.5, nil, nil, editEnded)
+    if editEnded[0] then
+      editor.history:commitAction("ChangeAILinkSpeedLimit", {link = selectedLink, fieldName = "speedLimit", oldValue = linkData.speedLimit, newValue = speedLimitPtr[0]}, changeLinkFieldActionUndo, changeLinkFieldActionRedo)
+    end
+
+    -- one way
+    local oneWayPtr = im.BoolPtr(linkData.oneWay)
+    if im.Checkbox("One Way", oneWayPtr) then
+      editor.history:commitAction("ChangeAILinkOneWay", {link = selectedLink, fieldName = "oneWay", oldValue = linkData.oneWay, newValue = oneWayPtr[0]}, changeLinkFieldActionUndo, changeLinkFieldActionRedo)
+    end
+
+    -- direction
+    if linkData.oneWay then
+      if im.Button("Change Direction") then
+        editor.history:commitAction("ChangeAILinkDirection", {link = selectedLink}, changeLinkDirectionActionUndo, changeLinkDirectionActionRedo)
+      end
+    end
+  end
+end
+
+local function onEditorInitialized()
+  editor.registerInspectorTypeHandler("aiNode", aiNodeInspectorGui)
+  editor.registerInspectorTypeHandler("aiLink", aiLinkInspectorGui)
+  editor.editModes.aiPathEditMode =
+  {
+    displayName = editModeName,
+    onActivate = onActivate,
+    onDeactivate = onDeactivate,
+    onToolbar = onToolbar,
+    actionMap = actionMapName,
+    onCopy = copySettingsAM,
+    onPaste = pasteFieldsAM,
+    onDuplicate = onDuplicate,
+    --icon = editor.icons.directions_bike, TODO Hidden from the toolbar until it is usable
+    iconTooltip = "AI Path Editor",
+    auxShortcuts = {}
+  }
+end
+
+local function deleteSelectedNode()
+  if editor.selection.aiNode and tableSize(editor.selection.aiNode) > 0 then
+    local nodeInfos = {}
+    for nid, _ in pairs(editor.selection.aiNode) do
+      local nodeInfo = {nid = nid, pos = mapNodes[nid].pos, radius = mapNodes[nid].radius, links = mapNodes[nid].links}
+      table.insert(nodeInfos, nodeInfo)
+    end
+
+    local nids = editor.selection.aiNode
+    editor.history:commitAction("DeleteAINodes", {nodeInfos = nodeInfos, linkInfos = getConnectedLinks(nids)}, deleteNodeLinkActionUndo, deleteNodeLinkActionRedo)
+  elseif editor.selection.aiLink and not isLinkSelectionEmpty() then
+    local linkInfos = {}
+    for nid1, nodeLinks in pairs(editor.selection.aiLink) do
+      for nid2, _ in pairs(nodeLinks) do
+        if not linkInfos[nid1] then linkInfos[nid1] = {} end
+        linkInfos[nid1][nid2] = mapNodes[nid1].links[nid2]
+      end
+    end
+    editor.history:commitAction("DeleteAILinks", {linkInfos = linkInfos}, deleteNodeLinkActionUndo, deleteNodeLinkActionRedo)
+  end
+end
+
+local function onNavgraphReloaded()
+  qtNodes = nil
+end
+
+local function computeDrawMode()
+  drawMode = nil
+  for k, v in pairs(drawModes) do
+    if v then drawMode = k end
+  end
+end
+
+local function enableDrawMode(mode, enabled)
+  if drawModes[mode] == nil then log('E','',"Drawmode " .. dumps(mode) .. " does not exist for aiPathEditor!") return end
+  -- disable all other drawmodes
+  if enabled then
+    for k, v in pairs(drawModes) do
+      drawModes[k] = false
+    end
+  end
+  drawModes[mode] = enabled
+  computeDrawMode()
+end
+
+local function getDrawMode()
+  return drawMode
+end
+
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+M.onEditorObjectSelectionChanged = onEditorObjectSelectionChanged
+M.onNavgraphReloaded = onNavgraphReloaded
+
+M.copySettingsAM = copySettingsAM
+M.pasteFieldsAM = pasteFieldsAM
+M.cycleHoveredRoadsAM = cycleHoveredRoadsAM
+M.selectAllNodes = selectAllNodes
+M.deleteSelectedNode = deleteSelectedNode
+
+M.enableDrawMode = enableDrawMode
+M.getDrawMode = getDrawMode
+
+return M

@@ -1,0 +1,359 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local im = ui_imgui
+local jbeamIO = require('jbeam/io')
+
+local windowOpen = im.BoolPtr(false)
+
+local animationTimeFrame = 0.3
+local animationTime = 0
+local animationState = 0
+
+local targetFogOffset = 30
+local targetVisDistance = 100
+
+local hiddenObjects = {}
+local hideClasses = {
+  --SimSet = true,
+  --SimGroup = true,
+  DebugDrawer = true,
+  TSStatic = true,
+  DecalRoad = true,
+  BeamNGWaypoint = true,
+  CameraBookmark = true,
+  PointLight = true,
+  SpotLight = true,
+  GroundCover = true,
+  Forest = true,
+  WaterBlock = true,
+  --LevelInfo = true,
+  TimeOfDay = true,
+  scattersky = true,
+  TerrainBlock = true,
+  CloudLayer = true,
+  WaterPlane = true,
+  BeamNGTrigger = true,
+  Zone = true,
+  Portal = true,
+  SpawnSphere = true,
+  BeamNGVehicle = true,
+}
+
+local savedData = {}
+local vdata = {}
+local availableParts = {}
+local slotMap = {}
+local uiData = {}
+
+local function partChanged(slotType, partPath, newValue)
+  print("part changed: " .. tostring(slotType) .. ' (' .. tostring(partPath) .. ') = ' .. tostring(newValue))
+  -- changing config
+  local newConfig = deepcopy(vdata.config)
+  newConfig.parts[slotType] = newValue
+
+  --extensions.core_vehicle_manager._spawnCCallback(be:getPlayerVehicleID(0), vdata.vehicleDirectory, newConfig)
+end
+
+local flexNameCache = {}
+
+local function buildSlotMeshCache(part, meshes)
+  if not part or not part.active then return end
+  local partName = part.active.name
+  for _, flexbody in pairs(vdata.vdata.flexbodies) do
+    if flexbody.partOrigin == partName then
+      table.insert(meshes, flexbody.mesh)
+    end
+  end
+  for _, prop in pairs(vdata.vdata.props) do
+    if prop.partOrigin == partName then
+      table.insert(meshes, prop.mesh)
+    end
+  end
+  if part.active and part.active.childParts then
+    for _, childPart in pairs(part.active.childParts) do
+      if childPart.active then
+        buildSlotMeshCache(childPart, meshes)
+      end
+    end
+  end
+end
+
+local function applyVis_rec(part, val)
+  if not part then return end
+  if part.ui_visible then
+    part.ui_visible[0] = val
+  else
+    part.ui_visible = im.BoolPtr(val)
+  end
+  if part.active and part.active.childParts then
+    for _, childPart in pairs(part.active.childParts) do
+      applyVis_rec(childPart, val)
+    end
+  end
+end
+
+local function visibilityChanged(part, slotType, partPath, val)
+  --print("viz changed: " .. tostring(slotType) .. ' (' .. tostring(partPath) .. ') = ' .. tostring(val))
+  if not part.active then return end -- no active part
+  local veh = be:getPlayerVehicle(0)
+  if veh then
+    local alpha = 0
+    if val then alpha = 1 end
+    -- build part to mesh cache?
+    if not flexNameCache[partPath] and part.active.name then
+      local meshes = {}
+      buildSlotMeshCache(part, meshes)
+      flexNameCache[partPath] = { meshes = meshes}
+    end
+    local res = flexNameCache[partPath]
+    if res then
+      for _, meshName in ipairs(res.meshes) do
+        --print(meshName .. ' = ' .. tostring(alpha))
+        veh:setMeshAlpha(alpha, meshName, false)
+      end
+      applyVis_rec(part, val)
+    end
+  end
+end
+
+local function drawPartsTreeUI(vdata, partName, path)
+  local part = availableParts[partName]
+  for slotType, slotData in pairs(part.slots or {}) do
+    --local slotPart = availableParts
+    local label = slotData.description or slotType
+    im.AlignTextToFramePadding()
+
+    local newPath = path .. '/' .. partName .. '/' .. slotType
+    if not uiData[newPath] then uiData[newPath] = {} end
+
+
+    local hasChildren = vdata.chosenParts[slotType] and vdata.chosenParts[slotType] ~= '' and availableParts[vdata.chosenParts[slotType]] and availableParts[vdata.chosenParts[slotType]].slots
+    local flags = 0
+    if not hasChildren then
+      --flags = bit.bor(im.TreeNodeFlags_Leaf, im.TreeNodeFlags_Bullet)
+      flags = im.TreeNodeFlags_Leaf
+    end
+    local isOpen = im.TreeNodeEx1(label .. "##" .. newPath, flags)
+    im.NextColumn()
+    im.AlignTextToFramePadding()
+    if not uiData[newPath].ui_visible then uiData[newPath].ui_visible = im.BoolPtr(true) end
+    if im.Checkbox("##" .. newPath .. '_viz', uiData[newPath].ui_visible) then
+      visibilityChanged(part, slotType, newPath, uiData[newPath].ui_visible[0])
+    end
+    im.SameLine()
+
+    im.NextColumn()
+    im.AlignTextToFramePadding()
+    if not uiData[newPath].comboString then
+      local str = '<Empty>\0'
+      local selectedIdx = 1
+      for i, partName in ipairs(slotMap[slotType] or {}) do
+        local partDescription = partName
+        local partData = availableParts and availableParts[partName]
+        if partData and partData.description then
+          partDescription = partData.description
+        end
+        str = str .. partDescription .. '\0'
+        if vdata.chosenParts[slotType] == partName then
+          selectedIdx = i
+        end
+      end
+      uiData[newPath].comboString = str
+      uiData[newPath].comboValue = im.IntPtr(selectedIdx - 1)
+    end
+    im.PushItemWidth(im.GetContentRegionAvailWidth())
+    if im.Combo2("##" .. newPath .. 'Chooser', uiData[newPath].comboValue, uiData[newPath].comboString) then
+      local valueString = ''
+      if uiData[newPath].comboValue[0] > 0 then
+        valueString = slotMap[slotType][uiData[newPath].comboValue[0]]
+      end
+      partChanged(slotType, newPath, valueString)
+    end
+    --im.TextUnformatted(newPath)
+    im.NextColumn()
+    if isOpen then
+      if hasChildren then
+        local chosenPartName = vdata.chosenParts[slotType]
+        drawPartsTreeUI(vdata, chosenPartName, newPath)
+      end
+      im.TreePop()
+    end
+  end
+end
+
+local function drawUI()
+  if not vdata or not windowOpen[0] then return end
+
+  local windowPos = im.GetWindowPos()
+
+  im.SetNextWindowSize(im.ImVec2(250, 400), im.Cond_Appearing)
+  im.SetNextWindowPos(im.ImVec2(windowPos.x + 0, windowPos.y + 0), im.Cond_Appearing)
+  if im.Begin("Modify Vehicle", windowOpen) then
+    im.Columns(3)
+    drawPartsTreeUI(vdata, vdata.mainPartName, '')
+    im.Columns(1)
+  end
+  im.End()
+end
+
+local function showCEFUI(val)
+  local uiObj = scenetree.maincef
+  if uiObj then
+    uiObj.visible = val
+    uiObj:postApply()
+  end
+end
+
+local function hideSceneTree(val)
+  if val then
+    local objects = scenetree.getAllObjects()
+    for _, objName in pairs(objects) do
+      local obj = scenetree.findObject(objName)
+      if obj then
+        local className = obj:getClassName()
+        if hideClasses[className] and obj:getID() ~= be:getPlayerVehicleID(0) then
+          if not obj.hidden then
+            obj.hidden = true
+            table.insert(hiddenObjects, objName)
+          end
+        end
+      end
+    end
+  else
+    for _, objName in pairs(hiddenObjects) do
+      local obj = scenetree.findObject(objName)
+      if obj then
+        obj.hidden = false
+      end
+    end
+    hiddenObjects = {}
+  end
+end
+
+local function fadeEnvironment(percent)
+  if percent > 1 then
+    percent = 1
+  elseif percent < 0 then
+    percent = 0
+  end
+  local percentInv = 1 - percent
+  local lvlInfo = scenetree.theLevelInfo
+  lvlInfo.fogColor = Point4F(savedData.fogColor.x * percentInv, savedData.fogColor.y * percentInv, savedData.fogColor.z * percentInv, 1)
+  lvlInfo.fogDensity = savedData.fogDensity + (1 - savedData.fogDensity) * percent
+  lvlInfo.fogDensityOffset = 30 + savedData.fogDensityOffset + (targetFogOffset - savedData.fogDensityOffset) * percent
+  lvlInfo.visibleDistance = savedData.visibleDistance + (targetVisDistance - savedData.visibleDistance) * percent
+  lvlInfo:postApply()
+
+end
+
+local function updateAnimations(dtReal, dtSim, dtRaw)
+  if animationTime > 0 then
+    animationTime = animationTime - dtReal
+    if animationState == 1 then
+      fadeEnvironment(1 - animationTime / animationTimeFrame)
+      if animationTime < 0 then
+        animationState = 2
+      end
+    elseif animationState == 3 then
+      fadeEnvironment(animationTime / animationTimeFrame)
+      if animationTime < 0 then
+        animationState = 0
+        showCEFUI(true)
+        --bullettime.pause(false)
+      end
+    end
+  end
+end
+
+local function onUpdate(dtReal, dtSim, dtRaw)
+  updateAnimations(dtReal, dtSim, dtRaw)
+  drawUI()
+end
+
+local function onModeChanged(val)
+  guihooks.trigger('ShowApps', val == false)
+  local lvlInfo = scenetree.theLevelInfo
+  if val and animationState == 0 then
+    --bullettime.pause(true)
+    hideSceneTree(true)
+    showCEFUI(false)
+
+    -- get the data
+    vdata = extensions.core_vehicle_manager.getPlayerVehicleData()
+    if not vdata then
+      log('E', 'inplaceEdit', 'unable to get vehicle data')
+      return false
+    end
+    availableParts = jbeamIO.getAvailableParts(vdata.ioCtx)
+    slotMap = jbeamIO.getAvailableSlotMap(vdata.ioCtx)
+
+    --jsonWriteFile('vdata.json', {vdata = vdata, availableParts = availableParts, slotMap = slotMap}, true)
+
+
+    savedData.fogColor = lvlInfo.fogColor
+    savedData.fogDensity = lvlInfo.fogDensity
+    savedData.fogDensityOffset = lvlInfo.fogDensityOffset
+    savedData.visibleDistance = lvlInfo.visibleDistance
+
+    -- {"class":"Sun",
+    --"__parent":"MissionGroup",
+    --"position":[89.68589782714844,-100,-26.38870048522949],
+    --"Direction":"1 1 -1",
+    -- "ambient":[0.7019609808921814,0.7019609808921814,0.7019609808921814,1],
+    --"brightness":0,
+    --"color":[0.992156982421875,0.992156982421875,0.992156982421875,1],
+    --"coronaMaterial":"Corona_Mat",
+    --"elevation":90,"flareType":"SunFlareExample","overDarkFactor":[5000,1000,500,100],"shadowDarkenColor":[0,0,0,0],"shadowSoftness":5,"texSize":2048}
+
+    local sun = createObject('Sun')
+    sun.brightness = 3
+    sun.color = Point4F(0, 0, 0, 1)
+    sun.ambient = Point4F(2, 2, 2, 1)
+    sun.castShadows = false
+    sun.coronaEnabled = false
+    sun:registerObject('vehicleEditSun')
+
+    local missionGroup = scenetree.MissionGroup
+    if not missionGroup then
+      missionGroup:addObject(sun.obj)
+    end
+    savedData.sunId = sun:getID()
+
+    animationState = 1
+    animationTime = animationTimeFrame
+  elseif not val and animationState == 2 then
+    hideSceneTree(false)
+    local sunObj = scenetree.findObject(savedData.sunId)
+    if sunObj then sunObj:delete() end
+
+    animationState = 3
+    animationTime = animationTimeFrame
+  end
+end
+
+local function setShowWindow(val)
+  windowOpen[0] = val == true
+  onModeChanged(windowOpen[0])
+end
+
+local function toggleShowWindow()
+
+  windowOpen[0] = not windowOpen[0]
+  onModeChanged(windowOpen[0])
+
+  local veh = be:getPlayerVehicle(0)
+  if veh then
+    veh:toggleEditMode()
+  end
+end
+
+
+M.onUpdate = onUpdate
+M.setShowWindow = setShowWindow
+M.toggleShowWindow = toggleShowWindow
+
+return M

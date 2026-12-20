@@ -1,0 +1,97 @@
+<md-content flex="70" style="max-width:1200px; height:100%;" layout="column">
+  <md-toolbar>
+    <div class="md-toolbar-tools">
+      <md-button md-no-ink class="md-icon-button md-default" aria-label="Back" ui-sref="menu.playmodes">
+        <md-icon class="material-icons">arrow_back</md-icon>
+      </md-button>
+
+      <span flex>{{ ::'ui.playmodes.career' | translate }}</span>
+    </div>
+  </md-toolbar>
+
+  <div flex layout-padding style="overflow-y: auto">
+    <md-grid-list
+          md-cols-sm="2" md-cols-md="2" md-cols-gt-md="3"
+          md-row-height-gt-md="16:9" md-row-height="16:9"
+          md-gutter="4px" md-gutter-gt-sm="4px"
+          class="gridMarkSelected">
+      <md-grid-tile ng-repeat="career in careers"
+                      ng-class="(career === selected) ? 'selectedGridItem' : ''"
+                      style="overflow: hidden;"
+                      bng-all-clicks-no-nav single="selectCareer(career)" double="setSaveSlot(career)"
+                      >
+        <span ng-if="career.new" class="material-icons" style="font-size: 12vmin; color: black; ">add_to_photos</span>
+        <imageslider ng-if="!career.new" imageurls="career.preview" style="height: 100%; width: 100%"></imageslider>
+
+        <md-grid-tile-footer>
+          <div layout="row" layout-align="start center" class="md-padding">
+            <div ng-if=":: career.official"  layout="row" layout-align="center center">
+              <img src="/ui/images/beamng_logo_50x50.png" height="22px" style="-webkit-filter: brightness(0) invert(1);" />
+              <md-tooltip md-direction="top">
+                {{ ::'ui.common.official' | translate }}
+              </md-tooltip>
+            </div>
+            <div flex>
+              <h3>{{ ::career.title | translate }}</h3>
+            </div>
+          </div>
+        </md-grid-tile-footer>
+      </md-grid-tile>
+  </div>
+</md-content>
+
+<md-content flex="30" ng-show="selected" layout="column" style="max-width: 400px; height: 100%">
+  <md-toolbar class="md-primary md-hue-1">
+    <div class="md-toolbar-tools">
+      <h2 flex style="text-align: center;">{{ selected.title | translate }}</h2>
+    </div>
+  </md-toolbar>
+
+  <span ng-if="selected.new" class="material-icons" style="font-size: 12vmin; color: black; ">add_to_photos</span>
+  <img ng-if='!selected.new' ng-src="{{selected.preview[0]}}" style="width: 100%;">
+  <md-divider></md-divider>
+
+  <div flex class="md-padding" style="overflow: auto">
+    <md-list>
+      <md-list-item class="md-2-line">
+         <md-icon class="material-icons" style="font-size: 2em">flag</md-icon>
+        <div class="md-list-item-text">
+          <h3>Funds</h3>
+          <p>${{ selected.funds || 'Unknown' }}</p>
+        </div>
+      </md-list-item>
+
+      <md-list-item class="md-2-line">
+         <md-icon class="material-icons" style="font-size: 2em">account_circle</md-icon>
+        <div class="md-list-item-text">
+          <h3>{{"ui.career.lastMission" | translate}}</h3>
+          <p>{{ selected.lastMission || 'Unknown' }}</p>
+        </div>
+      </md-list-item>
+
+      <md-list-item class="md-2-line">
+        <md-icon class="material-icons" style="font-size: 2em">event</md-icon>
+        <div class="md-list-item-text">
+          <h3>{{ ::'ui.common.property.createdAt' | translate }}</h3>
+          <p>{{ selected.date || 'Unknown' }}</p>
+          <!--<p>{{ selected.date * 1000 | date: 'dd MMMM yyyy' }}</p>-->
+        </div>
+      </md-list-item>
+
+    </md-list>
+  </div>
+
+  <div ng-if="selected!=current" layout="row" class="md-padding">
+    <button ng-if="!selected.new" class="md-button md-warn md-raised" bng-all-clicks single="" double="delSaveSlot(selected)"><md-icon class="material-icons"><b>delete_forever</md-icon>{{ ::'ui.common.delete' | translate }}</b>
+      <md-tooltip md-direction="top" md-delay="0" style="padding: 6px; font-weight: bold;"><md-icon style="color: white;" class="material-icons">warning</md-icon>{{"ui.career.deletePermanently" | translate}}</md-tooltip>
+    </button>
+
+
+    <button ng-if="selected.new" layout-fill class="md-button md-primary md-raised" ng-click="setSaveSlot(selected)"><b>{{ ::'ui.common.action.start' | translate }}</b></button>
+    <button ng-if="!selected.new" layout-fill class="md-button md-primary md-raised" ng-click="setSaveSlot(selected)"><b>{{ ::'ui.common.action.load' | translate }}</b></button>
+  </div>
+  <div ng-if="selected==current" layout="row" class="md-padding">
+    <md-button flex class="md-raised md-primary" ng-click="setSaveSlot(selected)">{{ ::'ui.common.action.resume' | translate }}</md-button>
+    <md-button flex class="md-raised md-accent" ng-click="setSaveSlot()">{{ ::'ui.common.action.stop' | translate }}</md-button>
+  </div>
+</md-content>

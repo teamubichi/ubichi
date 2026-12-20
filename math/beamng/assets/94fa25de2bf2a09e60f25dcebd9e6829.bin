@@ -1,0 +1,151 @@
+<style>
+  table {
+    width: 100%;
+  }
+  th {
+    text-align: left;
+    font-weight: normal;
+  }
+  td {
+    vertical-align: middle;
+  }
+  input[type=number] {
+    width: 48px;
+  }
+  md-checkbox {
+    display: inline-block;
+    margin: 0px 4px;
+  }
+  .flat-button {
+    display: inline-block;
+    padding: 2px 8px;
+    line-height: 1.5em;
+    text-align: center;
+    border: 1px solid #888888;
+    color: #000000;
+    background-color: #DADADA;
+    font-size: 0.9em;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .flat-button:hover {
+    background-color: #C8C8C8;
+  }
+  .flat-button:active {
+    background-color: #A8A8A8;
+  }
+  .line-break td {
+    padding-bottom: 8px;
+  }
+  .b-hide {
+    position: absolute;
+    padding: 0px;
+    top: 0px;
+    right: 0px;
+    width: 16px;
+    height: 16px;
+    font-size: 0.7em;
+  }
+  .b-switch {
+    padding: 0px;
+    width: 16px;
+    height: 16px;
+  }
+  .b-action {
+    background-image: url('/ui/modules/apps/traffic/controls.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    padding: 0px;
+    width: 32px;
+    height: 24px;
+    line-height: 1em;
+  }
+  .column-2x:first-child {
+    width: 40%;
+  }
+  .select {
+    width: 128px;
+    height: auto;
+  }
+  .selector {
+    width: 128px;
+    height: 20px;
+  }
+  .disabled-option {
+    opacity: 0.8;
+    pointer-events: none;
+    background-color: #C8C8C8;
+  }
+  #play {
+    background-position: 0px 0px;
+  }
+  #stop {
+    background-position: -32px 0px;
+  }
+  #refresh {
+    background-position: -64px 0px;
+  }
+  #setup {
+    background-position: -96px 0px;
+  }
+</style>
+
+<div class="bngApp traffic" ng-style="{'width': appStyle.appWidth, 'height': appStyle.appHeight}">
+  <table ng-style="{'visibility': appStyle.appShow}">
+    <tr>
+      <td class="column-2x">{{"ui.apps.traffic.NumberofCars" | translate}}:</td>
+      <td class="column-2x">
+        <input flex type="number" min="0" max="40" step="1" ng-value="quantity" ng-model="ctrl.quantity" ng-change="ctrl.setQuantity()" aria-label="_">
+        <span class="flat-button" ng-click="ctrl.spawn()">{{"ui.apps.traffic.Spawn" | translate}}</span>
+        <span class="flat-button" ng-click="ctrl.delete()">{{"ui.apps.traffic.Delete" | translate}}</span>
+      </td>
+    </tr>
+    <tr class="line-break">
+      <td class="column-2x"></td>
+      <td class="column-2x">
+        <span class="flat-button b-action" id="play" ng-click="ctrl.activate()"></span>
+        <span class="flat-button b-action" id="stop" ng-click="ctrl.deactivate()"></span>
+        <span class="flat-button b-action" id="refresh" ng-click="ctrl.refresh()"></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="column-2x">{{"ui.apps.traffic.SpeedLimit" | translate}}:</td>
+      <td class="column-2x">
+        <input ng-class="{'disabled-option': legalSpeed == true}" flex type="number" min="0" max="300" step="5" ng-value="speedLimit" ng-model="ctrl.speedLimit" ng-change="ctrl.setSpeedLimit()" aria-label="_">
+        <span class="flat-button" ng-click="ctrl.toggleUnits()">{{unit}}</span>
+        <md-checkbox ng-model="legalSpeed" ng-change="ctrl.setSpeedLimit()" aria-label="_">{{"ui.apps.traffic.Auto" | translate}}</md-checkbox>
+      </td>
+    </tr>
+    <tr>
+      <td class="column-2x">{{"ui.apps.traffic.RespawnRate" | translate}}:</td>
+      <td class="column-2x">
+        <input flex type="number" min="0" max="3" step="0.1" ng-value="respawn" ng-model="ctrl.respawn" ng-change="ctrl.setRespawn()" aria-label="_">
+      </td>
+    </tr>
+    <tr>
+      <td class="column-2x">{{"ui.apps.traffic.AIMode" | translate}}:</td>
+      <td class="column-2x">
+        <md-select flex class="select" ng-model="ctrl.aiModeOptions" ng-change="ctrl.setAiMode()" aria-label="_">
+          <md-option class="selector" ng-value="value" ng-repeat="value in aiModeOptions" aria-label="_">{{value}}</md-option>
+        </md-select>
+      </td>
+    </tr>
+    <tr>
+      <td class="column-2x">{{"ui.apps.traffic.DebugMode" | translate}}:</td>
+      <td class="column-2x">
+        <md-select flex class="select" ng-model="ctrl.debugOptions" ng-change="ctrl.setDebugMode()" aria-label="_">
+          <md-option class="selector" ng-value="value" ng-repeat="value in debugOptions" aria-label="_">{{value}}</md-option>
+        </md-select>
+      </td>
+    </tr>
+    <tr>
+      <td class="column-2x">{{"ui.apps.traffic.AwarenessMode" | translate}}:</td>
+      <td class="column-2x">
+        <md-select flex class="select" ng-model="ctrl.awareOptions" ng-change="ctrl.setAwareMode()" aria-label="_">
+          <md-option class="selector" ng-value="value" ng-repeat="value in awareOptions" aria-label="_">{{value}}</md-option>
+        </md-select>
+      </td>
+    </tr>
+  </table>
+  <span class="flat-button b-hide" ng-style="{'right': appStyle.cornerRight}" ng-click="ctrl.toggleAll()">{{cornerChar}}</span>
+</div>

@@ -1,0 +1,380 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+local ime = ui_flowgraph_editor
+
+local C = {}
+
+C.name = 'ParkingMarkers'
+C.description = 'Creates Markers for a parking spot.'
+C.category = 'repeat_instant'
+C.author = 'BeamNG'
+C.pinSchema = {
+  { dir = 'in', type = 'flow', name = 'flow', description = "Inflow for this node." },
+  { dir = 'out', type = 'flow', name = 'flow', description = "Outflow for this node." },
+  { dir = 'in', type = 'flow', name = 'reset', description = "Triggering this will remove the markers.", impulse = true },
+  { dir = 'in', type = 'number', name = 'vehId', description = "Id of the Vehicle to colour the markers." },
+  { dir = 'in', type = 'vec3', name = 'position', description = "The position of this spot." },
+  { dir = 'in', type = 'quat', name = 'rotation', description = "The rotation of this spot." },
+  { dir = 'in', type = 'vec3', name = 'scale', description = "The scale of this spot." },
+  { dir = 'in', type = 'bool', name = 'onlyForward', hidden = true, default = false, hardcoded = true, description = "If the vehicle can only park forward.." },
+  { dir = 'in', type = 'bool', name = 'visibleMarkers', hidden = true, default = true, hardcoded = true, description = "Show visible markers." },
+  { dir = 'in', type = 'number', name = 'stop_timer', hidden = true, hardcoded = true, default = 1, description = "Time until a vehicle is considered parked." },
+  { dir = 'in', type = 'color', name = 'color_out', hidden = true, hardcoded = true, default = { 1, 0, 0, 1 }, description = "Color when Inside" },
+  { dir = 'in', type = 'color', name = 'color_in', hidden = true, hardcoded = true, default = { 1, 0.5, 0, 1 }, description = "Color when Outside" },
+  { dir = 'out', type = 'flow', name = 'inside', description = "Outflow for this node." },
+  {dir = 'out', type = 'flow', name = 'outside', description = "Outflow for this node."},
+  {dir = 'out', type = 'flow', name = 'partlyInside', description = "Outflow for this node."},
+  {dir = 'out', type = 'flow', name = 'stopped', description = "Outflow when the vehicle does not move for stop_timer seconds. (defaults to 1)"},
+  {dir = 'out', type = 'flow', name = 'stopping', description = "When the vehicle is currently stopping.", hidden=true},
+  {dir = 'out', type = 'number', name = 'stoppedPercent', description = "How much time has passed to stop the vehicle.", hidden=true},
+  { dir = 'out', type = 'number', name = 'dotAngle', description = "Alignment of the Vehicle. 1 is perfectly aligned, 0 is right angle." },
+  { dir = 'out', type = 'bool', name = 'forward', description = "True if the vehicle is parked forward, false if it is parked backwards." },
+  { dir = 'out', type = 'number', name = 'sideDistance', description = "Distance in the left/right direction from the vehicle center to the position in." },
+  { dir = 'out', type = 'number', name = 'forwardDistance', description = "Distance in the front/back direction from the vehicle center to the position in." },
+}
+C.color = ui_flowgraph_editor.nodeColors.scene
+C.icon = ui_flowgraph_editor.nodeIcons.scene
+C.tags = { 'parking markers', }
+local markerIndexCorrection = { { 3, 4, 2, 1 }, { 1, 2, 4, 3 } }
+
+C.legacyPins = {
+  _in = {
+    clear = 'reset'
+  }
+}
+
+function C:init(mgr, ...)
+
+  self.triggerName = nil
+  self.oldPos = nil
+  self.oldScl = nil
+  self.data.debug = false
+  self.triggerObj = nil
+  self.markerObjects = {}
+  self.stopTimer = 1
+end
+
+function C:_executionStarted()
+  self.stopTimer = 1
+  self._changed = true
+end
+
+function C:_executionStopped()
+  --print(debug.tracesimple())
+  --print("Execution Stopped for rectMarker_")
+  self.stopTimer = 1
+  self._changed = true
+  if not self.triggerName then return end
+  local checkPoint = scenetree[self.triggerName]
+  if checkPoint then
+    if editor and editor.onRemoveSceneTreeObjects then
+      editor.onRemoveSceneTreeObjects({checkPoint:getId()})
+    end
+    checkPoint:delete()
+    self.triggerName = nil
+    self.oldPos = nil
+    self.oldScl = nil
+    self.oldRot = nil
+    self.triggerObj = nil
+  end
+  --print("asdgf for rectMarker_")
+  for _, obj in ipairs(self.markerObjects) do
+    if editor and editor.onRemoveSceneTreeObjects then
+      editor.onRemoveSceneTreeObjects({obj:getId()})
+    end
+    --print("here for rectMarker_")
+    --dump(obj)
+    --dump(obj:getName())
+    --dump(obj:getID())
+    obj:delete()
+  end
+  table.clear(self.markerObjects)
+end
+
+function C:onClientEndMission()
+  self:_executionStopped()
+  --self.triggerName = nil
+  --self.oldPos = nil
+  --self.oldScl = nil
+end
+
+
+function C:work(args)
+  local name = "node_trigger_" .. tostring(os.time()) .. "_" .. self.id
+  if self.pinIn.reset.value then
+    self:_executionStopped()
+    for _, p in pairs(self.pinOut) do p.value = nil end
+  end
+  if self.pinIn.flow.value then
+    self:manageTrigger()
+    self:updateMarkerPositions()
+    self:checkParking()
+  end
+  self.pinOut.flow.value = self.pinIn.flow.value
+end
+
+function C:checkParking()
+  local veh
+  if self.pinIn.vehicleID.value then
+    veh = scenetree.findObjectById(self.pinIn.vehicleID.value)
+  else
+    veh = be:getPlayerVehicle(0)
+  end
+  if not veh then return end
+  local vehicleData = map.objects[veh:getID()]
+
+  local vPos = vec3(veh:getPosition())
+  local tpos = vec3(self.pinIn.position.value or {0,0,0})
+  local sc = vec3(self.pinIn.scale.value or {1,1,1})
+  local smax = math.max(sc.x, math.max(sc.y, sc.z))
+  if (vPos - tpos):length() > smax*2 then
+  --  return
+  end
+
+  local ob = veh:getSpawnWorldOOBB()
+  local vDirVec=vec3(veh:getDirectionVector())
+  local tr = self.pinIn.rotation.value or {0,0,0,0}
+  tr = quat(tr[1],tr[2],tr[3],tr[4])
+  local yVec = tr*vec3(0,1,0)
+
+
+
+  local trigger = self.triggerObj
+  trigger = Sim.upcast(trigger)
+  local front = ((vDirVec:dot(yVec) > 0) and 1 or 0) +1
+  self.pinOut.inside.value = true
+  self.pinOut.partlyInside.value = false
+  local contained = false
+  local clrIn = self.pinIn.color_in.value or {1,0.5,0,1}
+  local clrOut = self.pinIn.color_out.value or {1,0,0,1}
+
+  local fwd = vec3(veh:getDirectionVector()):normalized()
+  local zVec,yVec,xVec = tr*vec3(0,0,1), tr*vec3(0,1,0), tr*vec3(1,0,0)
+  local fwdAligned = fwd:projectToOriginPlane(zVec):normalized()
+  self.pinOut.dotAngle.value = math.abs(fwdAligned:dot(yVec))
+  self.pinOut.forward.value = fwdAligned:dot(yVec) > 0
+
+  for i=0, 3, 1 do
+    contained = trigger:isPointContained(ob:getPoint(i*2))
+      and trigger:isPointContained(ob:getPoint(i*2+1))
+      and (self.pinIn.onlyForward.value and (fwdAligned:dot(yVec) > 0) or (not self.pinIn.onlyForward.value))
+    local clr = contained and clrIn or clrOut
+    if self.pinIn.visibleMarkers.value then
+      self.markerObjects[markerIndexCorrection[front][i+1]].instanceColor = ColorF(clr[1],clr[2],clr[3],clr[4] or 1):asLinear4F()
+    end
+    self.pinOut.inside.value = self.pinOut.inside.value and contained
+    self.pinOut.partlyInside.value = self.pinOut.partlyInside.value or contained
+  end
+
+  if  self.pinIn.onlyForward.value and not contained and self.pinIn.visibleMarkers.value then
+    local rot = quat(self.pinIn.rotation.value)
+    local x, y = rot * vec3(1,0,0), rot * vec3(0,1,0)
+    local scl = vec3(self.pinIn.scale.value or {1,1,1})
+    local d = scl.x*0.5-1
+    local w = scl.y*0.5-1
+    local pos = (tpos-x*d-y*w)
+    local a = vec3(castRay(pos+vec3(0,0,10), pos-vec3(0,0,10)).pt) + vec3(0,0,0.3)
+    pos = (tpos+x*d-y*w)
+    local b = vec3(castRay(pos+vec3(0,0,10), pos-vec3(0,0,10)).pt)+ vec3(0,0,0.3)
+    pos = (tpos+y*w)
+    local c = vec3(castRay(pos+vec3(0,0,10), pos-vec3(0,0,10)).pt)+ vec3(0,0,0.3)
+    debugDrawer:drawTriSolid(
+      b:toPoint3F(),
+      a:toPoint3F(),
+      c:toPoint3F(),
+      ColorI(clrOut[1]*255,clrOut[2]*255,clrOut[3]*255,64))
+  end
+
+  local bbCenter =     vec3(ob:getPoint(0) + ob:getPoint(3) + ob:getPoint(7) + ob:getPoint(4))/4
+  local alignedOffset = (bbCenter - tpos):projectToOriginPlane(zVec)
+  self.pinOut.sideDistance.value = math.abs(alignedOffset:dot(xVec))
+  self.pinOut.forwardDistance.value = math.abs(alignedOffset:dot(yVec))
+
+  self.pinOut.stopping.value = false
+  if self.pinOut.inside.value and vehicleData.vel:length() <= 0.05 then
+    self.stopTimer = self.stopTimer-self.mgr.dtSim
+    self.pinOut.stoppedPercent.value = 1-clamp(self.stopTimer / (self.pinIn.stop_timer.value or 1), 0, 1)
+    self.pinOut.stopping.value = true
+  else
+    self.stopTimer = self.pinIn.stop_timer.value or 1
+    self.pinOut.stopping.value = false
+    self.pinOut.stoppedPercent.value = 0
+  end
+  self.pinOut.stopped.value = self.stopTimer < 0
+  if self.stopTimer < 0 then
+    self.pinOut.stopping.value = false
+  end
+  self.pinOut.outside.value = not self.pinOut.inside.value
+end
+
+
+function C:drawCustomProperties()
+  local reason = nil
+  return reason
+end
+
+function C:drawMiddle(builder, style)
+  builder:Middle()
+  if self.data.filterName ~= "" then
+    im.Text("Trigger Name")
+    ui_flowgraph_editor.tooltip("Trigger Name: " .. tostring(self.triggerName))
+  end
+end
+
+function C:createCornerMarker(markerName)
+  local marker =  createObject('TSStatic')
+  marker:setField('shapeName', 0, "art/shapes/interface/position_marker.dae")
+  marker:setPosition(Point3F(0, 0, 0))
+  marker.scale = Point3F(1, 1, 1)
+  marker:setField('rotation', 0, '1 0 0 0')
+  marker.useInstanceRenderData = true
+  marker:setField('instanceColor', 0, '1 1 1 0')
+  marker:setField('collisionType', 0, "Collision Mesh")
+  marker:setField('decalType', 0, "Collision Mesh")
+  marker:setField('playAmbient', 0, "1")
+  marker:setField('allowPlayerStep', 0, "1")
+  marker:setField('canSave', 0, "0")
+  marker:setField('canSaveDynamicFields', 0, "1")
+  marker:setField('renderNormals', 0, "0")
+  marker:setField('meshCulling', 0, "0")
+  marker:setField('originSort', 0, "0")
+  marker:setField('forceDetail', 0, "-1")
+  marker.canSave = false
+  marker:registerObject(markerName)
+  scenetree.MissionGroup:addObject(marker)
+  return marker
+end
+
+function C:createMarkers()
+  --print(debug.tracesimple())
+  for i = 0, 3 do
+    local name = "rectMarker_" .. tostring(os.time()) .. "_" .. self.id .. "_" .. i
+    table.insert(self.markerObjects, self:createCornerMarker(name))
+  end
+end
+local qOff = quatFromEuler(0,0,math.pi/2)*quatFromEuler(0,math.pi/2,math.pi/2)
+function C:updateMarkerPositions()
+  if not self._changed then return end
+  local tpos = vec3(self.pinIn.position.value or {0,0,0})
+  local pos = vec3(0,0,0)
+  local tr = self.pinIn.rotation.value or {0,0,0,0}
+  tr = quat(tr[1],tr[2],tr[3],tr[4])
+  local scl = vec3(self.pinIn.scale.value or {1,1,1})
+  local r
+  local zVec,yVec,xVec = tr*vec3(0,0,1), tr*vec3(0,1,0), tr*vec3(1,0,0)
+
+  local d = scl.x*0.5-1.0
+  local w = scl.y*0.5-1.0
+  -- local bext = ob:getHalfExtents()
+  -- if bext.x*1.25 < d then d = bext.x*1.25 end
+  -- if bext.y*1.25 < w then w = bext.y*1.25 end
+  for k,marker in pairs(self.markerObjects)do
+    if k == 1 then --top left
+      pos = (tpos-xVec*d+yVec*w)
+      r = quatFromEuler(0, 0, math.rad(90))
+    elseif k == 2 then --Top Right
+      pos = (tpos+xVec*d+yVec*w)
+      r = quatFromEuler(0, 0, math.rad(180))
+    elseif k == 3 then --Bottom Right
+      pos = (tpos+xVec*d-yVec*w)
+      r = quatFromEuler(0, 0, math.rad(270))
+    elseif k == 4 then --Botton Left
+      pos = (tpos-xVec*d-yVec*w)
+      r =  quatFromEuler(0, 0, 0)
+    end
+    pos = pos+zVec*scl.z
+
+    local hit = Engine.castRay((pos):toPoint3F(), (pos-zVec*scl.z*2):toPoint3F(), true, false)
+    if not hit then
+      hit = {pt = (pos-zVec*scl.z*2), norm = -zVec:normalized()}
+    end
+    pos = vec3(hit.pt) + zVec*0.05
+    r =   r* qOff*quatFromDir(vec3(hit.norm), yVec)
+    marker:setPosRot(pos.x, pos.y, pos.z, r.x,r.y,r.z,r.w)
+    marker:setField('instanceColor', 0, "1 0 0 1")
+  end
+
+end
+
+function C:manageTrigger()
+  if self.triggerName == nil then
+    --create Trigger
+    local name = "rectMarkerTrigger_" .. tostring(os.time()) .. "_" .. self.id
+    local checkPoint = createObject('BeamNGTrigger')
+    checkPoint.loadMode = 1
+    checkPoint:setField("triggerType", 0, "Box")
+    checkPoint:registerObject(name)
+    checkPoint.debug = self.data.debug
+    local pos = self.pinIn.position.value or {0,0,0}
+    pos = Point3F(pos[1],pos[2],pos[3])
+    checkPoint:setPosition(pos)
+    self.oldPos = self.pinIn.position.value
+
+    local scl = self.pinIn.scale.value or {1,1,1}
+    scl = Point3F(scl[1],scl[2],scl[3])
+
+    checkPoint:setScale(scl)
+    self.oldScl = self.pinIn.scale.value
+
+    local rot = self.pinIn.rotation.value or {0,0,0,0}
+    rot = quat(rot[1],rot[2],rot[3],rot[4])
+    rot = rot:toTorqueQuat()
+    checkPoint:setField('rotation', 0, rot.x .. ' ' .. rot.y .. ' ' .. rot.z .. ' ' .. rot.w)
+    self.oldRot = self.pinIn.rotation.value
+
+    self.triggerName = name
+    self.triggerObj = checkPoint
+    if self.pinIn.visibleMarkers.value then
+      self:createMarkers()
+    end
+    --dump(checkPointPosAndSize)
+    self._changed = true
+  else
+    self._changed = false
+    if self.pinIn.position.value and self.oldPos then
+      if self.oldPos[1] ~= self.pinIn.position.value[1] or self.oldPos[2] ~= self.pinIn.position.value[2] or self.oldPos[3] ~= self.pinIn.position.value[3] then
+        local checkPoint = self.triggerObj
+        local pos = self.pinIn.position.value or {0,0,0}
+        pos = Point3F(pos[1],pos[2],pos[3])
+        checkPoint:setPosition(pos)
+        self.oldPos = self.pinIn.position.value
+        self._changed = true
+      end
+    end
+    if self.pinIn.scale.value and self.oldScl then
+      if self.pinIn.scale.value ~= self.oldScl then
+        local checkPoint = self.triggerObj
+        local scl = self.pinIn.scale.value or {1,1,1}
+        scl = Point3F(scl[1],scl[2],scl[3])
+        checkPoint:setScale(scl)
+        self.oldScl = self.pinIn.scale.value
+        self._changed = true
+      end
+    end
+    if self.pinIn.rotation.value and self.oldRot then
+      if self.pinIn.rotation.value ~= self.oldRot then
+        local checkPoint = self.triggerObj
+        local rot = self.pinIn.rotation.value or {0,0,0,0}
+        rot = quat(rot[1],rot[2],rot[3],rot[4])
+        rot = rot:toTorqueQuat()
+        checkPoint:setField('rotation', 0, rot.x .. ' ' .. rot.y .. ' ' .. rot.z .. ' ' .. rot.w)
+        self.oldRot = self.pinIn.rotation.value
+        self._changed = true
+      end
+    end
+
+  end
+end
+
+function C:_onSerialize(res)
+
+end
+
+function C:_onDeserialized(res)
+
+end
+
+return _flowgraph_createNode(C)

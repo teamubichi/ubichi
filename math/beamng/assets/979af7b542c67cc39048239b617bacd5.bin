@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 250 250" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g id="Monochrome-Variant" serif:id="Monochrome Variant">
+        <g id="Thumbstick_L">
+            <g transform="matrix(1,0,0,1.83893,0,-104.867)">
+                <ellipse cx="124.967" cy="125" rx="115.001" ry="62.478" style="fill:rgb(68,68,68);stroke:white;stroke-width:3.38px;"/>
+            </g>
+            <g id="Up-Down" serif:id="Up/Down" transform="matrix(1,0,0,1,0.0163118,0.0358426)">
+                <g transform="matrix(0.903571,0,0,0.766034,10.4692,9.61955)">
+                    <path d="M126.753,10.107L162.716,69.014L90.791,69.014L126.753,10.107Z" style="fill:white;"/>
+                </g>
+                <g transform="matrix(0.903571,0,0,-0.766034,10.4692,240.309)">
+                    <path d="M126.753,10.107L162.716,69.014L90.791,69.014L126.753,10.107Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g transform="matrix(0.620485,0,0,0.620485,75.6625,142.075)">
+                <g transform="matrix(144,0,0,144,28.3972,24.8283)">
+                    <path d="M0.617,-0L0.093,-0L0.093,-0.727L0.28,-0.727L0.28,-0.141L0.617,-0.141L0.617,-0Z" style="fill:white;fill-rule:nonzero;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

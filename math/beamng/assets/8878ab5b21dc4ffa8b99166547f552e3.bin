@@ -1,0 +1,38 @@
+<link type="text/css" rel="stylesheet" href="/ui/modules/freeplay/freeplay.css">
+<div class=start-menu>
+
+    <div class="menu-title">
+        FREEPLAY
+    </div>
+
+    <div class="freeplay-image">
+        <img src="{{fpctrl.selected.previews[0]}}" alt="">
+    </div>
+
+    <div class="freeplay-description">
+        <h2>{{fpctrl.selected.title | translate}}</h2>
+        <p>{{fpctrl.selected.description | translate}}</p>
+        suitable: {{fpctrl.selected.suitablefor | translate }}
+        size: {{fpctrl.selected.size}}
+        roads: {{fpctrl.selected.roads | translate}}
+        features: {{fpctrl.selected.features | translate}}
+    </div>
+
+    <div class="freeplay-map-list">
+        <div class="map-tile" ng-repeat="level in fpctrl.filtered track by level.misFilePath"
+            bng-all-clicks single="fpctrl.details(level, app.gameState)"
+            double="fpctrl.details(level, app.gameState)"
+            ng-mouseover="fpctrl.select(level)">
+
+            <div class="footer">
+                {{::level.title | translate}}
+            </div>
+        </div>
+    </div>
+
+    <div class="tile" ng-mouseover="changeSlideDirection();" ng-mouseleave="changeSlideDirection();" id="start-exit-tile" ui-sref="menu.menu2view.mainMenu2">
+        <div>
+            Back
+        </div>
+    </div>
+</div>

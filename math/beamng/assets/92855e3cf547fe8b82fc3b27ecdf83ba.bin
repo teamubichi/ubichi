@@ -1,0 +1,37 @@
+.spawnpoint-image{
+    grid-area: 5/3/9/8;
+    background-color: black;
+}
+
+.spawnpoint-description{
+    grid-area: 9/3/14/8;
+    background-color: gray;
+}
+
+.spawnpoint-list{
+    grid-area: 3/10/17/18;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    overflow-x: scroll;
+}
+
+.spawnpoint-tile{
+    max-width: 100%;
+    height: 5%;
+    background-color: black;
+    color: white;
+    padding: 5px;
+    margin: 2px;
+
+}
+.spawn-tile{
+    display: flex;
+    justify-content: center;
+    font-size: 4vmin;
+    font-weight: bold;
+    font-family: Play;
+    color: white;
+    background-color: var(--dark-neutral-grey);
+    grid-area: 19 / 5 / 20 / 7;
+}

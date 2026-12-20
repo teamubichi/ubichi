@@ -1,0 +1,53 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+
+local C = {}
+
+C.name = 'Safe Teleport'
+C.color = ui_flowgraph_editor.nodeColors.vehicle
+C.icon = ui_flowgraph_editor.nodeIcons.vehicle
+C.category = 'repeat_instant'
+C.tmpSecondPassFlag = true
+C.description = [[Moves a Vehicle to a predefined position and rotation, but adjusts the position to not clip into anything. Any damage on the vehicle is also reset.]]
+C.pinSchema = {
+  {dir = 'in', type = 'number', name = 'vehId', description = 'Id of the vehicle to teleport.'},
+  {dir = 'in', type = 'vec3', name = 'pos', description = 'Position to teleport to.'},
+  {dir = 'in', type = 'quat', name = 'rot', description = 'Rotation to rotate to.'},
+}
+C.legacyPins = {
+  _in = {
+    vehID = 'vehId'
+  }
+}
+C.tags = {'rotation'}
+
+function C:init()
+  --self.data.useWheelCenter = false
+end
+
+function C:work()
+  self:resetVehicle()
+end
+
+function C:resetVehicle()
+  local veh
+  if self.pinIn.vehId.value then
+    veh = scenetree.findObjectById(self.pinIn.vehId.value)
+  else
+    veh = be:getPlayerVehicle(0)
+  end
+  if not veh then
+    return
+  end
+  local pos = self.pinIn.pos.value
+  local rot = self.pinIn.rot.value
+  if not pos or #pos ~= 3 or not rot then return end
+
+  spawn.safeTeleport(veh, vec3(pos), quat(rot))
+end
+
+return _flowgraph_createNode(C)
