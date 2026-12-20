@@ -1,5 +1,35 @@
 [
   {
+    "id": "beamng",
+    "name": "BeamNG.drive",
+    "url": "math/beamng/play.html?static=4",
+    "cover": "math/beamng/cover.webp",
+    "card": "math/beamng/card.webp",
+    "singleFile": true,
+    "useFrameUrl": true
+  },
+  {
+    "id": "pikmin",
+    "name": "Pikmin",
+    "url": "math/pikmin/play.html",
+    "cover": "math/pikmin/cover.webp",
+    "card": "math/pikmin/card.webp"
+  },
+  {
+    "id": "pikmin-2",
+    "name": "Pikmin 2",
+    "url": "math/pikmin-2/play.html",
+    "cover": "math/pikmin-2/cover.webp",
+    "card": "math/pikmin-2/card.webp"
+  },
+  {
+    "id": "rain-world",
+    "name": "Rain World",
+    "url": "math/rain-world/play.html",
+    "cover": "math/rain-world/cover.webp",
+    "card": "math/rain-world/card.webp"
+  },
+  {
     "id": "gilla",
     "name": "Gilla",
     "url": "math/gilla/play.html",
