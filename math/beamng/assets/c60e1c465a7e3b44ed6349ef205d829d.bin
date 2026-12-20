@@ -1,0 +1,210 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local editor
+
+local function selectCamera(type)
+  -- there is no level loaded, so no cameras, just return
+  if not getGame() then return end
+  editor.previousCameraType = editor.currentCameraType
+  editor.currentCameraType = type
+  if type == editor.CameraType_Game then
+    commands.setGameCamera()
+  elseif type == editor.CameraType_Free then
+    commands.setFreeCamera()
+  end
+end
+
+local function isFreeCamera()
+  return commands.isFreeCamera()
+end
+
+local function toggleFreeCamera()
+  if not isFreeCamera() then
+    editor.selectCamera(editor.CameraType_Free)
+  else
+    editor.selectCamera(editor.CameraType_Game)
+  end
+end
+
+local function getCamera()
+  local game = getGame()
+  if not game then return nil end
+  return commands.getFreeCamera(game)
+end
+
+local function cameraLookAtPoint(pt)
+  local pos = getCameraPosition()
+  local m = MatrixF()
+  m:createOrientFromDir(Point3F(pt.x - pos.x, pt.y - pos.y, pt.z - pos.z))
+  m:setPosition(pos)
+  editor.getCamera():setTransform(m)
+end
+
+local function placeCameraAtSelection()
+  if not editor.selection or tableSize(editor.selection.object) == 0 then
+    return
+  end
+  local centroid = editor.getSelectionCentroid()
+  editor.getCamera():setPosition(centroid)
+end
+
+local function placeCameraAtPlayer()
+  editor.getCamera():setTransform(be:getPlayerVehicle(0):getTransform())
+end
+
+local function placePlayerAtCamera()
+  local pos = getCameraPosition()
+  be:getPlayerVehicle(0):setPosition(pos)
+end
+
+local function fitViewToSelection()
+  local rot = quat(getCameraQuat())
+  local center = vec3(editor.objectSelectionBBox:getCenter())
+  if not editor.selection.objects or #editor.selection.objects == 0 then
+    center = vec3(editor.getAxisGizmoTransform():getColumn(3))
+  end
+  local pos = center + rot * vec3(0, -15, 0)
+  local m = MatrixF()
+  m:createOrientFromDir((center - pos):toPoint3F())
+  m:setPosition(pos:toPoint3F())
+  editor.getCamera():setTransform(m)
+end
+
+local function setCameraSpeed(speed)
+  --TODO: no TS
+  TorqueScript.setVar("$Camera::movementSpeed", speed)
+end
+
+local function getCameraBookmarksGroup() -- private
+  local bookmarksGroup = scenetree.findObject("MissionGroup/CameraBookmarks")
+  if not bookmarksGroup then
+    bookmarksGroup = worldEditorCppApi.createObject("SimGroup")
+    bookmarksGroup:registerObject("CameraBookmarks")
+    scenetree.MissionGroup:addObject(bookmarksGroup)
+  end
+  return bookmarksGroup
+end
+
+local function addCameraBookmark(name)
+  local bookmarksGroup = getCameraBookmarksGroup()
+  local bookmark = worldEditorCppApi.createObject("CameraBookmark")
+  bookmark:setField("datablock", 0, "CameraBookmarkMarker")
+  bookmark:setField("scale", 0, "5 5 5")
+  bookmark:registerObject("")
+  bookmark:setInternalName(name)
+  bookmark:setTransform(editor.getCamera():getTransform())
+  bookmarksGroup:addObject(bookmark)
+  return bookmark:getID()
+end
+
+local function deleteCameraBookmark(objectId)
+  local obj = scenetree.findObjectById(objectId)
+  if obj then
+    obj:deleteObject()
+  end
+end
+
+local function getCameraBookmarks()
+  return getCameraBookmarksGroup()
+end
+
+local function getObjectLocationText(obj)
+  obj = Sim.upcast(obj)
+  local mtx = obj:getTransform()
+  local pos = mtx:getColumn(3)
+  local q = QuatF(0,0,0,0)
+  q:setFromMatrix(mtx)
+  return "["..pos.x..", "..pos.y..", "..pos.z..", "..q.x..", "..q.y..", "..q.z..", "..q.w.."]"
+end
+
+local function copyCameraBookmarkToClipboard(obj)
+  setClipboard(getObjectLocationText(obj))
+end
+
+local function pasteCameraBookmarkFromClipboard()
+  local txt = getClipboard()
+  commands.setFreeCameraTransformJson(txt)
+end
+
+local function clearCameraBookmarks()
+  local bookmarks = getCameraBookmarks()
+  local objs = {}
+  local ids = {}
+  for i = 1, bookmarks:size() do
+    local obj = bookmarks:at(i - 1)
+    table.insert(objs, obj)
+    table.insert(ids, obj:getID())
+  end
+  for i = 1, #objs do
+    objs[i]:safeDeleteObject()
+  end
+end
+
+local function jumpToCameraBookmark(objectId)
+  local obj = Sim.findObjectById(objectId)
+  if obj then
+    editor.getCamera():setTransform(obj:getTransform())
+  end
+end
+
+local function setSmoothCameraMove(value)
+  local cam = getCamera()
+  if cam then
+    cam:setField("newtonMode", 0, tostring(value))
+  end
+end
+
+local function setSmoothCameraRotate(value)
+  local cam = getCamera()
+  if cam then
+    cam:setField("newtonRotation", 0, tostring(value))
+  end
+end
+
+local function initialize(editorInstance)
+  editor = editorInstance
+
+  -- constants
+  editor.CameraType_Game = 1
+  editor.CameraType_Free = 2
+  editor.CameraSpeed_Slowest = 5
+  editor.CameraSpeed_Slow = 35
+  editor.CameraSpeed_Slower = 70
+  editor.CameraSpeed_Normal = 100
+  editor.CameraSpeed_Faster = 130
+  editor.CameraSpeed_Fast = 165
+  editor.CameraSpeed_Fastest = 200
+
+  -- variables
+  editor.currentCameraType = editor.CameraType_Game
+  editor.previousCameraType = 0
+
+  -- functions
+  editor.selectCamera = selectCamera
+  editor.toggleFreeCamera = toggleFreeCamera
+  editor.placeCameraAtSelection = placeCameraAtSelection
+  editor.placeCameraAtPlayer = placeCameraAtPlayer
+  editor.placePlayerAtCamera = placePlayerAtCamera
+  editor.getCamera = getCamera
+  editor.cameraLookAtPoint = cameraLookAtPoint
+  editor.fitViewToSelection = fitViewToSelection
+  editor.setCameraSpeed = setCameraSpeed
+  editor.setCameraProjection = setCameraProjection
+  editor.addCameraBookmark = addCameraBookmark
+  editor.deleteCameraBookmark = deleteCameraBookmark
+  editor.getCameraBookmarks = getCameraBookmarks
+  editor.clearCameraBookmarks = clearCameraBookmarks
+  editor.jumpToCameraBookmark = jumpToCameraBookmark
+  editor.copyCameraBookmarkToClipboard = copyCameraBookmarkToClipboard
+  editor.pasteCameraBookmarkFromClipboard = pasteCameraBookmarkFromClipboard
+  editor.getObjectLocationText = getObjectLocationText
+  editor.setSmoothCameraMove = setSmoothCameraMove
+  editor.setSmoothCameraRotate = setSmoothCameraRotate
+end
+
+local M = {}
+M.initialize = initialize
+
+return M

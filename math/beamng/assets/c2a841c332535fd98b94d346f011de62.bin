@@ -1,0 +1,296 @@
+{
+"skeleton": { "hash": "NqhiSxAhj6koVITOYnpOJ/7DVsE", "spine": "3.5.37", "width": 4277.17, "height": 2312.38, "images": "" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "bgd", "parent": "root", "length": 275.14, "rotation": 5.17, "x": 246.24, "y": -405.53 },
+	{ "name": "blurred car", "parent": "root", "length": 450.35, "rotation": -11.2, "x": -647.44, "y": -16.65 },
+	{ "name": "bone2", "parent": "root", "length": 215.24, "rotation": 4.05, "x": -238.7, "y": -376.4 },
+	{ "name": "bone3", "parent": "root", "length": 252.64, "rotation": -6.91, "x": -763.1, "y": -304.2 },
+	{ "name": "bone5", "parent": "root", "length": 252.34, "rotation": -7.68, "x": -483.81, "y": -500.93 },
+	{ "name": "brokencar", "parent": "root", "length": 253.04, "rotation": 10.38, "x": 432, "y": -317.5 },
+	{ "name": "brokencarblur", "parent": "root", "length": 256.85, "rotation": 11.7, "x": 439.18, "y": -307.55 },
+	{ "name": "car", "parent": "root", "length": 496.74, "rotation": -10.58, "x": -647.2, "y": -24.9 },
+	{ "name": "fade", "parent": "root", "length": 258.86, "rotation": 4.06, "x": -156.1, "y": -131.78 },
+	{ "name": "floor", "parent": "root", "length": 260.47, "rotation": 2.09, "x": 205.9, "y": -492.3 },
+	{ "name": "floorblur", "parent": "root", "length": 140.99, "rotation": 3.6, "x": 297.25, "y": -445.41 },
+	{ "name": "rockblur", "parent": "root", "length": 101.41, "rotation": 7.52, "x": 183, "y": -168.73 },
+	{ "name": "rocks", "parent": "root", "length": 138.71, "rotation": 0.78, "x": 192.6, "y": -121.8 },
+	{ "name": "sky", "parent": "root", "length": 281.61, "rotation": -3.09, "x": 299, "y": 292.4 },
+	{ "name": "skyblur", "parent": "root", "length": 81.92, "rotation": -5.31, "x": 190.58, "y": 189.8 }
+],
+"slots": [
+	{ "name": "sky", "bone": "sky", "attachment": "sky" },
+	{ "name": "skyblur", "bone": "skyblur", "attachment": "skyblur" },
+	{ "name": "rocks", "bone": "rocks", "attachment": "rocks" },
+	{ "name": "rocksblur", "bone": "rockblur", "attachment": "rocksblur" },
+	{ "name": "floor", "bone": "floor", "attachment": "floor" },
+	{ "name": "dirtblur", "bone": "floorblur", "attachment": "dirtblur" },
+	{ "name": "brokencar", "bone": "brokencar", "attachment": "brokencar" },
+	{ "name": "cart", "bone": "car", "attachment": "cart" },
+	{ "name": "kickingdust4", "bone": "bgd", "attachment": "kickingdust" },
+	{ "name": "kickingdust", "bone": "bone2", "attachment": "kickingdust" },
+	{ "name": "kickingdust2", "bone": "bone3", "attachment": "kickingdust" },
+	{ "name": "kickingdust3", "bone": "bone5", "attachment": "kickingdust" },
+	{ "name": "brokencarblur", "bone": "brokencarblur", "attachment": "brokencarblur" },
+	{ "name": "dust", "bone": "blurred car", "attachment": "dust" },
+	{ "name": "fade", "bone": "fade", "attachment": "fade" },
+	{ "name": "camera", "bone": "root", "attachment": "camera" }
+],
+"skins": {
+	"default": {
+		"brokencar": {
+			"brokencar": { "x": 162.31, "y": 10.83, "rotation": -10.38, "width": 766, "height": 389 }
+		},
+		"brokencarblur": {
+			"brokencarblur": { "x": 165.45, "y": 12.14, "rotation": -11.7, "width": 766, "height": 389 }
+		},
+		"camera": {
+			"camera": { "x": 15.9, "y": -42, "width": 1920, "height": 1080 }
+		},
+		"cart": {
+			"cart": { "x": 639.68, "y": 104.01, "rotation": 10.58, "width": 1920, "height": 1080 }
+		},
+		"dirtblur": {
+			"dirtblur": { "x": -158.55, "y": 426.31, "rotation": -3.6, "width": 2000, "height": 1071 }
+		},
+		"dust": {
+			"dust": { "x": 643.47, "y": 107.68, "rotation": 11.31, "width": 1920, "height": 1080 }
+		},
+		"fade": {
+			"fade": { "x": 165.44, "y": 78.78, "rotation": -4.06, "width": 2000, "height": 1080 }
+		},
+		"floor": {
+			"floor": { "x": -175.83, "y": 443.71, "scaleX": 1.095, "rotation": -2.09, "width": 2000, "height": 1071 }
+		},
+		"kickingdust": {
+			"kickingdust": { "x": 252.81, "y": 100.2, "scaleX": 0.609, "scaleY": 0.609, "rotation": -4.05, "width": 2000, "height": 1071 }
+		},
+		"kickingdust2": {
+			"kickingdust": { "x": 978.25, "y": 376.95, "rotation": 6.91, "width": 2000, "height": 1071 }
+		},
+		"kickingdust3": {
+			"kickingdust": { "x": 538.46, "y": 506.4, "rotation": 7.68, "width": 2000, "height": 1071 }
+		},
+		"kickingdust4": {
+			"kickingdust": { "x": 556.41, "y": 919.69, "scaleX": 2.139, "scaleY": 2.139, "rotation": -5.17, "width": 2000, "height": 1071 }
+		},
+		"rocks": {
+			"rocks": { "x": -175.46, "y": 156.8, "scaleX": 1.116, "scaleY": 1.116, "rotation": -0.78, "width": 1920, "height": 1080 }
+		},
+		"rocksblur": {
+			"rocksblur": { "x": -241.4, "y": 272.98, "scaleX": 1.254, "scaleY": 1.254, "rotation": -7.52, "width": 1920, "height": 1080 }
+		},
+		"sky": {
+			"sky": { "x": -270.96, "y": -341.52, "scaleX": 1.075, "scaleY": 1.075, "rotation": 3.09, "width": 1000, "height": 563 }
+		},
+		"skyblur": {
+			"skyblur": { "x": -119.26, "y": -213.04, "rotation": 5.31, "width": 1000, "height": 563 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"brokencarblur": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8667, "color": "ffffffff" },
+					{ "time": 2.6667, "color": "ffffff00" }
+				]
+			},
+			"cart": {
+				"color": [
+					{ "time": 1.8667, "color": "ffffffff" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "cart" }
+				]
+			},
+			"dirtblur": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8667, "color": "ffffffff" },
+					{ "time": 2.6667, "color": "ffffff00" }
+				]
+			},
+			"dust": {
+				"color": [
+					{ "time": 0, "color": "ffffff00", "curve": "stepped" },
+					{ "time": 1.8667, "color": "ffffff00" },
+					{ "time": 2.6667, "color": "ffffffff" }
+				]
+			},
+			"fade": {
+				"color": [
+					{ "time": 0, "color": "ffffff00", "curve": "stepped" },
+					{ "time": 3.5, "color": "ffffff00" },
+					{ "time": 3.8333, "color": "ffffffff" }
+				]
+			},
+			"kickingdust": {
+				"color": [
+					{ "time": 1.0667, "color": "ffffffff" },
+					{ "time": 2.1, "color": "ffffffdf" }
+				]
+			},
+			"kickingdust2": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.5, "color": "ffffffff" },
+					{ "time": 1.8333, "color": "f5fffea6" }
+				]
+			},
+			"kickingdust3": {
+				"color": [
+					{ "time": 1.4333, "color": "ffffffff" },
+					{ "time": 1.9333, "color": "ffffff89" },
+					{ "time": 2.3333, "color": "ffffff00" }
+				]
+			},
+			"kickingdust4": {
+				"color": [
+					{ "time": 0, "color": "ffffff51" },
+					{ "time": 0.9, "color": "ffffff82" },
+					{ "time": 2.5667, "color": "ffffffda" },
+					{ "time": 4.4, "color": "ffffff92" }
+				]
+			},
+			"rocks": {
+				"color": [
+					{ "time": 0, "color": "ffffffc1" },
+					{ "time": 2.6667, "color": "ffffffff" }
+				]
+			},
+			"rocksblur": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8667, "color": "ffffffff" },
+					{ "time": 2.6667, "color": "ffffff00" }
+				]
+			},
+			"skyblur": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8667, "color": "ffffffff" },
+					{ "time": 2.6667, "color": "ffffff00" }
+				]
+			}
+		},
+		"bones": {
+			"car": {
+				"translate": [
+					{
+						"time": 0,
+						"x": -241.3,
+						"y": 25.95,
+						"curve": [ 0.296, 0, 0.305, 0.76 ]
+					},
+					{
+						"time": 1.3333,
+						"x": 8.76,
+						"y": -15.02,
+						"curve": [ 0.326, 0.35, 0.659, 0.69 ]
+					},
+					{ "time": 1.4, "x": -1.7, "y": -15.39 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.05, "y": 1.05 }
+				]
+			},
+			"bone2": {
+				"translate": [
+					{ "time": 0, "x": -406.6, "y": 87.75 },
+					{ "time": 1.0667, "x": 736.29, "y": 198.63 },
+					{ "time": 2.1, "x": 1481.45, "y": 299.78 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.457, "y": 1.457 },
+					{ "time": 1.0667, "x": 1.941, "y": 1.941 },
+					{ "time": 2.1, "x": 2.392, "y": 2.392 }
+				]
+			},
+			"bone3": {
+				"translate": [
+					{ "time": 0, "x": -505.4, "y": -1.29 },
+					{ "time": 1.5, "x": -44.59, "y": 156.06 },
+					{ "time": 1.8333, "x": 84.66, "y": 181.35 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.024, "y": 1.024 },
+					{ "time": 1.5, "x": 1.472, "y": 1.702 }
+				]
+			},
+			"bone5": {
+				"translate": [
+					{ "time": 0, "x": -275.36, "y": 0 },
+					{ "time": 1.7333, "x": 168.59, "y": 0 }
+				]
+			},
+			"bgd": {
+				"translate": [
+					{ "time": 0, "x": -16.12, "y": 0 },
+					{ "time": 2.5667, "x": 519.87, "y": 0 },
+					{ "time": 4.4, "x": 988.58, "y": 0 }
+				]
+			},
+			"fade": {
+				"translate": [
+					{ "time": 3.5, "x": 7.18, "y": 0 }
+				],
+				"scale": [
+					{ "time": 3.5, "x": 1.02, "y": 1.23, "curve": "stepped" },
+					{ "time": 3.8333, "x": 1.02, "y": 1.23 }
+				]
+			},
+			"sky": {
+				"rotate": [
+					{ "time": 0, "angle": 0.49 }
+				],
+				"translate": [
+					{ "time": 0, "x": 341.81, "y": 231.3 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.323, "y": 1.044 }
+				]
+			},
+			"skyblur": {
+				"translate": [
+					{ "time": 0, "x": 231.43, "y": 267.48 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.516, "y": 1.516 }
+				]
+			},
+			"rockblur": {
+				"translate": [
+					{ "time": 0, "x": 81.81, "y": 21.67 },
+					{ "time": 2.6667, "x": 81.81, "y": 14.75 }
+				],
+				"scale": [
+					{ "time": 0, "x": 0.932, "y": 0.843, "curve": "stepped" },
+					{ "time": 2.6667, "x": 0.932, "y": 0.843 }
+				]
+			},
+			"blurred car": {
+				"translate": [
+					{ "time": 1.3333, "x": -46.4, "y": 0 },
+					{ "time": 1.4, "x": -1.82, "y": -17.12 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.05, "y": 1.05 }
+				]
+			},
+			"brokencarblur": {
+				"translate": [
+					{ "time": 0, "x": -7.19, "y": -10.02 }
+				]
+			},
+			"floorblur": {
+				"translate": [
+					{ "time": 0, "x": 0.55, "y": -8.76 }
+				]
+			}
+		}
+	}
+}
+}

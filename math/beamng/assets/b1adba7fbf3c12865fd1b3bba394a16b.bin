@@ -1,0 +1,7 @@
+local M = {}
+
+M.requestLicenseState = function()
+  guihooks.trigger('TechLicenseState', ResearchVerifier.isTechLicenseVerified())
+end
+
+return M

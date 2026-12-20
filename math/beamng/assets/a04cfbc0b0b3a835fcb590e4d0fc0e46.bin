@@ -1,0 +1,299 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local im  = ui_imgui
+local pathnodePosition = im.ArrayFloat(3)
+local pathnodeNormal = im.ArrayFloat(3)
+local pathnodeRadius = im.FloatPtr(0)
+local nameText = im.ArrayChar(1024, "")
+
+local C = {}
+C.windowDescription = 'Pathnodes'
+
+function C:init(sitesEditor, key, elementEditor)
+  self.key = key
+  self.sitesEditor = sitesEditor
+  self.index = nil
+  self.mouseInfo = {}
+  self.elementEditor = elementEditor
+  self.createByShift = true
+  self.selectByClick = true
+  self.createDrag = false
+  self.search = im.ArrayChar(256,"")
+end
+
+function C:setSites(sites)
+  self.sites = sites
+  self.objects = sites[self.key].objects
+  self.sorted = sites[self.key].sorted
+  self.elementEditor:setSites(sites)
+end
+
+function C:selected()
+  self.index = nil
+  if not self.sites then return end
+  for _, o in pairs(self.objects) do
+    o._drawMode = 'normal'
+  end
+
+end
+function C:unselect()
+  for _, o in pairs(self.objects) do
+    o._drawMode = 'faded'
+  end
+ -- self.elementEditor:unselect()
+end
+
+function C:selectElement(id)
+  self.index = id
+  for _, o in pairs(self.objects) do
+    o._drawMode = (id == o.id) and 'highlight' or 'normal'
+  end
+  local elem = self.objects[id]
+  if elem.missing then
+    elem = nil
+  end
+  self.elementEditor:select(elem)
+  if elem then
+    self.nameText = im.ArrayChar(1024, elem.name)
+    self.color = im.ArrayFloat(4)
+    self.color[0] = im.Float(elem.color.x)
+    self.color[1] = im.Float(elem.color.y)
+    self.color[2] = im.Float(elem.color.z)
+    self.color[3] = im.Float(1)
+    self.fields = {}
+    self.addFieldText = im.ArrayChar(256, "")
+    self.addTagText = im.ArrayChar(256, "")
+  end
+end
+
+function C:draw(mouseInfo)
+  self.mouseInfo = mouseInfo
+  self:input()
+  self:drawList()
+end
+
+
+function C:input()
+  if not self.mouseInfo.valid then return end
+  if self.selectByClick then
+    local selected = self.elementEditor:hitTest(self.mouseInfo, self.objects)
+    if editor.keyModifiers.shift and self.createByShift then
+      if self.mouseInfo.down and not editor.isAxisGizmoHovered() then
+        local elem = self.elementEditor:create(self.mouseInfo._downPos)
+        self._creating = true
+        self:selectElement(elem and elem.id)
+
+      end
+      if self.mouseInfo.hold then
+        if self._creating ~= nil and self.createDrag  then
+          self.elementEditor:createDrag(self.mouseInfo._downPos, self.mouseInfo._holdPos)
+        else
+          self._creating = nil
+        end
+      end
+
+    else
+      self._creating = nil
+      if self.mouseInfo.down and not editor.isAxisGizmoHovered() then
+        if selected then
+          self:selectElement(selected.id)
+        else
+          self:selectElement(nil)
+        end
+      end
+    end
+  else
+    if self.elementEditor.input then
+      self.elementEditor:input(self.mouseInfo)
+    end
+  end
+end
+
+local function moveElementUndo(data) data.sites[data.key]:move(data.index, -data.dir) end
+local function moveElementRedo(data) data.sites[data.key]:move(data.index,  data.dir) end
+
+local function setFieldUndo(data) data.self.sites[data.key].objects[data.id][data.field] = data.old  end
+local function setFieldRedo(data) data.self.sites[data.key].objects[data.id][data.field] = data.new  end
+function C:setField(name, value)
+  editor.history:commitAction("Change "..name.." of " ..self.key,
+      {self = self, key = self.key, id = self.index, new = value, field = name},
+      setFieldUndo, setFieldRedo)
+end
+
+function C:drawList()
+  local avail = im.GetContentRegionAvail()
+
+  im.BeginChild1(self.key, im.ImVec2(180 * im.uiscale[0], 0 ), im.WindowFlags_ChildWindow)
+  if editor.uiInputText('',self.search) then  end
+  im.SameLine()
+  if im.SmallButton("x") then
+    self.search = im.ArrayChar(256,'')
+  end
+  im.Separator()
+  local filter = string.lower(ffi.string(self.search))
+  if filter == '' then filter = nil end
+  local remove = nil
+  for i, obj in ipairs(self.sorted) do
+    if (filter == nil) or (filter and string.find(string.lower(obj.name), filter) or self.currentElement == obj) then
+      if im.SmallButton("X##"..obj.id) then
+        remove = obj
+      end
+      im.SameLine()
+      if im.Selectable1(obj.name..'##'..obj.id, obj.id == self.index) then
+        self:selectElement(obj.id)
+      end
+    end
+  end
+  if remove then
+    self.sites[self.key]:remove(remove)
+  end
+  im.Separator()
+  if self.createByShift then
+    if im.Selectable1('New...', self.index == nil) then
+      self:selectElement(nil)
+    end
+    im.tooltip("Shift-Drag in the world to create a new pathnode.")
+  else
+    if im.Selectable1('Create...', false) then
+      local elem = self.elementEditor:create(nil)
+      self:selectElement(elem and  elem.id)
+    end
+  end
+  im.EndChild()
+
+  im.SameLine()
+  im.BeginChild1("currentElement", im.ImVec2(0, 0 ), im.WindowFlags_ChildWindow)
+    if self.index then
+      local o = self.objects[self.index]
+      local editEnded = im.BoolPtr(false)
+      editor.uiInputText("Name", self.nameText, nil, nil, nil, nil, editEnded)
+      if editEnded[0] then
+        self:setField('name',ffi.string(self.nameText))
+      end
+      editEnded = im.BoolPtr(false)
+      editor.uiColorEdit3("Color",self.color, nil, editEnded)
+      if editEnded[0] then
+        self:setField('color',vec3(self.color[0],self.color[1],self.color[2]))
+      end
+      im.Separator()
+      --editor.drawAxisGizmo()
+      self.elementEditor:drawElement(o)
+      im.Separator()
+      self:drawTags(o.customFields)
+      im.Separator()
+      self:drawCustomFields(o.customFields)
+
+    end
+  im.EndChild()
+end
+
+function C:drawCustomFields(fields)
+  im.Text("Custom Fields")
+  local remove
+  for i, name in ipairs(fields.names) do
+    if fields.types[name] == 'string' then
+      if not self.fields[name] then self.fields[name] = im.ArrayChar(4096, fields.values[name]) end
+      local editEnded = im.BoolPtr(false)
+      editor.uiInputText(name, self.fields[name], nil, nil, nil, nil, editEnded)
+      if editEnded[0] then
+        fields.values[name] = ffi.string(self.fields[name])
+      end
+    elseif fields.types[name] == 'number' then
+      if not self.fields[name] then self.fields[name] = im.FloatPtr(fields.values[name]) end
+      local editEnded = im.BoolPtr(false)
+      editor.uiInputFloat(name, self.fields[name], nil, nil, nil, nil, editEnded)
+      if editEnded[0] then
+        fields.values[name] = (self.fields[name])[0]
+      end
+    elseif fields.types[name] == 'vec3' then
+      debugDrawer:drawTextAdvanced((fields.values[name]):toPoint3F(),
+      String(name),
+      ColorF(1,1,1,1),true, false,
+      ColorI(0,0,0,1*255))
+      debugDrawer:drawSphere((fields.values[name]):toPoint3F(), 1, ColorF(1,0,0,0.5))
+      if not self.fields[name] then
+        self.fields[name] = im.ArrayFloat(3)
+        self.fields[name][0] = fields.values[name].x
+        self.fields[name][1] = fields.values[name].y
+        self.fields[name][2] = fields.values[name].z
+      end
+      local editEnded = im.BoolPtr(false)
+      editor.uiInputFloat3(name, self.fields[name], nil, nil, editEnded)
+      if editEnded[0] then
+        local tbl = {self.fields[name][0],self.fields[name][1],self.fields[name][2]}
+        fields.values[name] = vec3(tbl)
+      end
+    end
+    im.SameLine()
+    if im.SmallButton("X##"..i) then
+      remove = name
+    end
+  end
+  if remove then
+    fields:remove(remove)
+  end
+
+  editor.uiInputText("##new", self.addFieldText)
+  if im.Button("New String") then
+    fields:add(ffi.string(self.addFieldText),'string',"value")
+    self.addFieldText = im.ArrayChar(256,"")
+  end
+  im.SameLine()
+  if im.Button("New Number") then
+    fields:add(ffi.string(self.addFieldText),'number',0)
+    self.addFieldText = im.ArrayChar(256,"")
+  end
+  im.Separator()
+  if im.Button("Populate Others") then
+    local cfData = fields:onSerialize()
+    for _, o in ipairs(self.sorted) do
+      o.customFields:onDeserialized(cfData)
+    end
+  end
+  im.tooltip("Replaces all other object's custom fields with the contents of this one.")
+end
+
+function C:drawTags(fields)
+  im.Text("Tags")
+  local padding = im.GetStyle().FramePadding
+  local totalWidth = im.GetContentRegionAvailWidth()
+  local removeTag
+  im.BeginChild1("",im.ImVec2(0, 22),false)
+  im.SetCursorPosY(im.GetCursorPosY()+2)
+  if not fields.sortedTags or #fields.sortedTags == 0 then
+    im.Text("No Tags yet")
+  else
+    for _, t in ipairs(fields.sortedTags or {}) do
+      if im.GetCursorPosX() + im.CalcTextSize(t).x + 10 > totalWidth then
+        im.EndChild()
+        im.BeginChild1(t,im.ImVec2(0, 22),false)
+        im.SetCursorPosY(im.GetCursorPosY()+2)
+      end
+      if im.SmallButton(t) then
+        removeTag = t
+      end
+      im.tooltip("Remove Tag " .. t)
+      im.SameLine()
+    end
+  end
+  im.EndChild()
+  if removeTag then
+    fields:removeTag(removeTag)
+  end
+  if editor.uiInputText("Add Tag", self.addTagText, nil, im.InputTextFlags_EnterReturnsTrue) then
+    fields:addTag(ffi.string(self.addTagText))
+    self.addTagText = im.ArrayChar(256,"")
+  end
+end
+
+function C:getCurrentSelected()
+  return self.objects and self.objects[self.index] or nil
+end
+return function(...)
+  local o = {}
+  setmetatable(o, C)
+  C.__index = C
+  o:init(...)
+  return o
+end

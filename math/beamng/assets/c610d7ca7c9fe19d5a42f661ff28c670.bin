@@ -1,0 +1,64 @@
+angular.module('beamng.stuff')
+
+/**
+ * @ngdoc controller
+ * @name beamng.stuff.controller:EnvironmentController
+ * @description Environment controller
+ */
+.controller('EnvironmentController', ['$scope', 'Environment', 'EnvironmentPresets',
+ function($scope, Environment, EnvironmentPresets) {
+  var vm = this;
+  vm.currentWeatherPreset;
+  vm.weatherPresets;
+  Environment.update();
+  Environment.registerScope($scope, () => { $scope.$evalAsync(); });
+
+  // Get time in 24 hours format
+  $scope.$watch('environment.service.state.time', function(value) {
+    bngApi.engineLua('getTimeOfDay(true)',
+    (data) => {
+      $scope.$evalAsync(() => {
+      })
+      $scope.timeAsString = data;
+    });
+  });
+
+
+  bngApi.engineLua('core_weather.getPresets()',
+    (data) => {
+      $scope.$evalAsync(() => {
+        vm.weatherPresets = data
+      })
+    }
+  )
+
+  bngApi.engineLua('core_weather.getCurrentWeatherPreset()',
+    (data) => {
+      $scope.$evalAsync(() => {
+        vm.currentWeatherPreset = data
+      })
+    }
+  )
+
+  vm.switchWeather = function(preset){
+    bngApi.engineLua('core_weather.switchWeather("'+ preset +'")')
+    vm.currentWeatherPreset = preset;
+  }
+
+  vm.resetTireMarks = function(){
+    bngApi.engineLua('be:resetTireMarks()');
+  }
+  vm.saveTireMarks = function(){
+    bngApi.engineLua('be:saveTireMarks("tiremarks.dat")');
+  }
+  vm.loadTireMarks = function(){
+    bngApi.engineLua('be:loadTireMarks("tiremarks.dat")');
+  }
+
+  vm.service = Environment;
+  vm.presets = EnvironmentPresets;
+  vm.convertTemperature = function (temp) {
+    return UiUnits.buildString('temperature', temp, 1)
+  }
+  vm.temperatureC = vm.service;
+}]);

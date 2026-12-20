@@ -1,0 +1,89 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+atmosphere
+  rotate: true
+  xy: 2, 869
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+background
+  rotate: false
+  xy: 1924, 3086
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 2871
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+car
+  rotate: true
+  xy: 869, 869
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+dust2
+  rotate: false
+  xy: 1924, 2895
+  size: 231, 189
+  orig: 231, 189
+  offset: 0, 0
+  index: -1
+player
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocksbg
+  rotate: true
+  xy: 1736, 869
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocksfg
+  rotate: true
+  xy: 2603, 1084
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocksfg2
+  rotate: false
+  xy: 2004, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+street
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+tiredust
+  rotate: false
+  xy: 2004, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,22 @@
+angular.module('beamng.stuff')
+
+.controller('FreePlaySpawnController',  ['$stateParams', 'InstalledContent', '$scope',
+  function($stateParams, InstalledContent, $scope) {
+  var vm = this;
+
+  vm.level = InstalledContent.levels[Number($stateParams.level)];
+
+  vm.selected = vm.level.spawnPoints[0];
+
+  vm.select = function (level) {
+    vm.selected = level;
+  };
+
+  vm.launch = function(point) {
+    point = point || vm.selected;
+
+    var luaCmd = `freeroam_freeroam.startFreeroam(` + bngApi.serializeToLua(vm.level) + `, "${point.objectname}")`;
+    $scope.$emit('CloseMenu');
+    bngApi.engineLua(luaCmd);
+  };
+}])

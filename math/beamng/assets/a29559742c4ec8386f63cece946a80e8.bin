@@ -1,0 +1,187 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm2
+  rotate: false
+  xy: 1924, 3136
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+bg
+  rotate: true
+  xy: 869, 919
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 2921
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+carbg
+  rotate: false
+  xy: 2, 52
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+carfg
+  rotate: true
+  xy: 1736, 919
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+headplayer
+  rotate: true
+  xy: 2603, 1134
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+headricky
+  rotate: false
+  xy: 2004, 52
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickyv2
+  rotate: true
+  xy: 2, 919
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+sb1
+  rotate: true
+  xy: 3470, 2060
+  size: 1074, 326
+  orig: 1074, 326
+  offset: 0, 0
+  index: -1
+sb1line1
+  rotate: true
+  xy: 3470, 984
+  size: 1074, 326
+  orig: 1074, 326
+  offset: 0, 0
+  index: -1
+sb1v2line1
+  rotate: true
+  xy: 3926, 3601
+  size: 400, 55
+  orig: 400, 55
+  offset: 0, 0
+  index: -1
+sb1v2line2
+  rotate: false
+  xy: 2, 2
+  size: 410, 48
+  orig: 410, 48
+  offset: 0, 0
+  index: -1
+sb2
+  rotate: true
+  xy: 3798, 2271
+  size: 863, 273
+  orig: 863, 273
+  offset: 0, 0
+  index: -1
+sb2line1
+  rotate: true
+  xy: 3798, 1406
+  size: 863, 273
+  orig: 863, 273
+  offset: 0, 0
+  index: -1
+sb3v2
+  rotate: true
+  xy: 3798, 1087
+  size: 317, 132
+  orig: 317, 132
+  offset: 0, 0
+  index: -1
+sb3v2l1
+  rotate: false
+  xy: 1924, 2926
+  size: 500, 208
+  orig: 500, 208
+  offset: 0, 0
+  index: -1
+sb3v2l3
+  rotate: false
+  xy: 2603, 924
+  size: 500, 208
+  orig: 500, 208
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+player
+  rotate: true
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rickylegs
+  rotate: true
+  xy: 869, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rockbackdrop
+  rotate: true
+  xy: 1736, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+sb1line2
+  rotate: true
+  xy: 3470, 928
+  size: 1074, 326
+  orig: 1074, 326
+  offset: 0, 0
+  index: -1
+sb2line2
+  rotate: true
+  xy: 3470, 63
+  size: 863, 273
+  orig: 863, 273
+  offset: 0, 0
+  index: -1
+sb3
+  rotate: true
+  xy: 3745, 366
+  size: 560, 236
+  orig: 560, 236
+  offset: 0, 0
+  index: -1
+sb3v2l2png
+  rotate: true
+  xy: 3798, 1502
+  size: 500, 208
+  orig: 500, 208
+  offset: 0, 0
+  index: -1
+upperarmplayer
+  rotate: true
+  xy: 2603, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1

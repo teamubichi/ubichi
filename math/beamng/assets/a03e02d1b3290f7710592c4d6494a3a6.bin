@@ -1,0 +1,50 @@
+angular.module('beamng.stuff')
+
+/**
+ * @ngdoc controller
+ * @name beamng.stuff:LevelSelectController
+ * @description Controller used in level selecting view
+**/
+.controller('FreePlayController',  ['$filter', '$scope', '$state', '$rootScope', 'InstalledContent',
+  function($filter, $scope, $state, $rootScope, InstalledContent) {
+
+  InstalledContent.levels.forEach(x => {
+    x.__displayName__ = $filter('translate')(x.title);
+  });
+
+  var vm = this;
+
+  vm.filtered = InstalledContent.levels;
+  vm.selected = InstalledContent.levels[0];
+
+  vm.updateList = function (query) {
+    vm.filtered = $filter('filter')(InstalledContent.levels, { __displayName__: query});
+    vm.selected = vm.filtered[0];
+  };
+
+  vm.openRepo = function () {
+    window.location.href = 'http-external://www.beamng.com/resources/categories/terrains-levels-maps.9/?ingame=2';
+  };
+
+  vm.select = function (level) {
+    vm.selected = level;
+  };
+
+  vm.details = function (level, index, gameState) {
+    $state.go(`menu.menu2view.freePlaySpawn`, {level: level.__index__});
+  };
+
+  $scope.showDisable = function (reason) {
+
+    var messageMap = {
+      "x86": "ui.levelselect.x86Disabled"
+    }
+
+    var message = (messageMap[reason] ? messageMap[reason] : reason);
+
+    $rootScope.$broadcast("toastrMsg", { type: "error", title: "Map Disabled",  msg: $filter('translate')(message) })
+  }
+
+  //Test space
+}])
+

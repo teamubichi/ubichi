@@ -1,0 +1,35 @@
+#include "instancedLines.h.hlsl"
+
+vertexVS main(vertexIA inVtx) {
+    vertexVS outVtx;
+
+    const float lineWidth = 3;
+
+    // create a matrix to transform from object space to screen space
+    float4x4 objToCamera = worldToCamera;
+    float4x4 objToScreen = mul(cameraToScreen, worldToCamera);
+
+    // convert to clip space
+    float4 clip0 = mul(objToScreen, float4(inVtx.pos1.xyz, 1));
+    float4 clip1 = mul(objToScreen, float4(inVtx.pos2.xyz, 1));
+
+    // resolution * (convert to -1 to 1)
+    float2 screen0 = drawCBuffer_screenResolution * (0.5 * clip0.xy / clip0.w + 0.5);
+    float2 screen1 = drawCBuffer_screenResolution * (0.5 * clip1.xy / clip1.w + 0.5);
+
+    const float width = min(lineWidth, length(screen0 - screen1) / (lineWidth / 10));
+
+    // place the instance
+    float2 xBasis = normalize(screen1 - screen0);
+    float2 yBasis = float2(-xBasis.y, xBasis.x);
+    float2 pt0 = screen0 + width * (inVtx.posGeometry.x * xBasis + inVtx.posGeometry.y * yBasis);
+    float2 pt1 = screen1 + width * (inVtx.posGeometry.x * xBasis + inVtx.posGeometry.y * yBasis);
+    float2 pt = lerp(pt0, pt1, inVtx.posGeometry.z);
+    float4 clip = lerp(clip0, clip1, inVtx.posGeometry.z);
+
+    // convert back to 3d space
+    outVtx.pos = float4(clip.w * (2.0 * pt/drawCBuffer_screenResolution - 1.0), clip.z, clip.w);
+    outVtx.color = inVtx.color;
+
+    return outVtx;
+}

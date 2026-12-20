@@ -1,0 +1,146 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+camera
+  rotate: false
+  xy: 2004, 2881
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+dont
+  rotate: true
+  xy: 3971, 3823
+  size: 91, 45
+  orig: 91, 45
+  offset: 0, 0
+  index: -1
+dust
+  rotate: false
+  xy: 2, 1808
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+eyes
+  rotate: true
+  xy: 1924, 2120
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+fringe2
+  rotate: true
+  xy: 2969, 2120
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+frinke1
+  rotate: true
+  xy: 1924, 1359
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+leftarm1
+  rotate: true
+  xy: 2969, 1359
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+leftarm2
+  rotate: true
+  xy: 2, 1047
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+mouth
+  rotate: false
+  xy: 1047, 763
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+on
+  rotate: true
+  xy: 4018, 3871
+  size: 43, 33
+  orig: 43, 33
+  offset: 0, 0
+  index: -1
+pancake
+  rotate: true
+  xy: 3926, 3785
+  size: 129, 43
+  orig: 129, 43
+  offset: 0, 0
+  index: -1
+ricghtarm1
+  rotate: true
+  xy: 2, 286
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+ricky
+  rotate: true
+  xy: 1047, 2
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+rickyhead
+  rotate: false
+  xy: 2092, 314
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+rightarm2
+  rotate: true
+  xy: 2853, 598
+  size: 759, 1043
+  orig: 759, 1043
+  offset: 0, 0
+  index: -1
+rocks
+  rotate: true
+  xy: 4018, 3775
+  size: 94, 42
+  orig: 94, 42
+  offset: 0, 0
+  index: -1
+rocks3
+  rotate: false
+  xy: 2, 2890
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+speechbubble
+  rotate: false
+  xy: 2, 86
+  size: 428, 198
+  orig: 428, 198
+  offset: 0, 0
+  index: -1
+the
+  rotate: true
+  xy: 4053, 3911
+  size: 50, 41
+  orig: 50, 41
+  offset: 0, 0
+  index: -1
+yourself
+  rotate: false
+  xy: 3926, 3916
+  size: 125, 45
+  orig: 125, 45
+  offset: 0, 0
+  index: -1

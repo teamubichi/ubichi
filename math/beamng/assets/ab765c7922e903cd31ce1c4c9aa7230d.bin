@@ -1,0 +1,28 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+
+C.name = 'Traffic Set Max Amount'
+C.description = 'Adds or removes traffic to fit to the given maximum amount of vehicles.'
+C.color = ui_flowgraph_editor.nodeColors.traffic
+C.icon = ui_flowgraph_editor.nodeIcons.traffic
+C.category = 'once_instant'
+C.tmpSecondPassFlag = true
+C.pinSchema = {
+    { dir = 'in', type = 'number', name = 'amount', description = 'The maximum amount of vehicles to allow in the level, including player vehicles.' },
+    { dir = 'in', type = 'bool', name = 'usePooling', description = 'If true, use the traffic pooling feature instead of deleting vehicles to skip the loading time when raising the amount of traffic.' },
+    { dir = 'out', type = 'number', name = 'total', hidden = true, description = 'Total number of active traffic vehicles.' }
+}
+
+C.tags = {'traffic', 'ai'}
+
+function C:workOnce()
+  gameplay_traffic.setBudget(self.pinIn.amount.value, self.pinIn.usePooling.value)
+  self.pinOut.total.value = gameplay_traffic.getNumOfTraffic()
+end
+
+return _flowgraph_createNode(C)

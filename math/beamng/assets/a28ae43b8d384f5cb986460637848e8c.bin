@@ -1,0 +1,201 @@
+
+#ifndef _MATERIAL_DEBUG_H_HLSL_
+#define _MATERIAL_DEBUG_H_HLSL_
+
+#include "shaders/common/material/material.h.hlsl"
+
+#define FlagsDebugBaseColor (1 << 0)
+#define FlagsDebugOpacity (1 << 1)
+#define FlagsDebugMetallic (1 << 2)
+#define FlagsDebugRoughness (1 << 3)
+#define FlagsDebugAmbientOcclusion (1 << 4)
+#define FlagsDebugClearCoat (1 << 5)
+#define FlagsDebugClearCoatRoughness (1 << 6)
+#define FlagsDebugUV0 (1 << 7)
+#define FlagsDebugUV0Checkerboard (1 << 8)
+#define FlagsDebugUV0ColorGrid (1 << 9)
+#define FlagsDebugUV1 (1 << 10)
+#define FlagsDebugUV1Checkerboard (1 << 11)
+#define FlagsDebugUV1ColorGrid (1 << 12)
+#define FlagsDebugMaterialDeprecated (1 << 13)
+#define FlagsDebugLayerCount (1 << 14)
+#define FlagsDebugNormalsWS (1 << 15)
+#define FlagsDebugEmissive (1 << 16)
+
+#define RESOLUTION float2(512.0, 512.0)
+
+#define INV4 0.25
+#define INV32 0.03125
+#define INV64 0.015625
+#define INV128 0.0078125
+#define INV255 0.00392156862
+
+float3 hueColor( in float hue ) {
+    return clamp( abs(((hue/60.0 + float3(0.0, 4.0, 2.0)) % 6.0) - 3.0) - 1.0, 0.0, 1.0 );
+}
+
+float3 hueShift( in float3 rgb, in float hue ) {
+	float rgbMax = max( rgb.r, max( rgb.g, rgb.b ) );
+    float rgbMin = min( rgb.r, min( rgb.g, rgb.b ) );
+    float c = rgbMax - rgbMin;
+    float h = 60.0 * (
+    	rgbMax == rgb.r ? (       ( rgb.g - rgb.b ) / c ) :
+    	rgbMax == rgb.g ? ( 2.0 + ( rgb.b - rgb.r ) / c ) :
+    	                  ( 4.0 + ( rgb.r - rgb.g ) / c )
+    ) % 6.0;
+    return rgbMin + c * hueColor( h + hue );
+}
+
+float4 processMaterialOutput(in Material material) {
+    if(renderPassCustomFlags & FlagsDebugBaseColor) {
+        return float4(material.baseColor, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugOpacity) {
+        return float4(material.opacity.xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugMetallic) {
+        return float4(material.metallic.xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugRoughness) {
+        return float4(material.roughness.xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugAmbientOcclusion) {
+        return float4(material.ambientOclussion.xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugClearCoat) {
+        return float4(material.clearCoat.xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugClearCoatRoughness) {
+        return float4(material.clearCoatRoughness.xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugUV0) {
+        float x = material.texCoords.x % 1.0;
+        float y = material.texCoords.y % 1.0;
+        x = (x < 0) ? (1-abs(x)) : x;
+        y = (y < 0) ? (1-abs(y)) : y;
+        return float4(x, y, 0, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugUV0Checkerboard) {
+        float size = 0.25;
+        float x = material.texCoords.x % 1.0;
+        float y = material.texCoords.y % 1.0;
+        x = (x < 0) ? (1-abs(x)) : x;
+        y = (y < 0) ? (1-abs(y)) : y;
+        float2 pos = floor(float2(x,y) / size);
+
+        return float4(((pos.x + pos.y) % 2.0).xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugUV0ColorGrid) {
+        float x = (material.texCoords.x % 1.0);
+        float y = (material.texCoords.y % 1.0);
+        float2 uv;
+        uv.x = (x < 0) ? (1-abs(x)) : x;
+        uv.y = (y < 0) ? (1-abs(y)) : y;
+
+        float2 fragCoord = uv * RESOLUTION;
+
+        if ( 1.0 < uv.x || 1.0 < uv.y ) { discard; }
+
+        // base color
+        float3 col = float3( lerp( 64.0, 163.0, uv.y ), 36.0, 36.0 ) * INV255;
+        float hueSectionWidth = pow( 2.0, ceil( log( RESOLUTION.x ) / log( 2.0 ) ) - 3.0 );
+        float hue = 360.0 * ( floor( fragCoord.x / hueSectionWidth ) * hueSectionWidth ) / RESOLUTION.x;
+        col = hueShift( col, hue );
+
+        // grid lines
+        float2 coordMod32 = (fragCoord % 32.0);
+        if ( coordMod32.x < 1.0 || coordMod32.y < 1.0 ) {
+            col += 63.0 * INV255;
+        }
+
+        // checkers
+        float2 coordChecker2 = floor(fragCoord % 2.0);
+        col += 4.0 * INV255 * ((1.0 + coordChecker2.x + coordChecker2.y) % 2.0);
+        float2 coordChecker8 = floor((fragCoord % 8.0) * INV4);
+        col += 6.0 * INV255 * ((1.0 + coordChecker8.x + coordChecker8.y) % 2.0);
+        float2 coordChecker64 = floor((fragCoord % 64.0) * INV32);
+        col += 9.0 * INV255 * ((1.0 + coordChecker64.x + coordChecker64.y) % 2.0);
+        float2 coordChecker256 = floor((fragCoord % 256.0) * INV128);
+        col += 19.0 * INV255 * ((1.0 + coordChecker256.x + coordChecker256.y) % 2.0);
+
+        return float4(col, 1.0);
+    }
+    else if(renderPassCustomFlags & FlagsDebugUV1) {
+        float z = material.texCoords.z % 1.0;
+        float w = material.texCoords.w % 1.0;
+        z = (z < 0) ? (1-abs(z)) : z;
+        w = (w < 0) ? (1-abs(w)) : w;
+        return float4(z, w, 0, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugUV1Checkerboard) {
+        float size = 0.25;
+        float x = material.texCoords.z % 1.0;
+        float y = material.texCoords.w % 1.0;
+        x = (x < 0) ? (1-abs(x)) : x;
+        y = (y < 0) ? (1-abs(y)) : y;
+        float2 pos = floor(float2(x,y) / size);
+
+        return float4(((pos.x + pos.y) % 2.0).xxx, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugUV1ColorGrid) {
+        float x = (material.texCoords.z % 1.0);
+        float y = (material.texCoords.w % 1.0);
+        float2 uv;
+        uv.x = (x < 0) ? (1-abs(x)) : x;
+        uv.y = (y < 0) ? (1-abs(y)) : y;
+
+        float2 fragCoord = uv * RESOLUTION;
+
+        if ( 1.0 < uv.x || 1.0 < uv.y ) { discard; }
+
+        // base color
+        float3 col = float3( lerp( 64.0, 163.0, uv.y ), 36.0, 36.0 ) * INV255;
+        float hueSectionWidth = pow( 2.0, ceil( log( RESOLUTION.x ) / log( 2.0 ) ) - 3.0 );
+        float hue = 360.0 * ( floor( fragCoord.x / hueSectionWidth ) * hueSectionWidth ) / RESOLUTION.x;
+        col = hueShift( col, hue );
+
+        // grid lines
+        float2 coordMod32 = (fragCoord % 32.0);
+        if ( coordMod32.x < 1.0 || coordMod32.y < 1.0 ) {
+            col += 63.0 * INV255;
+        }
+
+        // checkers
+        float2 coordChecker2 = floor(fragCoord % 2.0);
+        col += 4.0 * INV255 * ((1.0 + coordChecker2.x + coordChecker2.y) % 2.0);
+        float2 coordChecker8 = floor((fragCoord % 8.0) * INV4);
+        col += 6.0 * INV255 * ((1.0 + coordChecker8.x + coordChecker8.y) % 2.0);
+        float2 coordChecker64 = floor((fragCoord % 64.0) * INV32);
+        col += 9.0 * INV255 * ((1.0 + coordChecker64.x + coordChecker64.y) % 2.0);
+        float2 coordChecker256 = floor((fragCoord % 256.0) * INV128);
+        col += 19.0 * INV255 * ((1.0 + coordChecker256.x + coordChecker256.y) % 2.0);
+
+        return float4(col, 1.0);
+    }
+    else if(renderPassCustomFlags & FlagsDebugMaterialDeprecated) {
+        uint flag = (material.flags & MaterialFlagDeprecated) ? 1 : 0;
+        return float4(flag, flag-1, 0, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugLayerCount) {
+        if (material.flags & MaterialFlagDeprecated) {
+            uint layerCount = material.layerCount;
+            return float4(
+                (layerCount - 1) / 3,
+                (3 - (layerCount - 1)) / 3,
+                0,
+                1
+            );
+        } else {
+            return float4(0, 0, 1, 1);
+        }
+    }
+    else if(renderPassCustomFlags & FlagsDebugNormalsWS) {
+        return float4(material.normalsWS, 1);
+    }
+    else if(renderPassCustomFlags & FlagsDebugEmissive) {
+        return float4(material.emmisive, 1);
+    }
+    return float4(1, 0, 1, 1);
+}
+
+#endif // _MATERIAL_DEBUG_H_HLSL_

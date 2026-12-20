@@ -1,0 +1,19 @@
+{
+	"bng_button_default": {
+		"click": {
+			"sfx": "event:>UI>MainSelect"
+		},
+		"mouseenter": {
+			"sfx": "event:>UI>MainMouseOver"
+		}
+	},
+	//Main UI
+	"bng_button_main_ui_default": {
+		"click": {
+			"sfx": "event:>UI>MainSelect"
+		},
+		"mouseenter": {
+			"sfx": "event:>UI>MainMouseOver"
+		}
+	},
+}

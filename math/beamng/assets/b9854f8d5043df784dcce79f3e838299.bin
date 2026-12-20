@@ -1,0 +1,7 @@
+communityTranslations = disable
+defaultGearboxBehavior = arcade
+enableSmartRecovery = true
+onlineFeatures = disable
+richPresence = false
+telemetry = disable
+useSteamName = false

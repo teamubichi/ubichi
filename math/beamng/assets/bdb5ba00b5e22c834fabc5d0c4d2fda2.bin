@@ -1,0 +1,588 @@
+local M = {}
+local vEditor
+local im = extensions.ui_imgui
+
+local imguiUtils = require('ui/imguiUtils')
+local dbgdraw = require('utils/debugDraw')
+
+local beamNameCurStateTbl = {}
+local beamNodesCurStateTbl = {}
+local def = 1
+M.beamLengths ={}
+
+local beamFilter = im.ImGuiTextFilter()
+local nodeFilter = im.ImGuiTextFilter()
+local checkBeamPtr = true
+
+local btnSize = im.ImVec2(100,30)
+local toggleShowBeams = im.BoolPtr(true)
+local showBeamsBtn = im .BoolPtr(false)
+local beamAlpha = 0
+local currentBeam
+
+
+local function createCurStateTable()
+  local curState = {}
+  curState.beamDebug = ffi.new("bool[1]", true)
+  curState.selectedBeam = ffi.new("bool[1]", true)
+  curState.Node1 = ffi.new("bool[1]", true)
+  curState.Node2 = ffi.new("bool[1]", true)
+  curState.active =false
+  curState.selectedBeamSize = ffi.new("float[1]", 0.01)
+  curState.beamDebugColor = ffi.new("float[4]", {[0] = 0, 0.9, 1.0, 0.3})
+  curState.selectedBeamColor = ffi.new("float[4]", {[0] = 1.0, 0, 0, 0.8})
+  curState.selectedNodeId = 0
+  curState.secNodeId      = 0
+  curState.nodeVeloDebug = ffi.new("bool[1]",true)
+  curState.beamStress = ffi.new("bool[1]",true)
+  curState.beamLength = ffi.new("bool[1]",true)
+  curState.selectedBeamPtr = im.IntPtr(0)
+  curState.connBeamPtr = im.IntPtr(0)
+  curState.nodeSphereSize1 = ffi.new("float[1]", 0.05)
+  curState.nodeDebugColor1 = ffi.new("float[4]", {[0] = 1.0, 1.0, 0, 0.3})
+  curState.nodeSphereSize2 = ffi.new("float[1]", 0.03)
+  curState.nodeDebugColor2 = ffi.new("float[4]", {[0] = 0, 0, 1.0, 0.3})
+  curState.beamSize = ffi.new("float[1]", 0.01)
+  curState.beamID = 0
+  return curState
+end
+
+
+local function visualization()
+  local curState= {}
+  if beamNameCurStateTbl.active then
+    curState = beamNameCurStateTbl
+  else
+    curState = beamNodesCurStateTbl
+  end
+  if im.TreeNodeEx1("Visualization", im.TreeNodeFlags_DefaultOpen) then
+    im.Checkbox("Selected beam ##chkbox", curState.selectedBeam)
+    im.SameLine()
+    im.Dummy(im.ImVec2(8,0))
+    im.PushItemWidth(300)
+    if (curState.selectedBeam[0]) then
+      local beam = vEditor.vehData.beams[curState.beamID]
+      local pos1 = vEditor.vehicleNodes[beam.id1]
+      local pos2 = vEditor.vehicleNodes[beam.id2]
+      dbgdraw.Cylinder(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, curState.selectedBeamSize[0],
+                        curState.selectedBeamColor[0], curState.selectedBeamColor[1], curState.selectedBeamColor[2], curState.selectedBeamColor[3])
+      im.SameLine()
+      im.SliderFloat("Selected Beam ##slider", curState.selectedBeamSize, 0.01, 1.0, "%.3f", 2)
+      im.SameLine()
+      im.ColorEdit4("Selected Beam ##color" , curState.selectedBeamColor, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+    end
+    if beamNodesCurStateTbl.active then
+      im.Checkbox("Node1",curState.Node1)
+      im.SameLine()
+      im.Dummy(im.ImVec2(62,0))
+      if curState.Node1[0] then
+        im.SameLine()
+        local pos = vEditor.vehicleNodes[curState.selectedNodeId]
+        dbgdraw.Sphere(pos.x, pos.y, pos.z, curState.nodeSphereSize1[0],
+                        curState.nodeDebugColor1[0], curState.nodeDebugColor1[1],curState.nodeDebugColor1[2], curState.nodeDebugColor1[3])
+        im.SliderFloat("Node1 Size", curState.nodeSphereSize1, 0.01, 1.0, "%.3f", 2)
+        im.SameLine()
+        im.Dummy(im.ImVec2(16,0))
+        im.SameLine()
+        im.ColorEdit4("Node1 Color", curState.nodeDebugColor1, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+      end
+      im.Checkbox("Node2",curState.Node2)
+      im.SameLine()
+      im.Dummy(im.ImVec2(62,0))
+
+      if curState.Node2[0] then
+        local pos = vEditor.vehicleNodes[curState.secNodeId]
+        dbgdraw.Sphere(pos.x, pos.y, pos.z, curState.nodeSphereSize2[0],
+                        curState.nodeDebugColor2[0], curState.nodeDebugColor2[1],curState.nodeDebugColor2[2], curState.nodeDebugColor2[3])
+        im.SameLine()
+        im.SliderFloat("Node2 Size", curState.nodeSphereSize2, 0.01, 1.0, "%.3f", 2)
+        im.SameLine()
+        im.Dummy(im.ImVec2(16,0))
+        im.SameLine()
+        im.ColorEdit4("Node2 Color", curState.nodeDebugColor2, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+      end
+      im.Checkbox("Connected beams",curState.beamDebug)
+      if curState.beamDebug[0] then
+        im.SameLine()
+        im.SliderFloat("Beams Size", curState.beamSize, 0.01, 1.0, "%.3f", 1)
+        im.SameLine()
+        im.Dummy(im.ImVec2(17,0))
+        im.SameLine()
+        im.ColorEdit4("Beams Color", curState.beamDebugColor, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+        if curState.connectedBeams then
+          for _,b in pairs(curState.connectedBeams) do
+            local beam = vEditor.vehData.beams[b]
+            local pos1 = vEditor.vehicleNodes[beam.id1]
+            local pos2 = vEditor.vehicleNodes[beam.id2]
+            dbgdraw.Cylinder(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, curState.beamSize[0],
+                              curState.beamDebugColor[0], curState.beamDebugColor[1], curState.beamDebugColor[2], curState.beamDebugColor[3])
+          end
+        end
+        im.Dummy(im.ImVec2(0, 20))
+      end
+    end
+    im.TreePop()
+  end
+end
+
+local function getBeamLength(beamID)
+  local beam = vEditor.vehData.beams[beamID]
+  local pos1 = vEditor.vehicleNodes[beam.id1]
+  pos1 = vec3(pos1.x, pos1.y, pos1.z)
+  local pos2 = vEditor.vehicleNodes[beam.id2]
+  pos2 = vec3(pos2.x, pos2.y, pos2.z)
+
+  return (pos1-pos2):length()
+end
+
+function M.initializeBeams()
+  if vEditor.vehData then
+    for i, beam in pairs(vEditor.vehData.beams) do
+      M.beamLengths[beam.cid] = getBeamLength(beam.cid)
+    end
+  end
+end
+
+
+local function beamLiveData()
+  local vehCmdString = '"vEditor.beamDebugModes = {}; vEditor.beamDebugModes.liveData = {};" ..' ..
+  '"vEditor.beamDebugModes.liveData.velocity =" .. obj:getBeamVelocity(' .. currentBeam.cid .. ')' ..
+  ' .. ";vEditor.beamDebugModes.liveData.stress =" .. obj:getBeamStress(' .. currentBeam.cid .. ')'
+  vEditor.vehicle:queueLuaCommand("obj:queueGameEngineLua(" .. vehCmdString .. ")")
+ -- visualization(curState)
+  if im.TreeNodeEx1("Live data", im.TreeNodeFlags_DefaultOpen) then
+    if vEditor.beamDebugModes and vEditor.beamDebugModes.liveData then
+      im.Columns(2, "Beamlivetable")
+      im.Text('Beam Length')
+      im.NextColumn()
+      im.Text(string.format("%.6f meters", getBeamLength(currentBeam.cid)))
+
+      im.NextColumn()
+      im.Text('Beam Velocity')
+      im.NextColumn()
+      if vEditor.beamDebugModes.liveData.velocity then
+        im.Text(string.format("%.6f m/s", vEditor.beamDebugModes.liveData.velocity))
+      end
+      im.NextColumn()
+      im.Text("Stress")
+      im.NextColumn()
+      if vEditor.beamDebugModes.liveData.stress then
+        imguiUtils.SampleFloatDisplay('beamstress' .. tostring(currentBeam.cid), vEditor.beamDebugModes.liveData.stress, 0.8)
+      end
+      im.NextColumn()
+      for i=0,# M.beamLengths do
+        if currentBeam.cid == i then
+          def = getBeamLength(currentBeam.cid)/M.beamLengths[i]
+        end
+      end
+      im.Text("Deformation")
+      im.NextColumn()
+      imguiUtils.SampleFloatDisplay('beamDeform' .. tostring(currentBeam.cid), def, 0.8)
+      im.NextColumn()
+
+      im.Columns(1)
+    end
+    im.TreePop()
+  end
+end
+
+
+local function showBeamData(beamID)
+  local selectedBeamdata = {}
+  local hardCodedKeys = {}
+  for k,val in pairs(vEditor.vehData.beams[beamID]) do
+    if k == 'beamType' or k == 'beamSpring' or k == 'beamDamp' or k == 'beamDeform' or k == 'beamStrength' or k == 'beamPrecompression' or k == 'partName' then
+      hardCodedKeys[k] = val
+    else
+      selectedBeamdata[k] = val
+    end
+  end
+  vEditor.selection.primaryData = hardCodedKeys
+  vEditor.selection.selecteddata = selectedBeamdata
+  vEditor.selection.liveData = beamLiveData
+end
+
+local function selectBeam(beam)
+  currentBeam = beam
+  showBeamData(currentBeam.cid)
+end
+
+local function getClickedBeam(beams)
+  local res
+  local ray = getCameraMouseRay()
+  local startPos = vec3(ray.pos)
+  local endPos = startPos + vec3(ray.dir) * 100
+  if endPos then
+    beams = beams or vEditor.vehData.beams
+    local mindistnorm = math.huge
+    local closeBeam = nil
+
+    for _,beam in pairs(beams) do
+      local absPos1 = vEditor.vehicleNodes[beam.id1]
+      local absPos2 = vEditor.vehicleNodes[beam.id2]
+      absPos1 = vec3(absPos1.x, absPos1.y, absPos1.z)
+      absPos2 = vec3(absPos2.x, absPos2.y, absPos2.z)
+      local xnorm1, xnorm2 = closestLinePoints(startPos, endPos, absPos1, absPos2)
+      local minSqPointDis = linePointFromXnorm(startPos, endPos, xnorm1):squaredDistance(linePointFromXnorm(absPos1, absPos2, clamp(xnorm2, 0, 1)))
+      if xnorm1 > -0.005 then
+        if minSqPointDis < 0.0001 and minSqPointDis + xnorm1 < mindistnorm then
+          closeBeam = beam
+          mindistnorm = minSqPointDis + xnorm1
+        end
+        if minSqPointDis < 0.2 then
+          dbgdraw.Cylinder(absPos1.x, absPos1.y, absPos1.z, absPos2.x, absPos2.y, absPos2.z, 0.005, 1, 0, 0, 1)
+        end
+      end
+    end
+    if closeBeam then
+      local absPos1 = vEditor.vehicleNodes[closeBeam.id1]
+      local absPos2 = vEditor.vehicleNodes[closeBeam.id2]
+      absPos1 = vec3(absPos1.x, absPos1.y, absPos1.z)
+      absPos2 = vec3(absPos2.x, absPos2.y, absPos2.z)
+      dbgdraw.Cylinder(absPos1.x, absPos1.y, absPos1.z, absPos2.x, absPos2.y, absPos2.z, 0.01, 0, 1, 0, 1)
+      if im.IsMouseClicked(0) then
+        res = closeBeam
+      end
+    end
+  end
+  return res
+end
+
+local function selectBeamByMouse(beams)
+  local beam = getClickedBeam(beams)
+  if beam then
+    selectBeam(beam)
+  end
+end
+
+local function searchSecNode(selectedNodeName)
+  if not selectedNodeName then return end
+  local nodeId = string.gsub(selectedNodeName, ".*%a?%d*%a*%s", "")
+  for i=0,tableSizeC(vEditor.vehData.nodes)-1 do
+    if i == tonumber(nodeId) then
+      beamNodesCurStateTbl.secNodeId = i
+    end
+  end
+  for i=0,tableSizeC(vEditor.vehData.beams)-1 do
+    if (vEditor.vehData.beams[i].id1 == beamNodesCurStateTbl.selectedNodeId and vEditor.vehData.beams[i].id2 == beamNodesCurStateTbl.secNodeId) or (vEditor.vehData.beams[i].id1 == beamNodesCurStateTbl.secNodeId and vEditor.vehData.beams[i].id2 == beamNodesCurStateTbl.selectedNodeId) then
+      beamNodesCurStateTbl.beamID = vEditor.vehData.beams[i].cid
+    end
+  end
+end
+
+local function findConnectedBeams(nid)
+  local node = vEditor.vehData.nodes[nid]
+  local beamsString = ''
+  local secondNode = {}
+
+  beamNodesCurStateTbl.connectedBeams = {}
+  for b=0,tableSizeC(vEditor.vehData.beams)-1 do
+    if vEditor.vehData.beams[b].id1 == beamNodesCurStateTbl.selectedNodeId  then
+      local nodeName = vEditor.vehData.nodes[vEditor.vehData.beams[b].id2].name
+      beamsString = beamsString .. tostring(nodeName).. "\0"
+      table.insert(beamNodesCurStateTbl.connectedBeams,vEditor.vehData.beams[b].cid)
+      table.insert(secondNode,nodeName.." "..tostring(vEditor.vehData.beams[b].id2))
+    end
+    if vEditor.vehData.beams[b].id2 == beamNodesCurStateTbl.selectedNodeId then
+      local nodeName = vEditor.vehData.nodes[vEditor.vehData.beams[b].id1].name
+      beamsString = beamsString .. tostring(nodeName).. "\0"
+      table.insert(secondNode,nodeName .." " .. tostring(vEditor.vehData.beams[b].id1))
+      table.insert(beamNodesCurStateTbl.connectedBeams,vEditor.vehData.beams[b].cid)
+    end
+  end
+  im.Separator()
+  im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+  im.Text("Selected node: " .. tostring(node.name) .. ' is connecting  ' .. tostring(#secondNode) .. ' beams')
+  im.Text("modeId" .. tostring(modeId))
+  im.PopStyleColor()
+  im.Separator()
+  if im.Combo2("Second Node Name ", beamNodesCurStateTbl.selectedBeamPtr, beamsString)  then
+    searchSecNode(secondNode[beamNodesCurStateTbl.selectedBeamPtr[0]+1])
+  end
+  if checkBeamPtr then
+    if beamNodesCurStateTbl.selectedBeamPtr[0]+1 >#beamNodesCurStateTbl.connectedBeams then
+      beamNodesCurStateTbl.selectedBeamPtr[0] = 0
+    end
+    searchSecNode(secondNode[beamNodesCurStateTbl.selectedBeamPtr[0]+1])
+    checkBeamPtr = false
+  end
+end
+
+local function findBeamByName()
+  local bid = currentBeam and currentBeam.cid or 0
+  beamNameCurStateTbl.active =true
+  beamNodesCurStateTbl.active =false
+  if im.TreeNodeEx1("find Beam by name##beamnamefilter",im.TreeNodeFlags_DefaultOpen) then
+    local filterchanged = false
+    if im.ImGuiTextFilter_Draw(beamFilter, "filter") then
+      filterchanged = true
+      bid = nil
+    end
+    im.BeginChild1("##beamfilterresults1", im.ImVec2(0, 200))
+      im.Columns(3, "beamfiltertable1") -- im.ColumnsFlags_NoResize)
+      im.SetColumnWidth(0, 100)
+      im.SetColumnWidth(1, 50)
+      im.SetColumnWidth(2, 80)
+      im.Separator()
+      im.Text('Name')
+      im.NextColumn()
+      im.Text('Id')
+      im.NextColumn()
+        -- button column
+      im.NextColumn()
+      im.Separator()
+      im.Separator()
+      for b = 0, tableSizeC(vEditor.vehData.beams) - 1 do
+        local beam = vEditor.vehData.beams[b]
+        if not beam.name then beam.name = "noName" end
+        if im.ImGuiTextFilter_PassFilter(beamFilter, beam.name) then
+          if (filterchanged and not b) or bid == beam.cid then
+            bid = beam.cid
+            im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+          else
+            im.PushStyleColor2(im.Col_Text, im.ImVec4(0.6, 0.6, 0.6, 1))
+          end
+
+          im.Text(tostring(beam.name))
+          im.NextColumn()
+          im.Text(tostring(beam.cid))
+          im.NextColumn()
+          if im.SmallButton('sel##beamselect'..tostring(beam.cid)) then
+            bid = beam.cid
+            beamNameCurStateTbl.beamID = bid
+            if bid and bid >= 0 and bid < tableSizeC(vEditor.vehData.beams) then
+              selectBeam(beam)
+            end
+          end
+          im.PopStyleColor()
+          im.NextColumn()
+        end
+      end
+    im.Columns(1)
+    im.EndChild()
+    im.Separator()
+    if currentBeam then
+      beamNameCurStateTbl.beamID = bid
+    else
+      im.Text('No Beam selected')
+    end
+    if im.Button("Beam Visualization & Live data") then
+      vEditor.openVis()
+    end
+    im.TreePop()
+  end
+end
+
+local function findBeamByConnectedNodes()
+  local nid = beamNodesCurStateTbl.selectedNodeId
+  beamNameCurStateTbl.active =false
+  beamNodesCurStateTbl.active = true
+  if im.TreeNodeEx1("find Beams by connected node name##nodenamefilter",im.TreeNodeFlags_DefaultOpen) then
+    local filterchanged = false
+    if im.ImGuiTextFilter_Draw(nodeFilter, "filter") then
+      filterchanged = true
+      nid = nil
+    end
+    im.BeginChild1("##nodeFilterresults1", im.ImVec2(0, 200))
+    im.Columns(3, "nodeFiltertable1") -- im.ColumnsFlags_NoResize)
+    im.SetColumnWidth(0, 80)
+    im.SetColumnWidth(1, 50)
+    im.SetColumnWidth(2, 50)
+    im.Separator()
+    im.Text('Name')
+    im.NextColumn()
+    im.Text('Id')
+    im.NextColumn()
+      -- button column
+    im.NextColumn()
+    im.Separator()
+    im.Separator()
+    local selectedNode = false
+    for lnid = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+      local node = vEditor.vehData.nodes[lnid]
+      if node.name and im.ImGuiTextFilter_PassFilter(nodeFilter, node.name) then
+        if (filterchanged and not nid) or nid == node.cid then
+          nid = node.cid
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+        else
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.6, 0.6, 0.6, 1))
+        end
+        im.Text(tostring(node.name))
+        im.NextColumn()
+        im.Text(tostring(node.cid))
+        im.NextColumn()
+        if im.SmallButton('sel##nodeselect'..tostring(node.cid)) then
+          nid = node.cid
+          checkBeamPtr = true
+          selectedNode = true
+        end
+        im.PopStyleColor()
+        im.NextColumn()
+      end
+    end
+    im.Columns(1)
+    im.EndChild()
+    if (nid and nid >= 0 and nid < tableSizeC(vEditor.vehData.nodes)) then
+      beamNodesCurStateTbl.selectedNodeId = nid
+      findConnectedBeams(nid)
+      if selectedNode then
+        selectBeam(vEditor.vehData.beams[beamNodesCurStateTbl.beamID])
+      end
+    else
+      im.Text('No node selected')
+    end
+    im.TreePop()
+  end
+  if im.Button("Beam Visualization & Live data") then
+    vEditor.openVis()
+  end
+end
+
+local function getPartBeams(part)
+  local partBeams={}
+  for _,beam in pairs(vEditor.vehData.beams) do
+    if beam.partOrigin  == part then
+      table.insert(partBeams,beam)
+    end
+  end
+  return partBeams
+end
+
+local function partBeams()
+  if toggleShowBeams[0] then
+    if im.Button('Show Beams',btnSize) then
+      showBeamsBtn[0] = not showBeamsBtn[0]
+      toggleShowBeams[0] = false
+      beamAlpha = 255
+    end
+  else
+    if im.Button("Hide Beams",btnSize) then
+      showBeamsBtn[0] = not showBeamsBtn[0]
+      toggleShowBeams[0] = true
+      beamAlpha = 0
+    end
+  end
+  if showBeamsBtn[0] then
+    local beams = getPartBeams(vEditor.partName)
+    for _,b in pairs(beams) do
+      local c = {255,0,0,beamAlpha}
+      local bid = b.cid
+      local width = 0.005
+      if b.damageWeight then
+        width = b.damageWeight / 100
+        c = {0,255,0,beamAlpha}
+      end
+      local beam = vEditor.vehData.beams[bid]
+      local pos1 = vEditor.vehicleNodes[beam.id1]
+      local pos2 = vEditor.vehicleNodes[beam.id2]
+      dbgdraw.Cylinder(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, width, c[1], c[2], c[3], c[4])
+    end
+
+    vEditor.mouseRayTest()
+    bdebug.loaded = true
+--    if im.IsWindowFocused() then
+    selectBeam(beams)
+ -- end
+  end
+end
+
+
+function M.initialize(editorInstance)
+  vEditor = editorInstance
+  vEditor.initializeBeams = M.initializeBeams
+  vEditor.beamLengths = M.beamLengths
+  vEditor.showBeamData = showBeamData
+  vEditor.selectBeamByMouse = selectBeamByMouse
+  vEditor.getClickedBeam = getClickedBeam
+  vEditor.findConnectedBeams = findConnectedBeams
+  vEditor.findBeamByName = findBeamByName
+  vEditor.getPartBeams = getPartBeams
+  vEditor.modesButtons.beams = {}
+  vEditor.registerInspectorTypeHandler("Beams",visualization)
+  vEditor.beamLiveData = beamLiveData
+  vEditor.find['Beams'] = {{ item = "Find beam by name",actionFunc = findBeamByName },{ item = "Find beam by connected",actionFunc = findBeamByConnectedNodes}}
+  vEditor.part['Beams'] = {{item = 'Part Beams', actionFunc = partBeams }}
+  beamNameCurStateTbl = createCurStateTable()
+  beamNodesCurStateTbl = createCurStateTable()
+end
+
+
+function M.onSerialize()
+  return{
+    beamNameColor0  = beamNameCurStateTbl.selectedBeamColor[0],
+    beamNameColor1  = beamNameCurStateTbl.selectedBeamColor[1],
+    beamNameColor2  = beamNameCurStateTbl.selectedBeamColor[2],
+    beamNameColor3  = beamNameCurStateTbl.selectedBeamColor[3],
+    beamByNameSize  = beamNameCurStateTbl.selectedBeamSize[0],
+    beamID          = beamNameCurStateTbl.beamID,
+    selectedNodeId = beamNodesCurStateTbl.selectedNodeId,
+    secNodeId   = beamNodesCurStateTbl.secNodeId,
+    selectedBeamPtr = beamNodesCurStateTbl.selectedBeamPtr[0],
+    beamDebug = beamNodesCurStateTbl.beamDebug[0],
+    beamSize = beamNodesCurStateTbl.beamSize[0],
+    nodeSphereSize1 = beamNodesCurStateTbl.nodeSphereSize1[0],
+    selectedBeamSize = beamNodesCurStateTbl.selectedBeamSize[0],
+    nodeSphereSize2 = beamNodesCurStateTbl.nodeSphereSize2[0],
+    node1Color0 = beamNodesCurStateTbl.nodeDebugColor1[0],
+    node1Color1 = beamNodesCurStateTbl.nodeDebugColor1[1],
+    node1Color2 = beamNodesCurStateTbl.nodeDebugColor1[2],
+    node1Color3 = beamNodesCurStateTbl.nodeDebugColor1[3],
+    node2Color0 = beamNodesCurStateTbl.nodeDebugColor2[0],
+    node2Color1 = beamNodesCurStateTbl.nodeDebugColor2[1],
+    node2Color2 = beamNodesCurStateTbl.nodeDebugColor2[2],
+    node2Color3 = beamNodesCurStateTbl.nodeDebugColor2[3],
+    beamDebugColor0  = beamNodesCurStateTbl.beamDebugColor[0],
+    beamDebugColor1  = beamNodesCurStateTbl.beamDebugColor[1],
+    beamDebugColor2  = beamNodesCurStateTbl.beamDebugColor[2],
+    beamDebugColor3  = beamNodesCurStateTbl.beamDebugColor[3],
+    selectedBeamColor0 = beamNodesCurStateTbl.selectedBeamColor[0],
+    selectedBeamColor1 = beamNodesCurStateTbl.selectedBeamColor[1],
+    selectedBeamColor2 = beamNodesCurStateTbl.selectedBeamColor[2],
+    selectedBeamColor3 = beamNodesCurStateTbl.selectedBeamColor[3],
+    selectedBeam = beamNodesCurStateTbl.selectedBeam[0],
+    connBeamPtr = beamNodesCurStateTbl.connBeamPtr[0],
+    Node1 = beamNodesCurStateTbl.Node1[0],
+    Node2 = beamNodesCurStateTbl.Node2[0],
+  }
+
+end
+
+
+function M.onDeserialized(data)
+  beamNameCurStateTbl.beamID            = data.beamID
+  beamNameCurStateTbl.selectedBeamSize[0] = data.beamByNameSize
+  beamNameCurStateTbl.selectedBeamColor[0]  = data.beamNameColor0
+  beamNameCurStateTbl.selectedBeamColor[1]  = data.beamNameColor1
+  beamNameCurStateTbl.selectedBeamColor[2]  = data.beamNameColor2
+  beamNameCurStateTbl.selectedBeamColor[3]  = data.beamNameColor3
+  beamNodesCurStateTbl.selectedNodeId = data.selectedNodeId
+  beamNodesCurStateTbl.secNodeId = data.secNodeId
+  beamNodesCurStateTbl.selectedBeamPtr[0] = data.selectedBeamPtr
+  beamNodesCurStateTbl.beamDebug[0] = data.beamDebug
+  beamNodesCurStateTbl.beamSize[0] = data.beamSize
+  beamNodesCurStateTbl.selectedBeamSize[0] = data.selectedBeamSize
+  beamNodesCurStateTbl.nodeSphereSize1[0] = data.nodeSphereSize1
+  beamNodesCurStateTbl.nodeSphereSize2[0] = data.nodeSphereSize2
+  beamNodesCurStateTbl.nodeDebugColor1[0] = data.node1Color0
+  beamNodesCurStateTbl.nodeDebugColor1[1] = data.node1Color1
+  beamNodesCurStateTbl.nodeDebugColor1[2] = data.node1Color2
+  beamNodesCurStateTbl.nodeDebugColor1[3] = data.node1Color3
+  beamNodesCurStateTbl.nodeDebugColor2[0] = data.node2Color0
+  beamNodesCurStateTbl.nodeDebugColor2[1] = data.node2Color1
+  beamNodesCurStateTbl.nodeDebugColor2[2] = data.node2Color2
+  beamNodesCurStateTbl.nodeDebugColor2[3] = data.node2Color3
+  beamNodesCurStateTbl.beamDebugColor[0] = data.beamDebugColor0
+  beamNodesCurStateTbl.beamDebugColor[1] = data.beamDebugColor1
+  beamNodesCurStateTbl.beamDebugColor[2] = data.beamDebugColor2
+  beamNodesCurStateTbl.beamDebugColor[3] = data.beamDebugColor3
+  beamNodesCurStateTbl.selectedBeamColor[0] = data.selectedBeamColor0
+  beamNodesCurStateTbl.selectedBeamColor[1] = data.selectedBeamColor1
+  beamNodesCurStateTbl.selectedBeamColor[2] = data.selectedBeamColor2
+  beamNodesCurStateTbl.selectedBeamColor[3] = data.selectedBeamColor3
+  beamNodesCurStateTbl.selectedBeam[0] = data.selectedBeam
+  beamNodesCurStateTbl.Node1[0] = data.Node1
+  beamNodesCurStateTbl.Node2[0] = data.Node2
+  beamNodesCurStateTbl.connBeamPtr[0] = data.connBeamPtr
+end
+
+return M

@@ -1,0 +1,83 @@
+
+ricky.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/awesome
+  rotate: true
+  xy: 4006, 3542
+  size: 208, 56
+  orig: 208, 56
+  offset: 0, 0
+  index: -1
+Images/be
+  rotate: false
+  xy: 186, 472
+  size: 58, 59
+  orig: 58, 59
+  offset: 0, 0
+  index: -1
+Images/ricky
+  rotate: false
+  xy: 2, 2679
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+Images/rickyfringe1
+  rotate: false
+  xy: 2, 73
+  size: 182, 458
+  orig: 182, 458
+  offset: 0, 0
+  index: -1
+Images/rickyfringe2
+  rotate: false
+  xy: 2004, 1942
+  size: 179, 398
+  orig: 179, 398
+  offset: 0, 0
+  index: -1
+Images/rickyhead
+  rotate: false
+  xy: 2, 1606
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+Images/rickytablet
+  rotate: false
+  xy: 2004, 2679
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+Images/speechb
+  rotate: false
+  xy: 2004, 2342
+  size: 718, 335
+  orig: 718, 335
+  offset: 0, 0
+  index: -1
+Images/this
+  rotate: false
+  xy: 2724, 2611
+  size: 111, 66
+  orig: 111, 66
+  offset: 0, 0
+  index: -1
+Images/thumb
+  rotate: false
+  xy: 2, 533
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+Images/will
+  rotate: false
+  xy: 2, 2
+  size: 98, 69
+  orig: 98, 69
+  offset: 0, 0
+  index: -1

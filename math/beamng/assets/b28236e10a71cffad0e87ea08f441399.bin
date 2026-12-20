@@ -1,0 +1,500 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+--- you can use this to turn of Just In Time compilation for debugging purposes:
+--jit.off()
+
+local M = {}
+
+-- make the editor a global accessible reference
+-- global already defined in ge/main.lua
+editor = M
+
+local editorPreferencesPath = "settings/editor/preferences.json"
+local editorCurrentStatePath = "settings/editor/currentState.json"
+local editorExtensionsSettingsPath = "settings/editor/extensions.json"
+local editorLuaReloaded = false
+local editorWasActive = false
+local cefWasVisible = true
+local editorWasDirty = false
+local lastEditModeName = ""
+local CurrentStateFileFormatVersion = 1
+
+M.initialized = false
+M.active = false
+M.safeMode = false
+M.extensionNames = {}
+M.allExtensionNames = {}
+M.additionalActionMaps = {}
+M.preferencesRegistry = require("editor/api/preferencesRegistry")()
+
+-- if this is nil, then any editor extension is allowed to load
+-- we do not load editor_main, since its in the same folder with all editor extensions
+local disallowedExtensions = {"editor_main"} -- we dont want editor main, already loaded and is treated differently
+local safeModeExtensionNames = {"editor_extensionsEditor", "editor_fileDialog", "editor_newsMessage", "editor_worldEditorHelper", "editor_createObjectTool", "editor_extensionsDebug", "editor_autoSave", "editor_gizmoHelper", "editor_logHelper", "editor_mainMenu", "editor_mainToolbar", "editor_mainUpdate", "editor_preferences", "editor_objectTool", "editor_sceneTree", "editor_inspector", "editor_layoutManager"}
+local vehicleActionMaps = {"VehicleCommonActionMap", "VehicleSpecificActionMap"}
+
+local function editorLog(msg)
+  log("I", "editor", msg)
+end
+
+local function editorLogDebug(msg)
+  log("D", "editor", msg)
+end
+
+local function editorLogError(msg)
+  log("E", "editor", msg)
+end
+
+local function editorLogWarn(msg)
+  log("W", "editor", msg)
+end
+
+local function setPreference(path, value)
+  return M.preferencesRegistry:set(path, value)
+end
+
+local function getPreference(path)
+  return M.preferencesRegistry:get(path)
+end
+
+local function loadPreferences()
+  M.preferencesRegistry:loadPreferences(editorPreferencesPath)
+  M.setPreference = setPreference
+  M.getPreference = getPreference
+  M.preferencesRegistry:migratePreferences()
+end
+
+local function savePreferences()
+  M.preferencesRegistry:savePreferences(editorPreferencesPath)
+end
+
+local function loadExtensionsSettings()
+  M.extensionsSettings = jsonReadFile(editorExtensionsSettingsPath) or {}
+end
+
+local function saveExtensionsSettings()
+  jsonWriteFile(editorExtensionsSettingsPath, M.extensionsSettings, true)
+end
+
+local function isFileAnEditorExtension(path)
+  local f = io.open(path, "r")
+  local content = f:read("*all")
+  f:close()
+
+  -- any M function with onEditor or onExtension prefix is an editor extension
+  if content:find("M.onEditor") or content:find("M.onExtension") then return true end
+
+  return false
+end
+
+local function loadEditorExtensions()
+  loadExtensionsSettings()
+  local extensionFiles = FS:findFiles('/lua/ge/extensions/editor/', '*.lua', 0, false, false)
+  M.extensionNames = {}
+  M.allExtensionNames = {}
+  for _, filename in ipairs(extensionFiles) do
+    if isFileAnEditorExtension(filename) then
+      local name = string.gsub(filename, "(.*/)(.*)/(.*)%.lua", "%3")
+      local extName = "editor_" .. name
+      local allowLoad = true
+
+      table.insert(M.allExtensionNames, name)
+
+      if M.safeMode and not tableContains(safeModeExtensionNames, extName) then
+        allowLoad = false
+      else
+        if tableContains(disallowedExtensions, extName) then
+          allowLoad = false
+        end
+        if M.extensionsSettings then
+          if M.extensionsSettings[name] ~= nil and M.extensionsSettings[name].disabled then
+            allowLoad = false
+            editor.logWarn("Skipping disabled extension: " .. extName)
+          end
+        end
+      end
+
+      if allowLoad then table.insert(M.extensionNames, extName) end
+    end
+  end
+  M.log("Loading editor extensions...")
+  extensions.load(M.extensionNames)
+  M.log("Done.")
+end
+
+local function unloadEditorExtensions()
+  M.log("Unloading " .. tableSize(M.extensionNames) .. " editor extensions...")
+  for _, name in ipairs(M.extensionNames) do
+    extensions.unload(name)
+  end
+  M.extensionNames = {}
+end
+
+local mapsEnabledStateBefore = {}
+local function pushVehicleActionMapsEnabled()
+  for _, mapName in ipairs(vehicleActionMaps) do
+    local map = scenetree.findObject(mapName)
+    if map then
+      mapsEnabledStateBefore[mapName] = map.enabled
+      map:setEnabled(editor.getPreference("ui.general.enableVehicleControls"))
+    end
+  end
+end
+
+local function popVehicleActionMapsEnabled()
+  for _, mapName in ipairs(vehicleActionMaps) do
+    if mapsEnabledStateBefore[mapName] ~= nil then
+      local map = scenetree.findObject(mapName)
+      if map then
+        map:setEnabled(mapsEnabledStateBefore[mapName])
+      end
+    end
+  end
+  mapsEnabledStateBefore = {}
+end
+
+local function initializeEditorExtensions()
+  local timer = hptimer()
+
+  -- clear the prefs registry, extensions will add new fresh ones
+  M.preferencesRegistry:clear()
+
+  -- first allow extensions to register their preferences
+  for _, val in ipairs(M.extensionNames) do
+    if extensions.isExtensionLoaded(val) and extensions[val].onEditorRegisterPreferences then
+      extensions[val].onEditorRegisterPreferences(editor.preferencesRegistry)
+    end
+  end
+
+  -- load preference values so they will be available in the onEditorInitialized for extensions
+  M.loadPreferences()
+
+  -- init extensions
+  for _, val in ipairs(M.extensionNames) do
+    if extensions.isExtensionLoaded(val) and extensions[val].onEditorInitialized then
+      timer:reset()
+      extensions[val].onEditorInitialized()
+      editor.logDebug("Initialized " .. val .. " in " .. string.format("%0.2f", timer:stopAndReset()) .. "ms")
+    end
+  end
+
+  -- Call this before the action maps are enabled/disabled by onEditorPreferenceValueChanged
+  pushVehicleActionMapsEnabled()
+
+  -- this will call the onEditorPreferenceValueChanged for all preferences
+  -- client code might setup various things in the engine using those values
+  M.preferencesRegistry:callHookForSetValue()
+end
+
+local function initializeModules()
+  if M.modulesInitialized then return end
+  log('I', "editor", "Initializing editor modules...")
+  M.guiModule = require("editor/api/gui")
+  M.coreModule = require("editor/api/core")
+  M.assetsModule = require("editor/api/assets")
+  M.cameraModule = require("editor/api/camera")
+  M.dataBlockModule = require("editor/api/dataBlock")
+  M.decalModule = require("editor/api/decal")
+  M.gizmoModule = require("editor/api/gizmo")
+  M.materialModule = require("editor/api/material")
+  M.navigationModule = require("editor/api/navigation")
+  M.objectModule = require("editor/api/object")
+  M.roadRiverModule = require("editor/api/roadRiver")
+  M.sketchModule = require("editor/api/sketch")
+  M.terrainModule = require("editor/api/terrain")
+  M.forestModule = require("editor/api/forest")
+
+  M.guiModule.initialize(M)
+  M.coreModule.initialize(M)
+  M.assetsModule.initialize(M)
+  M.cameraModule.initialize(M)
+  M.dataBlockModule.initialize(M)
+  M.decalModule.initialize(M)
+  M.gizmoModule.initialize(M)
+  M.materialModule.initialize(M)
+  M.navigationModule.initialize(M)
+  M.objectModule.initialize(M)
+  M.roadRiverModule.initialize(M)
+  M.sketchModule.initialize(M)
+  M.terrainModule.initialize(M)
+  M.forestModule.initialize(M)
+
+  M.modulesInitialized = true
+  extensions.hook("onEditorModulesInitialized")
+end
+
+local function loadAndInitializeExtensions()
+  unloadEditorExtensions()
+  loadEditorExtensions()
+  initializeEditorExtensions()
+end
+
+local function setSelectedObjectFlags(enable)
+  if not editor.selection or not editor.selection.object then
+    return
+  end
+  -- clear selected objects flags
+  for _, objId in ipairs(editor.selection.object) do
+    local obj = scenetree.findObjectById(objId)
+    if obj then obj:setSelected(enable) end
+  end
+end
+
+local function enableEditingMode(enable)
+  worldEditorCppApi.enableEditor(enable)
+  M.enableEditorOnObjects(enable)
+end
+
+local function saveState(filePath)
+  -- do not save state if we did not used the editor in this session
+  if not editor.initialized then return end
+  editor.logDebug("Saving editor state...")
+  local state = {}
+  state.version = CurrentStateFileFormatVersion
+  editorWasActive = M.active
+  lastEditModeName = editor.getCurrentEditModeName()
+  extensions.hook("onEditorSaveState", state)
+  writeJsonFile(filePath or editorCurrentStatePath, state, true)
+end
+
+local function loadState(filePath)
+  editor.logDebug("Loading editor state...")
+  local state = readJsonFile(filePath or editorCurrentStatePath) or {}
+
+  if state.version ~= CurrentStateFileFormatVersion and not tableIsEmpty(state) then
+    editor.logWarn("Editor state file format version mismatch. Expected: " .. CurrentStateFileFormatVersion .. " File: " .. tostring(state.version) .. ", will upgrade.")
+    --TODO: upgrade code for older versions of the file
+  end
+  return state
+end
+
+local function setEditorActive(activate, safeMode)
+  local wasInitedNow = false
+  if safeMode == true then
+    log("I", "editor", "Editor starting in SAFE MODE...")
+  end
+
+  if safeMode or (not safeMode and M.safeMode == true) then
+    extensions.hook("onEditorShutdown")
+    unloadEditorExtensions()
+    M.active = false
+    M.initialized = false
+  end
+
+  M.safeMode = safeMode
+
+  if activate and not M.initialized then
+    initializeModules()
+    local state = loadState()
+    loadAndInitializeExtensions()
+    editor.loadWindowsState()
+    extensions.hook("onEditorLoadState", state)
+    wasInitedNow = true
+    M.initialized = true
+  end
+
+  if #M.extensionNames == 0 then return end
+
+  M.active = activate
+
+  --
+  -- ACTIVATE
+  --
+  if M.active then
+    cefWasVisible = extensions.ui_visibility.getCef()
+    extensions.ui_visibility.setCef(false)
+    extensions.ui_visibility.setImgui(true)
+    if not wasInitedNow then
+      pushVehicleActionMapsEnabled()
+    end
+
+    enableEditingMode(true)
+    setSelectedObjectFlags(true)
+    editor.isGameFreeCamera = commands.isFreeCamera()
+
+    M.selectCamera(editor.CameraType_Free)
+
+    if not wasInitedNow then
+      local state = loadState()
+      editor.loadWindowsState()
+      extensions.hook("onEditorLoadState", state)
+    end
+
+    extensions.hook("onEditorActivated")
+    pushActionMapHighestPriority("Editor")
+    pushActionMapHighestPriority("EditorKeyMods")
+
+    -- let the key modifiers pass through, for mouse and other keys
+    local amap = scenetree.findObject("EditorKeyModsActionMap")
+    if amap then amap.trapHandledEvents = false end
+
+    editor.callShowWindowHookForVisibleWindows()
+    editor.levelPath = editor.getLevelPath()
+
+    -- select default edit mode if none set
+    if lastEditModeName ~= "" and lastEditModeName ~= nil then
+      editor.selectEditMode(editor.editModes[lastEditModeName])
+    end
+
+    if editor.editMode == nil then
+      editor.selectEditMode(editor.editModes.objectSelect)
+    end
+
+    if editorLuaReloaded then
+      editor.dirty = editorWasDirty
+      editorLuaReloaded = false
+    end
+  else
+  --
+  -- DEACTIVATE
+  --
+    editor.defocusFocusedWindow()
+    editor.hideAllWindows()
+    enableEditingMode(false)
+    editor.rebuildCollision()
+    M.savePreferences()
+    editor.saveWindowsState()
+    saveState()
+    lastEditModeName = editor.getCurrentEditModeName()
+    editor.selectEditMode(nil)
+    setSelectedObjectFlags(false)
+    extensions.hook("onEditorDeactivated")
+    popActionMap("EditorKeyMods")
+    popActionMap("Editor")
+    --TODO: remove this, if we'll use the disable action maps on editor open strategy
+    for _, actionMap in ipairs(M.additionalActionMaps) do
+      popActionMap(actionMap)
+    end
+    extensions.ui_visibility.setCef(cefWasVisible)
+    popVehicleActionMapsEnabled()
+
+    if getGame() then
+      if editor.isGameFreeCamera then
+        editor.selectCamera(editor.CameraType_Free)
+      else
+        editor.selectCamera(editor.CameraType_Game)
+      end
+    end
+  end
+end
+
+local function shutdown()
+  if not M.initialized then return end
+  setEditorActive(false)
+  extensions.hook("onEditorShutdown")
+  unloadEditorExtensions()
+  M.active = false
+  M.initialized = false
+end
+
+local function onClientStartMission()
+  editor.initialized = false
+  editor.modulesInitialized = false
+  setEditorActive(M.active)
+end
+
+local function onClientEndMission()
+  if editor.dirty and editor.initialized then
+    local result = messageBox("World Editor - Exiting BeamNG.drive", "You have edited this level.\nDo you want to save your changes made to this level ?", 3, 2)
+
+    if result == 1 then
+      editor.saveLevel()
+    else
+      editor.resetDirty()
+    end
+  end
+
+  saveState()
+
+  guihooks.trigger('ShowApps', true)
+  shutdown()
+end
+
+local function toggleActive(safeMode)
+  setEditorActive(not M.active, safeMode)
+end
+
+local function onExit()
+  editor.active = false
+  editor.saveState()
+end
+
+local function onExtensionLoaded()
+end
+
+local function onExtensionUnloaded()
+  editor.shutdown()
+end
+
+local function onSerialize()
+  local data = {}
+
+  if editor.matrixToTable then
+    data.cameraTransform = editor.matrixToTable(getCameraTransform())
+  end
+
+  data.active = editor.active
+  data.dirty = editor.dirty
+
+  if editor.active then
+    data.editModeName = editor.getCurrentEditModeName()
+    saveState()
+    if editor.saveWindowsState then editor.saveWindowsState() end
+  else
+    data.editModeName = lastEditModeName
+  end
+
+  setSelectedObjectFlags(false)
+
+  if editor.setPreference then
+    editor.setPreference("general.internal.cleanExit", true)
+    editor.savePreferences()
+  end
+
+  editor.setEditorActive(false)
+
+  return data
+end
+
+local function onDeserialized(data)
+  editor_main.serializedData = data
+  editorWasActive = data.active
+  editorWasDirty = data.dirty
+  lastEditModeName = data.editModeName or ""
+  editorLuaReloaded = true
+end
+
+local function onFirstUpdate()
+  if editorWasActive then
+    setEditorActive(true)
+  end
+end
+
+M.log = editorLog
+M.logDebug = editorLogDebug
+M.logError = editorLogError
+M.logWarn = editorLogWarn
+M.logInfo = editorLog
+M.initializeModules = initializeModules
+M.toggleActive = toggleActive
+M.setEditorActive = setEditorActive
+M.saveState = saveState
+M.loadState = loadState
+M.savePreferences = savePreferences
+M.loadPreferences = loadPreferences
+M.loadExtensionsSettings = loadExtensionsSettings
+M.saveExtensionsSettings = saveExtensionsSettings
+M.shutdown = shutdown
+M.onClientStartMission = onClientStartMission
+M.onClientEndMission = onClientEndMission
+M.onExit = onExit
+M.onExtensionLoaded = onExtensionLoaded
+M.onExtensionUnloaded = onExtensionUnloaded
+M.onSerialize = onSerialize
+M.onDeserialized = onDeserialized
+M.onFirstUpdate = onFirstUpdate
+M.dependencies = {"core_camera"}
+
+return M

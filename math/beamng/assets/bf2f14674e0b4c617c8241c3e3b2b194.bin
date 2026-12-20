@@ -1,0 +1,45 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local C = {}
+C.moduleOrder = 1000 -- low first, high later
+C.idCounter = 0
+function C:getFreeId()
+  self.idCounter = self.idCounter +1
+  return self.idCounter
+end
+
+function C:init()
+  self:clear()
+end
+
+function C:clear()
+  self.nextLayout = nil
+  self.resetState = nil
+end
+
+function C:setGameState(layout, menu)
+  self.nextLayout = {layout = layout, menu = menu}
+end
+
+function C:afterTrigger()
+  if self.nextLayout then
+    self.mgr:logEvent("Changed UI layout.","I", "Changed")
+    dump("Sending Gamestate to core_gamestate")
+    core_gamestate.setGameState("temp_fg_"..self.mgr.id ,self.nextLayout.layout, self.nextLayout.menu)
+  end
+  self.nextLayout = nil
+end
+
+function C:executionStopped()
+  if self.resetState then
+    core_gamestate.setGameState(self.resetState.state, self.resetState.appLayout, self.resetState.menuItems, self.resetState.options)
+  end
+  self.resetState = nil
+end
+
+function C:executionStarted()
+  self.resetState = deepcopy(core_gamestate.state)
+end
+
+return _flowgraph_createModule(C)

@@ -1,0 +1,3 @@
+[overlay::general]
+enable_experimental_overlay=0
+disable_warning_any=1

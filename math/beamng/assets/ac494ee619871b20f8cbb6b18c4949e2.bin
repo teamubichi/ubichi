@@ -1,0 +1,247 @@
+angular.module('beamng.core', [])
+
+/**
+ * @ngdoc service
+ * @name  beamng.core:RateLimiter
+ *
+ * @description
+ * Limits the rate of function calls by means of throttling or
+ * debouncing. Essentially the two functions of the service are
+ * (simplified) copies of {@link http://underscorejs.org/ underscore}
+ * library implementations.
+ *
+ * @note
+ * These are _not_ Angular ports of underscore's functions. This
+ * means that scope digests should be called manually (if at all).
+ */
+.service('RateLimiter', function () {
+  return {
+
+    /**
+     * @ngdoc method
+     * @name debounce
+     * @methodOf beamng.core:RateLimiter
+     * @param {function} func The function to be debounced
+     * @param {int} wait Time in milliseconds to allow between successive calls.
+     * @param {boolean} immediate Whether to allow first function call
+     *
+     * @description
+     * underscore.js debounce utility, partially rewritten as
+     * seen in {@link http://davidwalsh.name/function-debounce}
+    **/
+    debounce: function (func, wait, immediate) {
+      var timeout;
+      return function () {
+        var context = this, args = arguments;
+        var later = function () {
+          timeout = null;
+          if (!immediate) func.apply(context, args);
+        };
+        var callNow = immediate && !timeout;
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+        if (callNow) func.apply(context, args);
+      };
+    },
+
+    /**
+     * @ngdoc method
+     * @name throttle
+     * @methodOf beamng.core:RateLimiter
+     * @param {func} The function to throttle
+     * @param {int} wait Number of milliseconds between successive calls.
+     *
+     * @description
+     * underscore.js throttle utility, partially rewritten as seen
+     * in {@link http://briantford.com/blog/huuuuuge-angular-apps}
+    **/
+    throttle: function (func, wait) {
+      var context, args, timeout, result;
+      var previous = 0;
+      var later = function () {
+        previous = new Date();
+        timeout = null;
+        result = func.apply(context, args);
+      };
+      return function () {
+        var now = new Date();
+        var remaining = wait - (now - previous);
+        context = this;
+        args = arguments;
+        if (remaining <= 0) {
+          clearTimeout(timeout);
+          timeout = null;
+          previous = now;
+          result = func.apply(context, args);
+        } else if (!timeout) {
+          timeout = setTimeout(later, remaining);
+        }
+        return result;
+      };
+    }
+  };
+})
+
+.directive('bngSound', [function () {
+  var path = 'core/art/sound';
+
+  return function (scope, element, attrs) {
+    var config = scope.$eval(attrs.bngSound);
+
+    Object.keys(config).forEach((ev) => {
+      element.on(ev, () => {
+        // console.log(config[ev], config[ev].disabled ? config[ev].disabled() : 'non obj');
+
+        if (typeof config[ev] === 'string') {
+          var soundLoc = config[ev].startsWith('event:') ? config[ev] : `${path}/${config[ev]}`;
+          bngApi.engineLua(`Engine.Audio.playOnce('AudioGui', '${soundLoc}')`);
+        } else if (!config[ev].disabled()) {
+          var soundLoc = config[ev].sound.startsWith('event:') ? config[ev].sound : `${path}/${config[ev].sound}`;
+          bngApi.engineLua(`Engine.Audio.playOnce('AudioGui', '${soundLoc}')`);
+        }
+      });
+    });
+  };
+}])
+
+.directive('bngSoundClass', [function () {
+  return function (scope, element, attrs) {
+    var eventList = ["click", "dblclick", "focus", "mouseenter"];
+    var soundClass = attrs.bngSoundClass;
+
+    eventList.forEach((ev) => {
+      element.on(ev, () => {bngApi.engineLua(`ui_audio.playEventSound('${soundClass}', '${ev}')`);});
+    });
+  };
+}])
+
+// todo use camelcase here and udpated every other entry -yh
+.directive('imageslider', ['$interval', '$timeout', function ($interval, $timeout) {
+  return {
+    restrict: 'E',
+	  replace: true,
+    template: `
+      <div class="imageslider">
+        <div class="imageslideItem filler" ng-repeat="image in images track by $index" ng-show="image.visible" ng-mouseenter="isActive(true)" ng-mouseleave="isActive(false)">
+          <div style="background-image: url('{{image.url}}'); background-size: cover; background-position: center center;" class="filler"></div>
+        </div>
+      </div>
+      `,
+    scope:{
+      imageurls: '=',
+      delay: '@'
+    },
+    link: function (scope, elem, attrs) {
+      var timer
+        , offsetTimer
+        , c = 0
+        , delayMin = 3000
+        , delayVar = 1000
+        , delay = Number(scope.delay) || (delayMin + delayVar * Math.random())
+        , initialDelay = delay * 0.3
+      ;
+      //console.log("imageslider delay: ", delay, ' inital: ' , initialDelay);
+
+      scope.images = [];
+
+      scope.isActive = function(active) {
+        if(scope.images.length < 1) return;
+        if(offsetTimer) $timeout.cancel(offsetTimer);
+        if(timer) $interval.cancel(timer);
+        timer = $interval(switchImages, active ? 1300 : delay);
+      };
+
+      // go through the images list and disable everything except the one to currently be shown
+      function switchImages () {
+        c = (c + 1) % scope.images.length;
+        scope.images.forEach((elem, i) => elem.visible = i === c);
+      }
+
+      function setup () {
+        // if it's not an array or a string return
+        if(scope.imageurls) {
+          if(!Array.isArray(scope.imageurls) && typeof scope.imageurls !== 'string') {
+            console.debug("invalid image data: imageurls = ", scope.imageurls)
+            return;
+          }
+          //console.debug(scope.imageurls)
+
+          // if it's a string, it'll have only one picture
+          if(typeof scope.imageurls === 'string') {
+            scope.imageurls = [scope.imageurls];
+          }
+
+          c = 0;
+          scope.images = scope.imageurls.map((elem) => {return {url: elem, visible: true}});
+
+          // This is needed to reset the timer whenever the urls changes
+          if (scope.imageurls) {
+            if(offsetTimer) $timeout.cancel(offsetTimer);
+            if(timer) $interval.cancel(timer);
+          }
+
+          // only do the animations if we have more than one image
+          if(scope.images.length > 1) {
+            // don't start right away
+            offsetTimer = $timeout(function() {
+              timer = $interval(switchImages, delay);
+            }, initialDelay);
+          }
+        }
+      }
+
+      scope.$watch('imageurls', setup);
+
+      scope.$on('$destroy', function() {
+        if(offsetTimer) $timeout.cancel(offsetTimer);
+        if(timer) $interval.cancel(timer);
+      });
+    }
+  }
+}])
+
+.directive('countryFlag', function () {
+  return {
+    restrict: 'E',
+    template: `<img class="filler" ng-src="{{imgSrc}}"/>`,
+    scope: {
+      src: '='
+    },
+    link: function (scope) {
+      var shortHand =
+        { 'United States': 'USA'
+        , 'Japan': 'JP'
+        , 'Germany': 'GER'
+        , 'Italy': 'IT'
+        , 'France': 'FR'
+        }
+      ;
+      function setSrc () {
+        scope.imgSrc = `/ui/lib/int/country_flags/${shortHand[scope.src] || scope.src || 'missing'}.png`;
+      }
+
+      scope.$watch('src', setSrc);
+
+      setSrc();
+    }
+  };
+})
+
+.service("bngWSApi", ['$rootScope', function($rootScope) {
+  $rootScope.instances = {};
+  $rootScope.connectionState = websocketCommGetConnectionState();
+  $rootScope.ingame = beamng.ingame;
+
+  $rootScope.$on('connectionStateChanged', function(evt, state, ) {
+    //console.log('connectionStateChanged: ', state)
+    $rootScope.$apply(function () {
+      $rootScope.connectionState = state;
+    });
+  });
+
+  if(!beamng.ingame) {
+    reconnectWebsocketComm();
+  }
+}])
+
+;

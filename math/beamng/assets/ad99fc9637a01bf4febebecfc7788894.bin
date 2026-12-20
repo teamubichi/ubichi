@@ -1,0 +1,279 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local min = math.min
+local max = math.max
+
+local partTypeData = {}
+local partOdometerAbsoluteBaseValues = {}
+local partOdometerRelativeStartingValues = {}
+
+local spawnTimePartConditions = {}
+local hasSetPartCondition = {}
+
+local function initCondition(partName, odometer, integrity, visual)
+  if hasSetPartCondition[partName] then
+    log("E", "partCondition.initCondition", string.format("Trying to set part condition on part %q twice. Unexpected results might follow...", partName))
+  end
+  spawnTimePartConditions[partName] = {odometer = odometer, integrity = integrity, visual = visual}
+  hasSetPartCondition[partName] = true
+
+  local partTypes = partTypeData[partName] or {}
+  powertrain.setPartCondition(partTypes, odometer, integrity, visual)
+  energyStorage.setPartCondition(partTypes, odometer, integrity, visual)
+  beamstate.setPartCondition(partName, partTypes, odometer, integrity, visual)
+
+  partOdometerAbsoluteBaseValues[partName] = odometer
+  partOdometerRelativeStartingValues[partName] = extensions.odometer.getRelativeRecording()
+
+  extensions.odometer.startRecording()
+end
+
+local function getCondition(partName)
+  local odometerValue = (partOdometerAbsoluteBaseValues[partName] or 0) + max(extensions.odometer.getRelativeRecording() - (partOdometerRelativeStartingValues[partName] or 0), 0)
+
+  local partData = partTypeData[partName]
+  local spawnTimeCondition = spawnTimePartConditions[partName]
+  if not spawnTimeCondition then
+    log("E", "", "No spawnTimeCondition found for part: "..dumps(partName))
+    return nil
+  end
+
+  local powertrainCondition, canProvidePowertrainCondition = powertrain.getPartCondition(partData)
+  local energyStorageCondition, canProvideEnergyStorageCondition = energyStorage.getPartCondition(partData)
+  local jbeamCondition, omitSpawn, canProvideBeamstateCondition = beamstate.getPartCondition(partName, partData)
+
+  if canProvidePowertrainCondition or canProvideEnergyStorageCondition or canProvideBeamstateCondition then
+    local integrityState = {powertrain = powertrainCondition.integrityState, energyStorage = energyStorageCondition.integrityState, jbeam = jbeamCondition.integrityState}
+    local visualState = {powertrain = powertrainCondition.visualState, energyStorage = energyStorageCondition.visualState, jbeam = jbeamCondition.visualState}
+
+    local integrityValue = min(powertrainCondition.integrityValue, energyStorageCondition.integrityValue, jbeamCondition.integrityValue)
+    local visualValue = min(powertrainCondition.visualValue, energyStorageCondition.visualValue, jbeamCondition.visualValue)
+
+    return odometerValue, integrityValue, integrityState, visualValue, visualState, omitSpawn
+  else
+    return odometerValue, spawnTimeCondition.integrity, nil, spawnTimeCondition.visual, nil, false
+  end
+end
+
+local function test(odometer, integrityValue)
+  for k, _ in pairs(v.data.activeParts) do
+    initCondition(k, odometer, integrityValue, 0)
+  end
+end
+
+local function reset()
+  hasSetPartCondition = {}
+  for partName, partCondition in pairs(spawnTimePartConditions) do
+    initCondition(partName, partCondition.odometer, partCondition.integrity, partCondition.visual)
+  end
+end
+
+local function lookForPowertrainClues(partName, partData)
+  local partTypeTags
+  for k, v in pairs(partData) do
+    if type(v) == "table" then
+      if k == "powertrain" then
+        local previousPartOrigin
+        for i = 2, #v do
+          if v[i].partOrigin then
+            previousPartOrigin = v[i].partOrigin
+          else
+            if type(v) == "table" and #v[i] > 1 then
+              local deviceType = v[i][1]
+              local deviceName = v[i][2]
+              local devicePartName = partName
+              if previousPartOrigin then
+                devicePartName = previousPartOrigin
+              end
+              partTypeTags = partTypeTags or {}
+              partTypeTags[devicePartName] = partTypeTags[devicePartName] or {}
+              table.insert(partTypeTags[devicePartName], "powertrainDevice:" .. deviceName)
+            --print(string.format("%s -> %s:%s", devicePartName, deviceType, deviceName))
+            end
+          end
+        end
+      elseif k == "energyStorage" then
+        local previousPartOrigin
+        for i = 2, #v do
+          if v[i].partOrigin then
+            previousPartOrigin = v[i].partOrigin
+          else
+            if type(v) == "table" and #v[i] > 1 then
+              local storageType = v[i][1]
+              local storageName = v[i][2]
+              local storagePartName = partName
+              if previousPartOrigin then
+                storagePartName = previousPartOrigin
+              end
+              partTypeTags = partTypeTags or {}
+              partTypeTags[storagePartName] = partTypeTags[storagePartName] or {}
+              table.insert(partTypeTags[storagePartName], "energyStorage:" .. storageName)
+            --print(string.format("%s -> %s:%s", storagePartName, storageType, storageName))
+            end
+          end
+        end
+      else
+        if v.radiatorArea and not v.inertia then --look for the radiator part
+          --print(string.format("%s -> %s:%s", partName, k, "radiator"))
+          partTypeTags = partTypeTags or {}
+          partTypeTags[partName] = partTypeTags[partName] or {}
+          table.insert(partTypeTags[partName], string.format("powertrainDevice:%s:%s", k, "radiator"))
+        elseif v.torqueModExhaust and not v.inertia then --look for the exhaust part
+          --print(string.format("%s -> %s:%s", partName, k, "exhaust"))
+          partTypeTags = partTypeTags or {}
+          partTypeTags[partName] = partTypeTags[partName] or {}
+          table.insert(partTypeTags[partName], string.format("powertrainDevice:%s:%s", k, "exhaust"))
+        elseif v.turbocharger and not v.inertia then
+          partTypeTags = partTypeTags or {}
+          partTypeTags[partName] = partTypeTags[partName] or {}
+          table.insert(partTypeTags[partName], string.format("powertrainDevice:%s:%s", k, "turbocharger"))
+        --print(string.format("%s -> %s:%s", partName, k, "turbocharger"))
+        end
+      end
+    end
+  end
+
+  return partTypeTags
+end
+
+local function lookForJbeamClues()
+  local partTypeTags = {}
+  local didFindClues = false
+  local beamsPerPart = {}
+  for _, beam in pairs(v.data.beams) do
+    if beam.partOrigin then
+      local partName = beam.partOrigin
+      if beam.beamDampRebound and beam.beamDampRebound > 0 and beam.beamDampFast and beam.beamDampVelocitySplit and beam.beamDampVelocitySplit < math.huge and beam.beamDampReboundFast then
+        didFindClues = true
+        partTypeTags[partName] = partTypeTags[partName] or {}
+      --table.insert(partTypeTags[partName], string.format("jbeam:damper:%s", beam.name))
+      end
+      if beam.breakGroup then
+        didFindClues = true
+        partTypeTags[partName] = partTypeTags[partName] or {}
+        local breakGroups = type(beam.breakGroup) == "table" and beam.breakGroup or {beam.breakGroup}
+        for _, breakGroup in ipairs(breakGroups) do
+          table.insert(partTypeTags[partName], string.format("jbeam:breakGroup:%s", breakGroup))
+        end
+      end
+      if beam.beamDeform < math.huge and beam.beamDeform < beam.beamStrength then
+        beamsPerPart[beam.partOrigin] = beamsPerPart[beam.partOrigin] or {}
+        beamsPerPart[beam.partOrigin].deformableBeams = (beamsPerPart[beam.partOrigin].deformableBeams or 0) + 1
+      end
+      if beam.beamStrength < math.huge then
+        beamsPerPart[beam.partOrigin] = beamsPerPart[beam.partOrigin] or {}
+        beamsPerPart[beam.partOrigin].breakableBeams = (beamsPerPart[beam.partOrigin].breakableBeams or 0) + 1
+      end
+    end
+  end
+
+  -- local count = 0
+  -- for partName, partData in pairs(beamsPerPart) do
+  --   count = count + partData.deformableBeams + partData.breakableBeams
+  --   if partData.deformableBeams > 0 or partData.breakableBeams > 0 then
+  --     didFindClues = true
+  --     partTypeTags[partName] = partTypeTags[partName] or {}
+  --     table.insert(partTypeTags[partName], string.format("jbeam:generic"))
+  --   end
+  -- end
+
+  return didFindClues and partTypeTags or nil
+end
+
+local function init()
+  for k, v in pairs(v.data.activeParts) do
+    local partName = k
+    local powertrainClues = lookForPowertrainClues(partName, v)
+    if powertrainClues then
+      for part, types in pairs(powertrainClues) do
+        partTypeData[part] = partTypeData[part] or {}
+        for _, partType in pairs(types) do
+          table.insert(partTypeData[part], partType)
+        end
+      end
+    end
+  end
+
+  local jbeamClues = lookForJbeamClues()
+  if jbeamClues then
+    for part, types in pairs(jbeamClues) do
+      partTypeData[part] = partTypeData[part] or {}
+      for _, partType in pairs(types) do
+        table.insert(partTypeData[part], partType)
+      end
+    end
+  end
+
+  for partName, types in pairs(partTypeData) do
+    local deduplication = {}
+    for _, partType in pairs(types) do
+      deduplication[partType] = true
+    end
+    partTypeData[partName] = {}
+    for partType, _ in pairs(deduplication) do
+      table.insert(partTypeData[partName], partType)
+    end
+  end
+  --dump(partTypeData)
+end
+
+local function getConditions(...)
+  local result = {}
+  for partName in pairs(v.data.activeParts) do
+    xpcall(
+      function()
+        result[partName] = {getCondition(partName)}
+        --log("I", "", string.format("Got condition for partName %25s: ", partName) .. string.sub(serialize(result[partName]), 1, 100))
+      end,
+      function(err)
+        log("E", "", "Unable to get condition for partName " .. dumps(partName) .. ":")
+        log("E", "", err)
+        log("E", "", debug.traceback())
+      end
+    )
+  end
+  return result, ...
+end
+
+local function initConditions(partsCondition)
+  if not partsCondition then
+    log("I", "", "Parts condition not provided for vehicle: " .. dumps(objID))
+    return
+  end
+  for partName in pairs(v.data.activeParts) do
+    local partCondition = partsCondition[partName]
+    if partCondition then
+      local odometer, integrityValue, integrityState, visualValue, visualState = unpack(partCondition, 1, table.maxn(partCondition))
+      local integrity = integrityState or integrityValue
+      local visual = visualState or visualValue
+      if odometer and integrity --[[and visual--]] then
+        initCondition(partName, odometer, integrity, visual)
+      else
+        log("E", "", "Missing odometer, integrityValue or visualValue for part name " .. dumps(partName) .. " in vehicle " .. dumps(objID) .. ": " .. dumps(partCondition))
+      end
+    else
+      log("E", "", "Missing condition for part: " .. dumps(partName))
+    end
+  end
+  for partName, partCondition in pairs(partsCondition) do
+    if not v.data.activeParts[partName] then
+      local odometer, integrityValue, integrityState, visualValue, visualState, omitSpawn = unpack(partCondition, 1, table.maxn(partCondition))
+      if omitSpawn ~= true then
+        log("E", "", "Missing part " .. dumps(partName) .. " in vehicle " .. dumps(objID) .. ". Cannot apply the provided condition: " .. dumps(partCondition))
+      end
+    end
+  end
+end
+
+M.init = init
+M.reset = reset
+
+M.getConditions = getConditions
+M.initConditions = initConditions
+M.test = test
+
+return M

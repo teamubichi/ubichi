@@ -1,0 +1,33 @@
+angular.module('beamng.apps')
+.directive('cameraDistance', [function () {
+  return {
+    template:
+      '<div class="bngApp" style="width: 100%; height: 100%; font-size: 1.4em;" layout="column" layout-align="center center">' +
+        '<span>{{ cameraDistance }}</span>' +
+      '</div>',
+    replace: true,
+    link: function (scope, element, attrs) {
+      'use strict';
+
+      scope.cameraDistance = null;
+
+      scope.$on('onCameraNameChanged', function(event, data) {
+        scope.$evalAsync(function () {
+          scope.cameraDistance = (data.name === 'free') ? 0 : null;
+        })
+      })
+
+      scope.$on('cameraDistance', function (event, data) {
+        scope.$evalAsync(function () {
+          scope.cameraDistance = UiUnits.buildString('length', data, 2)
+        });
+      });
+
+      bngApi.engineLua('extensions.load("ui_cameraDistanceApp")');
+      scope.$on('$destroy', function () {
+        bngApi.engineLua('extensions.unload("ui_cameraDistanceApp")');
+      });
+
+    }
+  };
+}]);

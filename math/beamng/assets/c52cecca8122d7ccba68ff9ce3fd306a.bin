@@ -1,0 +1,62 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+background
+  rotate: false
+  xy: 2004, 3033
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1736
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+character
+  rotate: false
+  xy: 2, 869
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+dust
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2818
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+foreground
+  rotate: false
+  xy: 2004, 2166
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+rocks
+  rotate: false
+  xy: 2004, 1299
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+truck
+  rotate: false
+  xy: 2004, 432
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,50 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+local depthCoef = 0.5 / physicsDt
+
+local materials, materialsMap = particles.getMaterialsParticlesTable()
+
+local function nodeCollision(p)
+  --log('D', "particlefilter.particleEmitted", "particleEmitted()")
+
+  --[[
+  attributes of p:
+  int id1;
+  float3 pos;
+  float3 normal;
+  float3 nodeVel;
+  float3 slipVec;
+  float perpendicularVel;
+  float slipVel;
+  float slipForce;
+  float normalForce;
+  float depth;
+  int materialID1;
+  int materialID2;
+  int particleType;
+  float width;
+  int count;
+  ]]--
+
+  --log('D', "particlefilter.particleEmitted", p.materialID1..", "..p.materialID2)
+  if p.perpendicularVel > p.depth * depthCoef then
+    local pKey = p.materialID1 * 10000 + p.materialID2
+    local mmap = materialsMap[pKey]
+    if mmap ~= nil then
+      for _, r in pairs(mmap) do
+        if r.compareFunc(p) then
+          --log('D', "particlefilter.particleEmitted", "spawned particle type " .. tostring(p.particleType))
+          obj:addParticleVelWidthTypeCount(p, r.veloMult, r.width, r.particleType, r.count)
+        end
+      end
+    end
+  end
+end
+
+-- public interface
+M.nodeCollision = nodeCollision
+
+return M

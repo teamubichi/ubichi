@@ -1,0 +1,606 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local logTag = 'multiSpawn'
+
+local vecUp = vec3(0, 0, 1)
+local vecY = vec3(0, 1, 0)
+
+local player, group, newVehData = {}, {}, {}
+local mapNodes
+local userQuantity = 1
+local groupName = 'default'
+local defaultPaint = createVehiclePaint({x = 1, y = 1, z = 1, w = 1})
+local defaultFilters = {Type = {car = 1, truck = 1}}
+
+local function shuffleIntegers(num, total) -- creates and shuffles list of integers
+  local array, list = {}, {}
+  for i = 1, num do
+    table.insert(array, i)
+  end
+  array = arrayShuffle(array)
+
+  for i = 1, total do
+    local mod = i % num
+    local idx = i <= num and i or (mod > 0 and mod or num) -- looping index
+    table.insert(list, array[idx])
+  end
+  return list
+end
+
+local function binarySearchRange(tbl, key, target) -- returns the index of the target range (binary search)
+  local l, n = 1, #tbl
+  local m
+
+  while l <= n do
+    m = math.floor((l + n) * 0.5)
+    local range = tbl[m][key]
+
+    if range[2] <= target then -- rangeMax
+      l = m + 1
+    elseif range[1] > target then -- rangeMin
+      n = m - 1
+    else
+      return m
+    end
+  end
+  return m
+end
+
+local function getIndexRandomPop(data) -- returns the index by using a random population value and finding the corresponding data value
+  local randNum = math.random() * data.popTotal
+  for i, v in ipairs(data) do
+    if randNum < v.pop then
+      return i
+    else
+      randNum = randNum - v.pop
+    end
+  end
+end
+
+local function setQuantity(value) -- sets the overriding userQuantity variable (intended for the UI app)
+  userQuantity = value
+end
+
+local function getOtherVehicles(includePlayer) -- returns all other valid road vehicles vehicles, as IDs
+  -- This calls "getAllVehicles()", but filters out unwanted vehicle types
+  local playerVeh = be:getPlayerVehicle(0)
+  local others = {}
+
+  for _, v in ipairs(getAllVehicles()) do
+    local id = v:getID()
+    if includePlayer or not playerVeh or playerVeh:getID() ~= id then
+      local vehType = core_vehicles.getModel(v.jbeam).model['Type']
+      vehType = vehType and string.lower(vehType)
+
+      if not vehType or vehType == 'car' or vehType == 'truck' or vehType == 'automation' or vehType == 'traffic' then
+        table.insert(others, id)
+      end
+    end
+  end
+  return others
+end
+
+local function getNewVehicles(revOrder, includePlayer) -- DEPRECATED; returns a table of the newest vehicles, as IDs
+  local others = getOtherVehicles(includePlayer)
+  table.sort(others, function(a, b) return a > b end) -- newer vehicles have higher IDs
+  return others
+end
+
+local function setGroup(name, data) -- sets a custom vehicle group to use next
+  if not data or not data[1] then
+    log('W', logTag, 'Vehicle group is empty!')
+  else
+    groupName = name or 'traffic'
+    group = type(data) == 'table' and data or {}
+    -- log('I', logTag, 'Vehicle group set as '..groupName..' with '..tostring(#group)..' entries')
+  end
+end
+
+local function getGroup() -- returns the saved vehicle group
+  return group
+end
+
+local function getPopulationFactor(data, filters) -- returns the factor from the given filters
+  local factor = 1
+
+  for k, v in pairs(filters) do -- each inner table pair should have a coefficient: {Type = {car = 1, truck = 0.4}}
+    if data[k] then
+      local value = data[k]
+      if type(value) == 'string' then value = string.lower(value) end
+      if type(v[value]) == 'number' then
+        factor = factor * v[value]
+      else
+        if type(v['other']) == 'number' then
+          factor = factor * v['other']
+        else
+          factor = 0
+        end
+      end
+    end
+    if factor <= 0 then return 0 end
+  end
+  return factor
+end
+
+local function isOfficialSource(data) -- checks if vehicle model or config is official
+  return (data and data.aggregates and data.aggregates.Source and data.aggregates.Source['BeamNG - Official'])
+end
+
+local function getInstalledVehicleData(allMods, allConfigs, filters) -- gets all vehicles and creates the initial data
+  local data = {}
+  local countryEntries = 0
+  data.countryRatios = {}
+
+  for _, model in pairs(core_vehicles.getModelList().models) do
+    if allMods or isOfficialSource(model) then
+      local configData = {}
+      local vehType = model.Type and string.lower(model.Type)
+      local country = model.Country and string.lower(model.Country) or 'default'
+      local default = model.default_pc
+      local popBase, defaultPop, defaultPopFactor = 0, 0, 1
+      if country ~= 'default' then
+        countryEntries = countryEntries + 1
+        data.countryRatios[country] = (data.countryRatios[country] or 0) + 1 -- counts up country of origin entries
+      end
+
+      for _, config in pairs(core_vehicles.getModel(model.key).configs) do
+        if allMods or isOfficialSource(config) then
+          local popValue = type(config.Population) == 'number' and config.Population -- vehicle must have valid population to be added to pool
+          if popValue and (allConfigs or config.key == default or not default) then
+            local popFactor = 1
+            if filters and next(filters) then
+              config.Country = country
+              config.Type = vehType
+              popFactor = getPopulationFactor(config, filters)
+            end
+
+            if popFactor > 0 then
+              if popValue > defaultPop then -- searches for the maximum population value to apply to model data
+                defaultPop = popValue
+                defaultPopFactor = popFactor
+              end
+
+              table.insert(configData, {
+                config = config.key,
+                popBase = popValue,
+                popFactor = popFactor
+              })
+            end
+          end
+        end
+      end
+
+      if defaultPop > 0 then -- vehicle must have valid population to be added to pool
+        table.insert(data, {
+          model = model.key,
+          country = country,
+          popBase = defaultPop,
+          popFactor = defaultPopFactor,
+          configData = configData
+        })
+      end
+    end
+  end
+
+  for k, v in pairs(data.countryRatios) do
+    data.countryRatios[k] = v / math.max(1, countryEntries) -- this value is used to improve probability bias of vehicles with a rarer country of origin
+  end
+  return data
+end
+
+local function setPopulationData(data, country, popPower) -- sets the relative population value for each vehicle
+  popPower = popPower and math.min(1.5, popPower) or 1
+  data.popTotal = 0
+
+  for _, v in ipairs(data) do
+    local countryCoef = 1
+    if country then
+      if data.countryRatios and data.countryRatios[country] and v.country == country then
+        local power = 2 - math.log(v.popBase, 10) / 5 -- population based modification to apply to countryCoef
+        countryCoef = math.max(1, (1 / math.pow(data.countryRatios[country], power)) * v.popFactor) -- this increases the probability weight of vehicles from the given country
+      end
+    end
+
+    v.pop = math.ceil(math.pow(v.popBase * v.popFactor, popPower) * countryCoef) -- popPower modifies the probability weight of each vehicle to improve the randomness of selections
+    data.popTotal = data.popTotal + v.pop
+  end
+  return data
+end
+
+local function buildGroup(data, quantity, modelPopPower, configPopPower) -- randomly builds the vehicle group from the installed vehicle data
+  local newGroup, list = {}, {}
+  local modelIdx, configIdx
+
+  -- if not population power value, use simple randomization; else, use range-based randomization
+  if not modelPopPower then
+    list = shuffleIntegers(#data, quantity)
+  else
+    table.sort(data, function(a, b) return a.pop > b.pop end) -- for optimized index searching
+  end
+
+  for i = 1, quantity do
+    if not modelPopPower then -- first, randomly pick model
+      modelIdx = list[i] or 1
+    else
+      modelIdx = getIndexRandomPop(data)
+      -- modelIdx = binarySearchRange(data, 'range', data[#data]['range'][2] * math.random())
+    end
+    local model = data[modelIdx]
+    local cLength = #model.configData
+
+    if not configPopPower then -- then, randomly pick config
+      configIdx = math.random(cLength)
+    else
+      table.sort(model.configData, function(a, b) return a.pop > b.pop end)
+      configIdx = getIndexRandomPop(model.configData)
+      -- configIdx = cLength > 0 and binarySearchRange(model.configData, 'range', model.configData[cLength]['range'][2] * math.random()) or 1
+    end
+    table.insert(newGroup, {model.model, model.configData[configIdx] and model.configData[configIdx].config})
+
+    if model.pop > 1 then -- unless value is 1, recude the inserted vehicle's population value to lower the probability of it getting selected again
+      local newPop = math.ceil(model.pop * 0.05) -- 5% of old population
+      data.popTotal = data.popTotal - (model.pop - newPop)
+      model.pop = newPop
+    end
+  end
+  return newGroup
+end
+
+local function createGroup(quantity, allMods, allConfigs, filters, country, modelPopPower, configPopPower) -- creates a new spawn group
+  quantity = quantity or 10 -- default group size
+  if not filters then filters = defaultFilters end
+  if country then country = string.lower(country) end
+  local vehicleData = getInstalledVehicleData(allMods, allConfigs, filters)
+
+  if not vehicleData[1] then
+    log('W', logTag, 'No vehicle data found from filters!')
+    return {}
+  end
+
+  -- set population data for models, then for its configs
+  vehicleData = setPopulationData(vehicleData, country, modelPopPower)
+  for _, v in ipairs(vehicleData) do
+    v.configData = setPopulationData(v.configData, nil, configPopPower)
+  end
+
+  return buildGroup(vehicleData, quantity, modelPopPower, configPopPower)
+end
+
+local function getRoadPoint(path, offset, side) -- returns a spawn point on a road
+  local n1, n2, xnorm = map.getNodesFromPathDist(path, offset)
+  local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+  local radius = lerp(mapNodes[n1].radius, mapNodes[n2].radius, xnorm)
+  local rot = (p2 - p1):normalized()
+  local pos = linePointFromXnorm(p1, p2, xnorm) + rot:z0():normalized():cross(vecUp) * radius * side
+
+  return pos, rot
+end
+
+local function getLinePoint(pos, rot) -- returns a spawn point on any terrain
+  local zPos = be:getSurfaceHeightBelow((pos + vecUp * 4):toPoint3F())
+
+  if zPos and zPos >= -1e6 then
+    pos.z = zPos
+  elseif core_terrain.getTerrain() then
+    pos.z = core_terrain.getTerrainHeight(pos:toPoint3F())
+  end
+  return pos, rot
+end
+
+local function adjustVehicles() -- refines vehicle positions after spawning
+  for k, v in pairs(newVehData) do
+    local obj = be:getObjectByID(k)
+    local bbCenter = vec3(obj.initialNodePosBB:getCenter()):z0()
+    local pos = vec3(v.pos) + bbCenter
+
+    spawn.safeTeleport(obj, pos, v.rot)
+    obj.group = groupName -- group name can get applied here
+  end
+end
+
+local function spawnGroup(spawnOptionsArray, method, gap, presetPos, presetRot) -- sets the spawn points of multiple vehicles
+  if not spawnOptionsArray or next(spawnOptionsArray) == nil then
+    log('W', logTag, 'Vehicle spawn options array is empty!')
+    return
+  end
+
+  if not scenetree.MissionGroup then
+    log('W', logTag, 'MissionGroup does not exist!')
+    return
+  end
+
+  if not method or method == 'road' then method = 'roadAhead' end
+  gap = gap or 15
+  local playerFocus = false
+  local rot, pos
+
+  player.obj    = be:getPlayerVehicle(0)
+  player.camPos = getCameraPosition()
+  player.camRot = getCameraQuat()
+  newVehData    = {}
+
+  if player.obj then
+    if commands.isFreeCamera() then
+      playerFocus = vec3(player.obj:getPosition()):distance(vec3(player.camPos)) <= 15 -- focus point can be at player vehicle or camera depending on camera mode
+    else
+      playerFocus = true
+    end
+  end
+
+  local start = 0
+  if presetPos then
+    rot = presetRot or vecY:rotated(player.camRot):z0():normalized()
+    pos = presetPos
+  else
+    if playerFocus then
+      rot = vec3(player.obj:getDirectionVector()):z0():normalized()
+      pos = vec3(player.obj:getPosition())
+      start = 1
+    else
+      rot = vecY:rotated(player.camRot):z0():normalized()
+      pos = vec3(player.camPos)
+      start = 0
+    end
+  end
+
+  pos = pos + rot:z0() -- move reference point ahead by 1 metre
+  if string.find(method, 'roadBehind') then rot = -rot end -- do path behind
+
+  local path, origin
+  local total = #spawnOptionsArray
+  local maxLength = 100 + gap * total
+  local offset = 0
+  local lane = 1
+  local useLine = false
+  local n1, n2, nDist = map.findClosestRoad(pos)
+
+  if string.find(method, 'line') or not n1 then useLine = true end
+  if not useLine then
+    local p1, p2 = mapNodes[n1].pos, mapNodes[n2].pos
+    if (p2 - p1):dot(rot) < 0 then
+      n1, n2 = n2, n1
+      p1, p2 = p2, p1
+    end
+
+    path = map.getGraphpath():getRandomPathG(n1, rot, maxLength, nil, nil, false)
+    if path then
+      p1, p2 = mapNodes[path[1]].pos, mapNodes[path[2]].pos
+      origin = linePointFromXnorm(p1, p2, clamp(pos:xnormOnLine(p1, p2), 0, 1))
+      offset = origin:distance(p1)
+      rot = (p2 - p1):z0():normalized()
+      lane = rot:z0():cross(vecUp):dot((pos - origin):z0()) >= 0 and 1 or -1
+    else
+      method = 'lineAhead'
+    end
+  end
+
+  if (method == 'raceGrid' or method == 'raceGridAlt') and mapNodes[path[1]].radius + mapNodes[path[2]].radius < 4.8 then -- road is presumably too narrow for the modes
+    method = 'roadAhead'
+  end
+  if useLine and not string.find(method, 'line') then -- force line spawn
+    method = 'lineAhead'
+  end
+
+  for i = 1, total do
+    local newPos, newRot
+    local newDir = 1
+    local idx = i + start - 1
+
+    if method == 'roadAhead' then
+      newPos, newRot = getRoadPoint(path, offset + idx * gap, 0.5)
+    elseif method == 'roadBehind' then
+      newPos, newRot = getRoadPoint(path, offset + idx * gap, -0.5)
+      newDir = -1
+    elseif method == 'roadAheadAlt' then
+      newPos, newRot = getRoadPoint(path, offset + idx * gap, -0.5)
+      newDir = -1
+    elseif method == 'roadBehindAlt' then
+      newPos, newRot = getRoadPoint(path, offset + idx * gap, 0.5)
+    elseif method == 'traffic' then
+      local side = idx % 2 == 0 and lane or -lane
+      newPos, newRot = getRoadPoint(path, offset + idx * gap, side * 0.5)
+      newDir = side
+    elseif method == 'raceGrid' then
+      local row = math.floor(idx / 2)
+      local side = idx % 2 == 0 and lane or -lane
+      newPos, newRot = getRoadPoint(path, offset + row * gap, side * 0.5)
+    elseif method == 'raceGridAlt' then
+      local side = idx % 2 == 0 and lane or -lane
+      newPos, newRot = getRoadPoint(path, offset + idx * gap, side * 0.5)
+    elseif method == 'lineLeft' then
+      newPos, newRot = getLinePoint(pos - rot:z0():cross(vecUp) * idx * gap, rot)
+    elseif method == 'lineRight' then
+      newPos, newRot = getLinePoint(pos + rot:z0():cross(vecUp) * idx * gap, rot)
+    elseif method == 'lineBehind' then
+      newPos, newRot = getLinePoint(pos - rot * idx * gap, rot)
+    else -- default line method ('lineAhead')
+      newPos, newRot = getLinePoint(pos + rot * idx * gap, rot)
+    end
+
+    local dir = (method == 'roadBehind' or method == 'roadAheadAlt') and -1 or 1
+    newPos = newPos:toPoint3F()
+    newRot = quatFromDir(vec3(0, newDir, 0):rotated(quatFromDir(newRot, vecUp)), vecUp)
+
+    local options = spawnOptionsArray[i]
+    options.cling = true
+    options.autoEnterVehicle = false
+    options = sanitizeVehicleSpawnOptions(options.model, options)
+    local veh = spawn.spawnVehicle(options.model, options.config, newPos, newRot, options)
+    if veh then
+      newVehData[veh:getID()] = {pos = newPos, rot = newRot}
+    else
+      log('W', logTag, 'Vehicle failed to load; skipping this group entry')
+    end
+  end
+
+  adjustVehicles()
+  local vehIds = tableKeys(newVehData)
+  table.sort(vehIds, function(a, b) return a > b end)
+  extensions.hook('onVehicleGroupSpawned', vehIds)
+end
+
+local function setVehicleSpawnData(group, quantity) -- parses and sets the vehicle data from the spawn group
+  local groupLength = tableSize(group)
+  if groupLength < 1 then
+    log('W', logTag, 'Vehicle group is empty!')
+    return
+  end
+
+  local spawnData = {}
+
+  local nextIndex = 0
+  for i = 1, quantity do
+    nextIndex = nextIndex + 1
+    if (nextIndex % (groupLength + 1)) == 0 then
+      nextIndex = 1
+    end
+
+    local options = group[nextIndex]
+    if options[1] then -- old array format
+      options = {model = options[1], config = options[2], color1 = options[3], color2 = options[4], color3 = options[5]}
+    end
+
+    local modelData = core_vehicles.getModel(options.model)
+    if modelData then
+
+      if not options.config or options.config == 'base' then
+        options.config = modelData.default_pc
+      end
+
+      local configData = options.config
+      if options.config and type(options.config) == 'string' then
+        if string.find(options.config, '.pc') then -- for compatibility
+          options.config = string.match(options.config, "/*([%w_%-]+).pc")
+        end
+
+        configData = modelData.configs[options.config]
+        if not configData then
+          log('W', logTag, 'No config found: '..options.model..', '..options.config)
+        end
+      end
+
+      local paints = modelData.paints or {}
+      local paintNames = tableKeys(paints)
+      local numberPaints = tableSize(paintNames)
+
+      if options.color1 then
+        if options.color1 == 'random' then
+          options.paint = paints[paintNames[math.random(numberPaints)]]
+        else
+          local values = stringToTable(options.color1)
+          options.paint = createVehiclePaint({x = values[1], y = values[2], z = values[3], w = values[4]})
+        end
+        options.color1 = nil
+      end
+
+      if options.color2 then
+        if options.color2 == 'random' then
+          options.paint2 = paints[paintNames[math.random(numberPaints)]]
+        else
+          local values = stringToTable(options.color2)
+          options.paint2 = createVehiclePaint({x = values[1], y = values[2], z = values[3], w = values[4]})
+          options.color2 = nil
+        end
+      end
+
+      if options.color3 then
+        if options.color3 == 'random' then
+          options.paint3 = paints[paintNames[math.random(numberPaints)]]
+        else
+          local values = stringToTable(options.color3)
+          options.paint3 = createVehiclePaint({x = values[1], y = values[2], z = values[3], w = values[4]})
+          options.color3 = nil
+        end
+      end
+
+      spawnData[i] = options
+    else
+      log('W', logTag, 'No model found: '..options.model)
+    end
+  end
+  return spawnData
+end
+
+local function setupVehicles(quantity, order, spawnMode, spawnGap, presetPos, presetRot) -- processes and spawns the required amount of vehicles
+  if not quantity then quantity = userQuantity end
+  if quantity <= 0 then return end
+  if not spawnMode then spawnMode = 'road' end
+  if not spawnGap then spawnGap = 15 end
+  mapNodes = map.getMap().nodes
+  local newGroup = {}
+
+  if not group or not group[1] then
+    -- log('I', logTag, 'Generating new vehicle group')
+    group = createGroup(quantity)
+  end
+
+  if not order then
+    local list = shuffleIntegers(#group, quantity)
+    for i = 1, quantity do
+      table.insert(newGroup, group[list[i]])
+    end
+  else
+    newGroup = group
+  end
+
+  log('I', logTag, 'Spawning vehicle group '..groupName..' with '..quantity..' vehicles')
+  spawnGroup(setVehicleSpawnData(newGroup, quantity), spawnMode, spawnGap, presetPos, presetRot)
+end
+
+local function deleteVehicles(quantity) -- deletes other vehicles
+  local others = getOtherVehicles()
+  for i = 1, math.min(#others, quantity or math.huge) do
+    be:getObjectByID(others[i]):delete()
+  end
+end
+
+local VehGroup = {}
+VehGroup.__index = VehGroup
+
+function VehGroup:new(data)
+  local o = {}
+  data = data or {}
+  o.name = data.name or 'default'
+  o.data = data.data or {}
+  setmetatable(o, VehGroup)
+  return o
+end
+
+function VehGroup:create(amount, allMods, allConfigs, filters, country, modelPopVal, configPopVal)
+  self.data = createGroup(amount, allMods, allConfigs, filters, country, modelPopVal, configPopVal)
+end
+
+function VehGroup:spawn(amount, order, spawnMode, spawnGap, presetPos, presetRot)
+  setGroup(self.name, self.data)
+  setupVehicles(amount, order, spawnMode, spawnGap, presetPos, presetRot)
+end
+
+local function newGroupObject(data)
+  return VehGroup:new(data)
+end
+
+local function onClientEndMission()
+  mapNodes, group = nil, {}
+end
+
+-- public interface
+M.deleteVehicles = deleteVehicles
+M.setupVehicles = setupVehicles
+M.getOtherVehicles = getOtherVehicles
+M.getNewVehicles = getNewVehicles
+M.getInstalledVehicleData = getInstalledVehicleData
+
+M.newGroupObject = newGroupObject
+M.setGroup = setGroup
+M.getGroup = getGroup
+M.createGroup = createGroup
+M.spawnGroup = spawnGroup
+M.setQuantity = setQuantity
+
+M.onClientEndMission = onClientEndMission
+
+return M

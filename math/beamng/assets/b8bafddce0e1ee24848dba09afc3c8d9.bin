@@ -1,0 +1,37 @@
+<style>
+  .top-level-thing ng-md-icon.bng-grid-icon > svg { padding: 10px; }
+  .top-level-thing md-grid-tile-footer figcaption { width: 100%; }
+  .top-level-thing md-grid-tile-footer figcaption h2 { width: 100%; text-align: center; }
+  .top-level-thing .tile { cursor: pointer; background-color: rgba(0,0,0,0.5); color: rgb(255,255,255); }
+  .top-level-thing .tile:hover { opacity: 1.0; background-color: rgba(255, 103, 0, 0.8); color: white; }
+  .top-level-thing .tile:hover div { -webkit-animation: zoomIn 0.2s forwards; }
+  .top-level-thing.opaque { background-color: white; }
+  .top-level-thing .disabled { opacity: 0.7; cursor: not-allowed !important; }
+  .top-level-thing .disabled:hover { opacity: 0.7; cursor: not-allowed !important; }
+  .top-level-thing.transparent { background-color: transparent; }
+  h3 {
+    text-align: center;
+  }
+  @-webkit-keyframes zoomIn {
+    100% { -webkit-transform: scale(1.1); }
+  }
+</style>
+
+<md-content layout-fill style="height:100%; width:100%;" layout="row" layout-align="space-around center" class="top-level-thing transparent"
+  bng-nav-root>
+  <div flex="60" flex-lg="40" flex-gt-lg="50" style="max-width: 1400px;">
+    <md-grid-list md-cols="2" md-cols-gt-lg="4" md-row-height="1:1" md-gutter="12px">
+      <md-grid-tile ng-repeat="card in ::modes.list" ng-class="{disabled: card.disabled}" class="tile"
+        bng-nav-item nav-item-disabled="{{!card.disabled}}" bng-sound-class="bng_button_main_ui_default" ng-click="modes.handleClick(card)">
+        <div layout="column" layout-align="space-between center">
+          <bng-icon style="width: 70px; height: 80px;" src="card.icon" type="sprite"></bng-icon>
+          <h3 data-fittext data-fittext-min="14" style="margin: 0; color: inherit" ng-if="!card.disabled">{{ ::card.translateid | translate | uppercase }}</h3>
+          <div layout="column" layout-align="center center" ng-if="card.disabled" >
+            <span>{{ ::card.translateid | translate}}</span>
+            <span><b>{{ 'ui.playmodes.comingSoon' | translate}}</b></span>
+          </div>
+        </div>
+      </md-grid-tile>
+    </md-grid-list>
+  </div>
+</md-content>

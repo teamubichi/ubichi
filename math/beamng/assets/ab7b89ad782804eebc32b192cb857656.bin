@@ -1,0 +1,34 @@
+
+tplayer.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/fade
+  rotate: false
+  xy: 2, 2157
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+Images/player
+  rotate: false
+  xy: 2, 1084
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+Images/playerhad
+  rotate: false
+  xy: 2004, 2166
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1

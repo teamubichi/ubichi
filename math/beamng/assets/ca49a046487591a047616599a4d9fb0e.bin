@@ -1,0 +1,565 @@
+'use strict'
+
+var vueEventBus = new TinyEmitter()
+const vueGlobalStore = Vue.reactive({})
+let vueI18n = VueI18n.createI18n({
+  locale: 'en-US',
+  fallbackLocale: 'en-US',
+})
+
+
+class StreamManagerClass {
+  streamsRefCnt = {electrics: 1, sensors: 1}
+
+  // C++ does not need to know our internal reference count, so we filter it out here
+  _updateSubscriptions() {
+    let reqVehStreams = []
+    for (let k in this.streamsRefCnt) {
+      reqVehStreams.push(k)
+    }
+    let js = JSON.stringify({
+      "vehicles": [
+        {"byPlayerId": 0, "streams": reqVehStreams}
+      ],
+    })
+    bngApi.subscribeToEvents(js)
+  }
+
+  add(streams) {
+    for (let i = 0; i < streams.length; ++i) {
+      //console.log(`adding stream ${streams[i]} in`, this.streamsRefCnt)
+      if (this.streamsRefCnt[streams[i]]) {
+        this.streamsRefCnt[streams[i]] += 1
+      } else {
+        this.streamsRefCnt[streams[i]] = 1
+      }
+    }
+
+    this._updateSubscriptions()
+  }
+
+  remove(streams) {
+    for (let i=0; i<streams.length; ++i) {
+      //console.log(`removing stream ${streams[i]} from`, this.streamsRefCnt)
+      if (!this.streamsRefCnt[streams[i]]) {
+        //console.warn(`Asked to remove stream ${streams[i]}, but it doesn\'t exist.`)
+      } else {
+        if (this.streamsRefCnt[streams[i]] === 0) {
+          //console.warn(`Asked to remove stream ${streams[i]} but there are already 0 references.`)
+        } else {
+          this.streamsRefCnt[streams[i]] -= 1
+        }
+      }
+    }
+
+    this._updateSubscriptions()
+  }
+
+  reset() {
+    console.info(`Resetting streams references.`)
+    this.streamsRefCnt = {}
+  }
+
+  resubmit() {
+    this._updateSubscriptions()
+  }
+}
+
+class BeamNGAPIClass {
+  callbackId = 0
+  apiCallbacks = {}
+
+  constructor() {
+    vueEventBus.on('onBNGAPICallback', (idx, result) => this.onBNGAPICallback(idx, result))
+  }
+
+  onBNGAPICallback(idx, result) {
+    //console.log('onBNGAPICallback', idx, result, this.apiCallbacks)
+    if (idx in this.apiCallbacks) {
+      this.apiCallbacks[idx](result)
+      delete this.apiCallbacks[idx]
+    }
+  }
+
+  engineScript(cmd, callback) {
+    if (!callback) {
+      beamng.sendGameEngine(cmd)
+      return
+    }
+
+    this.apiCallbacks[++this.callbackId] = callback
+    if (cmd.charAt(cmd.length - 1) == ";") {
+      cmd = cmd.substr(0, cmd.length-1)
+    }
+    //console.log('TS << ' + cmd + " --- " + this.callbackId)
+    beamng.sendGameEngine('queueHookJS("onBNGAPICallback","["@' + this.callbackId + '@","@strreplace(' + cmd + ',"\\\"","\\\\\\\"")@"]");')
+  }
+
+  activeObjectLua(cmd, callback) {
+    if (!callback) {
+      beamng.sendActiveObjectLua(cmd)
+      return
+    }
+
+    if (!cmd) {
+      console.error("activeObjectLua cmd null", arguments)
+      return
+    }
+
+    this.apiCallbacks[++this.callbackId] = callback
+    //console.log('AO << ' + cmd)
+    beamng.sendActiveObjectLua('guihooks.trigger("onBNGAPICallback",' + this.callbackId + ',' + cmd + ')')
+  }
+
+  subscribeToEvents(data) {
+    beamng.subscribeToEvents(data)
+  }
+
+  engineLua(cmd, callback) {
+    if (!callback) {
+      //console.log('EL << ' + cmd)
+      beamng.sendEngineLua(cmd)
+      return
+    }
+
+    if (!cmd) {
+      cmd = "nop"
+    }
+
+    this.apiCallbacks[++this.callbackId] = callback
+    //console.log('ELC << ' + cmd)
+    beamng.sendEngineLua('guihooks.trigger("onBNGAPICallback",' + this.callbackId + ',' + cmd + ')')
+  }
+
+  queueAllObjectLua(cmd) {
+    //console.log('AO << ' + cmd)
+    beamng.queueAllObjectLua(cmd)
+  }
+
+  serializeToLua(obj) {
+    let tmp
+    if (obj === undefined || obj === null) { return 'nil'; } //nil'
+    switch (obj.constructor) {
+      case String:
+        return JSON.stringify(obj)
+        //return '"' + obj.replace(/\"/g, '\'') + '"'
+      case Number:
+        return isFinite(obj) ? obj.toString() : null
+      case Boolean:
+        return obj ? 'true' : 'false'
+      case Array:
+        tmp = []
+        for (let i = 0; i < obj.length; i++) {
+          if (obj[i] != null) {
+              tmp.push(this.serializeToLua(obj[i]))
+          }
+        }
+        return '{' + tmp.join(',') + '}'
+      case Function:
+        return 'nil'
+      default:
+        if (typeof obj == 'object') {
+          tmp = []
+          for (let attr in obj) {
+            if (typeof obj[attr] != 'function') {
+              tmp.push('["' + attr + '"]=' + this.serializeToLua(obj[attr]))
+            }
+          }
+          return '{' + tmp.join(',') + '}'
+        } else {
+          return obj.toString()
+        }
+    }
+  }
+}
+
+/**
+ * Please use SI units and terms where possible (i.e. Length instead of Distance)
+ * - Do not add scaling in there (kilo, Mega, Giga, etc). The engine should perform these on the fly where fit and required.
+ * - The settings should describe the system it uses: metric/imperial
+ */
+class UIUnitsClass {
+  // the default unit settings
+  uiUnits = {
+    'uiUnitLength':          'metric',
+    'uiUnitTemperature':     'f',
+    'uiUnitWeight':          'lb',
+    'uiUnitConsumptionRate': 'imperial',
+    'uiUnitTorque':          'imperial',
+    'uiUnitEnergy':          'imperial',
+    'uiUnitDate':            'us',
+    'uiUnitPower':           'bhp',
+    'uiUnitVolume':          'gal',
+    'uiUnitPressure':        'psi'
+  }
+
+  mapping = {
+    'length':          'uiUnitLength',
+    'speed':           'uiUnitLength',
+    'temperature':     'uiUnitTemperature',
+    'weight':          'uiUnitWeight',
+    'consumptionRate': 'uiUnitConsumptionRate',
+    'torque':          'uiUnitTorque',
+    'energy':          'uiUnitEnergy',
+    'date':            'uiUnitDate',
+    'power':           'uiUnitPower',
+    'volume':          'uiUnitVolume',
+    'pressure':        'uiUnitPressure'
+  }
+
+  constructor() {
+    vueEventBus.on('SettingsChanged', (data) => this.onSettingsChanged(data))
+    bngApi.engineLua('settings.requestState()')
+  }
+
+  onSettingsChanged(data) {
+    for (let i in this.uiUnits) {
+      if (data.values[i] !== undefined) {
+        this.uiUnits[i] = data.values[i]
+      }
+    }
+  }
+
+
+  /**
+   * @ngdoc method
+   * @name buildString
+   * @param {String} Name of Ui.Units function to use for conversion
+   * @param {Number} value to convert
+   * @param {Number} numDec number of Decimals to use
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description returns a string with value and unit to be directly included in html
+   */
+  buildString(func, val, numDecs, system) {
+    if (func === 'division' || func === 'buildString' || func === 'date' || typeof this[func] !== 'function') {
+      //console.log(arguments)
+      throw new Error('Cannot use this function to build a string')
+    }
+
+    if (this.mapping[func] !== undefined && system === undefined) {
+      system = this.uiUnits[this.mapping[func]]
+    }
+
+    let helper = this[func](val, system)
+    if (helper !== null) {
+      if(typeof helper.val === 'string') {
+        return helper.val
+      } else if(typeof helper.val === 'number')  {
+        return helper.val.toFixed(numDecs) + ' ' + helper.unit
+      } else {
+        console.error('got invalid reply', arguments)
+        return ''
+      }
+    } else {
+      console.error('got null', arguments)
+      return ''
+    }
+  }
+
+  division(func1, func2, val1, val2, numDecs, system1, system2) {
+    if ((func1 === 'division' || func1 === 'weightPower' || func1 === 'buildString' || func1 === 'date' || typeof this[func1] !== 'function'
+      && func2 === 'division' || func2 === 'weightPower' || func2 === 'buildString' || func2 === 'date' || typeof this[func2] !== 'function')) {
+      //console.log(arguments)
+      throw new Error('Cannot use these functions')
+    }
+
+    let helper1 = this[func1](val1, system1)
+    let helper2 = this[func2](val2, system2)
+
+    if (helper1 !== null && helper2 !== null) {
+      let newVal = helper1.val / helper2.val
+      return {
+        val: (numDecs !== undefined ? Utils.roundDec(newVal) : newVal),
+        unit: `${helper1.unit}/${helper2.unit}`
+      }
+    } else {
+      console.error('got null', arguments)
+      return null
+    }
+  }
+
+  weightPower(x) {
+    let helper = this.division('weight', 'power', 1, 1)
+
+    if (helper !== null) {
+      return {
+        val: helper.val * x,
+        unit: helper.unit
+      }
+    } else {
+      return null
+    }
+  }
+
+  /**
+   * @ngdoc method
+   * @name length
+   * @param {Number} x length in meters.
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts length to metric or imperial
+   */
+  length(meters, system = this.uiUnits.uiUnitLength) {
+    if (system === 'metric') {
+      if     (meters < 0.01) return { val: meters * 1000, unit: 'mm'}
+      else if(meters < 1)    return { val: meters * 100, unit: 'cm'}
+      else if(meters < 1000) return { val: meters, unit: 'm'}
+      else return { val: meters * 0.001, unit: 'km'}
+    } else if (system === 'imperial') {
+      let yd = meters * 1.0936
+      if     (yd < 1)    return { val: yd * 36, unit: 'in'}
+      else if(yd < 3)    return { val: yd * 3, unit: 'ft'}
+      else if(yd < 1760) return { val: yd, unit: 'yd'}
+      else return { val: yd * 0.000568182, unit: 'mi'}
+    }
+    return null
+  }
+
+  area(squareMeters, system = this.uiUnits.uiUnitLength) {
+    if(system === 'metric') {
+      if(squareMeters < 1000) return { val: squareMeters, unit: 'sq m'}
+      else return { val: squareMeters * 0.001 * 0.001, unit: ' sq km'}
+    } else if (system === 'imperial') {
+      let sqrYards = squareMeters * 1.0936 * 1.0936
+      if(sqrYards < 1760) return { val: sqrYards, unit: 'sq yd'}
+      else return { val: sqrYards * 0.000568182 * 0.000568182, unit: 'sq mi'}
+    }
+    return null
+  }
+
+
+  /**
+   * @ngdoc method
+   * @name temperature
+   * @param {Number} x temperature in Kelvin.
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts temperature Celsius to metric (Celsius) or imperial (Fahrenheit) system.
+   */
+  temperature(x, system = this.uiUnits.uiUnitTemperature) {
+    switch (system) {
+      case 'c': return { val: x,            unit: '°C' }
+      case 'f': return { val: x * 1.8 + 32, unit: '°F' }
+      case 'k': return { val: x + 273.15,   unit: 'K' }
+      default: return null
+    }
+  }
+
+  volume(x, system = this.uiUnits.uiUnitVolume) {
+    switch (system) {
+      case 'l':   return { val: x,          unit: 'L' }
+      case 'gal': return { val: x * 0.2642, unit: 'gal' }
+      default: return null
+    }
+  }
+
+  pressure(x, system = this.uiUnits.uiUnitPressure) {
+    switch (system) {
+      case 'inHg': return { val: x * 0.2953, unit: 'in.Hg' }
+      case 'bar':  return { val: x * 0.01, unit: 'Bar' }
+      case 'psi':  return { val: x * 0.145038, unit: 'PSI' }
+      case 'kPa':  return { val: x, unit: 'kPa' }
+      default: return null
+    }
+  }
+
+  /**
+   * @ngdoc method
+   * @name weight
+   * @param {Number} x weight in kilograms.
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts weight from kilograms to metric (kilograms) or imperial (pounds) system.
+   */
+  weight(x, system = this.uiUnits.uiUnitWeight) {
+    switch (system) {
+      case 'kg': return {val: x,              unit: 'kg'  }
+      case 'lb': return {val: 2.20462262 * x, unit: 'lbs' }
+      default: return null
+    }
+  }
+
+  /**
+   * @ngdoc method
+   * @name consumptionRate
+   * @param {Number} x fuel consumption rate in L/m.
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts fuel consumption rate from L/m to metric (liters per 100km) or imperial (miles per gallon) system.
+   */
+  consumptionRate(x, system = this.uiUnits.uiUnitConsumptionRate) {
+    switch (system) {
+      case 'metric':   return {val: ( 1e+5 * x > 50000 ) ? 'n/a' : 1e+5 * x, unit: 'L/100km' }
+      case 'imperial': return {val: (x === 0 ? 0 : 235 * 1e-5 / x)         , unit: 'MPG'}
+      default: return null
+    }
+  }
+
+  /**
+   * @ngdoc method
+   * @name speed
+   * @param {Number} x speed in meters per second.
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts speed from meters per second to metric (kilometers per hour) or imperial (miles per hour) system.
+   */
+  speed(x, system = this.uiUnits.uiUnitLength) {
+    switch (system) {
+      case 'metric':   return { val: 3.6 * x,        unit: 'km/h' }
+      case 'imperial': return { val: 2.23693629 * x, unit: 'mph'  }
+      default: return null
+    }
+  }
+
+  /**
+   * @ngdoc method
+   * @name power
+   * @param {Number} x power in metric hp.
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts power from metric hp to metric (metric hp) or imperial (imperial hp) system.
+   */
+  power(x, system = this.uiUnits.uiUnitPower) {
+    switch (system) {
+      case 'kw':   return { val: 0.735499 * x, unit: 'kW' }
+      case 'hp':   return { val: x, unit: 'PS' }
+      case 'bhp': return { val: 0.98632 * x, unit: 'bhp' }
+      default: return null
+    }
+  }
+
+  /**
+   * @ngdoc method
+   * @name torque
+   * @param {Number} x torque in Nm
+   * @param {('metric' | 'imperial')} system System to convert to. If omitted uses the current ui unit system.
+   * @description Converts torque from Nm to metric (Nm) or imperial (lb * ft) system.
+   */
+  torque(x, system = this.uiUnits.uiUnitTorque) {
+    if(system === 'metric') system = 'kg'
+    else if(system === 'imperial') system = 'lb'
+    switch (system) {
+      case 'kg': return {val: x,              unit: 'Nm'}
+      case 'lb': return {val: 0.7375621495*x, unit: 'lb-ft'}
+      default: return null
+    }
+  }
+
+  energy(x, system = this.uiUnits.uiUnitEnergy) {
+    if(system === 'metric') system = 'j'
+    else if(system === 'imperial') system = 'ft lb'
+    switch (system) {
+      case 'j':     return {val: x,              unit: 'J'   }
+      case 'ft lb': return {val: 0.7375621495*x, unit: 'ft lb'}
+      default: return null
+    }
+  }
+
+  date(x, system = this.uiUnits.uiUnitDate) {
+    switch (system) {
+      case 'ger': return x.toLocaleDateString('de-DE')
+      case 'uk':  return x.toLocaleDateString('en-GB')
+      case 'us':  return x.toLocaleDateString('en-US')
+      default: return null
+    }
+  }
+
+  // backward compatibility:
+  distance = this.length
+}
+
+const BeamNGBaseAppMixin = {
+  mounted: function() {
+    for(let k in this) {
+      if(k.substr(0, 2) === 'on' && k.length > 2) {
+        vueEventBus.on(k, this[k]);
+      }
+    }
+    if(this.streams) {
+      StreamsManager.add(this.streams)
+    }
+  },
+  unmounted: function() {
+    for(let k in this) {
+      if(k.substr(0, 2) === 'on' && k.length > 2) {
+        vueEventBus.off(k, this[k]);
+      }
+    }
+    if(this.streams) {
+      StreamsManager.remove(this.streams)
+    }
+  },
+  methods: {
+    // this is a helper function that allows to recursively check the excistance of a object / key chain. Will return undefined if any value is missing
+    getStore(...args) {
+      let obj = this.GStore
+      return args.reduce((obj, level) => obj && obj[level], obj)
+    }
+  }
+}
+
+function createVueApp() {
+  let app = Vue.createApp({})
+  app.use(vueI18n)
+  app.provide('GStore', vueGlobalStore)
+  app.config.globalProperties.eventBus = vueEventBus;
+  return app
+}
+
+function registerWindowHooks($rootScope, $window) {
+  //console.log(" >>> WINDOW HOOKS REGISTERED <<< ")
+  $window.streamUpdate = function(data) {
+    // TODO: use new format
+    // FOR NOW: merge them all :D
+    //console.log("streamUpdate", arguments[0])
+    let oldFormat = {}
+    if(data.globalStreams) {
+      for(let sn in data.globalStreams) {
+        oldFormat[sn] = data.globalStreams[sn];
+      }
+    }
+    if(data.vehicleStreams && data.vehicleStreams['player_0']) {
+      for(let sn in data.vehicleStreams['player_0']) {
+        oldFormat[sn] = data.vehicleStreams['player_0'][sn];
+      }
+    }
+    //console.log("got streams: ", arguments, "converting to old format for now: ", oldFormat)
+    $rootScope.$broadcast('streamsUpdate', oldFormat);
+
+    //vueEventBus.emit('onStreamsUpdate', oldFormat)
+    vueGlobalStore['streams'] = oldFormat
+  }
+
+  $window.HookManager = {}
+  $window.HookManager.trigger = function(hookName, args) {
+    // reconstruct the full function call with the hookName at the front so we can use apply:
+    let argArr = [hookName]
+
+    if(Array.isArray(args) && args.length > 0) {
+      // support no arguments as well
+      argArr = argArr.concat(args)
+    } else if(!Array.isArray(args)) {
+      console.error("HookManager.trigger unsupported arguments (needs to be a list): " + JSON.stringify(hookName) + " - " + JSON.stringify(args).substring(0, 30) + " ... ")
+    }
+
+    //console.log(" >> " + JSON.stringify(hookName) + " - " + JSON.stringify(argArr).substring(0, 30));
+    vueEventBus.emit.apply(vueEventBus, argArr)
+    $rootScope.$broadcast.apply($rootScope, argArr)
+  }
+
+  // utility function to deliver a lot of hooks in an array at once
+  $window.multihookUpdate = function(hookData) {
+    //console.log("window.HookManager.multihookUpdate", arguments)
+    for (const i in hookData) {
+      const hook = hookData[i]
+      window.HookManager.trigger(hook[0], hook[1]);
+    }
+  }
+}
+
+
+
+let bngApi = new BeamNGAPIClass()
+let StreamsManager = new StreamManagerClass()
+let UiUnits = new UIUnitsClass()
+
+// TODO: convert all AngularJS services and factories
+// .factory('InstalledContent',
+// .factory('Environment',
+// .factory('Debug',
+
+// kill sessionStorage and localStorage

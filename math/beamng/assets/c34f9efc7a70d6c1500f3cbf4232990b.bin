@@ -1,0 +1,275 @@
+local M = {}
+local vEditor
+local im = extensions.ui_imgui
+
+local imguiUtils = require('ui/imguiUtils')
+local dbgdraw = require('utils/debugDraw')
+local triFilter = im.ImGuiTextFilter()
+local nodeFilter =im.ImGuiTextFilter()
+local triNameWindow = im.BoolPtr(false)
+local triNameCurStateTbl = {}
+local triNodesCurStateTbl = {}
+
+local function createCurStateTable()
+  local curState = {}
+  curState.nodeSphereSize = ffi.new("float[1]", 0.05)
+  curState.nodeSphereDebug = ffi.new("bool[1]", true)
+  curState.nodeDebugColor = ffi.new("float[4]", {[0] = 1.0, 0.8, 0, 0.5})
+  curState.triDebugColor = ffi.new("float[4]", {[0] = 0.0, 0.0, 1.0, 0.3})
+  curState.selectedTriPtr = im.IntPtr(0)
+  curState.triDebug = ffi.new("bool[1]",false)
+  curState.singleTriDebug = ffi.new("bool[1]",false)
+  curState.selectedNodeId = 0
+  curState.active = false
+  curState.selectedTriId = 0
+  return curState
+end
+
+
+local function drawTri(tid,c)
+  if not tid then return end
+  local pos1 = vEditor.vehicleNodes[vEditor.vehData.triangles[tid].id1]
+  local pos2 = vEditor.vehicleNodes[vEditor.vehData.triangles[tid].id2]
+  local pos3 = vEditor.vehicleNodes[vEditor.vehData.triangles[tid].id3]
+  debugDrawer:setSolidTriCulling(false)
+  debugDrawer:drawTriSolid(Point3F(pos1.x, pos1.y, pos1.z), Point3F(pos2.x, pos2.y, pos2.z), Point3F(pos3.x, pos3.y, pos3.z), ColorI(c[0]*255, c[1]*255, c[2]*255, c[3]*255))
+  end
+
+local function visualization()
+  local curState = {}
+  local id
+  if triNameCurStateTbl.active then
+    curState = triNameCurStateTbl
+    id = triNameCurStateTbl.selectedTriId
+  else
+    curState = triNodesCurStateTbl
+    id = triNodesCurStateTbl.selectedNodeId
+  end
+  if im.TreeNodeEx1("Visualization", im.TreeNodeFlags_DefaultOpen) then
+    im.Checkbox("Sphere", curState.nodeSphereDebug)
+    if curState.nodeSphereDebug[0] then
+      im.SameLine()
+      im.PushItemWidth(300)
+      im.SliderFloat("Size", curState.nodeSphereSize, 0.01, 1.0, "%.3f", 2)
+      im.SameLine()
+      im.ColorEdit4("Node Color", curState.nodeDebugColor, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+      local pos = vEditor.vehicleNodes[id]
+      dbgdraw.Sphere(pos.x, pos.y, pos.z, curState.nodeSphereSize[0],
+                      curState.nodeDebugColor[0], curState.nodeDebugColor[1], curState.nodeDebugColor[2], curState.nodeDebugColor[3])
+    end
+    im.Checkbox("Collison Triangle", curState.triDebug)
+    if curState.triDebug[0] then
+      --obj.debugDrawProxy:drawColTris(0, color(0,0,0,150), color(0,100,0,50), color(100,0,0,50), 1, color(0,0,255,255))
+    end
+    im.Checkbox("Selected Triangle", curState.singleTriDebug)
+    if curState.singleTriDebug[0] then
+      im.SameLine()
+      im.ColorEdit4("Tri Color", curState.triDebugColor, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+      drawTri(curState.tid,curState.triDebugColor)
+    end
+    im.TreePop()
+  end
+end
+
+local function showTriData(triID)
+  local selectedTridata = {}
+  local hardCodedKeys = {}
+  if not vEditor.vehData.triangles[triID] then
+    vEditor.selection = {}
+    im.Text('no Triangle connected to this node')
+   return
+  end
+  for k,val in pairs(vEditor.vehData.triangles[triID]) do
+    if k == 'triangleType' or k == 'dragCoef' or k == 'liftCoef' or k == 'stallAngle' or k == 'pressureGroup' or k == 'groundModel' or k == 'partName' then
+      hardCodedKeys[k] = val
+    else
+      selectedTridata[k] = val
+    end
+  end
+  vEditor.selection.primaryData = hardCodedKeys
+  vEditor.selection.selecteddata = selectedTridata
+end
+
+local function findTriByName()
+  local tid = triNameCurStateTbl.selectedTriId
+  triNameCurStateTbl.active =true
+  triNodesCurStateTbl.active = false
+  if im.TreeNodeEx1("find triangle by name##trinamefilter",im.TreeNodeFlags_DefaultOpen) then
+    local filterchanged = false
+    if im.ImGuiTextFilter_Draw(triFilter, "filter") then
+      filterchanged = true
+      tid = nil
+    end
+    im.BeginChild1("##trifilterresults1", im.ImVec2(0, 200))
+    im.Columns(3, "trifiltertable1") -- im.ColumnsFlags_NoResize)
+    im.SetColumnWidth(0, 100)
+    im.SetColumnWidth(1, 50)
+    im.SetColumnWidth(2, 80)
+    im.Separator()
+    im.Text('Name')
+    im.NextColumn()
+    im.Text('Id')
+    im.NextColumn()
+      -- button column
+    im.NextColumn()
+    im.Separator()
+    im.Separator()
+    for t = 0, #vEditor.vehData.triangles - 1 do
+      local tri = vEditor.vehData.triangles[t]
+      if not tri.name then tri.name = "noName" end
+      if im.ImGuiTextFilter_PassFilter(triFilter, tri.name) then
+        if (filterchanged and not t) or tid == t then
+          tid = t
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+        else
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.6, 0.6, 0.6, 1))
+        end
+        im.Text(tostring(tri.name))
+        im.NextColumn()
+        im.Text(tostring(t))
+        im.NextColumn()
+        if im.SmallButton('sel##triselect'..tostring(t)) then
+          tid = t
+        end
+        im.PopStyleColor()
+        im.NextColumn()
+      end
+    end
+    im.Columns(1)
+    im.EndChild()
+    im.Separator()
+    if tid and tid >= 0 and tid < #vEditor.vehData.triangles then
+      triNameCurStateTbl.selectedTriId = tid
+      showTriData(tid)
+    else
+      im.Text('No triangle selected')
+    end
+    im.TreePop()
+    if im.Button("Triangle Visualization & Live data") then
+      vEditor.openVis()
+    end
+  end
+end
+
+local function findConnectedtri(nid)
+  local node = vEditor.vehData.nodes[nid]
+
+  local triString = ''
+  triNodesCurStateTbl.connectedTri = {}
+  for i=0,#vEditor.vehData.triangles-1 do
+    if vEditor.vehData.triangles[i].id1 == triNodesCurStateTbl.selectedNodeId or
+       vEditor.vehData.triangles[i].id2 == triNodesCurStateTbl.selectedNodeId or
+       vEditor.vehData.triangles[i].id3 == triNodesCurStateTbl.selectedNodeId then
+      local triID
+      if vEditor.vehData.triangles[i].cid then
+        triID = vEditor.vehData.triangles[i].cid
+      else
+        triID = i
+      end
+      triString = triString .. tostring(triID).. "\0"
+      table.insert(triNodesCurStateTbl.connectedTri,triID)
+    end
+    table.insert(triNodesCurStateTbl.connectedTri,triID)
+  end
+  im.Separator()
+  im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+  im.Text("Selected node: " .. tostring(node.name) .. ' is connecting  ' .. tostring(#triNodesCurStateTbl.connectedTri) .. ' triangles')
+  im.PopStyleColor()
+  im.Separator()
+  im.Combo2("Connected triangles IDs ", triNodesCurStateTbl.selectedTriPtr, triString)
+  if triNodesCurStateTbl.selectedTriPtr[0]+1 >#triNodesCurStateTbl.connectedTri then
+    triNodesCurStateTbl.selectedTriPtr[0] = 0
+  end
+
+end
+
+
+local function findTriByNode()
+  local nid = triNodesCurStateTbl.selectedNodeId
+  triNameCurStateTbl.active = false
+  triNodesCurStateTbl.active = true
+  if im.TreeNodeEx1("find node by name##nodenamefilter",im.TreeNodeFlags_DefaultOpen) then
+    local filterchanged = false
+    if im.ImGuiTextFilter_Draw(nodeFilter, "filter") then
+      filterchanged = true
+      nid = nil
+    end
+    im.BeginChild1("##nodefilterresults1", im.ImVec2(0, 200))
+    im.Columns(3, "nodefiltertable1") -- im.ColumnsFlags_NoResize)
+    im.SetColumnWidth(0, 80)
+    im.SetColumnWidth(1, 50)
+    im.SetColumnWidth(2, 50)
+
+    im.Separator()
+    im.Text('Name')
+    im.NextColumn()
+    im.Text('Id')
+    im.NextColumn()
+    -- button column
+    im.NextColumn()
+    im.Separator()
+    im.Separator()
+
+    for lnid = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+      local node = vEditor.vehData.nodes[lnid]
+      if node.name and im.ImGuiTextFilter_PassFilter(nodeFilter, node.name) then
+        if (filterchanged and not nid) or nid == node.cid then
+          nid = node.cid
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.5, 1, 0.5, 1))
+        else
+          im.PushStyleColor2(im.Col_Text, im.ImVec4(0.6, 0.6, 0.6, 1))
+        end
+        im.Text(tostring(node.name))
+        im.NextColumn()
+        im.Text(tostring(node.cid))
+        im.NextColumn()
+        if im.SmallButton('sel##nodeselect'..tostring(node.cid)) then
+          nid = node.cid
+        end
+        im.PopStyleColor()
+        im.NextColumn()
+      end
+    end
+    im.Columns(1)
+    im.EndChild()
+    im.TreePop()
+  end
+  if nid and nid >= 0 and nid < tableSizeC(vEditor.vehData.nodes) then
+    triNodesCurStateTbl.selectedNodeId = nid
+    findConnectedtri(nid)
+    triNodesCurStateTbl.tid = triNodesCurStateTbl.connectedTri[triNodesCurStateTbl.selectedTriPtr[0]+1]
+    showTriData(triNodesCurStateTbl.tid)
+    im.Separator()
+  else
+    im.Text('No node selected')
+  end
+  if im.Button("Triangle Visualization & Live data") then
+    vEditor.openVis()
+  end
+end
+
+local function toggleTriangleDebugDraw()
+  vEditor.collisionTriangle = not vEditor.collisionTriangle
+  if vEditor.collisionTriangle then
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=true; bdebug.state.vehicle.collisionTriangle = true; bdebug.setState(bdebug.state)')
+  else
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=false; bdebug.state.vehicle.collisionTriangle = false; bdebug.setState(bdebug.state)')
+  end
+end
+
+function M.initialize(editorInstance)
+  vEditor = editorInstance
+  vEditor.showTriData = showTriData
+  vEditor.findTriByName = findTriByName
+  vEditor.findTriByNode = findTrinByNode
+  vEditor.modesButtons.triangles = {}
+  vEditor.visualization = visualization
+  vEditor.collisionTriangle = false
+  vEditor.toggleTriangleDebugDraw = toggleTriangleDebugDraw
+  vEditor.registerInspectorTypeHandler("Triangles",visualization)
+  vEditor.find['Triangles'] = {{ item = "Find Tri By Name",actionFunc = findTriByName },{ item = "Find Tri by node",actionFunc = findTriByNode}}
+  triNameCurStateTbl = createCurStateTable()
+  triNodesCurStateTbl = createCurStateTable()
+end
+
+return M

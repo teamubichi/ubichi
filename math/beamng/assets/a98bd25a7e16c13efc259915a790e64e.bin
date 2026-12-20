@@ -1,0 +1,18 @@
+
+RWTexture2D<float4> destTex : register(u0);
+Texture2D<float4> sourceTex : register(t0);
+SamplerState baseSampler : register(s1);
+
+cbuffer cbuffer0 : register(b0)
+{
+    uint2 destTexSize;
+}
+
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+    const uint2 storePos = uint2(dispatchThreadID.xy);
+    const float2 uv = (storePos + 0.5) * (1.0 / float2(destTexSize.xy));
+
+    destTex[storePos] = sourceTex.SampleLevel(baseSampler, uv, 0.0f);
+}

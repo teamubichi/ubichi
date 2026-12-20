@@ -1,0 +1,25 @@
+
+#ifndef _MATERIAL_H_HLSL_
+#define _MATERIAL_H_HLSL_
+
+#define MaterialFlagDeprecated (1 << 0)
+
+struct Material {
+    float3 baseColor;
+    float metallic;
+    float3 normalsWS;
+    float roughness;
+    float3 positionWS;
+    float opacity;
+    float4 texCoords;
+    float clearCoat;
+    float clearCoatRoughness;
+    float ambientOclussion;
+    uint layerCount;
+    float3 emmisive;
+    uint flags;
+    uint2 maxTexSize;
+    uint2 minTexSize;
+};
+
+#endif // _MATERIAL_H_HLSL_

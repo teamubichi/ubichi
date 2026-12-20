@@ -1,0 +1,284 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local graphpath = require('graphpath')
+local quadtree = require('quadtree')
+
+local stringFind, stringSub, stringFormat, max, min = string.find, string.sub, string.format, math.max, math.min
+local vecUp = vec3(0, 0, 1)
+local vecY = vec3(0, 1, 0)
+local vecX = vec3(1, 0, 0)
+
+local M = {}
+
+M.objects = {}
+M.objectCollisionIds = {}
+
+local serTmp = {}
+local mapData, mapBuildSerial, edgeQuadTree, maxRadius
+
+local function setMap(newbuildSerial, _map)
+  if newbuildSerial and newbuildSerial == mapBuildSerial then return end
+  mapBuildSerial = newbuildSerial
+
+  _map = lpack.decode(_map)
+  if not (_map and _map.graphData and _map.edgeQuadTree and _map.maxRadius and _map.nodeAliases) then return end
+
+  maxRadius = _map.maxRadius
+  M.nodeAliases = _map.nodeAliases
+
+  mapData = graphpath.newGraphpath()
+  mapData:import(_map.graphData)
+  M.mapData = mapData
+
+  edgeQuadTree = quadtree.newQuadtree()
+  edgeQuadTree:import(_map.edgeQuadTree)
+
+  if _map.signals then
+    for _, node in pairs(_map.signals.nodes) do
+      if not node.alias then
+        node.pos = vec3(node.pos)
+        for _, sNode in ipairs(node.signalNodes) do
+          sNode.pos = vec3(sNode.pos)
+        end
+      end
+    end
+  end
+  M.signalsData = _map.signals
+end
+
+local function requestMap()
+  obj:queueGameEngineLua("map.request("..tostring(objectId)..','..tostring(mapBuildSerial)..')')
+end
+
+local function updateSignal(node, idx, action)
+  if not M.signalsData or not node or not idx then return end
+
+  local data = M.signalsData.nodes[node]
+  if data then
+    if idx and data.signalNodes[idx] then
+      data.signalNodes[idx].action = tonumber(action) or 1
+    end
+  end
+end
+
+local states = {}
+M.sendTracking = nop
+local function sendTracking()
+  local objCols = M.objectCollisionIds
+  table.clear(objCols)
+  obj:getObjectCollisionIds(objCols)
+
+  local anyPlayerSeated = tostring(playerInfo.anyPlayerSeated)
+  local objColsCount = #objCols
+  if electrics.values.horn ~= 0 then states.horn = electrics.values.horn end
+  if electrics.values.lightbar == 2 then states.lightbar = electrics.values.lightbar end
+  if objColsCount > 0 then
+    for i = 1, objColsCount do
+      serTmp[i] = stringFormat('[%s]=1', objCols[i])
+    end
+    obj:queueGameEngineLua(stringFormat('map.objectData(%s,%s,%s,%s,{%s})', objectId, anyPlayerSeated, math.floor(beamstate.damage), next(states) and serialize(states) or 'nil', table.concat(serTmp, ',')))
+    table.clear(serTmp)
+  else
+    obj:queueGameEngineLua(stringFormat('map.objectData(%s,%s,%s,%s)', objectId, anyPlayerSeated, math.floor(beamstate.damage), next(states) and serialize(states) or 'nil'))
+  end
+  table.clear(states)
+end
+
+local function enableTracking(name)
+  obj:queueGameEngineLua(stringFormat('map.setNameForId(%s, %s)', name and '"'..name..'"' or objectId, objectId))
+  M.sendTracking = sendTracking
+end
+
+local function disableTracking(forceDisable)
+  if forceDisable or not playerInfo.anyPlayerSeated then
+    M.sendTracking = nop
+  end
+end
+
+-- the same function is also located in ge/map.lua
+local function findClosestRoad(position)
+  --log('A','mapmgr', 'findClosestRoad called with '..position.x..','..position.y..','..position.z)
+  local nodePositions = mapData.positions
+  local bestRoad1, bestRoad2, bestDist
+  local searchRadius = maxRadius
+  repeat
+    local searchRadiusSq = searchRadius * searchRadius
+    local minCurDist = searchRadiusSq * 4
+    bestDist = searchRadiusSq
+    for item_id in edgeQuadTree:query(quadtree.pointBBox(position.x, position.y, searchRadius)) do
+      local i = stringFind(item_id, '\0')
+      local n1id = stringSub(item_id, 1, i-1)
+      local n2id = stringSub(item_id, i+1, #item_id)
+      local curDist = position:squaredDistanceToLineSegment(nodePositions[n1id], nodePositions[n2id])
+      if curDist <= bestDist then
+        bestDist = curDist
+        bestRoad1 = n1id
+        bestRoad2 = n2id
+      else
+        minCurDist = min(minCurDist, curDist) -- this is the smallest curDist that is larger than bestDist
+      end
+    end
+
+    searchRadius = math.sqrt(max(minCurDist, searchRadiusSq * 4))
+  until bestRoad1 or searchRadius > 200
+
+  return bestRoad1, bestRoad2, math.sqrt(bestDist)
+end
+
+local function startPosLinks(position, wZ)
+  wZ = wZ or 1 -- zbias
+  local nodePositions = mapData.positions
+  local nodeRadius = mapData.radius
+  local costs = table.new(0, 32)
+  local xnorms = table.new(0, 32)
+  local seenEdges = table.new(0, 32)
+  local j, names = 0, table.new(32, 0)
+  local searchRadius = maxRadius * 5
+  local tmpVec = vec3()
+  local edgeVec = vec3()
+
+  return function ()
+    repeat
+      if j > 0 then
+        local name = names[j]
+        names[j] = nil
+        j = j - 1
+        return name, costs[name], xnorms[name]
+      else
+        for item_id in edgeQuadTree:query(quadtree.pointBBox(position.x, position.y, searchRadius)) do
+          if not seenEdges[item_id] then
+            seenEdges[item_id] = true
+            local i = stringFind(item_id, '\0')
+            local n1id = stringSub(item_id, 1, i-1)
+            local n2id = stringSub(item_id, i+1, #item_id)
+            local n1Pos = nodePositions[n1id]
+            edgeVec:set(nodePositions[n2id])
+            edgeVec:setSub(n1Pos)
+            tmpVec:set(position)
+            tmpVec:setSub(n1Pos) -- node1ToPosVec
+            local xnorm = min(1, max(0, edgeVec:dot(tmpVec) / (edgeVec:squaredLength() + 1e-30)))
+            local key
+            if xnorm == 0 then
+              key = n1id
+            elseif xnorm == 1 then
+              key = n2id
+            else
+              key = {n1id, n2id}
+              xnorms[key] = xnorm -- we only need to store the xnorm if 1 < xnorm < 0
+            end
+            if not costs[key] then
+              edgeVec:setScaled(xnorm)
+              tmpVec:setSub(edgeVec) -- distVec
+              tmpVec:setScaled(max(0, 1 - max(nodeRadius[n1id], nodeRadius[n2id]) / (tmpVec:length() + 1e-30)))
+              costs[key] = square(square(tmpVec.x) + square(tmpVec.y) + square(wZ * tmpVec.z))
+              j = j + 1
+              names[j] = key
+            end
+          end
+        end
+
+        table.sort(names, function(n1, n2) return costs[n1] > costs[n2] end)
+
+        searchRadius = searchRadius * 2
+      end
+    until searchRadius > 2000
+
+    return nil, nil, nil
+  end
+end
+
+local function getPointToPointPath(startPos, targetPos, cutOffDrivability, dirMult, penaltyAboveCutoff, penaltyBelowCutoff, wZ)
+  -- startPos: path source position
+  -- targetPos: target position (vec3)
+  -- cutOffDrivability: penalize roads with drivability <= cutOffDrivability
+  -- dirMult: amount of penalty to impose to path if it does not respect road legal directions (should be larger than 1 typically >= 10e4).
+  --          If equal to nil or 1 then it means no penalty.
+  -- penaltyAboveCutoff: penalty multiplier for roads above the drivability cutoff
+  -- penaltyBelowCutoff: penalty multiplier for roads below the drivability cutoff
+  -- wZ: number (typically >= 1). When higher than 1 destination node of optimum path will be biased towards minimizing height difference to targetPos.
+
+  if mapData == nil or edgeQuadTree == nil then return {} end
+  wZ = wZ or 4
+  local iter = startPosLinks(startPos, wZ)
+  return mapData:getPointToPointPath(startPos, iter, targetPos, cutOffDrivability, dirMult, penaltyAboveCutoff, penaltyBelowCutoff, wZ)
+end
+
+local function reset()
+  M.objects = {}
+end
+
+local function init()
+  if wheels.wheelCount > 0 or (v.data.general and v.data.general.enableTracking) then
+    enableTracking()
+  end
+end
+
+local function objectData(objectsData)
+  M.objects = objectsData
+end
+
+local function surfaceNormalBelow(p, r)
+  --   p3
+  --     \
+  --      \ r
+  --       \
+  --    - - p - -r- - p1     | - > y
+  --       /                 v
+  --      / r                x
+  --     /
+  --   p2
+
+  r = r or 2
+  local tmp = vec3(vecUp)
+  tmp:setScaled(r)
+  tmp:setAdd(p)
+
+  local p1 = vec3(vecY)
+  p1:setScaled(r)
+  p1:setAdd(tmp)
+
+  tmp:set(vecY)
+  tmp:setScaled(-r * 1.5)
+  tmp:setAdd(p1)
+
+  local vecXrad = vecX * (r * 0.8660254037844) -- r * sin(60)
+  local p2 = tmp + vecXrad
+
+  tmp:setSub(vecXrad)
+  local p3 = tmp
+
+  local posf3 = float3(p1:xyz())
+  p1.z = obj:getSurfaceHeightBelow(posf3)
+  posf3:set(p2:xyz())
+  p2.z = obj:getSurfaceHeightBelow(posf3)
+  posf3:set(p3:xyz())
+  p3.z = obj:getSurfaceHeightBelow(posf3)
+
+  if min(p1.z, p2.z, p3.z) < p.z - r then
+    p1:set(vecUp)
+    return p1
+  else
+    p2:setSub(p3)
+    p1:setSub(p3)
+    local res = p2:cross(p1)
+    res:normalize()
+    return res
+  end
+end
+
+M.findClosestRoad = findClosestRoad
+M.objectData = objectData
+M.init = init
+M.reset = reset
+M.requestMap = requestMap
+M.setMap = setMap
+M.setSignals = setSignals
+M.updateSignal = updateSignal
+M.enableTracking = enableTracking
+M.disableTracking = disableTracking
+M.surfaceNormalBelow = surfaceNormalBelow
+M.getPointToPointPath = getPointToPointPath
+
+return M

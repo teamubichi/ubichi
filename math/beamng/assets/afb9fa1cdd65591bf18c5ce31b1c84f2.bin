@@ -1,0 +1,30 @@
+angular.module('beamng.garage')
+
+.controller('garageSave', ['$scope', 'logger', '$state', 'Utils', 'SimpleStateNav', function ($scope, logger, $state, Utils, SimpleStateNav) {
+  var vm = this;
+
+  vm.configList = [];
+
+  bngApi.engineLua('extensions.core_vehicle_partmgmt.getConfigList()', (configs) => {
+    $scope.$evalAsync(() => {
+      vm.configList = configs;
+    });
+  });
+
+  vm.setAsDefault = () => bngApi.engineLua('extensions.core_vehicle_partmgmt.savedefault();');
+
+  vm.save = () => bngApi.engineLua(`extensions.core_vehicle_partmgmt.saveLocal("${vm.filename}.pc")`);
+
+  vm.disableBtn = true;
+
+  vm.shouldBtnDisable = () => {
+    vm.fileExists = vm.configList.indexOf(`${vm.filename}.pc`) !== -1;
+    vm.disableBtn = vm.filename.length < 1;
+  };
+
+  vm.back = SimpleStateNav.back;
+
+  vm.unloadGarage = () => {
+    bngApi.engineLua('extensions.unload("ui_garage");');
+  };
+}]);

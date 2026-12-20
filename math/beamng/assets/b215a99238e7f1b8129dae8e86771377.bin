@@ -1,0 +1,15 @@
+
+#include "instancedLines.h.hlsl"
+
+struct PXOutput {
+    // this value will be send to the texture 0 in the render target
+    float4 out0 : SV_Target0;
+};
+
+PXOutput main(vertexVS inPxl) {
+    PXOutput outPxl;
+
+    outPxl.out0 = inPxl.color;
+
+    return outPxl;
+}

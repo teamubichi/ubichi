@@ -1,0 +1,119 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local imu = require('ui/imguiUtils')
+local fg_utils = require('/lua/ge/extensions/flowgraph/utils')
+
+local C = {}
+local logTag = 'references'
+C.windowName = 'fg_references'
+C.windowDescription = 'References'
+
+function C:init()
+  editor.registerWindow(self.windowName, im.ImVec2(150,300), nil, false)
+  self.searchResult = {}
+  self.searchText = im.ArrayChar(128)
+end
+
+function C:searchFor(node)
+  local nodeName = string.gsub(node.nodeType, "(.*/)(.*)", "%2")
+  -- log('I', logTag, "nodeName: "..tostring(nodeName))
+  ffi.copy(self.searchText, nodeName)
+  self:findFlowgraphs()
+end
+
+function C:findFlowgraphs()
+  self.searchResult = {}
+  local searchNode = ffi.string(self.searchText)
+  local flowgraphs =  FS:findFiles("/levels/", '*.flow.json', -1, true, false)
+  -- log('I', logTag, "findFlowgraphs returned:")
+  -- for _,v in ipairs(flowgraphs) do
+  --   dump(v)
+  -- end
+
+  for _,filename in ipairs(flowgraphs) do
+    local data = jsonReadFile(filename)
+
+    if data then
+      for _,graph in pairs(data.graphs or {}) do
+        for _,node in pairs(graph.nodes) do
+          local nodeName = string.gsub(node.type, "(.*/)(.*)", "%2")
+          if nodeName == searchNode then
+            table.insert(self.searchResult, {filename = filename, graphName = graph.name})
+            break
+          end
+        end
+      end
+
+      for _,node in pairs(data.nodes or {}) do
+        local nodeName = string.gsub(node.type, "(.*/)(.*)", "%2")
+        if nodeName == searchNode then
+          table.insert(self.searchResult, {filename = filename, graphName = data.name})
+          break
+        end
+      end
+    end
+  end
+end
+
+function C:draw()
+   if not editor.isWindowVisible(self.windowName) then
+     return
+   end
+  self:Begin('References')
+  im.TextUnformatted("Find:")
+  im.SameLine()
+  if im.InputText("##findReferenceByName", self.searchText, nil, im.InputTextFlags_EnterReturnsTrue) then
+    im.TextUnformatted('Looking for '..ffi.string(self.searchText)..' ....')
+    self:findFlowgraphs()
+    table.sort(self.searchResult, function (a,b) return a.filename < b.filename end)
+  end
+  im.Separator()
+  if tableIsEmpty(self.searchResult) then
+      im.TextUnformatted('No match found')
+  else
+
+    for i,v in ipairs(self.searchResult) do
+      -- im.TextUnformatted(v)
+      local label = v.filename
+      if v.graphName then
+        label = label .. ' used in: '..(v.graphName or "Graph")
+      end
+      if im.Selectable1(label, i == self.selectedEntry) then
+        self.selectedEntry = i
+      end
+      if im.IsItemHovered() then
+        if im.IsMouseDoubleClicked(0) then
+          -- log('I', logTag, "Doubleclick on item.."..dumps(v))
+          local directory, filename, ext = path.split(v.filename)
+          local openData = {action = "Open", filename = filename, filepath = v.filename, path = directory}
+          if string.find(filename, '.macro.') then
+            local managers = core_flowgraphManager.getAllManagers()
+            local dummyManager = nil
+            for _,mgr in ipairs(managers or {}) do
+              if mgr.name == "Macro view: "..filename then
+                dummyManager = mgr
+                break
+              end
+            end
+            if not dummyManager then
+              dummyManager= core_flowgraphManager.addManager()
+              dummyManager.name = "Macro view: "..filename
+              dummyManager.transient = true
+              dummyManager:createNewMacroNode(v.filename)
+            end
+            editor_flowgraphEditor.setManager(dummyManager)
+          else
+            editor_flowgraphEditor.openFile(openData, true)
+          end
+        end
+      end
+    end
+  end
+  self:End()
+end
+
+return _flowgraph_createMgrWindow(C)

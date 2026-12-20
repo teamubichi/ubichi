@@ -1,0 +1,63 @@
+#include "shaders/common/bge.hlsl"
+
+Texture2D<float4> inputTex : register(t0);
+RWTexture2D<float4> destTex : register(u0);
+
+cbuffer ConstSettingsCBuffer : register(b0)
+{
+    // The minimum luninace value to allow when tone mapping
+    // the scene.  Is particularly useful if your scene very
+    // dark or has a black ambient color in places.
+    float minLuminance;  // 0.001f
+};
+
+static float2 gTapOffsets[9] =
+{
+   { -1.0, -1.0 }, { 0.0, -1.0 }, { 1.0, -1.0 },
+   { -1.0, 0.0 },  { 0.0, 0.0 },  { 1.0, 0.0 },
+   { -1.0, 1.0 },  { 0.0, 1.0 },  { 1.0, 1.0 }
+};
+
+SamplerState samplerState
+{
+   Filter = MIN_MAG_MIP_LINEAR;
+   AddressU = CLAMP;
+   AddressV = CLAMP;
+};
+
+// Define the number of threads to be executed in a single thread group when we dispatch the compute shader.
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+    const uint2 storePos = uint2(dispatchThreadID.xy);
+
+    uint inputTexWidth;
+    uint inputTexHeight;
+    inputTex.GetDimensions(inputTexWidth, inputTexHeight);
+    uint2 inputTexSize = uint2(inputTexWidth, inputTexHeight);
+    float2 tsize = 1.0 / inputTexSize;
+
+    uint destTexWidth;
+    uint destTexHeight;
+    destTex.GetDimensions(destTexWidth, destTexHeight);
+
+    // Calculate uv position of current pixel.
+    const float2 uv = (storePos + 0.5) * (1.0 / float2(destTexWidth, destTexHeight));
+
+    float3 sample;
+    float average = 0.0;
+
+    for ( int i = 0; i < 9; i++ )
+    {
+        // Decode the hdr value.
+        sample = hdrDecode( inputTex.SampleLevel(samplerState, uv + (gTapOffsets[i] * tsize), 0).rgb );
+
+        // Get the luminance and add it to the average.
+        float lum = max( hdrLuminance( sample ), minLuminance );
+        average += log( lum );
+    }
+
+    average = exp( average / 9.0 );
+
+    destTex[storePos] = float4(average, 0.0, 0.0, 1.0);
+}

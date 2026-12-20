@@ -1,0 +1,49 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local C = {}
+C.moduleOrder = 0 -- low first, high later
+C.hooks = {'onTrafficStarted', 'onTrafficStopped'}
+C.dependencies = {'gameplay_traffic'}
+
+function C:init()
+  self:clear()
+end
+
+function C:clear()
+  self.trafficActive = false
+end
+
+function C:onTrafficStarted()
+  self.trafficActive = true
+end
+
+function C:onTrafficStopped()
+  self.trafficActive = false
+end
+
+function C:insertTraffic(id)
+  gameplay_traffic.insertTraffic(id)
+end
+
+function C:removeTraffic(id)
+  gameplay_traffic.removeTraffic(id)
+end
+
+function C:activateTraffic(vehList)
+  gameplay_traffic.activate(vehList)
+end
+
+function C:deactivateTraffic()
+  if self.trafficActive then
+    gameplay_traffic.deactivate()
+  end
+  self:clear()
+end
+
+function C:executionStopped()
+  self:deactivateTraffic()
+  table.insert(self.mgr.extToUnload, 'gameplay_traffic')
+end
+
+return _flowgraph_createModule(C)

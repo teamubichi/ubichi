@@ -1,0 +1,134 @@
+local M = {}
+
+local currentVersion = 0.47
+local appsDir = '/ui/modules/apps/'
+local layoutPath = '/settings/ui_apps/layouts/'
+
+local function getAvailableAppList()
+  local jsonFiles = FS:findFiles(appsDir, 'app.json', -1, false, false)
+  local res = {}
+  for _, fn in ipairs(jsonFiles) do
+    local appDir, dn, ext = path.split(fn)
+    if appDir then
+      local appData = jsonReadFile(fn)
+      appData.official = isOfficialContentVPath(fn)
+      appData.previews = {
+        imageExistsDefault(appDir..'app.png'),
+        fileExistsOrNil(appDir..'app2.png'),
+        fileExistsOrNil(appDir..'app3.png'),
+      }
+
+      if not appData.types then
+        appData.types = {'ui.apps.categories.unknown'}
+      end
+
+      appData["appName"] = appData["appName"] or appData["directive"]
+
+      if appData["domElement"] and appData["directive"] and appData["appName"] then
+        appData["jsSource"] = appDir..'app.js'
+        res[appData.appName] = appData
+      else
+        log('E', 'apps', 'invalid app data:' .. tostring(fn) .. ': missing "domElement" or "directive" in app.json - IGNORING APP: ' .. dumps(appData))
+      end
+      --dump(appData)
+    else
+      log('E', 'apps', 'unable to read app from dir:' .. tostring(fn))
+    end
+  end
+  return res
+end
+
+local function getAvailableLayouts()
+  local res = {}
+  local jsonFiles = FS:findFiles(layoutPath, '*.uilayout.json', -1, false, false)
+  for _, fn in ipairs(jsonFiles) do
+    local layout = jsonReadFile(fn)
+    if not layout.version or type(layout.version) ~= 'number' or currentVersion > layout.version then
+      -- TODO: upgrade layout
+      log('E', '', 'Old UI layout discarded: ' .. tostring(fn))
+      goto continue
+    end
+    if fn:find('default') then
+      layout.default = true
+    end
+    layout.filename = fn
+    table.insert(res, layout)
+    ::continue::
+  end
+  return res
+end
+
+local function requestUIAppsData()
+  guihooks.trigger('onUIAppsData', {availableLayouts = getAvailableLayouts(), availableApps = getAvailableAppList()})
+end
+
+local function saveLayout(data)
+  if not data['filename'] then
+    dump({'invalid layout save data. Filename missing: ', data})
+    return
+  end
+  data['version'] = currentVersion
+  local filename = data['filename']
+  data['filename'] = nil
+  jsonWriteFile(filename, data, true)
+  --dump({'saved layout: ' .. tostring(filename), data})
+  requestUIAppsData()
+end
+
+
+local function deleteLayout(filenameToDelete)
+  --dump({'deleteLayout', filenameToDelete})
+  local layouts = getAvailableLayouts()
+  for _, layout in ipairs(layouts) do
+    --dump({'delete?', layout.filename, filenameToDelete})
+    if layout.filename == filenameToDelete then
+      if not isOfficialContentVPath(layout.filename) then
+        log('I', '', 'deleting layout: ' .. tostring(layout.filename))
+        FS:removeFile(layout.filename)
+        requestUIAppsData()
+      else
+        log('I', '', 'will not delete file as it is part of the official content distribution: ' .. tostring(layout.filename))
+        requestUIAppsData()
+      end
+      return
+    end
+  end
+  log('E', '', 'unable to delete layout - file not found: ' .. tostring(filenameToDelete))
+end
+
+-- Update apps list whenever there is a filesystem change in the apps directory.
+-- This way, UI will stay informed about the apps' list without having to
+-- explicitly request for it every time it is needed (an initial request is still needed).
+local function onFileChanged(filename, type)
+  if string.startswith(filename, appsDir) or string.startswith(filename, '/mods/') then
+    requestUIAppsData()
+  end
+end
+
+local function isAppOnLayout (appDirective, layout)
+  local layouts = getLayouts()
+  if layouts[layout] == nil then
+    log('D', '', 'layout not existing', layout)
+    return
+  end
+  for k,v in pairs(layouts[layout]) do
+    if v.directive == appDirective then
+      return true
+    end
+  end
+  return false
+end
+
+M.onFileChanged = onFileChanged
+
+M.requestUIAppsData = requestUIAppsData
+
+
+M.saveLayout = saveLayout
+
+M.deleteLayout = deleteLayout
+M.resetLayouts = resetLayouts
+M.resetLayout = resetLayout
+M.isAppOnLayout = isAppOnLayout
+
+return M

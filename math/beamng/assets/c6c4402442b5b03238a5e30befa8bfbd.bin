@@ -1,0 +1,103 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+brokencar
+  rotate: true
+  xy: 2166, 83
+  size: 766, 389
+  orig: 766, 389
+  offset: 0, 0
+  index: -1
+brokencarblur
+  rotate: true
+  xy: 2557, 83
+  size: 766, 389
+  orig: 766, 389
+  offset: 0, 0
+  index: -1
+camera
+  rotate: true
+  xy: 2, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+cart
+  rotate: true
+  xy: 1084, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+dirtblur
+  rotate: false
+  xy: 2004, 3006
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+dust
+  rotate: false
+  xy: 2166, 851
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2997
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+floor
+  rotate: false
+  xy: 2004, 1933
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+kickingdust
+  rotate: false
+  xy: 2, 1924
+  size: 2000, 1071
+  orig: 2000, 1071
+  offset: 0, 0
+  index: -1
+sky
+  rotate: false
+  xy: 2948, 286
+  size: 1000, 563
+  orig: 1000, 563
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rocks
+  rotate: false
+  xy: 2, 567
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+rocksblur
+  rotate: false
+  xy: 1924, 567
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+skyblur
+  rotate: false
+  xy: 2, 2
+  size: 1000, 563
+  orig: 1000, 563
+  offset: 0, 0
+  index: -1

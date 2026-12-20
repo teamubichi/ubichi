@@ -1,0 +1,497 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+-- global constants
+local editor
+local imgui = ui_imgui
+local tobit = bit.tobit
+local band = bit.band
+local bor = bit.bor
+local bxor = bit.bxor
+local bnot = bit.bnot
+local blshift = bit.lshift
+local preferencesRegistry = {}
+-- visualization
+local varTypes = {ConVar = 1, LuaVar = 2, Custom = 3}
+local visualizationTypes = {}
+
+local function copyDirectory(srcPath, dstPath)
+  local filesAndFolders = FS:findFiles(srcPath, "*.*", -1, true, true)
+
+  editor.log("Copying directory '" .. srcPath .. "' to '" .. dstPath .. "'...")
+
+  for _, v in pairs(filesAndFolders) do
+    local newFilename = v
+    newFilename = newFilename:gsub(srcPath, dstPath)
+    FS:copyFile(v, newFilename)
+  end
+end
+
+local function copyLevelFolder(srcPath, dstPath)
+  if srcPath == "" or not srcPath then srcPath = "levels/template/" end
+  local filesAndFolders = FS:findFiles(srcPath, "*.*", -1, true, true)
+  local srcLevelName = srcPath:gsub("levels/", "")
+  local levelName = dstPath:gsub("levels/", "")
+
+  srcLevelName = srcLevelName:gsub("/", "")
+  levelName = levelName:gsub("/", "")
+
+  editor.log("Copying source level '" .. srcPath .. "' to destination level '" .. dstPath .. "'...")
+
+  for _, v in pairs(filesAndFolders) do
+    local newFilename = v
+
+    newFilename = newFilename:gsub(srcPath, dstPath)
+    FS:copyFile(v, newFilename)
+
+    if newFilename:find(".json") or newFilename:find(".cs") then
+      local content = readFile(newFilename)
+      content = content:gsub(srcLevelName, levelName)
+      writeFile(newFilename, content)
+    end
+
+    if newFilename:find(srcLevelName) then
+      local finalFilename = newFilename:gsub(srcLevelName, levelName)
+      FS:renameFile(newFilename, finalFilename)
+    end
+  end
+end
+
+local function newLevel()
+  extensions.hook("onEditorExitLevel")
+  extensions.hook("onEditorBeforeNewLevel")
+  editor.history:clear()
+  editor.levelPath = ""
+  editor.dirty = false
+  editor.setPreference("general.internal.cleanExit", true)
+  editor.setPreference("files.autoSave.counter", 1)
+  editor.newLevelCreated = true
+  extensions.hook("onEditorAfterNewLevel")
+  -- NOTE: no deletion of the scenetree happens because the template new level is loaded instead
+end
+
+local function openLevel(path)
+  editor.newLevel()
+  extensions.hook("onEditorBeforeOpenLevel")
+
+  if path ~= "" then
+    editor.shutdown()
+    core_levels.startLevel(path)
+  end
+
+  extensions.hook("onEditorAfterOpenLevel")
+end
+
+local function saveLevelBackup()
+  extensions.hook("onEditorBeforeSaveLevelBackup")
+  -- delete existent /main folder because some objects do not exist anymore and will remain rogue
+  --TODO: must delete all files one by one, FS:directoryRemove will not delete non emtpy folders
+  -- it should be done selectively, since deleting all might affect repository commits
+  local path = editor.levelPath .. "main"
+  local backupPath = "/settings/editor/backups/" .. editor.getLevelName() .. "/main"
+  copyDirectory(path, backupPath)
+  editor.log("Saving level backup: " .. path)
+  extensions.hook("onEditorAfterSaveLevelBackup")
+  editor.showNotification("Level backup saved also")
+end
+
+local function saveLevel()
+  extensions.hook("onEditorBeforeSaveLevel")
+
+  -- delete existent /main folder because some objects do not exist anymore and will remain rogue
+  --TODO: must delete all files one by one, FS:directoryRemove will not delete non emtpy folders
+  -- it should be done selectively, since deleting all might affect repository commits
+  FS:directoryRemove(editor.levelPath .. "/main")
+  editor.log("Saving level: " .. editor.levelPath .. "/main")
+  -- only the mission group is saved to drive
+  Sim.serializeObjectToDirectories("MissionGroup", editor.levelPath .. "/main", editor.orderTable)
+  extensions.hook("onEditorAfterSaveLevel")
+  editor.newLevelCreated = false
+  editor.dirty = false
+  editor.setPreference("general.internal.levelWasSaved", true)
+  editor.showNotification("Level saved")
+
+  if not editor.autosavingNow and editor.getPreference("files.autoSave.saveBackupCopy") then saveLevelBackup() end
+end
+
+local function saveLevelAs(levelPath)
+  editor.levelPath = levelPath
+  setMissionFilename(levelPath .. "info.json")
+  editor.saveLevel()
+end
+
+local function autoSaveLevel()
+  if editor.getLevelName() == "" or not editor.getLevelName() then return end
+  local oldLevelPath = editor.levelPath
+  local folderName
+  local oldDirty = editor.dirty
+  editor.dirty = true
+
+  if editor.getPreference("files.autoSave.counter") > editor.getPreference("files.autoSave.maxAutoSaveCountPerSession") then
+    editor.setPreference("files.autoSave.counter", 1)
+  end
+
+  local counter = editor.getPreference("files.autoSave.counter")
+
+  folderName = string.format("%04d", counter)
+  local path = "/settings/editor/autosaves/" .. editor.getLevelName() .. "/" .. folderName
+  editor.autosavingNow = true
+  saveLevelAs(path)
+  editor.autosavingNow = false
+  editor.levelPath = oldLevelPath
+  setMissionFilename(editor.levelPath .. "/info.json")
+  counter = counter + 1
+  editor.setPreference("files.autoSave.counter", counter)
+  editor.dirty = oldDirty
+end
+
+local function setDirty()
+  editor.dirty = true
+  editor.needsCollisionRebuild = true
+  editor.setPreference("general.internal.cleanExit", false)
+  editor.setPreference("general.internal.lastLevel", editor.getLevelPath())
+end
+
+local function resetDirty()
+  editor.dirty = false
+  editor.setPreference("general.internal.cleanExit", true)
+  editor.savePreferences()
+end
+
+local function quitEditor()
+  editor.setEditorActive(false)
+end
+
+local function quitGame()
+  quit()
+end
+
+local function isEditorActive()
+  return editor.active
+end
+
+local function deleteObject(objectId)
+  local obj = Sim.findObjectById(objectId)
+  if obj and not obj:isLocked() then
+    obj:deleteObject()
+    editor.setDirty()
+    return true
+  end
+  return false
+end
+
+local function undo(steps)
+  editor.history:undo(steps)
+end
+
+local function redo(steps)
+  editor.history:redo(steps)
+end
+
+local function setUndoHistory(history)
+  if not history then
+    editor.history = editor.defaultHistory
+  else
+    editor.history = history
+  end
+end
+
+local function clearUndoHistory()
+  editor.history:clear()
+end
+
+local function setVisualizationType(name, on)
+  for _, type in ipairs(visualizationTypes) do
+    if type.name == name then
+      if type.type == varTypes.ConVar then
+        --TODO: remove TS ref in the future
+        setTSVar(name, on and "1" or "0")
+      elseif type.type == varTypes.LuaVar then
+        local f = loadstring(type.name .. " = " .. tostring(on))
+        f()
+      elseif type.type == varTypes.Custom then
+        type.setter(on)
+      end
+      if type.callback then type.callback() end
+      return
+    end
+  end
+end
+
+local function getVisualizationType(name)
+  for _, type in ipairs(visualizationTypes) do
+    if type.name == name then
+      if type.type == varTypes.ConVar then
+        --TODO: remove TS ref in the future
+        return getTSVar(name) == "1"
+      elseif type.type == varTypes.LuaVar then
+        local f = loadstring("return " .. type.name)
+        return f()
+      elseif type.type == varTypes.Custom then
+        return type.getter()
+      end
+    end
+  end
+end
+
+local function getVisualizationTypes()
+  return visualizationTypes
+end
+
+local function registerVisualizationType(typeData)
+  table.insert(visualizationTypes, typeData)
+  table.sort(visualizationTypes, function(a, b) return a.displayName < b.displayName end)
+end
+
+local function clearVisualizationTypes()
+  visualizationTypes = {}
+end
+
+local function setObjectTypeVisible(typeName, visible)
+  worldEditorCppApi.setClassIsRenderable(typeName, visible)
+end
+
+local function getObjectTypeVisible(typeName)
+  return worldEditorCppApi.getClassIsRenderable(typeName)
+end
+
+local function setObjectTypeSelectable(typeName, selectable)
+  worldEditorCppApi.setClassIsSelectable(typeName, selectable)
+end
+
+local function getObjectTypeSelectable(typeName)
+  return worldEditorCppApi.getClassIsSelectable(typeName)
+end
+
+local function selectEditMode(newEditMode)
+  local oldEditMode = editor.editMode
+  -- we should check if there was an edit mode selected before, default is nil
+  if oldEditMode and oldEditMode.onDeactivate then
+    oldEditMode.onDeactivate()
+  end
+
+  editor.editMode = newEditMode
+
+  if newEditMode then
+    if newEditMode.onActivate then
+      newEditMode.onActivate()
+    end
+  end
+
+  if oldEditMode and oldEditMode.actionMap then
+    popActionMap(oldEditMode.actionMap)
+  end
+
+  if newEditMode and newEditMode.actionMap then
+    pushActionMapHighestPriority(newEditMode.actionMap)
+  end
+
+  extensions.hook("onEditorEditModeChanged", oldEditMode, newEditMode)
+end
+
+local function getCurrentEditModeName()
+  for key, val in pairs(editor.editModes) do
+    if val == editor.editMode then return key end
+  end
+  return ""
+end
+
+local function cut()
+  if editor.editMode and editor.editMode.onCut then
+    editor.editMode.onCut()
+  end
+  extensions.hook("onEditorCut")
+end
+
+local function copy()
+  if editor.editMode and editor.editMode.onCopy then
+    editor.editMode.onCopy()
+  end
+  extensions.hook("onEditorCopy")
+end
+
+local function paste()
+  if editor.editMode and editor.editMode.onPaste then
+    editor.editMode.onPaste()
+  end
+  extensions.hook("onEditorPaste")
+end
+
+local function duplicate()
+  if editor.editMode and editor.editMode.onDuplicate then
+    editor.editMode.onDuplicate()
+  end
+  extensions.hook("onEditorDuplicate")
+end
+
+local function selectAll()
+  if editor.editMode and editor.editMode.onSelectAll then
+    editor.editMode.onSelectAll()
+  end
+  extensions.hook("onEditorSelectAll")
+end
+
+local function deselect()
+  if editor.editMode and editor.editMode.onDeselect then
+    editor.editMode.onDeselect()
+  end
+  extensions.hook("onEditorDeselect")
+end
+
+local function deleteSelection()
+  if editor.editMode and editor.editMode.onDeleteSelection then
+    editor.editMode.onDeleteSelection()
+  end
+  extensions.hook("onEditorDeleteSelection")
+  editor.selection = {}
+end
+
+local function getLevelName()
+  local levelPath, levelName, _ = path.split(getMissionFilename())
+  if levelPath then
+    return string.match(levelPath,'.*/(.+)/')
+  end
+  return ""
+end
+
+local function getLevelPath()
+  local levelPath, _, _ = path.split(getMissionFilename())
+  return levelPath or ""
+end
+
+local function doNewLevel()
+  editor_fileDialog.openFile(function(data)
+    if data.path ~= "" then
+      local path = data.path
+      if path == nil or path == "" then return end
+      -- copy the template level to the new level folder
+      copyLevelFolder("levels/template/", path)
+      editor.newLevel()
+      editor.openLevel(path)
+    end
+  end, {{"All Folders","*"}}, true, "/levels")
+end
+
+local function doOpenLevel()
+  editor_fileDialog.openFile(function(data)
+    if data.path ~= "" then
+      local path = data.path
+      if path == nil or path == "" then return end
+      editor.openLevel(path .. "/")
+    end
+  end, {{"All Folders","*"}}, true, "/levels")
+end
+
+local function doSaveLevel()
+  -- if this is a new level
+  if editor.levelPath == "" then
+    editor.doSaveLevelAs()
+  else
+    editor.saveLevel()
+  end
+end
+
+local function doSaveLevelAs()
+  editor_fileDialog.openFile(function(data)
+    if data.path ~= "" then
+      local newPath = data.path
+      if newPath == nil or newPath == "" then return end
+      -- first copy all the files from current level folder to new one
+      newPath = sanitizePath(newPath)
+      editor.copyLevelFolder(editor.levelPath, newPath)
+      editor.saveLevelAs(newPath)
+    end
+  end, {{"All Folders","*"}}, true, "/levels")
+end
+
+local function initialize(editorInstance)
+  editor = editorInstance
+
+  -- constants
+  editor.FloatMin = -1000000000
+  editor.FloatMax = 1000000000
+  editor.IntMin = -2147483648
+  editor.IntMax = 2147483647
+  -- control flags for edit mode auxShortcuts field
+  editor.AuxControl_Ctrl = blshift(1, 0)
+  editor.AuxControl_Shift = blshift(1, 1)
+  editor.AuxControl_Alt = blshift(1, 2)
+  editor.AuxControl_LCtrl = blshift(1, 3)
+  editor.AuxControl_RCtrl = blshift(1, 4)
+  editor.AuxControl_LAlt = blshift(1, 5)
+  editor.AuxControl_RAlt = blshift(1, 6)
+  editor.AuxControl_LShift = blshift(1, 7)
+  editor.AuxControl_RShift = blshift(1, 8)
+  editor.AuxControl_MWheel = blshift(1, 9)
+  editor.AuxControl_LMB = blshift(1, 10)
+  editor.AuxControl_MMB = blshift(1, 11)
+  editor.AuxControl_RMB = blshift(1, 12)
+  editor.AuxControl_Copy = blshift(1, 13)
+  editor.AuxControl_Paste = blshift(1, 14)
+  editor.AuxControl_Duplicate = blshift(1, 15)
+  editor.AuxControl_Delete = blshift(1, 16)
+  editor.AuxControl_Cut = blshift(1, 17)
+
+  -- variables
+  editor.defaultHistory = require("editor/api/history")()
+  editor.history = editor.defaultHistory
+  editor.history.onUndo = function(action) if editor.showNotification then editor.showNotification("Undo: " .. action.name) end end
+  editor.levelPath = ""
+  editor.dirty = false
+  editor.editModes = {}
+  editor.editMode = nil
+  editor.selection = {}
+  editor.username = "anonymous" --TODO: when editing, user can set a username in the editor settings, used for logs and visual bug reporting
+  editor.userId = 0
+
+  -- functions
+  editor.newLevel = newLevel
+  editor.openLevel = openLevel
+  editor.saveLevel = saveLevel
+  editor.saveLevelAs = saveLevelAs
+  editor.setDirty = setDirty
+  editor.resetDirty = resetDirty
+  editor.autoSaveLevel = autoSaveLevel
+  editor.quitEditor = quitEditor
+  editor.quitGame = quitGame
+  editor.isEditorActive = isEditorActive
+  editor.getDeltaTime = function() return imgui.GetIO().DeltaTime end
+  editor.deleteObject = deleteObject
+  editor.undo = undo
+  editor.redo = redo
+  editor.setUndoHistory = setUndoHistory
+  editor.clearUndoHistory = clearUndoHistory
+  editor.registerVisualizationType = registerVisualizationType
+  editor.setVisualizationType = setVisualizationType
+  editor.getVisualizationType = getVisualizationType
+  editor.getVisualizationTypes = getVisualizationTypes
+  editor.clearVisualizationTypes = clearVisualizationTypes
+  editor.setObjectTypeVisible = setObjectTypeVisible
+  editor.getObjectTypeVisible = getObjectTypeVisible
+  editor.setObjectTypeSelectable = setObjectTypeSelectable
+  editor.getObjectTypeSelectable = getObjectTypeSelectable
+  editor.selectEditMode = selectEditMode
+  editor.getCurrentEditModeName = getCurrentEditModeName
+  editor.cut = cut
+  editor.copy = copy
+  editor.paste = paste
+  editor.duplicate = duplicate
+  editor.selectAll = selectAll
+  editor.deselect = deselect
+  editor.deleteSelection = deleteSelection
+  editor.getLevelName = getLevelName
+  editor.getLevelPath = getLevelPath
+  editor.doNewLevel = doNewLevel
+  editor.doOpenLevel = doOpenLevel
+  editor.doSaveLevel = doSaveLevel
+  editor.doSaveLevelAs = doSaveLevelAs
+  editor.copyLevelFolder = copyLevelFolder
+  editor.varTypes = varTypes
+  editor.copyLevelFolder = copyLevelFolder
+end
+
+local M = {}
+M.initialize = initialize
+
+return M

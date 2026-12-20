@@ -1,0 +1,88 @@
+#include "shaders/common/hlsl.h"
+#include "shaders/common/bge.hlsl"
+#include "../postFx.hlsl"
+#include "shaders/common/postfx/hdr/tonemap.h.hlsl"
+
+uniform_sampler2D( sceneTex, 0 );
+uniform_sampler2D( luminanceTex, 1 );
+uniform_sampler2D( bloomTex, 2 );
+uniform_sampler1D( colorCorrectionTex, 3 );
+uniform_sampler1D( colorCorrectionDefaultTex, 4 );
+
+uniform float2 texSize0;
+uniform float2 texSize2;
+
+uniform float g_fEnableToneMapping;
+uniform float g_fMiddleGray;
+uniform float g_fWhiteCutoff;
+uniform float g_fColorCorrectionStrength;
+
+uniform float g_fEnableBlueShift;
+uniform float3 g_fBlueShiftColor;
+
+uniform float4 g_fHSL;
+
+uniform float g_fBloomScale;
+
+uniform float g_fOneOverGamma;
+uniform float g_enabled;
+
+float4 main( PFXVertToPix IN ) : SV_TARGET0
+{
+   float4 sampleSRGB;
+   {
+      float4 sample = hdrDecode( tex2D( sceneTex, IN.uv0 ) );
+      if(g_enabled == 0.0f) return sample;
+
+      float adaptedLum = tex2D( luminanceTex, 0.5f ).r;
+      float4 bloom = tex2D( bloomTex, IN.uv0 );
+
+      // For very low light conditions, the rods will dominate the perception
+      // of light, and therefore color will be desaturated and shifted
+      // towards blue.
+      if ( g_fEnableBlueShift > 0.0f && false )
+      {
+         const float3 LUMINANCE_VECTOR = float3(0.2125f, 0.7154f, 0.0721f);
+
+         // Define a linear blending from -1.5 to 2.6 (log scale) which
+         // determines the lerp amount for blue shift
+         float coef = 1.0f - ( adaptedLum + 1.5 ) / 4.1;
+         coef = saturate( coef * g_fEnableBlueShift );
+
+         // Lerp between current color and blue, desaturated copy
+         float3 rodColor = dot( sample.rgb, LUMINANCE_VECTOR ) * g_fBlueShiftColor;
+         sample.rgb = lerp( sample.rgb, rodColor, coef );
+
+         rodColor = dot( bloom.rgb, LUMINANCE_VECTOR ) * g_fBlueShiftColor;
+         bloom.rgb = lerp( bloom.rgb, rodColor, coef );
+      }
+
+      // Add the bloom effect.
+      sample += g_fBloomScale * bloom;
+
+      if(enableHDR) {
+         sample.rgb = tonemap(sample.rgb);
+
+         // HSL color correction
+         if(g_fHSL.a) {
+            sample.rgb = rgb2hsv(sample.rgb) * g_fHSL.rgb;
+            sample.rgb = hsv2rgb(sample.rgb);
+         }
+
+         // to gamma space
+         sample.rgb = linearToGammaColor(sample.rgb);
+      }
+      sampleSRGB = sample;
+   }
+
+   float colorCorrectionStrength = saturate(g_fColorCorrectionStrength);
+   // Apply the color correction.
+   sampleSRGB.r = lerp( tex1D( colorCorrectionDefaultTex, sampleSRGB.r ).r, tex1D( colorCorrectionTex, sampleSRGB.r ).r, colorCorrectionStrength);
+   sampleSRGB.g = lerp( tex1D( colorCorrectionDefaultTex, sampleSRGB.g ).g, tex1D( colorCorrectionTex, sampleSRGB.g ).g, colorCorrectionStrength);
+   sampleSRGB.b = lerp( tex1D( colorCorrectionDefaultTex, sampleSRGB.b ).b, tex1D( colorCorrectionTex, sampleSRGB.b ).b, colorCorrectionStrength);
+
+   // Apply gamma correction
+   sampleSRGB.rgb = pow( abs(sampleSRGB.rgb), g_fOneOverGamma );
+
+   return sampleSRGB;
+}

@@ -1,0 +1,138 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.type = "auxiliary"
+M.defaultOrder = 70
+M.providerOrder = 10
+M.isActive = false
+
+local min = math.min
+local max = math.max
+
+local CMU = nil
+local isDebugEnabled = false
+
+local controlParameters = {isEnabled = true}
+local initialControlParameters
+
+local configPacket = {sourceType = "virtualSpeedSlip", packetType = "config", config = controlParameters}
+local debugPacket = {sourceType = "virtualSpeedSlip"}
+
+local function calculateSlip(wheelGroup, steeringCoef, velocityOffset, dt)
+  if not controlParameters.isEnabled then
+    for j = 1, wheelGroup.wheelCount do
+      local wheelData = wheelGroup.wheels[j]
+      wheelData.slip = 0
+      wheelGroup.maxSlip = 0
+      wheelGroup.minSlip = 0
+      wheelGroup.slipRange = 0
+    end
+    return false
+  end
+
+  wheelGroup.maxSlip = 0
+  wheelGroup.minSlip = 1
+  local vehicleVelocity = CMU.virtualSensors.virtual.speed
+  --we only want to record slip when we are actually powering the wheels
+  local torqueCoef = linearScale(wheelGroup.motor.throttle, 0, 0.05, 0, 1)
+  local speedTrustCoef = linearScale(CMU.virtualSensors.trustWorthiness.virtualSpeed, 0.5, 0.8, 0, 1)
+  local slipCoef = min(torqueCoef, steeringCoef, speedTrustCoef)
+
+  for j = 1, wheelGroup.wheelCount do
+    local wheelData = wheelGroup.wheels[j]
+    wheelData.lastSlip = wheelData.slip
+    local wd = wheelData.wd
+    local wheelSpeed = wd.wheelSpeed * CMU.vehicleData.turningCircleSpeedRatios[wd.name]
+    local wheelSlip = wheelData.slipSmoother:get(min(max(((wheelSpeed + velocityOffset) / (vehicleVelocity + velocityOffset)) - 1, 0), 0.5) * slipCoef)
+    local slip = electrics.values.isShifting and wheelData.lastSlip or wheelSlip
+
+    wheelData.slip = slip
+    wheelGroup.maxSlip = max(wheelGroup.maxSlip, slip)
+    wheelGroup.minSlip = min(wheelGroup.minSlip, slip)
+  end
+
+  wheelGroup.slipRange = max(wheelGroup.maxSlip - wheelGroup.minSlip, 0)
+
+  return true
+end
+
+local function updateGFX(dt)
+end
+
+local function updateGFXDebug(dt)
+  updateGFX(dt)
+
+  debugPacket.isEnabled = controlParameters.isEnabled
+
+  CMU.sendDebugPacket(debugPacket)
+end
+
+local function registerCMU(cmu, debugModeEnabled)
+  CMU = cmu
+  isDebugEnabled = debugModeEnabled
+
+  M.updateGFX = isDebugEnabled and updateGFXDebug or updateGFX
+  --M.update = isDebugEnabled and updateDebug or update
+end
+
+local function reset()
+end
+
+local function init(jbeamData)
+  M.isActive = true
+end
+
+local function initSecondStage(jbeamData)
+  local tractionControl = CMU.getSupervisor("tractionControl")
+  if not tractionControl then
+    M.isActive = false
+    return
+  end
+
+  tractionControl.registerSlipProvider(M)
+
+  controlParameters = {isEnabled = true}
+end
+
+local function initLastStage(jbeamData)
+  initialControlParameters = deepcopy(controlParameters)
+end
+
+local function shutdown()
+  M.isActive = false
+  M.updateGFX = nil
+  M.update = nil
+end
+
+local function setParameters(parameters)
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "isEnabled")
+end
+
+local function setConfig(configTable)
+  controlParameters = configTable
+end
+
+local function sendConfigData()
+  configPacket.config = controlParameters
+  CMU.sendDebugPacket(configPacket)
+end
+
+M.init = init
+M.initSecondStage = initSecondStage
+M.initLastStage = initLastStage
+
+M.reset = reset
+
+M.updateGFX = updateGFX
+
+M.registerCMU = registerCMU
+M.shutdown = shutdown
+M.setParameters = setParameters
+M.setConfig = setConfig
+M.sendConfigData = sendConfigData
+
+M.calculateSlip = calculateSlip
+
+return M

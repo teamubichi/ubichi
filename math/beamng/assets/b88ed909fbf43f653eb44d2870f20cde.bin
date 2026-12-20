@@ -1,0 +1,41 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local editor
+local dragDropAsset = {}
+
+local function dragDropSource(dragDropId, data, callback)
+  if ui_imgui.BeginDragDropSource(ui_imgui.DragDropFlags_SourceAllowNullID) then
+    if not dragDropAsset.data then dragDropAsset.data = ffi.new('char[2048]', data) end
+    if callback and not dragDropAsset.callback then dragDropAsset.callback = callback end
+    ui_imgui.SetDragDropPayload(dragDropId, dragDropAsset.data, ffi.sizeof'char[2048]', ui_imgui.Cond_Once);
+    ui_imgui.Text(data)
+    ui_imgui.EndDragDropSource()
+  end
+end
+
+local function dragDropTarget(dragDropId)
+  if ui_imgui.BeginDragDropTarget() then
+    local payload = ui_imgui.AcceptDragDropPayload(dragDropId)
+    if payload~=nil then
+      assert(payload.DataSize == ffi.sizeof"char[2048]")
+      local str = ffi.string(ffi.cast("char*",payload.Data))
+      if dragDropAsset.callback then dragDropAsset.callback(str) end
+      dragDropAsset = {}
+    end
+    ui_imgui.EndDragDropTarget()
+  end
+end
+
+local function initialize(editorInstance)
+  editor = editorInstance
+  editor.dragDropAsset = dragDropAsset
+  editor.dragDropSource = dragDropSource
+  editor.dragDropTarget = dragDropTarget
+end
+
+local M = {}
+M.initialize = initialize
+
+return M

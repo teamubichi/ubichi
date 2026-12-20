@@ -1,0 +1,122 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local im  = ui_imgui
+local pathnodePosition = im.ArrayFloat(3)
+local pathnodeNormal = im.ArrayFloat(3)
+local pathnodeRadius = im.FloatPtr(0)
+local nameText = im.ArrayChar(1024, "")
+
+local C = {}
+C.windowDescription = 'Parking Spots'
+
+function C:init(sitesEditor, key)
+  self.sitesEditor = sitesEditor
+  self.key = key
+  self.current = nil
+end
+
+function C:setSites(sites)
+  self.sites = sites
+  self.list = sites[self.key]
+  self.current = nil
+end
+
+function C:select(ps)
+  self.current = ps
+  if self.current ~= nil then
+    self:updateTransform()
+  end
+end
+
+function C:hitTest(mouseInfo, objects)
+  local minNodeDist = 4294967295
+  local closestNode = nil
+  for idx, node in pairs(objects) do
+    local distNodeToCam = (node.pos - mouseInfo.camPos):length()
+    local nodeRayDistance = (node.pos - mouseInfo.camPos):cross(mouseInfo.rayDir):length() / mouseInfo.rayDir:length()
+    local sphereRadius = math.max(node.scl.x, math.max(node.scl.y, node.scl.z))
+    if nodeRayDistance <= sphereRadius then
+      if distNodeToCam < minNodeDist then
+        minNodeDist = distNodeToCam
+        closestNode = node
+      end
+    end
+  end
+  return closestNode
+end
+
+
+function C:updateTransform()
+  local rotation
+  if editor.getAxisGizmoAlignment() == editor.AxisGizmoAlignment_Local then
+    rotation = QuatF(self.current.rot.x, self.current.rot.y, self.current.rot.z, self.current.rot.w)
+  else
+    rotation = QuatF(0, 0, 0, 1)
+  end
+  local transform = rotation:getMatrix()
+  transform:setPosition(self.current.pos:toPoint3F())
+  editor.setAxisGizmoTransform(transform)
+end
+
+
+function C:beginDrag()
+  self._beginDragScl = vec3(self.current.scl)
+  self._beginDragRotation = deepcopy(self.current.rot)
+end
+
+function C:dragging()
+
+
+  -- update/save our gizmo matrix
+  if editor.getAxisGizmoMode() == editor.AxisGizmoMode_Translate then
+    self.current.pos = vec3(editor.getAxisGizmoTransform():getColumn(3))
+  elseif editor.getAxisGizmoMode() == editor.AxisGizmoMode_Rotate then
+    local gizmoTransform = editor.getAxisGizmoTransform()
+    local rotation = QuatF(0,0,0,1)
+    rotation:setFromMatrix(gizmoTransform)
+    if editor.getAxisGizmoAlignment() == editor.AxisGizmoAlignment_Local then
+      self.current.rot = quat(rotation)
+    else
+      self.current.rot = self._beginDragRotation * quat(rotation)
+    end
+  elseif editor.getAxisGizmoMode() == editor.AxisGizmoMode_Scale then
+    local scl = vec3(worldEditorCppApi.getAxisGizmoScale())
+    self.current.scl = scl:componentMul(self._beginDragScl)
+  end
+end
+
+function C:endDragging()
+  -- undo action
+end
+
+
+
+function C:create(pos)
+  local ps = self.list:create()
+  ps:set(pos, nil, vec3(2.5,6,3))
+  return ps
+end
+
+function C:createDrag(from, to)
+  self.current.rot = quatFromDir((to-from), vec3(0,0,1))
+end
+
+function C:drawElement(loc)
+  self.current = loc
+
+  editor.updateAxisGizmo(function() self:beginDrag() end, function() self:endDragging() end, function() self:dragging() end)
+  editor.drawAxisGizmo()
+  local avail = im.GetContentRegionAvail()
+  im.Text(loc.name)
+end
+
+
+
+return function(...)
+  local o = {}
+  setmetatable(o, C)
+  C.__index = C
+  o:init(...)
+  return o
+end

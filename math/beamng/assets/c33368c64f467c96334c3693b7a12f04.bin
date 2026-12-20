@@ -1,0 +1,283 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+local C = {}
+
+C.name = 'Drift Information'
+
+C.description = 'Gives drift related information for the given car'
+C.color = ui_flowgraph_editor.nodeColors.vehicle
+C.icon = ui_flowgraph_editor.nodeIcons.vehicle
+C.todo = "Tweak driftCleanliness, Make the raycast cleaner"
+C.category = 'repeat_instant'
+C.tmpSecondPassFlag = true
+C.pinSchema = {
+  { dir = 'in', type = 'number', name = 'vehId', description = "ID of the vehicle to use. If not specified, the current driven vehicle id will be used" },
+  { dir = 'in', type = 'number', name = 'damageThreshold', hardcoded = true, default = 150, description = "Value that determines if a fender-bender is considered as a tap or a crash" },
+  { dir = 'in', type = 'number', name = 'minVelocity', hardcoded = true, default = 5, description = "Minimum velocity required for a drift" },
+  { dir = 'in', type = 'number', name = 'minAngle', hardcoded = true, default = 20, description = "Minimum angle required for a drift" },
+
+  { dir = 'in', type = 'number', name = 'raycastHeight', hidden = true, hardcoded = true, default = 0.5, description = "Height at which raycast will be thrown" },
+  { dir = 'in', type = 'number', name = 'raycastDist', hidden = true, hardcoded = true, default = 1.8, description = "Raycast detection" },
+  { dir = 'in', type = 'number', name = 'raycastInwardOffset', hidden = true, hardcoded = true, default = 0.65, description = "Raycast detection" },
+  { dir = 'in', type = 'bool', name = 'allowDonut', hidden = true, default = true, description = "Allows donuts" },
+
+  { dir = 'out', type = 'flow', name = 'drifting', description = "Outflow for this node." },
+  { dir = 'out', type = 'flow', name = 'notDrifting', hidden = true, description = "Outflow for this node." },
+
+  { dir = 'out', type = 'flow', name = 'tapped', impulse = true, description = "Emits signal when the vehicle taps a wall." },
+  { dir = 'out', type = 'flow', name = 'crashed', impulse = true, description = "Emits signal when the vehicle bumps too hard into a wall." },
+  { dir = 'out', type = 'flow', name = 'donutDetected', hidden = true, impulse = true, description = "Emits signal when the vehicle taps a wall." },
+
+  { dir = 'out', type = 'number', name = 'closestWallDistance', description = "Distance from the closest wall" },
+  { dir = 'out', type = 'number', name = 'driftAngle', description = "Current drift angle" },
+  { dir = 'out', type = 'number', name = 'driftAngleAvg', hidden = true, description = "The average angle of the current drift"},
+  { dir = 'out', type = 'number', name = 'driftVelocity', hidden = true, description = "Drift speed"},
+
+  { dir = 'out', type = 'number', name = 'totalDriftDeg', hidden = true, description = "Total drift angle"},
+  { dir = 'out', type = 'number', name = 'totalDriftDistance', hidden = true, description = "Total drift distance"},
+  { dir = 'out', type = 'number', name = 'totalDriftTime', hidden = true, description = "Total drift time"},
+
+  { dir = 'out', type = 'number', name = 'driftUniformity', hidden = true, description = "The closer the current drift angle is to the average drift angle, the closer to 0 this pin will be. Another way of seing this : The more the drift angle stays the same, the closer to 0 this pin will be"},
+  { dir = 'out', type = 'string', name = 'driftDirection', hidden = true, description = "Will output 'Left' or 'Right' or 'None'"},
+}
+
+C.tags = {'gameplay', 'utils'}
+
+
+function C:init()
+  self.data.drawDebug = false
+end
+
+
+function C:_executionStarted()
+  self.lastFrameDamage = 0
+
+  self.pinOut.closestWallDistance.value = 0
+  self.pinOut.driftAngle.value = 0
+  self.pinOut.driftVelocity.value = 0
+
+  self.pinOut.totalDriftDistance.value = 0
+  self.pinOut.totalDriftDeg.value = 0
+  self.pinOut.totalDriftTime.value = 0
+  self.pinOut.driftUniformity.value = 0
+  self.pinOut.driftAngleAvg.value = 0
+  self.pinOut.driftDirection.value = "None"
+end
+
+function C:_executionStopped()
+  self.driftActive = nil
+end
+
+function C:work()
+
+  local veh
+
+  if self.pinIn.vehId.value then
+    veh = scenetree.findObjectById(self.pinIn.vehId.value)
+  else
+    veh = be:getPlayerVehicle(0)
+  end
+
+  if not veh then return end
+
+  local vehicleData = map.objects[veh:getID()]
+
+  local rightVector = vec3(-vehicleData.dirVec.y, vehicleData.dirVec.x, vehicleData.dirVec.z)
+
+  local dotProduct = rightVector:dot(vehicleData.vel:normalized())
+
+
+  --[[drift direction--]]
+  if dotProduct < 0 then
+    self.pinOut.driftDirection.value = "Left"
+  elseif dotProduct > 0 then
+    self.pinOut.driftDirection.value = "Right"
+  end
+
+  if vehicleData then
+
+    --[[Angle managment--]]
+    local dirVec = vehicleData.dirVec
+
+    local radAngle = math.acos(dirVec:dot(vehicleData.vel:normalized()) / (dirVec:length() * vehicleData.vel:normalized():length()))
+    local degAngle = math.deg(radAngle)
+
+    
+    --[[Distance to wall managment--]]
+
+    local oobb = veh:getSpawnWorldOOBB()
+    local corner_FL = vec3(oobb:getPoint(0))
+    local corner_FR = vec3(oobb:getPoint(3))
+    local corner_BR = vec3(oobb:getPoint(7))
+    local corner_BL = vec3(oobb:getPoint(4))
+
+    local center = vec3(
+      (corner_FL.x + corner_FR.x + corner_BL.x + corner_BR.x) / 4,
+      (corner_FL.y + corner_FR.y + corner_BL.y + corner_BR.y) / 4,
+      (corner_FL.z + corner_FR.z + corner_BL.z + corner_BR.z) / 4
+    )
+
+    if self.data.drawDebug then
+      debugDrawer:drawSphere(vec3(center):toPoint3F(), 0.25, ColorF(1,0,0,0.5))
+    end
+
+    --[[closest wall--]]
+    local closestWallDistance = math.min(
+      self:throwRaycast(corner_FL, center),
+      self:throwRaycast(corner_FR, center),
+      self:throwRaycast(corner_BL, center),
+      self:throwRaycast(corner_BR, center)
+    )
+
+    local isInTheAir = self:throwRaycast(center + vec3(0,0,0.5) + vec3(0,0,-1), center + vec3(0,0,0.5)) > 0.9
+
+  --[[Is drifting--]]
+
+    self.isDrifting = not isInTheAir and vehicleData.vel:length() >= self.pinIn.minVelocity.value and degAngle >= self.pinIn.minAngle.value and degAngle <= 180 - self.pinIn.minAngle.value
+
+    self.pinOut.drifting.value = self.isDrifting
+    self.pinOut.notDrifting.value = not self.isDrifting
+
+
+    --[[Damage managment--]]
+
+    local thisFrameDamage = vehicleData.damage - self.lastFrameDamage
+
+    if thisFrameDamage > 0 then
+      if thisFrameDamage >= self.pinIn.damageThreshold.value then
+        self.pinOut.crashed.value = true
+        self.pinOut.tapped.value = false
+      else
+        if closestWallDistance < 0.8 then
+          self.pinOut.tapped.value = true
+          self.pinOut.crashed.value = false
+        end
+      end
+    else
+      self.pinOut.tapped.value = false
+      self.pinOut.crashed.value = false
+    end
+
+    self.lastFrameDamage = vehicleData.damage
+
+    --[[Detecting donuts and more--]]
+
+    local fwd = vehicleData.vel:normalized()
+
+    if self.isDrifting then
+      if not self.driftActive then
+        self.driftActive = {
+            startOrientation = fwd,
+            currentFwd = vec3(fwd),
+            totalDriftAngle = 0,
+            startTime = self.mgr.modules.timer.globalTime.sim,
+            angleVelocity = 0,
+            angles = {},
+            totalDonutsInRow = 0,
+            totalDriftDistance = 0,
+            lastPos = vec3(vehicleData.pos),
+            totalDriftTime = 0
+          }
+      else
+        -- drift step
+        -- angle between currentFwd and fwd
+        local currentAngle = math.deg(math.acos(fwd:cosAngle(self.driftActive.currentFwd))) -- angle in deg
+        local test = math.cos(dirVec:dot(vehicleData.vel:normalized()) / (dirVec:length() * vehicleData.vel:normalized():length()))
+        
+        self.driftActive.angleVelocity = currentAngle / self.mgr.dtSim
+
+        self.driftActive.totalDriftAngle = self.driftActive.totalDriftAngle + currentAngle
+        self.driftActive.currentFwd = vec3(fwd)
+
+        table.insert(self.driftActive.angles, degAngle)
+
+        if self.pinIn.allowDonut.value then
+
+          local totalDonuts = math.floor(self.driftActive.totalDriftAngle / 360)
+
+          -- counts donuts and sends impulse every donut done
+
+          if not (totalDonuts == self.driftActive.totalDonutsInRow) then
+            self.pinOut.donutDetected.value = true
+            self.driftActive.totalDonutsInRow = totalDonuts
+          else
+            self.pinOut.donutDetected.value = false
+          end
+
+        end
+        -- total drifting distance
+        self.driftActive.totalDriftDistance = self.driftActive.totalDriftDistance + (self.driftActive.lastPos - vehicleData.pos):length()
+        self.driftActive.lastPos = vec3(vehicleData.pos)
+
+        -- total drift time
+        self.driftActive.totalDriftTime = self.driftActive.totalDriftTime + self.mgr.dtSim
+
+        -- drift cleanliness
+
+        if #self.driftActive.angles then
+          
+          local angles = self.driftActive.angles
+          local sum = 0
+
+          for _, v in ipairs(angles) do sum = sum + v end
+
+          avgDriftAngle = sum / #angles
+
+          driftUniformity = 0
+
+          for _, v in ipairs(angles) do driftUniformity = driftUniformity + math.abs(avgDriftAngle - v) end
+          driftUniformity = driftUniformity / #angles
+
+        end
+
+      end
+    else
+      if self.driftActive then
+        -- drift complete
+        self.pinOut.totalDriftDeg.value = self.driftActive.totalDriftAngle
+        self.driftActive = nil
+      end
+    end
+
+
+
+    if self.driftActive then
+      self.pinOut.closestWallDistance.value = closestWallDistance
+      self.pinOut.driftAngle.value = degAngle
+      self.pinOut.driftVelocity.value = vehicleData.vel:length()
+
+      self.pinOut.totalDriftDistance.value = self.driftActive.totalDriftDistance
+      self.pinOut.totalDriftDeg.value = self.driftActive.totalDriftAngle
+      self.pinOut.totalDriftTime.value = self.driftActive.totalDriftTime
+
+      self.pinOut.driftUniformity.value = driftUniformity
+      self.pinOut.driftAngleAvg.value = avgDriftAngle
+    end
+  end
+end
+
+function C:checkGround(point)
+  dump(self:throwRaycast(point + vec3(0,0,-1), point))
+end
+
+function C:throwRaycast(direction, startPosition)
+  local dir = direction - startPosition
+  local pos = direction + vec3(0,0, self.pinIn.raycastHeight.value) - dir:normalized() * self.pinIn.raycastInwardOffset.value
+
+  local hitDist = castRayStatic(pos:toPoint3F(), dir:toPoint3F(), 2)
+  local hitPos = pos + dir:normalized() * hitDist
+
+  if self.data.drawDebug then
+    debugDrawer:drawSphere(vec3(pos):toPoint3F(), 0.25, ColorF(1,0,0,0.5))
+    debugDrawer:drawSphere(vec3(hitPos):toPoint3F(), 0.25, ColorF(0,1,0,0.5))
+    debugDrawer:drawLine(vec3(pos):toPoint3F(), vec3(hitPos):toPoint3F(), ColorF(0,0,1,0.5))
+    debugDrawer:drawTextAdvanced(hitPos:toPoint3F(), String(string.format("%0.3f",hitDist)), ColorF(1,1,1,1), true, false, ColorI(0,0,0,192))
+  end
+
+  return hitDist
+end
+
+return _flowgraph_createNode(C)
