@@ -1,0 +1,295 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.type = "auxiliary"
+M.defaultOrder = 70
+M.componentOrderTractionControl = 40
+M.componentOrderYawControl = 30
+M.isActive = false
+
+local abs = math.abs
+local min = math.min
+
+local CMU = nil
+local isDebugEnabled = false
+
+local controlParameters = {}
+local initialControlParameters
+
+local configPacket = {sourceType = "motorTorqueControl", packetType = "config", config = controlParameters}
+local debugPacket = {sourceType = "motorTorqueControl", wheelGroups = {}, yawControl = {}}
+
+local yawControlAVPID
+local yawControlSlipAnglePID
+
+local wheelGroupControlData = {}
+
+local throttleFactors = {}
+local controlledMotors = {}
+local motorCount = 0
+
+local function updateFixedStep(dt)
+  for i = 1, motorCount do
+    local motorName = controlledMotors[i]
+    local throttleFactorData = throttleFactors[motorName]
+    local motor = powertrain.getDevice(motorName)
+    if motor then
+      motor.throttleFactor = min(throttleFactorData.tractionControl, throttleFactorData.yawControl)
+    end
+  end
+end
+
+local function actAsTractionControl(wheelGroup, dt)
+  if not wheelGroupControlData[wheelGroup.motor.name] then
+    return
+  end
+
+  local motor = wheelGroup.motor
+  local controlData = wheelGroupControlData[motor.name]
+
+  if not controlParameters.tractionControl.isEnabled then
+    controlData.throttleFactorTractionControl = 1
+    throttleFactors[motor.name].tractionControl = 1
+    return
+  end
+
+  local output = controlData.throttleFactorSmoother:getUncapped(1 - controlData.tractionControlPID:get(-wheelGroup.maxSlip, -controlData.slipThreshold, dt), dt)
+  controlData.throttleFactorTractionControl = output
+  throttleFactors[motor.name].tractionControl = output
+
+  return output < 1
+end
+
+local function actAsYawControl(measuredYaw, expectedYaw, yawDifference, bodySlipAngle, dt)
+  if not controlParameters.yawControl.isEnabled then
+    for _, motorName in ipairs(controlledMotors) do
+      throttleFactors[motorName].yawControl = 1
+    end
+    return
+  end
+
+  local avFactor = 1 - yawControlAVPID:get(-abs(yawDifference), -controlParameters.yawControl.yawAvThreshold, dt)
+  local bsaControlSign = fsign(measuredYaw) * fsign(bodySlipAngle) --negative if oversteering
+  local correctedBSA = min(abs(bodySlipAngle) * bsaControlSign, 0)
+  local slipAngleFactor = 1 - yawControlSlipAnglePID:get(-abs(correctedBSA), -controlParameters.yawControl.slipAngleThreshold, dt)
+  local throttleFactor = min(avFactor, slipAngleFactor)
+
+  for _, motorName in ipairs(controlledMotors) do
+    throttleFactors[motorName].yawControl = throttleFactor
+  end
+
+  return throttleFactor < 1
+end
+
+local function updateGFX(dt)
+end
+
+local function updateGFXDebug(dt)
+  updateGFX(dt)
+
+  for k, v in pairs(wheelGroupControlData) do
+    debugPacket.wheelGroups[k] = debugPacket.wheelGroups[k] or {}
+    debugPacket.wheelGroups[k].throttleFactorTractionControl = throttleFactors[k].tractionControl
+    debugPacket.wheelGroups[k].throttleFactorYawControl = throttleFactors[k].yawControl
+    debugPacket.wheelGroups[k].throttleFactor = min(throttleFactors[k].tractionControl or 1, throttleFactors[k].yawControl or 1)
+    debugPacket.wheelGroups[k].slipThreshold = v.slipThreshold
+  end
+
+  if controlParameters.yawControl then
+    debugPacket.yawControl.yawAVThreshold = controlParameters.yawControl.yawAvThreshold
+    debugPacket.yawControl.slipAngleThreshold = controlParameters.yawControl.slipAngleThreshold
+  end
+
+  --TODO Remove?
+  --debugPacket.isEnabledTractionControl = controlParameters.tractionControl.isEnabled
+  --debugPacket.isEnabledYawControl = controlParameters.yawControl.isEnabled
+
+  CMU.sendDebugPacket(debugPacket)
+end
+
+local function registerCMU(cmu, debugModeEnabled)
+  CMU = cmu
+  isDebugEnabled = debugModeEnabled
+
+  M.updateGFX = isDebugEnabled and updateGFXDebug or updateGFX
+end
+
+local function reset()
+end
+
+local function init(jbeamData)
+  M.isActive = true
+end
+
+local function applyControlParameters()
+  if controlParameters.tractionControl then
+    for k, v in pairs(controlParameters.tractionControl.wheelGroupSettings) do
+      wheelGroupControlData[k].slipThreshold = v.slipThreshold
+      wheelGroupControlData[k].tractionControlPID:setConfig(v.kP, v.kI, v.kD, 0, 1, v.integralInCoef, v.integralOutCoef, 0)
+    end
+  end
+end
+
+local function initSecondStage(jbeamData)
+  local useForTractionControl = jbeamData.useForTractionControl == nil and true or jbeamData.useForTractionControl
+  local useForYawControl = jbeamData.useForYawControl == nil and true or jbeamData.useForYawControl
+
+  local relevantMotorNames = {}
+
+  local tractionControl = CMU.getSupervisor("tractionControl")
+  if tractionControl and jbeamData.tractionControl and useForTractionControl then
+    tractionControl.registerComponent(M)
+    controlParameters.tractionControl = {isEnabled = true, wheelGroupSettings = {}}
+
+    wheelGroupControlData = {}
+    --TODO we should make sure there's at least dummy data for all existing wheelGroups, even if not configured in jbeam to avoid expensive runtime checks
+    local wheelGroupSettings = tableFromHeaderTable(jbeamData.tractionControl.wheelGroupSettings or {})
+    if wheelGroupSettings then
+      for _, groupSetting in ipairs(wheelGroupSettings) do
+        local kP = groupSetting.kP or 0
+        local kI = groupSetting.kI or 0
+        local kD = groupSetting.kD or 0
+        local integralInCoef = groupSetting.integralInCoef or 20
+        local integralOutCoef = groupSetting.integralOutCoef or 2
+        local slipThreshold = groupSetting.slipThreshold or 0.2
+
+        wheelGroupControlData[groupSetting.motorName] = {
+          tractionControlPID = newPIDParallel(kP, kI, kD, 0, 1, integralInCoef, integralOutCoef, 0),
+          slipThreshold = slipThreshold,
+          throttleFactorSmoother = newTemporalSmoothing(5, 5) --TODO Expose to jbeam
+        }
+
+        controlParameters.tractionControl.wheelGroupSettings[groupSetting.motorName] = {
+          slipThreshold = slipThreshold,
+          kP = kP,
+          kI = kI,
+          kD = kD,
+          integralInCoef = integralInCoef,
+          integralOutCoef = integralOutCoef
+        }
+
+        relevantMotorNames[groupSetting.motorName] = true
+      end
+    end
+  end
+
+  local yawControl = CMU.getSupervisor("yawControl")
+  if yawControl and jbeamData.yawControl and useForYawControl then
+    yawControl.registerComponent(M)
+    controlParameters.yawControl = {isEnabled = true, PIDSettings = {}}
+
+    local jbeamPIDSettings
+    if jbeamData.yawControl.PIDSettings then
+      jbeamPIDSettings = tableFromHeaderTable(jbeamData.yawControl.PIDSettings)
+    else
+      jbeamPIDSettings = {
+        {type = "yawAV", kP = 2, kI = 0.5, kD = 0, integralInCoef = 100, integralOutCoef = 10},
+        {type = "slipAngle", kP = 2, kI = 1.0, kD = 0, integralInCoef = 10, integralOutCoef = 1}
+      }
+    end
+
+    controlParameters.yawControl.PIDSettings = {}
+
+    for _, setting in pairs(jbeamPIDSettings) do
+      controlParameters.yawControl.PIDSettings[setting.type] = {
+        kP = setting.kP,
+        kI = setting.kI,
+        kD = setting.kD,
+        integralInCoef = setting.integralInCoef,
+        integralOutCoef = setting.integralOutCoef
+      }
+    end
+
+    local yawControlledMotors = jbeamData.yawControlledMotors or {}
+    controlParameters.yawControl.controlledMotorNames = {}
+    for _, v in pairs(yawControlledMotors) do
+      relevantMotorNames[v] = true
+    end
+
+    --TODO safeguard against missing settings (only av or slipangle)
+    local avSettings = controlParameters.yawControl.PIDSettings.yawAV
+    local slipAngleSettings = controlParameters.yawControl.PIDSettings.slipAngle
+
+    yawControlAVPID = newPIDParallel(avSettings.kP, avSettings.kI, avSettings.kD, 0, 1, avSettings.integralInCoef, avSettings.integralOutCoef, 0)
+    yawControlSlipAnglePID = newPIDParallel(slipAngleSettings.kP, slipAngleSettings.kI, slipAngleSettings.kD, 0, 1, slipAngleSettings.integralInCoef, slipAngleSettings.integralOutCoef, 0)
+
+    controlParameters.yawControl.yawAvThreshold = jbeamData.yawControl.yawAvThreshold or 0.4
+    controlParameters.yawControl.slipAngleThreshold = jbeamData.yawControl.slipAngleThreshold or 0.1
+  end
+
+  throttleFactors = {}
+  controlledMotors = {}
+  motorCount = 0
+
+  for k, _ in pairs(relevantMotorNames) do
+    table.insert(controlledMotors, k)
+    throttleFactors[k] = {tractionControl = 1, yawControl = 1}
+  end
+  motorCount = #controlledMotors
+
+  applyControlParameters()
+
+  initialControlParameters = deepcopy(controlParameters)
+end
+
+local function initLastStage(jbeamData)
+end
+
+local function shutdown()
+  M.isActive = false
+  M.updateGFX = nil
+  M.update = nil
+end
+
+local function setParameters(parameters)
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl")
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.isEnabled")
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings")
+
+  for k, _ in pairs(wheelGroupControlData) do
+    CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings." .. k .. ".kP")
+    CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings." .. k .. ".kI")
+    CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings." .. k .. ".kD")
+    CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings." .. k .. ".integralInCoef")
+    CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings." .. k .. ".integralOutCoef")
+    CMU.applyParameter(controlParameters, initialControlParameters, parameters, "tractionControl.wheelGroupSettings." .. k .. ".slipThreshold")
+  end
+
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "yawControl")
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "yawControl.isEnabled")
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "yawControl.yawAvThreshold")
+  CMU.applyParameter(controlParameters, initialControlParameters, parameters, "yawControl.slipAngleThreshold")
+
+  applyControlParameters()
+end
+
+local function setConfig(configTable)
+  controlParameters = configTable
+end
+
+local function sendConfigData()
+  configPacket.config = controlParameters
+  CMU.sendDebugPacket(configPacket)
+end
+
+M.init = init
+M.initSecondStage = initSecondStage
+M.initLastStage = initLastStage
+
+M.reset = reset
+
+M.updateGFX = updateGFX
+M.updateFixedStep = updateFixedStep
+
+M.registerCMU = registerCMU
+M.shutdown = shutdown
+M.setParameters = setParameters
+M.setConfig = setConfig
+M.sendConfigData = sendConfigData
+
+M.actAsTractionControl = actAsTractionControl
+M.actAsYawControl = actAsYawControl
+
+return M

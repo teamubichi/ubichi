@@ -1,0 +1,55 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+
+C.name = 'Traffic Activator'
+C.description = 'Enables traffic mode and sets vehicles to act as traffic.'
+C.color = ui_flowgraph_editor.nodeColors.traffic
+C.icon = ui_flowgraph_editor.nodeIcons.traffic
+C.category = 'once_instant'
+C.pinSchema = {
+    { dir = 'in', type = 'flow', name = 'flow' },
+    { dir = 'in', type = 'any', name = 'data', description = 'Array of vehicle IDs (from the Spawn Vehicle Group node), or amount of current vehicles to use.' },
+    { dir = 'in', type = 'flow', name = 'reset', impulse = true, description = 'Deactivatees traffic and resets this node.' },
+
+    { dir = 'out', type = 'flow', name = 'flow' },
+    { dir = 'out', type = 'table', name = 'vehicleIds', description = 'Array of active traffic vehicle IDs.' },
+    { dir = 'out', type = 'number', name = 'total', hidden = true, description = 'Total number of active traffic vehicles.' }
+}
+
+C.tags = {'traffic', 'ai'}
+
+function C:init()
+  self.state = 'off'
+end
+
+function C:_executionStopped()
+  self.state = 'off'
+end
+
+function C:work()
+  if self.pinIn.reset.value and self.state == 'on' then
+    self.mgr.modules.traffic:deactivateTraffic()
+    self.state = 'off'
+  end
+
+  if self.pinIn.flow.value then
+    if self.state == 'off' then
+      if type(self.pinIn.data.value) == 'table' or type(self.pinIn.data.value) == 'number' then
+        self.mgr.modules.traffic:activateTraffic(self.pinIn.data.value)
+        self.state = 'on'
+      end
+    end
+
+    self.pinOut.vehicleIds.value = gameplay_traffic.getTrafficList()
+    self.pinOut.total.value = gameplay_traffic.getNumOfTraffic()
+  end
+
+  self.pinOut.flow.value = self.state == 'on'
+end
+
+return _flowgraph_createNode(C)

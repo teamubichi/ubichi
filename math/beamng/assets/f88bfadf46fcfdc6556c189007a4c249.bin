@@ -1,0 +1,138 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local C = {}
+C.moduleOrder = 10 -- low first, high later
+C.dependencies = {'gameplay_walk'}
+C.hooks = {'onCouplerAttached', 'onCouplerDetached'}
+function C:init()
+  self.vehicles = {}
+  self.sortedIds = {}
+  self.couplings = {}
+  self.unReadyIds = {}
+  self:clear()
+end
+
+function C:clear()
+  table.clear(self.vehicles)
+  table.clear(self.sortedIds)
+  table.clear(self.couplings)
+end
+
+function C:getSpawnedVehicles()
+  return deepcopy(self.sortedIds)
+end
+
+function C:addVehicle(veh, moreData)
+  if veh and self.vehicles[veh:getId()] then
+    log("D","","Already tracking vehicle " .. veh:getId())
+    return
+  end
+  local data = {
+    id = veh:getId(),
+    ready = veh:isReady(),
+    couplerOffset = {}
+  }
+  for k, v in pairs(moreData) do data[k] = v end
+  self.vehicles[data.id] = data
+  table.insert(self.sortedIds, data.id)
+  table.sort(self.sortedIds)
+  self.couplings[data.id] = {}
+  if data.ready then
+    self:readyUpVehicle(data.id)
+  end
+
+end
+
+function C:getVehicle(id)
+  return self.vehicles[id] or {}
+end
+
+function C:onUpdate()
+  for _, id in ipairs(self.sortedIds) do
+    local data = self.vehicles[id]
+    -- is the vehicle ready yet?
+    if not data.ready then
+      local veh = scenetree.findObjectById(id)
+      if veh then
+        data.ready = veh:isReady()
+        if data.ready then
+          self:readyUpVehicle(id)
+        end
+      end
+    end
+  end
+end
+
+function C:readyUpVehicle(id)
+  local data = self.vehicles[id]
+  local veh = scenetree.findObjectById(id)
+  data.ready = true
+  if veh and not data.ignoreReadyUp then
+    -- delay mapMgr stuff if needed
+    local setup = function()
+      veh:queueLuaCommand('mapmgr.enableTracking()')
+      veh:queueLuaCommand('mapmgr.requestMap()')
+    end
+    self.mgr.modules.level:delayOrInstantFunction(setup)
+    -- instantly get the couple offsets
+    veh:queueLuaCommand('beamstate.getCouplerOffset("core_flowgraphManager.getManagerByID('..self.mgr.id..').modules.vehicle:addCouplerOffset(%s,%s)")')
+    -- instantly get the damage tracker
+    --veh:queueLuaCommand('damageTracker.registerDamageUpdateCallback(function(a,b) obj:queueGameEngineLua("core_flowgraphManager.getManagerByID('..self.mgr.id..'):broadcastCall(\'onVehiclePartDamageTracker\',"..obj:getId()..","..dumps(a)..","..dumps(b)..")") end)')
+  end
+end
+
+function C:addCouplerOffset(id, off)
+  local data = self.vehicles[id]
+  if data then
+    for _,d in pairs(off) do
+      table.insert(data.couplerOffset, {v = vec3(d), n = _ })
+    end
+    table.sort(data.couplerOffset, function(a,b) return a.n < b.n end)
+  end
+end
+
+function C:executionStarted()
+  self._storedWalkBlacklist = gameplay_walk.getBlacklist()
+end
+
+-- this function will remove all vehicles, except if marked to not delete.
+function C:executionStopped()
+  for _, id in ipairs(self.sortedIds) do
+    local data = self.vehicles[id]
+    if not data.dontDelete then
+      local obj = scenetree.findObjectById(id)
+      if obj then
+        if editor and editor.onRemoveSceneTreeObjects then
+          editor.onRemoveSceneTreeObjects({id})
+        end
+        obj:delete()
+      end
+    end
+  end
+  if self._storedWalkBlacklist then
+    gameplay_walk.clearBlacklist()
+    for id, blocked in pairs(self._storedWalkBlacklist) do
+      if blocked then
+        gameplay_walk.addVehicleToBlacklist(id)
+      end
+    end
+    self._storedWalkBlacklist = nil
+  end
+  self:clear()
+end
+
+function C:onCouplerAttached(objId1, objId2, nodeId, obj2nodeId)
+  self.couplings[objId1][objId2] = true
+  self.couplings[objId2][objId1] = true
+end
+function C:onCouplerDetached(objId1, objId2, nodeId, obj2nodeId)
+  self.couplings[objId1][objId2] = nil
+  self.couplings[objId2][objId1] = nil
+end
+
+function C:isCoupled(id) return next(self.couplings[id]) end
+function C:isCoupledTo(id, other) return self.couplings[id][other] end
+
+
+return _flowgraph_createModule(C)

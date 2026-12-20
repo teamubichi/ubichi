@@ -1,0 +1,12 @@
+angular.module('beamng.stuff')
+
+
+.controller('startScreenController', ['$scope', '$state', '$timeout', function($scope, $state, $timeout) {
+  function goToMainMenu() {
+    $state.go('menu.mainmenu');
+  }
+
+  setTimeout(() => { goToMainMenu(); }, 3000);
+  //document.onkeydown = goToMainMenu;
+  //document.onclick = goToMainMenu;
+}]);

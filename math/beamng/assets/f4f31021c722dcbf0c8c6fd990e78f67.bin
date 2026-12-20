@@ -1,0 +1,96 @@
+#define LUMINANCE_VECTOR float3(0.2125, 0.7154, 0.0721)
+#define BUCKET_SIZE 64
+#define FACTOR 1.0f
+#define minLum2 12
+#define maxLum2Inv (1.0f/14)
+
+groupshared uint sharedGroup[BUCKET_SIZE];
+
+Texture2D<float4> backbuffer : register(t0);
+
+// size [1][1]
+// GFXFormatR16F
+RWTexture2D<float4> lumOut : register(u0);
+
+// size [128][1]
+// GFXFormatR32U
+// Histogram
+RWTexture1D<uint> bucketTexture : register(u1);
+
+cbuffer RuntimeSettingsCBuffer : register(b0)
+{
+    float deltaRealTime;
+};
+
+float hdrLuminance(float3 sample) {
+    return dot(sample, LUMINANCE_VECTOR);
+}
+
+uint getHistogramBin(float lum) {
+    return saturate((log2(lum + 1e-10) + minLum2) * maxLum2Inv) * (BUCKET_SIZE -1);
+}
+
+float getLuminance(uint bin) {
+    return exp2(((bin / float(BUCKET_SIZE -1)) / maxLum2Inv) - minLum2);
+}
+
+// Define the number of threads to be executed in a single thread group when we dispatch the compute shader.
+[numthreads(8, 8, 1)]
+void MAIN0(uint3 dispatchThreadID : SV_DispatchThreadID, uint3 groupThreadId : SV_GroupThreadID)
+{
+    uint width;
+    uint height;
+    backbuffer.GetDimensions(width, height);
+
+    uint sharedGroupPos = groupThreadId.y * 8 + groupThreadId.x;
+    sharedGroup[sharedGroupPos] = 0;
+
+    GroupMemoryBarrierWithGroupSync();
+
+    const uint2 storePos = uint2(dispatchThreadID.xy);
+    float4 sample = backbuffer[storePos];
+
+    float lum = hdrLuminance(sample.xyz);
+    uint bin = getHistogramBin(lum);
+
+    uint weight = 0;
+
+    const float2 uv = (dispatchThreadID.xy + 0.5) * (1.0 / float2(width, height));
+
+    float factor = saturate(1.0 - dot(uv - 0.5, uv - 0.5));
+
+    weight = (uint)(64.0 * factor);
+
+    InterlockedAdd(sharedGroup[bin], weight);
+
+    GroupMemoryBarrierWithGroupSync();
+
+    InterlockedAdd(bucketTexture[sharedGroupPos], sharedGroup[sharedGroupPos]);
+}
+
+[numthreads(1, 1, 1)]
+void MAIN1(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+    float totalLum = 0.0f;
+    float totalWeight = 0.0f;
+    if (dispatchThreadID.x == 0 && dispatchThreadID.y == 0) {
+        float prevLuma = lumOut[uint2(0,0)].x;
+        if (prevLuma == 0 || isnan(prevLuma)) {
+            prevLuma = 1;
+        }
+
+        for (uint i = 0; i < BUCKET_SIZE; i++) {
+            float binWeight = bucketTexture[i];
+            totalLum += getLuminance(i) * binWeight;
+
+            totalWeight += binWeight;
+            bucketTexture[i] = 0;
+        }
+        float targetLuma = (totalLum / totalWeight);
+
+        float diff = prevLuma - targetLuma;
+        float newAdaptedLuma = targetLuma + ( diff * ( 1.0 - exp( -deltaRealTime * 4.0 ) ) );
+
+        lumOut[uint2(0, 0)] = float4(newAdaptedLuma, 0, 0, 1);
+    }
+}

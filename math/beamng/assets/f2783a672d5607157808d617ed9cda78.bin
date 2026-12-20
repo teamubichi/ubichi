@@ -1,0 +1,104 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+C.windowName = 'fg_variables'
+C.windowDescription = 'Variables'
+
+
+function C:init()
+  self.target = nil
+  self.newVariableNameField = im.ArrayChar(64,"")
+  editor.registerWindow(self.windowName, im.ImVec2(150,300), nil, false)
+end
+
+function C:draw()
+  if not editor.isWindowVisible(self.windowName) then return end
+  if self:Begin("Variables") then
+    self:drawTarget(self.mgr.graph.variables, 'Current Graph','-1')
+    im.Separator()
+    self:drawTarget(self.mgr.variables,'Manager Variables',nil, true)
+    im.Separator()
+    self:drawSortedGraphs(self.mgr.graphs)
+    im.Separator()
+    --self:drawSortedGraphs(self.mgr.macros)
+  end
+  self:End()
+
+end
+
+function C:drawTarget(target, name, id, global)
+  local id = id or target.id
+  if im.TreeNode2(name..'##'..id, name) then
+    for _, nm in ipairs(target.sortedVariableNames) do
+      local variable = target:getFull(nm)
+      local vName = ui_flowgraph_editor.shortValueString(variable.value, variable.type)
+      if im.TreeNode2(nm..variable.index..'-'..id, nm .. ' = ' .. vName) then
+        ui_flowgraph_editor.variableEditor(target, nm, {global = global, showNodes = true, allowDelete = true})
+        --self:drawField(target, nm, target:getFull(nm), global or false)
+        im.TreePop()
+      end
+    end
+    if self.mgr.allowEditing then
+      local add = false
+      if im.InputText("##newVar"..target.id,self.newVariableNameField,256,im.InputTextFlags_EnterReturnsTrue) then
+        add = true
+      end
+      if im.Button("Add Variable") then
+        add = true
+      end
+      if add then
+        local nm =ffi.string(self.newVariableNameField)
+        if nm ~= "" then
+          self.newVariableNameField = im.ArrayChar(64,"")
+          target:addVariable(nm,"",'string',false,false)
+          self.fgEditor.addHistory("Added new Variable")
+        end
+      end
+    end
+    im.TreePop()
+  end
+end
+
+function C:drawGraph(graph)
+  self:drawTarget(graph.variables, graph.name .. (self.mgr.graph.id == graph.id and " (current)" or ""))
+end
+
+function C:drawRecursive(graph)
+  self:drawGraph(graph)
+  if next(graph:getChildren()) == nil then return end
+  local ret = {}
+  for id, gr in pairs(graph:getChildren()) do
+      table.insert(ret,gr)
+  end
+  table.sort(ret, function(a,b) return a.id < b.id end)
+  for _, gr in ipairs(ret) do
+    self:drawRecursive(gr)
+  end
+end
+
+function C:drawSortedGraphs(source)
+  local ret = {}
+  for id, gr in pairs(source) do
+    if gr.parentId == nil then
+      table.insert(ret,id)
+    end
+  end
+  table.sort(ret)
+  for _, id in ipairs(ret) do
+    self:drawRecursive(source[id])
+  end
+end
+
+function C:_onSerialize(data)
+
+end
+
+function C:_onDeserialized(data)
+
+end
+
+return _flowgraph_createMgrWindow(C)

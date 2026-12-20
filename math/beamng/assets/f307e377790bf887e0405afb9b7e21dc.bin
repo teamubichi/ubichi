@@ -1,0 +1,365 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.type = "auxiliary"
+M.defaultOrder = 50
+
+M.sensorHub = nil
+M.vehicleData = nil
+M.virtualSensors = nil
+
+M.warningLightPulse = 0
+
+local warningLightPulseTimer = 0
+local warningLightPulseTime = 0.15
+
+local isDebugEnabled = true
+local debugSendFPS = 1 / 30
+local debugSendTimer = 0
+local debugReceiveFPS = 1 / 20
+local debugReceiveTimer = 0
+local debugPackets = {}
+local udpSocket = socket.udp()
+
+local controlParameters
+local initialControlParameters
+
+local subControllers = nil
+local subControllerLookup = nil
+
+local CMUDebugPacket = {sourceType = "CMU", isActiveVehicle = false}
+
+local calibrationCallbacksUpdate = {}
+local calibrationCallbacksUpdateFixedStep = {}
+local calibrationCallbacksUpdateGFX = {}
+
+local function updateCalibrationCallback(dt)
+  for _, callback in ipairs(calibrationCallbacksUpdate) do
+    callback(dt)
+  end
+end
+
+local function updateFixedStepCalibrationCallback(dt)
+  for _, callback in ipairs(calibrationCallbacksUpdateFixedStep) do
+    callback(dt)
+  end
+end
+
+local function updateGFXCalibrationCallback(dt)
+  for _, callback in ipairs(calibrationCallbacksUpdateGFX) do
+    callback(dt)
+  end
+end
+
+local function disableSystemsForCalibration()
+  local supervisors = M.getSupervisors()
+  for _, sub in ipairs(supervisors) do
+    sub.setParameters({isEnabled = false})
+  end
+end
+
+local function registerCalibrationCallback(callback, callbackType)
+  if callbackType == "update" then
+    table.insert(calibrationCallbacksUpdate, callback)
+  elseif callbackType == "updateFixedStep" then
+    table.insert(calibrationCallbacksUpdateFixedStep, callback)
+  elseif callbackType == "updateGFX" then
+    table.insert(calibrationCallbacksUpdateGFX, callback)
+  end
+
+  M.updateCalibrationCallback = #calibrationCallbacksUpdate > 0 and updateCalibrationCallback or nop
+  M.updateFixedStepCalibrationCallback = #calibrationCallbacksUpdateFixedStep > 0 and updateFixedStepCalibrationCallback or nop
+  M.updateGFXCalibrationCallback = #calibrationCallbacksUpdateGFX > 0 and updateGFXCalibrationCallback or nop
+end
+
+local function debugPacket(packet)
+  packet.vehicleID = objectId
+  table.insert(debugPackets, packet)
+end
+
+local function sendDebugData()
+  udpSocket:send(jsonEncode(debugPackets))
+  table.clear(debugPackets)
+end
+
+local function sendConfigData()
+  debugPacket({sourceType = "CMU", packetType = "config", config = controlParameters})
+
+  subControllers = controller.getControllersFromPath("drivingDynamics/")
+
+  for _, sub in ipairs(subControllers) do
+    if sub.sendConfigData then
+      sub.sendConfigData()
+    end
+  end
+end
+
+local function receiveDebugCommands()
+  local data = udpSocket:receive()
+  if data then
+    --dump(data)
+    local splits = split(data, "->")
+    local commandType = splits[1]
+    local controllerName = splits[2]
+    if commandType and controllerName then
+      if commandType == "RequestConfig" then
+        sendConfigData()
+      elseif commandType == "SetConfig" then
+        local receiver = subControllerLookup[controllerName]
+        local controllerConfig = splits[3]
+        if receiver and receiver.setConfig and controllerConfig then
+          local configTable = jsonDecode(controllerConfig, "CMU SetConfig")
+          --dump(configTable)
+          receiver.setConfig(configTable)
+          sendConfigData()
+        end
+      elseif commandType == "SetProperty" then
+        local receiver = subControllerLookup[controllerName]
+        if receiver and receiver.setParameters then
+          local param = splits[3]
+          local paramTable = jsonDecode(param, "CMU SetProperty")
+          --dump(paramTable)
+          receiver.setParameters(paramTable)
+        end
+      end
+    end
+  -- for k, v in pairs(data) do
+  --   local receiver = subControllerLookup[k]
+  --   if receiver and receiver.setParameters then
+  --     receiver.setParameters(v)
+  --   elseif k == "configUpdate" then
+  --     sendConfigData()
+  --   else
+  --     print("can't find controller or no command receiver defined: " .. k)
+  --   end
+  -- end
+  end
+end
+
+local function updateGFX(dt)
+  warningLightPulseTimer = warningLightPulseTimer + dt
+  if warningLightPulseTimer >= warningLightPulseTime then
+    M.warningLightPulse = bit.bxor(M.warningLightPulse, 1)
+    warningLightPulseTimer = 0
+  end
+  if streams.willSend("escInfo") and controlParameters.uiDisplayData.simplePowertrainApp.doUpdate then
+    local yawControl = M.getSupervisor("yawControl")
+    local tractionControl = M.getSupervisor("tractionControl")
+    local warningPulse = (((yawControl and yawControl.isActing) or (tractionControl and tractionControl.isActing)) and 1 or 0) * M.warningLightPulse
+    local appData = controlParameters.uiDisplayData.simplePowertrainApp
+    appData.ledColor = warningPulse < 1 and appData.activeColor or appData.offColor
+    gui.send("escInfo", appData)
+  end
+  electrics.values.dseColor = controlParameters.uiDisplayData.simplePowertrainApp.activeColor
+
+  M.updateGFXCalibrationCallback(dt)
+end
+
+local function updateGFXDebug(dt)
+  updateGFX(dt)
+
+  CMUDebugPacket.isActiveVehicle = playerInfo.firstPlayerSeated
+  debugPacket(CMUDebugPacket)
+
+  debugSendTimer = debugSendTimer + dt
+  if debugSendTimer >= debugSendFPS then
+    debugSendTimer = debugSendTimer - debugSendFPS
+    sendDebugData()
+  end
+
+  debugReceiveTimer = debugReceiveTimer + dt
+  if debugReceiveTimer >= debugReceiveFPS then
+    debugReceiveTimer = debugReceiveTimer - debugReceiveFPS
+    receiveDebugCommands()
+  end
+end
+
+local function updateFixedStep(dt)
+  M.updateFixedStepCalibrationCallback(dt)
+end
+
+local function update(dt)
+  M.updateCalibrationCallback(dt)
+end
+
+local function shutDownAllSystems()
+  subControllers = controller.getControllersFromPath("drivingDynamics/")
+
+  for _, sub in ipairs(subControllers) do
+    if sub.shutdown then
+      sub.shutdown()
+    end
+  end
+end
+
+local function initDebug(debugSettings)
+  table.clear(debugPackets)
+  local peerIP = debugSettings.peerIP or "127.0.0.1"
+  local peerPort = debugSettings.peerPort or 54812
+  udpSocket:setpeername(peerIP, peerPort)
+  udpSocket:settimeout(0.005)
+  M.updateGFX = updateGFXDebug
+end
+
+local function init(jbeamData)
+  local debugSettings = jbeamData.debugSettings or {}
+  isDebugEnabled = debugSettings.enableDebugMode or false
+  if isDebugEnabled then
+    initDebug(debugSettings)
+  end
+
+  local indicateUI = jbeamData.indicateUI == nil and true or false
+  controlParameters = {uiDisplayData = {simplePowertrainApp = {doUpdate = indicateUI, activeColor = "98FB00", offColor = "343434"}}}
+end
+
+local function initSecondStage()
+  subControllerLookup = {}
+  subControllers = controller.getControllersFromPath("drivingDynamics/")
+
+  for _, sub in ipairs(subControllers) do
+    if sub.typeName ~= "drivingDynamics/CMU" then
+      if sub.registerCMU then
+        sub.registerCMU(M, isDebugEnabled)
+      end
+
+      local controllerName = sub.name
+      local slashPos = controllerName:find("/", -controllerName:len())
+      if slashPos then
+        controllerName = controllerName:sub(slashPos + 1)
+      end
+      subControllerLookup[controllerName] = sub
+    else
+      subControllerLookup[sub.name] = sub --Put the CMU in the list too
+    end
+  end
+
+  M.sensorHub = M.getSensor("sensorHub")
+  M.vehicleData = M.getSensor("vehicleData")
+  M.virtualSensors = M.getSensor("virtualSensors")
+
+  initialControlParameters = deepcopy(controlParameters)
+end
+
+local function initLastStage()
+  subControllers = controller.getControllersFromPath("drivingDynamics/")
+
+  local allSystemsActive = true
+
+  for _, sub in ipairs(subControllers) do
+    if sub.typeName ~= "drivingDynamics/CMU" then
+      if not sub.isActive then
+        log("W", "CMU.initSecondStage", string.format("System %q is inactive, system startup not possible.", sub.name))
+      end
+      allSystemsActive = allSystemsActive and sub.isActive
+    end
+  end
+
+  if not allSystemsActive then
+    log("E", "CMU.initSecondStage", "Not all systems are active, aborting init and shutting down...")
+    shutDownAllSystems()
+  end
+end
+
+local function getSubController(folder, name)
+  local path = string.format("drivingDynamics/%s/%s", folder, name)
+
+  for _, sub in ipairs(subControllers) do
+    if sub.typeName == path then
+      return sub
+    end
+  end
+end
+
+local function getSubControllers(folder)
+  local path = string.format("drivingDynamics/%s/", folder)
+  local subs = {}
+
+  for _, sub in ipairs(subControllers) do
+    if sub.typeName:startswith(path) then
+      table.insert(subs, sub)
+    end
+  end
+
+  return subs
+end
+
+local function getSensor(sensorName)
+  return getSubController("sensors", sensorName)
+end
+
+local function getSupervisor(supervisorName)
+  return getSubController("supervisors", supervisorName)
+end
+
+local function getSupervisors()
+  return getSubControllers("supervisors")
+end
+
+local function getSensors()
+  return getSubControllers("sensors")
+end
+
+local function applyParameter(currentParameters, initialParameters, changedParameters, name)
+  local splits = split(name, ".")
+  local currentControlParam = currentParameters
+  local currentDefaultControlParam = initialParameters
+  for i = 1, #splits - 1 do
+    currentControlParam = currentControlParam[splits[i]]
+    currentDefaultControlParam = currentDefaultControlParam[splits[i]]
+  end
+  local value = changedParameters[name]
+  if value == nil or currentControlParam == nil then
+    return false
+  end
+  name = splits[#splits]
+
+  if currentControlParam[name] ~= nil and currentDefaultControlParam[name] ~= nil then
+    if value == "default" then
+      currentControlParam[name] = deepcopy(currentDefaultControlParam[name])
+    else
+      currentControlParam[name] = value
+    end
+    return true
+  else
+    log("D", "CMU.applyParameter", "Can't find parameter: " .. name)
+    return false
+  end
+end
+
+local function setParameters(parameters)
+  applyParameter(controlParameters, initialControlParameters, parameters, "uiDisplayData.simplePowertrainApp.activeColor")
+  applyParameter(controlParameters, initialControlParameters, parameters, "uiDisplayData.simplePowertrainApp.offColor")
+  applyParameter(controlParameters, initialControlParameters, parameters, "uiDisplayData.simplePowertrainApp.doUpdate")
+end
+
+local function setConfig(configTable)
+  controlParameters = configTable
+end
+
+M.init = init
+M.initSecondStage = initSecondStage
+M.initLastStage = initLastStage
+M.updateGFX = updateGFX
+M.updateFixedStep = updateFixedStep
+M.update = update
+
+M.getSensor = getSensor
+M.getSensors = getSensors
+M.getSupervisor = getSupervisor
+M.getSupervisors = getSupervisors
+
+M.sendDebugPacket = debugPacket
+
+M.applyParameter = applyParameter
+M.setParameters = setParameters
+M.setConfig = setConfig
+
+M.disableSystemsForCalibration = disableSystemsForCalibration
+M.registerCalibrationCallback = registerCalibrationCallback
+M.updateCalibrationCallback = nop
+M.updateFixedStepCalibrationCallback = nop
+M.updateGFXCalibrationCallback = nop
+
+return M

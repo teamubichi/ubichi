@@ -1,0 +1,109 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.type = "auxiliary"
+M.defaultOrder = 70
+M.providerOrder = 10
+M.isActive = false
+
+local min = math.min
+local max = math.max
+
+local CMU = nil
+local isDebugEnabled = false
+
+local debugPacket = {sourceType = "STMMeasurements"}
+
+local controlParameters
+local initialControlParameters
+
+local function calculateExpectedYaw(dt)
+  return true
+end
+
+local function updateGFX(dt)
+end
+
+local function updateGFXDebug(dt)
+  updateGFX(dt)
+
+  debugPacket.isEnabled = controlParameters.isEnabled
+
+  CMU.sendDebugPacket(debugPacket)
+end
+
+local function registerCMU(cmu, debugModeEnabled)
+  CMU = cmu
+  isDebugEnabled = debugModeEnabled
+
+  M.updateGFX = isDebugEnabled and updateGFXDebug or updateGFX
+  --M.update = isDebugEnabled and updateDebug or update
+end
+
+local function reset()
+end
+
+local function init(jbeamData)
+  M.isActive = true
+end
+
+local function initSecondStage(jbeamData)
+  local tractionControl = CMU.getSupervisor("tractionControl")
+  if not tractionControl then
+    M.isActive = false
+    return
+  end
+
+  tractionControl.registerSlipProvider(M)
+
+  controlParameters = {isEnabled = true}
+
+  initialControlParameters = deepcopy(controlParameters)
+end
+
+local function initLastStage(jbeamData)
+end
+
+local function shutdown()
+  M.isActive = false
+  M.updateGFX = nil
+  M.update = nil
+end
+
+local function applyParameter(parameters, name)
+  if parameters[name] ~= nil then
+    if controlParameters[name] ~= nil and initialControlParameters[name] ~= nil then
+      if parameters[name] == "default" then
+        controlParameters[name] = initialControlParameters[name]
+      else
+        controlParameters[name] = parameters[name]
+      end
+      return true
+    else
+      log("E", "virtualSpeedSlip.applyParameter", "Can't find parameter: " .. name)
+    end
+  end
+  return false
+end
+
+local function setParameters(parameters)
+  applyParameter(parameters, "isEnabled")
+end
+
+M.init = init
+M.initSecondStage = initSecondStage
+M.initLastStage = initLastStage
+
+M.reset = reset
+
+M.updateGFX = updateGFX
+
+M.registerCMU = registerCMU
+M.shutdown = shutdown
+M.setParameters = setParameters
+
+M.calculateExpectedYaw = calculateExpectedYaw
+
+return M

@@ -1,0 +1,104 @@
+{
+  "header":{"type":"campaign", "version": 1},
+  "title": "campaigns.training.training.title",
+  "description": "campaigns.training.training.description",
+  "authors": "BeamNG",
+  "difficulty": "30",
+  "date":1455193290,
+  "startingLocation": "subsection_main.training_acceleration_braking",
+  "subsections": {
+    "subsection_main": {
+      "locations": {
+        "training_acceleration_braking":
+        {
+          "title": "campaigns.training.training.training_acceleration_braking.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_acceleration_braking.json",
+          "nextScenario": "training_cornering"
+        },
+
+        "training_cornering":
+        {
+          "title": "campaigns.training.training.training_cornering.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_cornering.json",
+          "nextScenario": "training_tightroad"
+        },
+
+        "training_tightroad":
+        {
+          "title": "campaigns.training.training.training_tightroad.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_tightroad.json",
+          "nextScenario": "training_lanechange"
+        },
+
+        "training_lanechange":
+        {
+          "title": "campaigns.training.training.training_lanechange.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_lanechange.json",
+          "nextScenario": "training_cornerspeed"
+        },
+
+        "training_cornerspeed":
+        {
+          "title": "campaigns.training.training.training_cornerspeed.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_cornerspeed.json",
+          "nextScenario": "training_easycircuit"
+        },
+
+        "training_easycircuit":
+        {
+          "title": "campaigns.training.training.training_easycircuit.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_easycircuit.json",
+          "nextScenario": "training_hairpins"
+        },
+
+        "training_hairpins":
+        {
+          "title": "campaigns.training.training.training_hairpins.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_hairpins.json",
+          "nextScenario": "training_slalom"
+        },
+        
+        "training_slalom":
+        {
+          "title": "campaigns.training.training.training_slalom.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_slalom.json",
+          "nextScenario": "training_RWD_handling"
+        },
+
+        "training_RWD_handling":
+        {
+          "title": "campaigns.training.training.training_RWD_handling.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_rwd.json",
+          "nextScenario": "training_advanced"
+        },
+
+        "training_advanced":
+        {
+          "title": "campaigns.training.training.training_advanced.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_advanced.json",
+          "nextScenario": "training_drift"
+        },
+
+        "training_drift":
+        {
+          "title": "campaigns.training.training.training_drift.title",
+          "description": "",
+          "path": "levels/driver_training/scenarios/driver_training/training_drift.json",
+          "achievements": [
+            {"key": "DRIVERTRAINING_COMPLETE", "requires":[{ "type": "hidden", "dataType":"statistics", "data": "overall_pass" }]}
+          ]             
+        },
+      } 
+    }
+  }
+}

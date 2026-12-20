@@ -1,0 +1,117 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.dependencies = {'core_camera'}
+local lastCamPos = nil
+local lastCameraForward = nil
+local vecDown3F = vec3(0,0,-1):toPoint3F()
+
+local function setGlobalParameter(name, value)
+  globalParams:setParameterValue(name, value)
+end
+
+local function onPreRender(dtReal, dtSim, dtRaw)
+  local tod = scenetree.tod
+  if Engine.Audio.getGlobalParams then
+    local globalParams = Engine.Audio.getGlobalParams()
+    if globalParams then
+      if tod and tod.time then
+        globalParams:setParameterValue("g_Tod", tod.time)
+      end
+      local camPos3F = getCameraPosition()
+      local camPos = vec3(camPos3F)
+      lastCamPos = lastCamPos or camPos
+      local cameraForward = vec3(getCameraForward())
+      lastCameraForward = lastCameraForward or cameraForward
+      if dtSim > 0 then
+        globalParams:setParameterValue("g_CamSpeedMS", camPos:distance(lastCamPos) / dtSim)
+        local camAngleSpeed = lastCameraForward:distance(cameraForward) / dtSim
+        globalParams:setParameterValue("g_CamRotationSpeedMS", camAngleSpeed)
+
+        local camAngle = math.atan2(cameraForward.x, -cameraForward.y) * 180 / math.pi + 180.0
+        globalParams:setParameterValue("g_CamRotationAngle", camAngle)
+      else
+        -- do nothing: do not overwrite the speed if physics didn't run this frame, so it uses the last provided value instead
+      end
+      lastCamPos = camPos
+      lastCameraForward = cameraForward
+
+      local playerId = be:getPlayerVehicleID(0)
+      local object = be:getObjectByID(playerId)
+      if object then
+        globalParams:setParameterValue("g_VehicleSpeedPlayerMS", vec3(object:getVelocity()):length())
+      end
+
+      globalParams:setParameterValue("g_CamOnboard", core_camera and core_camera.isCameraInside(0, camPos3F) and 1 or 0)
+
+      local camObj = getCamera()
+      camObj = (camObj and Sim.upcast(camObj)) or camObj
+      globalParams:setParameterValue("g_CamFree", commands.isFreeCamera() and 1 or 0)
+      globalParams:setParameterValue("g_CamUnderwater", (camObj and camObj:isCameraUnderwater() and 1) or 0)
+      globalParams:setParameterValue("g_UnderwaterDepth", (camObj and camObj:getCameraDepthUnderwater()) or -1)
+      local camHeightToGeometry = castRayStatic(camPos3F, vecDown3F, 200)
+      globalParams:setParameterValue("g_CamHeightToGround", (camObj and camHeightToGeometry) or 0)
+      globalParams:setParameterValue("g_CamHeightToSea", (camObj and camPos.z) or 0)
+    end
+  end
+end
+
+local function initEngineSound(vehicleId, engineId, jsonPath, nodeIdArray, noloadVol, loadVol)
+  local vehicle = scenetree.findObjectById(vehicleId)
+  if vehicle then
+    if type(nodeIdArray) ~= 'table' then
+      nodeIdArray = {nodeIdArray}
+    end
+    vehicle:engineSoundInit(engineId, jsonPath, nodeIdArray, noloadVol or 1, loadVol or 1)
+    vehicle:engineSoundParameterList(engineId, {wet_level = 0, dry_level = 1})
+  end
+end
+
+local function initExhaustSound(vehicleId, engineId, jsonPath, nodeIdPairArray, noloadVol, loadVol)
+  local vehicle = scenetree.findObjectById(vehicleId)
+  if vehicle then
+    if type(nodeIdPairArray) ~= 'table' then
+      nodeIdPairArray = {{nodeIdPairArray, nodeIdPairArray}}
+    end
+
+    vehicle:engineSoundInit(engineId, jsonPath, nodeIdPairArray, noloadVol or 1, loadVol or 1)
+    vehicle:engineSoundParameterList(engineId, {wet_level = 0, dry_level = 1})
+  end
+end
+
+local function updateEngineSound(vehicleId, engineId, rpm, onLoad, engineVolume)
+  local vehicle = scenetree.findObjectById(vehicleId)
+  if not vehicle then return end
+  vehicle:engineSoundUpdate(engineId, rpm, onLoad, engineVolume)
+end
+
+local function setEngineSoundParameter(vehicleId, engineId, paramName, paramValue)
+  local vehicle = scenetree.findObjectById(vehicleId)
+  if not vehicle then return end
+  vehicle:engineSoundParameter(engineId, paramName, paramValue)
+end
+
+local function setEngineSoundParameterList(vehicleId, engineId, parameters)
+  local vehicle = scenetree.findObjectById(vehicleId)
+  if not vehicle then return end
+  vehicle:engineSoundParameterList(engineId, parameters)
+end
+
+local function setExhaustSoundNodes(vehicleId, engineId, nodeIdPairArray)
+  local vehicle = scenetree.findObjectById(vehicleId)
+  if not vehicle then return end
+
+  vehicle:engineSoundNodes(engineId, nodeIdPairArray)
+end
+
+M.setGlobalParameter          = setGlobalParameter
+M.onPreRender                 = onPreRender
+M.initEngineSound             = initEngineSound
+M.initExhaustSound            = initExhaustSound
+M.updateEngineSound           = updateEngineSound
+M.setEngineSoundParameter     = setEngineSoundParameter
+M.setEngineSoundParameterList = setEngineSoundParameterList
+M.setExhaustSoundNodes        = setExhaustSoundNodes
+return M

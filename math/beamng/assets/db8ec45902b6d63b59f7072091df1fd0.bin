@@ -1,0 +1,111 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2004, 3160
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1863
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+character
+  rotate: false
+  xy: 2, 375
+  size: 382, 619
+  orig: 382, 619
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2945
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+fringe
+  rotate: false
+  xy: 1736, 786
+  size: 148, 208
+  orig: 148, 208
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 2, 2
+  size: 356, 371
+  orig: 356, 371
+  offset: 0, 0
+  index: -1
+lowerarm
+  rotate: true
+  xy: 2602, 2951
+  size: 207, 350
+  orig: 207, 350
+  offset: 0, 0
+  index: -1
+neck
+  rotate: false
+  xy: 3277, 2993
+  size: 181, 165
+  orig: 181, 165
+  offset: 0, 0
+  index: -1
+sb1
+  rotate: false
+  xy: 984, 440
+  size: 596, 236
+  orig: 596, 236
+  offset: 0, 0
+  index: -1
+sb1l1
+  rotate: false
+  xy: 2004, 2922
+  size: 596, 236
+  orig: 596, 236
+  offset: 0, 0
+  index: -1
+sb1l2
+  rotate: false
+  xy: 386, 440
+  size: 596, 236
+  orig: 596, 236
+  offset: 0, 0
+  index: -1
+sb2
+  rotate: false
+  xy: 386, 678
+  size: 673, 316
+  orig: 673, 316
+  offset: 0, 0
+  index: -1
+sb2l1
+  rotate: false
+  xy: 1061, 678
+  size: 673, 316
+  orig: 673, 316
+  offset: 0, 0
+  index: -1
+truck
+  rotate: false
+  xy: 2, 996
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+upperarm
+  rotate: true
+  xy: 2954, 2968
+  size: 190, 321
+  orig: 190, 321
+  offset: 0, 0
+  index: -1

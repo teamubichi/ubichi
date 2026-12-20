@@ -1,0 +1,104 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local imguiUtils = require('ui/imguiUtils')
+M.dependencies = {"editor_veMain"}
+
+M.menuEntry = "PowerTrain Inspector"
+local wndName = "PowerTrain"
+local im = ui_imgui
+local initialWindowSize = im.ImVec2(800, 800)
+local nextWindowPos = im.ImVec2(100, 100)
+local deviceString
+local devicePtr = im.IntPtr(0)
+local deviceNames = {}
+
+local function onEditorGui(dt)
+  if editor.beginWindow(wndName, wndName) and vEditor.vehicle then
+    vEditor.vehicle:queueLuaCommand([[
+      local pw = require('powertrain')
+      obj:queueGameEngineLua("vEditor.powertrainDevices =" .. pw.serializeDevicesInfo())]])
+    if vEditor.powertrainDevices and tableSize(vEditor.powertrainDevices) > 0 then
+      if not deviceString or vEditor.resetDeviceString then
+        vEditor.resetDeviceString = false
+        deviceString = ''
+        deviceNames = {}
+        for _,device in ipairs(vEditor.powertrainDevices) do
+          if device.name then
+            table.insert(deviceNames, device.name)
+            deviceString = deviceString .. tostring(device.name).. "\0"
+          end
+        end
+      end
+
+      im.Combo2("device Name", devicePtr, deviceString)
+      for lpid = 0, #vEditor.vehData.powertrain - 1 do
+        if deviceNames[devicePtr[0]+1] == vEditor.vehData.powertrain[lpid].name then
+          vEditor.showJbeamData(lpid)
+          im.Separator()
+        end
+      end
+      for _, device in ipairs(vEditor.powertrainDevices) do
+        if device.name == deviceNames[devicePtr[0]+1] then
+          if im.TreeNodeEx1("Live data", im.TreeNodeFlags_DefaultOpen) then
+            vEditor.displayLivedata(device)
+            vEditor.displayLivedataByType(device.type, device)
+            im.TreePop()
+          end
+        end
+      end
+    end
+  end
+  editor.endWindow()
+end
+
+function M.onSerialize()
+  return {
+    devicePtr = devicePtr[0]
+  }
+end
+
+function M.onDeserialized(data)
+  devicePtr[0] = data.devicePtr
+end
+
+function M.open()
+  editor.showWindow(wndName)
+end
+
+function M.onExtensionLoaded()
+end
+
+local function onEditorInitialized()
+  editor.registerWindow(wndName, initialWindowSize)
+end
+
+function M.onExtensionUnloaded()
+end
+
+local function requestDeviceStringUpdate()
+  if vEditor.vehicle then
+    vEditor.powertrainDevices = nil
+    vEditor.vehicle:queueLuaCommand('obj:queueGameEngineLua("vEditor.resetDeviceString = true")')
+  end
+end
+
+local function onVehicleSwitched(oldVehicle, newVehicle, player)
+  if editor and editor.isEditorActive and editor.isEditorActive() then
+    requestDeviceStringUpdate()
+  end
+end
+
+local function onEditorActivated()
+  requestDeviceStringUpdate()
+end
+
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+M.onVehicleSwitched = onVehicleSwitched
+M.onEditorActivated = onEditorActivated
+
+return M

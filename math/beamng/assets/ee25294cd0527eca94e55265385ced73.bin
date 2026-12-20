@@ -1,0 +1,17 @@
+{
+  "domElement": "<traffic></traffic>",
+  "name": "Traffic",
+  "types": [
+    "ui.apps.categories.debug"
+  ],
+  "css": {
+    "left": "0px",
+    "bottom": "280px",
+    "width": "360px",
+    "height": "240px"
+  },
+  "description": "Spawn and manage vehicles for traffic",
+  "author": "BeamNG",
+  "version": "1.0",
+  "directive": "traffic"
+}

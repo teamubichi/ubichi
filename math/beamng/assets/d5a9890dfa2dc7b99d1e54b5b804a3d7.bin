@@ -1,0 +1,376 @@
+local M = {}
+M.dependencies = {"editor_veMain"}
+M.menuEntry = "Node Visualization"
+
+local im = extensions.ui_imgui
+local ffi = require("ffi")
+local dbgdraw = require('utils/debugDraw')
+local particles = require("particles")
+local materials, materialsMap = particles.getMaterialsParticlesTable()
+local nodePropTbl = {}
+local nodeVisTbl,nodeMode,nodeText,nodeTextModeTbl
+local nodeModeIndex = im.IntPtr(0)
+local nodeTextIndex = im.IntPtr(0)
+local wndName = "Node visualization modes"
+local nodeTextMode = {'off', 'names', 'numbers', 'names+numbers', 'weights', 'materials'}
+local vehPos
+local vehWeight
+local prefsLoaded
+
+
+local function createList()
+  local range = {list={}}
+  for i = 1,3 do
+    local color = rainbowColor(3, i, true)
+    range.list[i] = { value = im.ArrayFloat(2), alpha = im.IntPtr(128), col = ffi.new("float[4]", {[0] = color[1], color[2], color[3], 0.8})}
+  end
+  return range.list
+end
+
+local function changeNodeMode(mode)
+  nodeMode = mode
+  if nodeMode == "density" or nodeMode == "forces" then
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=true; bdebug.state.vehicle.nodeVis ="' .. nodeMode .. '";bdebug.setState(bdebug.state)')
+  else
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=false; bdebug.state.vehicle.mode = nil; bdebug.state.vehicle.nodeVis = "off";bdebug.setState(bdebug.state)')
+  end
+
+  for i = 1, #nodePropTbl do
+    if mode == nodePropTbl[i] then
+      nodeModeIndex[0] = i-1
+      return
+    end
+  end
+  nodeModeIndex[0] = 0
+end
+
+local function cycleNodeMode()
+  nodeModeIndex[0] = (nodeModeIndex[0] + 1) % #nodePropTbl
+  changeNodeMode(nodePropTbl[nodeModeIndex[0]+1])
+
+  if not editor.isWindowVisible(wndName) then
+    editor.showWindow(wndName)
+  end
+end
+
+local function changeNodeTextMode(mode)
+  nodeText = mode
+  if nodeText == "weights" then
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=true; bdebug.state.vehicle.nodeText ="' .. mode .. '";bdebug.setState(bdebug.state)')
+  else
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=false; bdebug.state.vehicle.nodeText = "off"; bdebug.setState(bdebug.state)')
+  end
+
+  for i = 1, #nodeTextMode do
+    if mode == nodeTextMode[i] then
+      nodeTextIndex[0] = i-1
+      return
+    end
+  end
+  nodeTextIndex[0] = 0
+end
+
+local function cycleNodeTextMode()
+  nodeTextIndex[0] = (nodeTextIndex[0] + 1) % #nodeTextMode
+  changeNodeTextMode(nodeTextMode[nodeTextIndex[0]+1])
+
+  if not editor.isWindowVisible(wndName) then
+    editor.showWindow(wndName)
+  end
+end
+
+local function getNodeDebugPreferences(modeData)
+  local defaultPref = {}
+  if modeData.rangeList then
+    for _, range in ipairs(modeData.rangeList) do
+      local rangePref = {}
+      rangePref.min = range.value[0]
+      rangePref.max = range.value[1]
+      rangePref.addRangeActive = range.addRangeActive
+      local color = {range.col[0], range.col[1], range.col[2], range.col[3]}
+      rangePref.color = color
+      table.insert(defaultPref, rangePref)
+    end
+  end
+  return defaultPref
+end
+
+local function init()
+  vEditor.nodeDebugModes = {
+    Empty = {order = 1},
+    simple = {order = 2},
+    weights = {dragFloat = 0.05, weightModeActive = true, rangeList = createList(), oldVisCheckBox = im.BoolPtr(false), nodeSphereSize = ffi.new("float[1]", 0.05), order = 3},
+    forces = {forceModeActive = true, rangeList = createList(), oldVisCheckBox = im.BoolPtr(false), nodeSphereSize = ffi.new("float[1]", 0.05), order = 4},
+    velocities = {dragFloat = 0.001, velocityModeActive = true, rangeList = createList(), oldVisCheckBox = im.BoolPtr(false), nodeSphereSize = ffi.new("float[1]", 0.05), order = 5},
+    density = {densityModeActive = true, rangeList = createList(), oldVisCheckBox = im.BoolPtr(false), nodeSphereSize = ffi.new("float[1]", 0.05), order = 6}
+  }
+
+  nodePropTbl = {}
+  for k ,v in pairs(vEditor.nodeDebugModes) do
+    table.insert(nodePropTbl,k)
+  end
+  table.sort(nodePropTbl, function(a,b) return vEditor.nodeDebugModes[a].order < vEditor.nodeDebugModes[b].order end)
+  nodeVisTbl = im.ArrayCharPtrByTbl(nodePropTbl)
+
+  nodeTextModeTbl = im.ArrayCharPtrByTbl(nodeTextMode)
+
+  vEditor.changeNodeMode = changeNodeMode
+  vEditor.cycleNodeMode = cycleNodeMode
+  vEditor.changeNodeTextMode = changeNodeTextMode
+  vEditor.cycleNodeTextMode = cycleNodeTextMode
+  vEditor.getNodeDebugPreferences = getNodeDebugPreferences
+end
+
+local function onEditorRegisterPreferences(prefsRegistry)
+  prefsRegistry:registerCategory("veEditor", "Vehicle Editor")
+  prefsRegistry:registerSubCategory("veEditor", "nodes")
+
+  for mode, data in pairs(vEditor.nodeDebugModes) do
+    local preferences = {}
+    if data.rangeList then
+      local defaultPref = getNodeDebugPreferences(data)
+      local pref1 = {}
+      pref1[mode .. "RangeList"] = {"table", defaultPref, "", nil, nil, nil, true}
+      table.insert(preferences, pref1)
+      prefsRegistry:registerPreferences("veEditor", "nodes", preferences)
+    end
+  end
+  prefsLoaded = true
+end
+
+local function applyPreferences()
+  for mode, data in pairs(vEditor.nodeDebugModes) do
+    if data.rangeList then
+      local rangeListPref = editor.getPreference("veEditor.nodes." .. mode .. "RangeList")
+      for i, range in ipairs(data.rangeList) do
+        range.value[0] = rangeListPref[i].min
+        range.value[1] = rangeListPref[i].max
+        range.addRangeActive = rangeListPref[i].addRangeActive
+        local color = rangeListPref[i].color
+        range.col = ffi.new("float[4]", {[0] = color[1], color[2], color[3], color[4]})
+      end
+    end
+  end
+end
+
+local function checkNodeProp(mode)
+  im.BeginChild1("Nodes Weights##weight", im.ImVec2(0,200), true, im.WindowFlags_NoScrollWithMouse)
+  if mode == "weights" then
+    if vEditor.nodeDebugModes.weights.totalWeight then
+      im.TextColored(im.ImVec4(1.0, 1.0, 0.0, 1.0),'Total Weight: ')
+      im.SameLine()
+      im.Text(string.format("%0.3f",vEditor.nodeDebugModes.weights.totalWeight))
+      im.TextColored(im.ImVec4(1,1,0,1),"Min Weight: ")
+      im.SameLine()
+      im.Text(string.format("%0.3f",vEditor.nodeDebugModes.weights.min))
+      im.TextColored(im.ImVec4(1,1,0,1),"Max Weight: ")
+      im.SameLine()
+      im.Text(tostring(vEditor.nodeDebugModes.weights.max))
+      im.Checkbox("old Visualization ##deformation", vEditor.nodeDebugModes[mode].oldVisCheckBox)
+      if vEditor.nodeDebugModes[mode].oldVisCheckBox[0] then
+        vEditor.nodeWeights()
+      else
+        vEditor.addRange(vEditor.nodeDebugModes.weights, "weights")
+      end
+
+      local rangeInfo = {}
+      local rangeList = {}
+      for i,val in ipairs(vEditor.nodeDebugModes.weights.rangeList) do
+        rangeList[i] = {}
+        rangeList[i].addRangeActive = val.addRangeActive
+        rangeList[i].min = val.value[0]
+        rangeList[i].max = val.value[1]
+        rangeList[i].color = {val.col[0], val.col[1], val.col[2], val.col[3]}
+      end
+      rangeInfo.rangeList = rangeList
+      rangeInfo.totalWeight = vEditor.nodeDebugModes.weights.totalWeight
+
+      vEditor.vehicle:queueLuaCommand('bdebug.state.vehicle.mode =' .. serialize(rangeInfo) .. '; bdebug.state.debugEnabled=true; bdebug.state.vehicle.nodeVis ="' .. mode .. '";bdebug.setState(bdebug.state)')
+    end
+  end
+  if mode == "simple" then
+    for i = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+      local node = vEditor.vehData.nodes[i]
+      local color
+      if node.selfCollision and not node.collision then
+        color = {1,0,0,200/255}
+      elseif node.selfCollision and node.collision then
+        color = {1,1,0,200/255}
+      elseif not node.selfCollision and node.collision then
+        color = {1,0,1,200/255}
+      else
+        color = {0,1,1,200/255}
+      end
+      local pos = vEditor.vehicleNodes[node.cid]
+      dbgdraw.Sphere(pos.x, pos.y, pos.z, 0.015, color[1], color[2], color[3], color[4])
+    end
+  end
+  if mode == "velocities" then
+    im.Checkbox("old Visualization##vel",vEditor.nodeDebugModes.velocities.oldVisCheckBox)
+    vEditor.nodeDebugModes.velocities.min = 0.0001
+    vEditor.nodeDebugModes.velocities.max = 250
+    if vEditor.nodeDebugModes.velocities.oldVisCheckBox[0] then
+      vEditor.velocitiesOldVis()
+    else
+      vEditor.addRange(vEditor.nodeDebugModes.velocities, "velocities")
+    end
+
+    for k,val in ipairs(vEditor.nodeDebugModes.velocities.rangeList) do
+      if val.addRangeActive then
+        local vecVel = vEditor.vehicle:getVelocity()
+        for i = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+          local node = vEditor.vehData.nodes[i]
+          local modeVal = (vEditor.vehicle:getNodeVelocity(node.cid) - vecVel)
+          if (modeVal:len() >= val.value[0] and modeVal:len() <= val.value[1]) then
+            local pos = vEditor.vehicleNodes[node.cid]
+            dbgdraw.Sphere(pos.x, pos.y, pos.z, 0.02, val.col[0], val.col[1], val.col[2], val.col[3])
+            dbgdraw.Line(pos.x, pos.y, pos.z, pos.x + modeVal.x, pos.y + modeVal.y, pos.z + modeVal.z, val.col[0], val.col[1], val.col[2], val.col[3])
+          end
+        end
+      end
+    end
+  end
+  if mode == "forces" then
+    im.Checkbox("Old Visualization ##forces",vEditor.nodeDebugModes.forces.oldVisCheckBox)
+    if vEditor.nodeDebugModes.forces.oldVisCheckBox[0] then
+      vEditor.forceOldVis()
+    else
+      vEditor.addRange(vEditor.nodeDebugModes.forces, "forces")
+    end
+
+    local rangeInfo = {}
+    local rangeList = {}
+    for i,val in ipairs(vEditor.nodeDebugModes.forces.rangeList) do
+      rangeList[i] = {}
+      rangeList[i].addRangeActive = val.addRangeActive
+      rangeList[i].min = val.value[0]
+      rangeList[i].max = val.value[1]
+      rangeList[i].color = {val.col[0], val.col[1], val.col[2], val.col[3]}
+    end
+    rangeInfo.rangeList = rangeList
+
+    vEditor.vehicle:queueLuaCommand('bdebug.state.vehicle.mode =' .. serialize(rangeInfo) .. '; bdebug.state.debugEnabled=true; bdebug.state.vehicle.nodeVis ="' .. mode .. '";bdebug.setState(bdebug.state)')
+  end
+  if mode == "density" then
+    im.Checkbox("old Visualization##den",vEditor.nodeDebugModes.density.oldVisCheckBox)
+    if vEditor.nodeDebugModes.density.oldVisCheckBox[0] then
+      vEditor.densityOldVis()
+    end
+  end
+  im.EndChild()
+end
+
+local function checkNodeText(mode)
+  im.BeginChild1("Nodes Texts##texts", im.ImVec2(0,200), true, im.WindowFlags_NoScrollWithMouse)
+  if mode == "weights" then
+    if vEditor.nodeDebugModes.weights.totalWeight then
+      im.Text( "Total weight: " .. string.format("%.2f kg", vEditor.nodeDebugModes.weights.totalWeight))
+    end
+  else
+    if mode == "numbers" or mode == "names+numbers" or mode == "names" then
+      for i = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+        local node = vEditor.vehData.nodes[i]
+        local text = "" .. node.cid
+        if mode == "names+numbers" then text = (node.name or ("[" .. node.cid .. "]")) .. " " .. node.cid end
+        if mode == "names" then text = node.name or ("[" .. node.cid .. "]") end
+        local pos = vEditor.vehicleNodes[node.cid]
+        dbgdraw.Text(pos.x, pos.y, pos.z, text, 0.5, 0, 1, 1)
+      end
+    elseif mode == "materials" then
+      for i = 0, tableSizeC(vEditor.vehData.nodes) - 1 do
+        local node = vEditor.vehData.nodes[i]
+        local mat = particles.getMaterialByID(materials, node.nodeMaterial)
+        local matname = "unknown"
+        local col = {1,0,0,1} -- unknown material: red
+        if mat ~= nil then
+          col = {mat.colorR/255, mat.colorG/255, mat.colorB/255, 1}
+          matname = mat.name
+        end
+        local pos = vEditor.vehicleNodes[node.cid]
+        dbgdraw.Text(pos.x, pos.y, pos.z, (node.name or ("[" .. node.cid .. "]")) .. " " .. matname, col[1], col[2], col[3], col[4])
+      end
+    end
+  end
+  im.EndChild()
+end
+
+local function onEditorGui()
+  if not vEditor.vehicle then return end
+
+  if prefsLoaded then
+    applyPreferences()
+    prefsLoaded = false
+  end
+
+  if editor.beginWindow(wndName, wndName) then
+    vEditor.vehicle:queueLuaCommand([[
+      local total, min, max = extensions.vehicleEditor_nodes.calculateNodesWeight();
+      obj:queueGameEngineLua("vEditor.nodeDebugModes.weights.totalWeight =" .. total .. "; vEditor.nodeDebugModes.weights.min =" .. min .. "; vEditor.nodeDebugModes.weights.max =" .. max)]])
+    vehPos = vEditor.vehicle:getPosition()
+    im.TextColored(im.ImVec4(0.3, 0.9, 0.2, 1.0), "Node Text        ")
+    im.SameLine()
+    if im.Combo1("##", nodeTextIndex, nodeTextModeTbl) then
+      changeNodeTextMode(nodeTextMode[nodeTextIndex[0]+1])
+    end
+
+    im.TextColored(im.ImVec4(0.3, 0.9, 0.2, 1.0), "Visualization mode")
+    im.SameLine()
+    if im.Combo1("",nodeModeIndex, nodeVisTbl) then
+      changeNodeMode(nodePropTbl[nodeModeIndex[0]+1])
+    end
+    checkNodeText(nodeText)
+    checkNodeProp(nodeMode)
+  end
+  editor.endWindow()
+end
+
+local function onSerialize()
+  return {
+    nodeModeIndex = nodeModeIndex[0],
+    nodeTextIndex = nodeTextIndex[0],
+  }
+end
+
+local function onDeserialized(data)
+  init()
+  nodeModeIndex[0] = data.nodeModeIndex
+  nodeTextIndex[0] = data.nodeTextIndex
+end
+
+local function open()
+  editor.showWindow(wndName)
+end
+
+local function onEditorInitialized()
+  init()
+  editor.registerWindow(wndName, im.ImVec2(500,200))
+  if vEditor.modesButtons then
+    vEditor.addModesButton("Node visualization modes",open,vEditor.modesButtons.nodes)
+    vEditor.addModesTabItem("Nodes",vEditor.modesButtons.nodes)
+  end
+end
+
+local function onEditorToolWindowHide(closedWindow)
+  if closedWindow == wndName and vEditor.vehicle then
+    vEditor.vehicle:queueLuaCommand([[bdebug.state.debugEnabled=false; bdebug.state.vehicle.mode = nil; bdebug.state.vehicle.nodeVis = "off";
+                                      bdebug.state.vehicle.nodeText = "off"; bdebug.setState(bdebug.state)]])
+  end
+end
+
+local function onEditorToolWindowShow(window)
+  if window == wndName and vEditor.vehicle then
+    changeNodeTextMode(nodeTextMode[nodeTextIndex[0]+1])
+    changeNodeMode(nodePropTbl[nodeModeIndex[0]+1])
+  end
+end
+
+M.open = open
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+M.onEditorToolWindowHide = onEditorToolWindowHide
+M.onEditorToolWindowShow = onEditorToolWindowShow
+M.onEditorRegisterPreferences = onEditorRegisterPreferences
+M.onSerialize = onSerialize
+M.onDeserialized = onDeserialized
+
+return M

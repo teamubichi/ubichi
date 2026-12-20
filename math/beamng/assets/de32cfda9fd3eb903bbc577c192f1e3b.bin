@@ -1,0 +1,352 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+M.dependencies = {'core_vehicle_manager'}
+
+local ffi = require("ffi")
+local dbgdraw = require('utils/debugDraw')
+local im = extensions.ui_imgui
+M.menuItems = {}
+local subModules = {}
+local utils = {"veLoadEditor", "veUtils", "veMenu"}
+local vEditorCurrentStatePath = "settings/vEditor/currentState.json"
+local _vEditor = M
+local dockOpen = im.BoolPtr(true)
+local imgui_true = ffi.new("bool", true)
+local imgui_false = ffi.new("bool", false)
+local LayoutSaved = 0
+local initialized = false
+local lastFrameMode
+
+rawset(_G, 'vEditor', _vEditor)
+
+local function createMenu(subItems)
+  for k, v in pairs(subItems) do
+    if type(v) == "table" then
+      if im.BeginMenu(k) then
+        createMenu(v)
+        im.EndMenu()
+      end
+    elseif im.MenuItem1(k) then
+      v()
+    end
+  end
+end
+
+local function generateTable(str, open)
+  local temp = M.menuItems
+  local list = {}
+  for p in string.gmatch(str, "%s*%a+[%s%a+]*") do
+    table.insert(list, p)
+  end
+  for k = 1, #list do
+    local new = temp[list[k]] or {}
+    if k < #list - 1 then
+      temp[list[k]] = new
+      temp = new
+    elseif k ~= #list then
+      new[list[k + 1]] = open
+      temp[list[k]] = new
+    end
+  end
+  return M.menuItems
+end
+
+local function initializeEditorExtensions()
+  for _, val in ipairs(subModules) do
+    if extensions[val] and extensions[val].onEditorInitialized then
+      extensions[val].onEditorInitialized()
+    end
+  end
+end
+
+local function initializeExtensions()
+  subModules = {}
+  local luaFiles = FS:findFiles("/lua/ge/extensions/editor/vehicleEditor/", "ve*.lua", -1, true, false)
+  for _, file in ipairs(luaFiles) do
+    local _, fn, _ = path.split(file)
+    local name = string.sub(fn, 1, -5)
+    if name ~= "veMain" and not tableFindKey(utils, name) then
+      local ext = extensions.use("editor_vehicleEditor_" .. name)
+
+      if ext and ext.menuEntry then-- print(ext.menuEntry) end
+        if type(ext.open) == "function" and type(ext.menuEntry) == "string" then
+          if string.match(ext.menuEntry, "/") then
+            M.menuItems = generateTable(ext.menuEntry, ext.open)
+          else
+            table.insert(M.menuItems, {ext.menuEntry, ext.open})
+          end
+        end
+      end
+
+      table.insert(subModules, "editor_vehicleEditor_" .. name)
+    end
+  end
+  extensions.load(subModules)
+end
+
+local function clearDebugModes()
+  vEditor.changeNodeMode("Empty")
+  vEditor.changeNodeTextMode("Empty")
+  vEditor.changeBeamMode("Empty")
+  if vEditor.collisionTriangle then
+    vEditor.toggleTriangleDebugDraw()
+  end
+  core_vehicles.changeMeshVisibility(1)
+end
+
+function M.initialize()
+  M.vehicle = be:getPlayerVehicle(0)
+  --M.vhInspector = require("editor/vehicleEditor/api/vhInspector")
+  M.interface = require("editor/vehicleEditor/api/interface")
+  M.beams = require("editor/vehicleEditor/api/beams")
+  M.nodes = require("editor/vehicleEditor/api/nodes")
+  M.triangles = require("editor/vehicleEditor/api/triangles")
+  M.powerTrainUtils = require("editor/vehicleEditor/api/powerTrainUtils")
+
+  M.interface.initialize(M)
+  M.beams.initialize(M)
+  M.nodes.initialize(M)
+  --M.vhInspector.initialize(M)
+  M.triangles.initialize(M)
+  M.powerTrainUtils.initialize(M)
+
+  initializeExtensions()
+  initializeEditorExtensions()
+  M.selection = {}
+  M.clearDebugModes = clearDebugModes
+  initialized = true
+end
+
+local function fileMenu()
+  im.TextColored(im.ImVec4(1.0, 0.0, 0.0, 1.0), 'Vehicle Debug Menu ')
+
+  if im.BeginMenu("File", imgui_true) then
+    if im.MenuItem1("Open Jbeam Inspector",nil,imgui_false,imgui_true) then
+      vEditor.openInspector()
+    end
+    if im.MenuItem1("Open Vehicle Inspector",nil,imgui_false,imgui_true) then
+      vEditor.addMainWindow()
+    end
+    if im.MenuItem1("New Jbeam", nil, imgui_false, imgui_true) then
+      --TODO
+    end
+    if im.MenuItem1("Open Jbeam", nil, imgui_false, imgui_true) then
+      --TODO
+    end
+    im.Separator()
+    if im.MenuItem1("Save file", nil, imgui_false, imgui_true) then
+      --TODO
+    end
+    if im.MenuItem1("Save Jbeam As...", nil, imgui_false, imgui_true) then
+      --TODO
+    end
+    im.Separator()
+    if im.MenuItem1("Exit Editor", nil, imgui_false, imgui_true) then
+      --TODO
+    end
+    im.EndMenu()
+  end
+end
+
+local function appMenu()
+ if im.BeginMenu("Apps") then
+    for k, item in pairs(vEditor.menuItems) do
+      if type(k) == "string" then
+        if im.BeginMenu(k) then
+          createMenu(item)
+          im.EndMenu()
+        end
+      elseif im.MenuItem1(item[1]) then
+        item[2]()
+      end
+    end
+    im.EndMenu()
+  end
+end
+
+local function layoutMenu()
+local LayoutStatus = ''
+  if im.BeginMenu('Layout') then
+    if im.MenuItem1("Enable Auto-Load") then
+      -- Avoid saving if layout is empty
+      if (im.GetIO().MetricsRenderWindows > 1) then
+        serializeDefaults()
+        LayoutSaved = 1
+      else
+        LayoutSaved = 2
+      end
+    end
+    if im.MenuItem1("Stop Auto-Load") then
+      clearDefaults()
+      LayoutSaved = 3
+    end
+
+    if LayoutSaved ~= 0 then
+      if LayoutSaved == 1 then
+        LayoutStatus = 'Layout Saved'
+      elseif LayoutSaved == 2 then
+        LayoutStatus = 'No layout to save'
+      elseif LayoutSaved == 3 then
+        LayoutStatus = 'Layout Cleared'
+      end
+    end
+    im.TextColored(im.ImVec4(1.0, 1.0, 0.0, 1.0), LayoutStatus)
+    im.EndMenu()
+  end
+end
+
+local function onEditorGui(dtReal, dtSim, dtRaw)
+  if not vEditor.vehData then
+    local vehData = extensions.core_vehicle_manager.getPlayerVehicleData()
+    if vehData then
+      vEditor.vehData = vehData.vdata
+    end
+  end
+
+  M.vehicle = be:getPlayerVehicle(0)
+  if M.vehicle then
+    dbgdraw.copy_vehicle_nodes(vEditor.vehicle:getId(), vEditor.vehicleNodes, vEditor.vehicleNodeCount)
+  end
+
+  if M.vehicle and not initialized then
+    M.initialize()
+  end
+
+  if not editor.isWindowVisible("vehicleEditor") then
+    return
+  end
+
+  if vEditor.mode == "Nodes" and editor.keyModifiers.shift and not vEditor.partWindowActive then
+    vEditor.selectNodeByMouse()
+  end
+  if vEditor.mode =="Beams" and editor.keyModifiers.shift and not vEditor.partWindowActive then
+    vEditor.selectBeamByMouse()
+  end
+
+  if lastFrameMode ~= vEditor.mode then
+    if vEditor.mode == "Triangles" then
+    end
+  end
+
+  lastFrameMode = vEditor.mode
+
+  if editor.beginWindow("vehicleEditor", "Vehicle Editor", im.WindowFlags_MenuBar) then
+    if not vEditor.vehData and M.vehicle then
+      vEditor.vehData = extensions.core_vehicle_manager.getPlayerVehicleData().vdata
+    end
+    if im.BeginMenuBar() then
+      if M.vehicle then
+        fileMenu()
+        appMenu()
+      end
+      layoutMenu()
+      if M.vehicle then
+        im.Button('Vehicle ID - ' .. tostring(M.vehicle:getId()))
+      else
+        im.Button('No player vehicle')
+      end
+      im.EndMenuBar()
+    end
+  end
+  editor.endWindow()
+end
+
+local function onWindowMenuItem()
+  local vehicle = be:getPlayerVehicle(0)
+  if vehicle then
+    vEditor.vehicleNodeCount = vehicle:getNodeCount()
+    vEditor.vehicleNodes = ffi.new("Vector3[?]", vEditor.vehicleNodeCount)
+  end
+  editor.showWindow("vehicleEditor")
+end
+
+local function onEditorInitialized()
+  editor.registerWindow("vehicleEditor", im.ImVec2(500, 600))
+  editor.addWindowMenuItem("Vehicle Editor", onWindowMenuItem)
+  editor.editModes.vehicleEditor =
+  {
+    actionMap = "VehicleEditor",
+    onActivate = nop,
+    onDeactivate = nop,
+    onUpdate = nop,
+    auxShortcuts = {}
+  }
+  editor.editModes.vehicleEditor.auxShortcuts[bit.bor(editor.AuxControl_Shift, editor.AuxControl_LMB)] = "Select node/beam"
+end
+
+local function onExtensionLoaded()
+  M.vehicle = be:getPlayerVehicle(0)
+  local vehData = extensions.core_vehicle_manager.getPlayerVehicleData()
+  if vehData then
+    vEditor.vehData = vehData.vdata
+  end
+  if M.vehicle then
+    vEditor.vehicleNodeCount = M.vehicle:getNodeCount()
+    vEditor.vehicleNodes = ffi.new("Vector3[?]", vEditor.vehicleNodeCount)
+  end
+end
+
+local function onExtensionUnloaded()
+  for _, name in ipairs(subModules) do
+    extensions.unload(name)
+  end
+end
+
+local function onVehicleSwitched(oldVehicle, newVehicle, player)
+  local vehicleData = extensions.core_vehicle_manager.getVehicleData(newVehicle)
+  if vehicleData then
+    vEditor.vehData = vehicleData.vdata
+    M.vehicle = be:getObjectByID(newVehicle)
+    vEditor.vehicleNodeCount = tableSizeC(vEditor.vehData.nodes)
+    vEditor.vehicleNodes = ffi.new("Vector3[?]", vEditor.vehicleNodeCount)
+  end
+end
+
+local function onEditorToolWindowHide(closedWindow)
+  if closedWindow == "Vehicle Inspector" and vEditor.vehicle then
+    vEditor.mode = nil
+    lastFrameMode = nil
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=false; bdebug.state.vehicle.collisionTriangle = false; bdebug.setState(bdebug.state)')
+  end
+end
+
+local function onEditorToolWindowShow(windowName)
+  if windowName == "vehicleEditor" then
+    editor.selectEditMode(editor.editModes.vehicleEditor)
+  end
+end
+
+local function onVehicleDestroyed()
+  M.vehicle = nil
+  vEditor.vehData = nil
+end
+
+local function onEditorRegisterPreferences(prefsRegistry)
+  if M.vehicle and not initialized then
+    M.initialize()
+  end
+  for _, val in ipairs(subModules) do
+    if extensions[val] and extensions[val].onEditorRegisterPreferences then
+      extensions[val].onEditorRegisterPreferences(prefsRegistry)
+    end
+  end
+end
+
+M.onEditorToolWindowHide = onEditorToolWindowHide
+M.onEditorToolWindowShow = onEditorToolWindowShow
+M.onExtensionLoaded = onExtensionLoaded
+M.onExtensionUnloaded = onExtensionUnloaded
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+M.onEditorRegisterPreferences = onEditorRegisterPreferences
+M.onVehicleSwitched = onVehicleSwitched
+M.onVehicleDestroyed = onVehicleDestroyed
+
+
+-- public interface
+M.onDebugDrawActive = onDebugDrawActive
+
+return M

@@ -1,0 +1,137 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+-- this is a little helper for the level people, so they can mark things :)
+
+local M = {}
+
+local im = ui_imgui
+local imUtils = require('ui/imguiUtils')
+local rcAPI = require('util/renderComponentsAPI')
+local settings = {}
+local toolWindowName = "rendererComponents"
+
+local function renderSettingsGui(settingNode, path)
+  for _, s in pairs(settingNode) do
+    local newPath = path .. '/' .. tostring(s.name)
+    local nodeType = s.type or 'sliderFloat'
+    local changed = false
+
+    if nodeType == 'sliderFloat' and s.range then
+      if not s.cVal then
+        local initialValue = s.default or s.range[1]
+        if s.tsVar then
+          --print(newPath .. ' = ' .. tostring(TorqueScript.getVar(s.tsVar)) .. ' (' .. tostring(s.tsVar) .. ')')
+          initialValue = tonumber(TorqueScript.getVar(s.tsVar)) or 0
+        end
+        --print("initialValue = " .. tostring(initialValue))
+        s.cVal = im.FloatPtr(initialValue)
+      end
+      if im.SliderFloat((s.title or s.name) .. '##' .. tostring(newPath), s.cVal, s.range[1], s.range[2]) then
+        --print('value changed: ' .. tostring(newPath) .. ' = ' .. tostring(s.cVal[0]))
+        if s.tsVar then
+          rcAPI.setSetting(s.tsVar, s.cVal[0])
+        end
+        changed = true
+      end
+
+    elseif nodeType == 'bool' then
+      if not s.cVal then
+        local initialValue = s.default
+        if s.tsVar then
+          initialValue = tonumber(TorqueScript.getVar(s.tsVar))
+        end
+        s.cVal = im.BoolPtr(initialValue ~= 0)
+      end
+      if im.Checkbox((s.title or s.name) .. '##' .. tostring(newPath), s.cVal) then
+        --print('value changed: ' .. tostring(newPath) .. ' = ' .. tostring(s.cVal[0]))
+        if s.tsVar then
+          local val = 0
+          if s.cVal[0] then val = 1 end
+          rcAPI.setSetting(s.tsVar, val)
+        end
+        changed = true
+      end
+
+    elseif nodeType == 'combo' then
+      if not s.cVal then
+        local initialValue = s.default
+        if s.tsVar then
+          initialValue = tonumber(TorqueScript.getVar(s.tsVar))
+        end
+        --print("initialValue = " .. tostring(initialValue))
+        s.cVal = initialValue
+        s.valMap = {}
+        for ck, cv in pairs(s.values) do
+          s.valMap[cv] = ck
+        end
+      end
+
+      if im.BeginCombo((s.title or s.name) .. '##' .. tostring(newPath), s.valMap[s.cVal]) then
+        for ck, cv in pairs(s.values) do
+          local selected = s.values
+          if im.Selectable1(ck, cv == s.cVal) then
+            s.cVal = cv
+            --print('value changed: ' .. tostring(newPath) .. ' = ' .. tostring(s.cVal))
+            if s.tsVar then
+              rcAPI.setSetting(s.tsVar, s.cVal)
+            end
+            changed = true
+          end
+        end
+        im.EndCombo()
+      end
+
+    elseif nodeType == 'color' then
+      if not s.cVal then
+        local initialValue = s.default
+        if s.tsVar then
+          initialValue = split(TorqueScript.getVar(s.tsVar), ' ')
+        end
+        s.cVal = ffi.new('float[4]', tonumber(initialValue[1]), tonumber(initialValue[2]), tonumber(initialValue[3]), tonumber(initialValue[4]))
+      end
+
+      if im.ColorEdit4((s.title or s.name) .. '##' .. tostring(newPath), s.cVal) then
+        if s.tsVar then
+          local tsValStr = tostring(s.cVal[0]) .. ' ' .. tostring(s.cVal[1]) .. ' ' .. tostring(s.cVal[2]) .. ' ' .. tostring(s.cVal[3])
+          rcAPI.setSetting(s.tsVar, tsValStr)
+        end
+        changed = true
+      end
+
+    elseif type(s.settings) == 'table' then
+      if im.TreeNode1(tostring(s.title or s.name)) then -- newPath
+        renderSettingsGui(s.settings, newPath)
+        im.TreePop()
+      end
+    else
+      im.TextUnformatted("TODO: unknown type: " .. tostring(nodeType))
+    end
+  end
+end
+
+local function onEditorGui()
+  if editor.beginWindow(toolWindowName, "Renderer Components") then
+    renderSettingsGui(settings, "")
+  end
+  editor.endWindow()
+end
+
+local function onWindowMenuItem()
+  settings = rcAPI.getSettings(true)
+  editor.showWindow(toolWindowName)
+end
+
+
+local function onEditorInitialized()
+  editor.registerWindow(toolWindowName, im.ImVec2(300, 500))
+  editor.addWindowMenuItem("Renderer Components", onWindowMenuItem)
+  settings = rcAPI.getSettings(true)
+end
+
+-- public interface
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+
+return M

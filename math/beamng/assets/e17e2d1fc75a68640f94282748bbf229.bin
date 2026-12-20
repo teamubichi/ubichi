@@ -1,0 +1,48 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2, 2166
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+bg2
+  rotate: false
+  xy: 2, 1084
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2004, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2004, 2166
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+truck1
+  rotate: false
+  xy: 2, 2
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+truck2
+  rotate: false
+  xy: 2004, 1084
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1

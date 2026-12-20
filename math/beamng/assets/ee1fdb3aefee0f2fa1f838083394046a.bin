@@ -1,0 +1,38 @@
+angular.module('beamng.stuff')
+
+/**
+ * @ngdoc controller
+ * @name beamng.stuff:ScenarioStartController
+ * @description Controller for the view that appears on scenario start
+**/
+.controller('ComicController', ['Utils', '$scope', '$rootScope', '$stateParams', 'gamepadNav', 'SpatialNavigation', function (Utils, $scope, $rootScope, $stateParams, gamepadNav, SpatialNavigation) {
+  var prevCross = gamepadNav.crossfireEnabled()
+    , prevGame = gamepadNav.gamepadNavEnabled()
+    , prevSpatial = gamepadNav.gamepadNavEnabled()
+  ;
+
+  gamepadNav.enableCrossfire(false);
+  gamepadNav.enableGamepadNav(false);
+  gamepadNav.enableSpatialNav(true);
+
+  bngApi.engineLua("extensions.core_input_bindings.menuActive(true)");
+
+  $scope.$on('$destroy', () => {
+    bngApi.engineLua("extensions.core_input_bindings.menuActive(false)");
+
+    gamepadNav.enableCrossfire(prevCross);
+    gamepadNav.enableGamepadNav(prevGame);
+    gamepadNav.enableSpatialNav(prevSpatial);
+
+  });
+
+  $scope.confirmTriggered = function () {
+    $rootScope.$broadcast('forceSpineAnimationEnd');
+  };
+
+  if (!$stateParams.comiclist.isEmpty()) {
+    Utils.waitForCefAndAngular(() => {
+      $rootScope.$broadcast('startSpineAnimation', $stateParams.comiclist);
+    });
+  }
+}])

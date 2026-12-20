@@ -1,0 +1,10 @@
+#ifndef _SHADER_VEHICLE_DATA_H_HLSL_
+#define _SHADER_VEHICLE_DATA_H_HLSL_
+
+struct VehiclePart {
+    uint4 diffColors;
+    uint3 padding;
+    uint detailFactors;
+};
+
+#endif // _SHADER_VEHICLE_DATA_H_HLSL_

@@ -1,0 +1,46 @@
+local M = {}
+
+local im = extensions.ui_imgui
+local wndName = "Visualization"
+local selected = ''
+local visWnd = im.BoolPtr(false)
+
+local function onEditorGui()
+  if selected ~= vEditor.mode then editor.hideWindow(wndName) end
+  if editor.beginWindow(wndName, wndName) then
+    for k,v in pairs(vEditor.inspectorTypeHandlers) do
+      if v.typeName == vEditor.mode then
+        if v.guiCallback then v.guiCallback() end
+      end
+    end
+  end
+  editor.endWindow()
+end
+
+local function openVis()
+  visWnd[0] = true
+  editor.registerWindow(wndName, im.ImVec2(600,650),im.ImVec2(2000,720))
+  editor.showWindow(wndName)
+  selected = vEditor.mode
+end
+
+local function onEditorInitialized()
+  vEditor.openVis = openVis
+end
+
+function M.onSerialize()
+  return{
+    visWnd = visWnd[0],
+    selectedMode = selected,
+  }
+end
+
+function M.onDeserialized(data)
+  visWnd[0] = data.visWnd
+  selected = data.selectedMode
+end
+
+M.onEditorInitialized = onEditorInitialized
+M.onEditorGui = onEditorGui
+
+return M

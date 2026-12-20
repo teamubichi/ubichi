@@ -1,0 +1,75 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+local logTag = 'editor_layout'
+local imgui = ui_imgui
+local imguiUtils = require('ui/imguiUtils')
+local imguiIO = imgui.GetIO()
+local defaultDirectory = "settings\\editor\\layouts\\Default"
+
+local frameCount = 0
+local layoutDirectory
+local loadingPhase = 0
+
+local function getWindowLayouts()
+  return FS:directoryList("settings/editor/layouts/", false, true)
+end
+
+local function loadWindowLayout(layout)
+  layoutDirectory = layout or defaultDirectory
+  editor.loadWindowsState(layoutDirectory .. "\\windowsState.json")
+  editor.setEditorActive(false)
+end
+
+local function saveWindowLayout(layoutName)
+  editor.saveWindowsState("settings\\editor\\layouts\\" .. layoutName .. "\\windowsState.json")
+  imgui.saveIniSettingsToDisk("settings\\editor\\layouts\\" .. layoutName .. "\\imgui.ini")
+end
+
+local function deleteWindowLayout(layoutPath)
+  for _, path in ipairs(FS:findFiles(layoutPath, "*", -1, true, false)) do
+    FS:removeFile(path)
+  end
+  FS:directoryRemove(layoutPath)
+end
+
+local function resetLayouts()
+  for _, path in ipairs(FS:findFiles("settings\\editor\\layouts", "*", 0, true, true)) do
+    deleteWindowLayout(path)
+  end
+  FS:directoryRemove("settings\\editor\\layouts")
+  loadWindowLayout()
+end
+
+local function onUpdate(dtReal, dtSim)
+  if layoutDirectory then
+    frameCount = frameCount + 1
+    if loadingPhase == 0 and frameCount > 1 then
+      if FS:getFileRealPath(layoutDirectory) == FS:getFileRealPath(defaultDirectory) then
+        imgui.loadIniSettingsFromDisk("settings\\default_imgui.ini")
+      else
+        imgui.loadIniSettingsFromDisk(layoutDirectory .. "\\imgui.ini")
+      end
+      frameCount = 0
+      loadingPhase = 1
+    end
+
+    if loadingPhase == 1 and frameCount > 1 then
+      editor.setEditorActive(true)
+      frameCount = 0
+      layoutDirectory = nil
+      loadingPhase = 0
+    end
+  end
+end
+
+M.getWindowLayouts = getWindowLayouts
+M.loadWindowLayout = loadWindowLayout
+M.saveWindowLayout = saveWindowLayout
+M.deleteWindowLayout = deleteWindowLayout
+M.resetLayouts = resetLayouts
+M.onUpdate = onUpdate
+
+return M

@@ -1,0 +1,90 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+background
+  rotate: false
+  xy: 2004, 3033
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+boom2
+  rotate: false
+  xy: 2852, 799
+  size: 300, 241
+  orig: 300, 241
+  offset: 0, 0
+  index: -1
+boomground
+  rotate: false
+  xy: 3291, 1270
+  size: 300, 241
+  orig: 300, 241
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1736
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+carfire1
+  rotate: false
+  xy: 2004, 248
+  size: 846, 792
+  orig: 846, 792
+  offset: 0, 0
+  index: -1
+characters1
+  rotate: false
+  xy: 2, 869
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2818
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2004, 1042
+  size: 1285, 1122
+  orig: 1285, 1122
+  offset: 0, 0
+  index: -1
+foreground
+  rotate: false
+  xy: 2, 2
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+midground
+  rotate: false
+  xy: 2004, 2166
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+smoke
+  rotate: false
+  xy: 3291, 1513
+  size: 319, 651
+  orig: 319, 651
+  offset: 0, 0
+  index: -1
+spb1
+  rotate: false
+  xy: 2004, 36
+  size: 515, 210
+  orig: 515, 210
+  offset: 0, 0
+  index: -1

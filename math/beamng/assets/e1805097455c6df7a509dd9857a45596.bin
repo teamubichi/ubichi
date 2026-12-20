@@ -1,0 +1,5 @@
+:: this file executes the console so it executes the benchmark lua file
+@pushd %~dp0\..
+"%~dp0\console.x64.exe" file lua/console/bananabench-print.lua
+@popd
+@pause

@@ -1,0 +1,340 @@
+local C = {}
+local im = ui_imgui
+local _uid = 0 -- do not use ever
+local function getNextUniqueIdentifier()
+  _uid = _uid + 1
+  return _uid
+end
+
+-- initializes stuff for the helper.
+function C:init(editName, objectName)
+  self.id = getNextUniqueIdentifier()
+  self.editName = editName
+  self.objectName = objectName or "Object"
+
+  -- which components of the transform are editable
+  self.allowTranslate = true
+  self.allowRotate = true
+  self.allowScale = true
+  -- if the scale is one or three dimensions
+  self.oneDimensionalScale = false
+
+  self.pos = vec3(0,0,0)
+  self.rot = quat(0,0,0,1)
+  self.scl = vec3(1,1,1)
+  self:setOneDimensionalScale(self.oneDimensionalScale)
+
+  self.inputPos = im.ArrayFloat(3)
+  self.inputRot = im.ArrayFloat(4)
+
+  -- which elements should show when you call update()
+  self.showWidgets = true
+  self.showGizmo = true
+
+  self:set()
+
+  editor.editModes[editName] =
+  {
+    displayName = editName,
+    onUpdate = function()   if im.IsKeyDown(im.GetKeyIndex(im.Key_Escape)) then editor.selectEditMode(editor.editModes.objectSelect) end end,
+    onActivate = function() self:onActivate() end,
+    onDeactivate = function() self:onDeactivate() end,
+    auxShortcuts = { esc = 'Exit editing ' .. editName}
+  }
+end
+
+-- toggles between single value and vec3 value for scale.
+function C:setOneDimensionalScale(ods)
+  self.oneDimensionalScale = ods
+  if ods then
+    self.scl = self.scl.x or 1
+    self.inputScl = im.FloatPtr(self.scl)
+  else
+    self.scl = vec3(1,1,1)*(type(self.scl) == 'number' and self.scl or 1)
+    self.inputScl = im.ArrayFloat(3)
+    self.inputScl[0] = im.Float(self.scl.x)
+    self.inputScl[1] = im.Float(self.scl.y)
+    self.inputScl[2] = im.Float(self.scl.z)
+  end
+end
+
+-- starts the edit mode if not already in it
+function C:start()
+  if not self:correctEditMode() then
+    editor.selectEditMode(editor.editModes[self.editName])
+  end
+end
+
+-- stops the edit mode if currently in it
+function C:stop()
+  if self:correctEditMode() then
+    editor.selectEditMode(nil)
+  end
+end
+
+-- sets the position, rotation and scale of the helper. nil parameters are ignored,
+-- so you can only set the rotation with :set(nil, quat(...), nil) for example
+function C:set(pos, rot, scl)
+  if self.oneDimensionalScale then
+    if scl and type(scl) ~= 'number' then scl = (scl and (scl.x or scl[1])) or 1 end
+  else
+    if scl and type(scl) == 'number' then scl = vec3(1,1,1) * (scl or 1) end
+  end
+  self.rot = rot or self.rot
+  self.pos = pos or self.pos
+  self.scl = scl or self.scl
+  self:updateTransform()
+  self:updateInputFields()
+end
+
+-- updates the transform associated with the object
+function C:updateTransform()
+  self.transform = QuatF(self.rot.x, self.rot.y, self.rot.z, self.rot.w):getMatrix()
+  self.transform:setPosition(self.pos:toPoint3F())
+  if self:correctEditMode() then
+    editor.setAxisGizmoTransform(self.transform)
+  end
+end
+
+-- updates the input fields
+function C:updateInputFields()
+  self.inputPos[0] = im.Float(self.pos.x)
+  self.inputPos[1] = im.Float(self.pos.y)
+  self.inputPos[2] = im.Float(self.pos.z)
+
+  self.inputRot[0] = im.Float(self.rot.x)
+  self.inputRot[1] = im.Float(self.rot.y)
+  self.inputRot[2] = im.Float(self.rot.z)
+  self.inputRot[2] = im.Float(self.rot.w)
+
+  if self.oneDimensionalScale then
+    self.inputScl[0] = self.scl
+  else
+    self.inputScl[0] = im.Float(self.scl.x)
+    self.inputScl[1] = im.Float(self.scl.y)
+    self.inputScl[2] = im.Float(self.scl.z)
+  end
+end
+
+function C:update()
+  local gizmo = self:gizmo()
+  local widget = self:widget()
+  return gizmo or widget
+end
+
+function C:enableEditing()
+  self:updateTransform()
+  editor.selectEditMode(editor.editModes[self.editName])
+end
+
+-- draws helper functionality
+function C:contextMenu()
+  local change = false
+  if im.MenuItem1("Position to Camera",nil,false,true) then
+    self:set(vec3(getCameraPosition()))
+    im.CloseCurrentPopup()
+    change = true
+  end
+  if im.MenuItem1("Position in front of Camera",nil,false,true) then
+    self:set(vec3(quat(getCameraQuat()) * vec3(0, 15, 0)) + vec3(getCameraPosition()))
+    im.CloseCurrentPopup()
+    change = true
+  end
+  if im.MenuItem1("Position down to Terrain",nil,false,true) then
+    self:set(vec3(self.pos.x, self.pos.y, core_terrain.getTerrainHeight(self.pos:toPoint3F()) or self.pos.z))
+    im.CloseCurrentPopup()
+    change = true
+  end
+  if im.MenuItem1("Rotation to Camera",nil,false,true) then
+    self:set(nil, quat(getCameraQuat()))
+    im.CloseCurrentPopup()
+    change = true
+  end
+  im.Separator()
+
+  if im.MenuItem1("Camera to Position",nil,false,true) then
+    if not commands.isFreeCamera() then
+      commands.setFreeCamera()
+    end
+    local camRot = quat(getCameraQuat())
+    setCameraPosRot(
+     self.pos.x, self.pos.y, self.pos.z,
+     camRot.x, camRot.y, camRot.z, camRot.w)
+    im.CloseCurrentPopup()
+    change = true
+  end
+  if im.MenuItem1("Camera to Rotation",nil,false,true) then
+    if not commands.isFreeCamera() then
+      commands.setFreeCamera()
+    end
+    local pos = vec3(getCameraPosition())
+    setCameraPosRot(
+     pos.x, pos.y, pos.z,
+     self.rot.x, self.rot.y, self.rot.z, self.rot.w)
+    im.CloseCurrentPopup()
+    change = true
+  end
+  if im.MenuItem1("Camera to Position+Rotation",nil,false,true) then
+    if not commands.isFreeCamera() then
+      commands.setFreeCamera()
+    end
+    setCameraPosRot(
+     self.pos.x, self.pos.y, self.pos.z,
+     self.rot.x, self.rot.y, self.rot.z, self.rot.w)
+    im.CloseCurrentPopup()
+    change = true
+  end
+  return change
+end
+
+-- draws a button to enter the editmode and handles the gizmo if in the edit mode
+function C:gizmo()
+  local contextChanged = false
+  if self.showGizmo then
+    im.PushID1("transform_util_"..self.id)
+    if not self:correctEditMode() then
+      if im.Button("Edit " .. self.objectName) then
+        self:enableEditing()
+      end
+    else
+      editor.updateAxisGizmo(function() self:beginDrag() end, function() self:endDragging() end, function() self:dragging() end)
+      editor.drawAxisGizmo()
+      if im.Button("Exit Editing " .. self.objectName) then
+        editor.selectEditMode(nil)
+      end
+    end
+    im.SameLine()
+    if im.Button("...") then
+      im.OpenPopup("Tranform Util Context Menu " .. self.objectName)
+    end
+    if im.BeginPopup("Tranform Util Context Menu " .. self.objectName) then
+      contextChanged = self:contextMenu()
+      im.EndPopup()
+    end
+    im.PopID()
+  end
+  local changed = self.changedDragged or self.changedDragging or contextChanged
+  self.changedDragged, self.changedDragging = nil, nil
+  return changed
+end
+
+-- draws all widgets that are enabled.
+function C:widget()
+  im.PushID1("transform_util_"..self.id)
+  local changed = false
+  if self.showWidgets then
+    if self.allowTranslate then
+      if im.InputFloat3(self.objectName.." Position", self.inputPos, "%0." .. editor.getPreference("ui.general.floatDigitCount") .. "f", im.InputTextFlags_EnterReturnsTrue) then
+        self.pos = vec3(self.inputPos[0], self.inputPos[1], self.inputPos[2])
+        changed = true
+      end
+    end
+    if self.allowRotate then
+      if im.InputFloat4(self.objectName.." Rotation", self.inputRot, "%0." .. editor.getPreference("ui.general.floatDigitCount") .. "f", im.InputTextFlags_EnterReturnsTrue) then
+        self.rot = quat(self.inputRot[0], self.inputRot[1], self.inputRot[2], self.inputRot[3])
+        changed = true
+      end
+    end
+    if self.allowScale then
+      if self.oneDimensionalScale then
+        if im.InputFloat(self.objectName.." Scale", self.inputScl, nil, nil, "%0." .. editor.getPreference("ui.general.floatDigitCount") .. "f", im.InputTextFlags_EnterReturnsTrue) then
+          self.scl = self.inputScl[0]
+          changed = true
+        end
+      else
+        if im.InputFloat3(self.objectName.." Scale", self.inputScl, "%0." .. editor.getPreference("ui.general.floatDigitCount") .. "f", im.InputTextFlags_EnterReturnsTrue) then
+          self.scl = vec3(self.inputScl[0], self.inputScl[1], self.inputScl[2])
+          changed = true
+        end
+      end
+    end
+    if changed then
+      self:updateTransform()
+    end
+  end
+  im.PopID()
+  return changed
+end
+
+-- dragging functions
+function C:beginDrag()
+  self.beginDragPos = vec3(self.pos)
+  self.beginDragRot = deepcopy(quat(self.rot))
+  self.beginDragScl = self.oneDimensionalScale and self.scl or vec3(self.scl)
+end
+function C:dragging()
+  if editor.getAxisGizmoMode() == editor.AxisGizmoMode_Translate and self.allowTranslate then
+    self.pos = vec3(editor.getAxisGizmoTransform():getColumn(3))
+    self.inputPos[0] = im.Float(self.pos.x)
+    self.inputPos[1] = im.Float(self.pos.y)
+    self.inputPos[2] = im.Float(self.pos.z)
+  elseif editor.getAxisGizmoMode() == editor.AxisGizmoMode_Rotate and self.allowRotate then
+    local rotation = QuatF(0,0,0,1)
+    rotation:setFromMatrix(editor.getAxisGizmoTransform())
+    if editor.getAxisGizmoAlignment() == editor.AxisGizmoAlignment_Local then
+      self.rot = quat(rotation)
+    else
+      self.rot = self.beginDragRot * quat(rotation)
+    end
+    self.inputRot[0] = im.Float(self.rot.x)
+    self.inputRot[1] = im.Float(self.rot.y)
+    self.inputRot[2] = im.Float(self.rot.z)
+    self.inputRot[2] = im.Float(self.rot.w)
+  elseif editor.getAxisGizmoMode() == editor.AxisGizmoMode_Scale and self.allowScale then
+    if self.oneDimensionalScale then
+      local scl = vec3(worldEditorCppApi.getAxisGizmoScale())
+      if scl.x ~= 1 then
+        scl = scl.x
+      elseif scl.y ~= 1 then
+        scl = scl.y
+      elseif scl.z ~= 1 then
+        scl = scl.z
+      else
+        scl = 1
+      end
+      if scl < 0 then
+        scl = 0
+      end
+      self.scl = self.beginDragScl * scl
+      self.inputScl[0] = self.scl
+    else
+      local scl = vec3(worldEditorCppApi.getAxisGizmoScale())
+      self.scl = self.beginDragScl:componentMul(scl)
+      self.inputScl[0] = im.Float(self.scl.x)
+      self.inputScl[1] = im.Float(self.scl.y)
+      self.inputScl[2] = im.Float(self.scl.z)
+    end
+  end
+  local x, y, z = self.rot * vec3(1,0,0), self.rot * vec3(0,1,0), self.rot * vec3(0,0,1)
+  debugDrawer:drawLine((self.pos-x*1000):toPoint3F(), (self.pos+x*1000):toPoint3F(), ColorF(0.9,0,0,0.6))
+  debugDrawer:drawLine((self.pos-y*1000):toPoint3F(), (self.pos+y*1000):toPoint3F(), ColorF(0,0.9,0,0.6))
+  debugDrawer:drawLine((self.pos-z*1000):toPoint3F(), (self.pos+z*1000):toPoint3F(), ColorF(0,0,0.9,0.6))
+
+  self.changedDragging = true
+
+end
+function C:endDragging()
+  self.changedDragged = true
+end
+
+-- helper function for getting if the correct edit mode is active
+function C:correctEditMode()
+  return (editor.editMode and editor.editMode.displayName == self.editName) or false
+end
+
+-- helper calbacks for the edit mode
+function C:onActivate()
+  editor.clearObjectSelection()
+  self:set()
+end
+function C:onDeactivate()
+  editor.clearObjectSelection()
+end
+
+return function(...)
+  local o = {}
+  setmetatable(o, C)
+  C.__index = C
+  o:init(...)
+  return o
+end

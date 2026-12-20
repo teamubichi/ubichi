@@ -1,0 +1,95 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+camera
+  rotate: true
+  xy: 2774, 2136
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+pieces32
+  rotate: false
+  xy: 2, 268
+  size: 692, 264
+  orig: 692, 264
+  offset: 0, 0
+  index: -1
+player
+  rotate: true
+  xy: 2, 534
+  size: 1357, 2367
+  orig: 1357, 2367
+  offset: 0, 0
+  index: -1
+sky
+  rotate: false
+  xy: 2, 1893
+  size: 2770, 2163
+  orig: 2770, 2163
+  offset: 0, 0
+  index: -1
+text1
+  rotate: true
+  xy: 2371, 1199
+  size: 692, 264
+  orig: 692, 264
+  offset: 0, 0
+  index: -1
+text2
+  rotate: false
+  xy: 2, 2
+  size: 692, 264
+  orig: 692, 264
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+carson
+  rotate: false
+  xy: 2, 1354
+  size: 1350, 2080
+  orig: 1350, 2080
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 1354, 1354
+  size: 1350, 2080
+  orig: 1350, 2080
+  offset: 0, 0
+  index: -1
+lowerarm
+  rotate: true
+  xy: 2, 2
+  size: 1350, 2080
+  orig: 1350, 2080
+  offset: 0, 0
+  index: -1
+mouth
+  rotate: false
+  xy: 2706, 1354
+  size: 1350, 2080
+  orig: 1350, 2080
+  offset: 0, 0
+  index: -1
+
+skeleton3.png
+size: 2048,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+uooerarm
+  rotate: false
+  xy: 2, 2
+  size: 1350, 2080
+  orig: 1350, 2080
+  offset: 0, 0
+  index: -1

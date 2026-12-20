@@ -1,0 +1,30 @@
+#include "shaders/common/bge.hlsl"
+
+
+#include "./postFx.hlsl"
+
+uniform_sampler2D( backBuffer, 0 );
+uniform_sampler1D( colorCorrectionTex, 1 );
+uniform_sampler1D( colorCorrectionDefaultTex, 2 );
+
+
+uniform float OneOverGamma;
+uniform float g_fColorCorrectionStrength;
+
+
+
+float4 main( PFXVertToPix IN ) : SV_Target
+{
+    float4 color = tex2D(backBuffer, IN.uv0.xy);
+    float colorCorrectionStrength = saturate(g_fColorCorrectionStrength);
+
+    // Apply the color correction.
+   color.r = lerp( tex1D( colorCorrectionDefaultTex, color.r ).r, tex1D( colorCorrectionTex, color.r ).r, colorCorrectionStrength);
+   color.g = lerp( tex1D( colorCorrectionDefaultTex, color.g ).g, tex1D( colorCorrectionTex, color.g ).g, colorCorrectionStrength);
+   color.b = lerp( tex1D( colorCorrectionDefaultTex, color.b ).b, tex1D( colorCorrectionTex, color.b ).b, colorCorrectionStrength);
+
+   // Apply gamma correction
+    color.rgb = pow( abs(color.rgb), OneOverGamma );
+
+    return color;
+}

@@ -1,0 +1,485 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local min = math.min
+local max = math.max
+local abs = math.abs
+local floor = math.floor
+local ceil = math.ceil
+local acos = math.acos
+
+local model_key = nil
+local config_key = nil
+local workerCoroutine = nil
+
+local logTag = "escCalibration"
+
+local highSpeedFactor = 2
+local speedFactor = 0
+
+local currentTargetAngle = 0
+local steeringSmoother = newTemporalSmoothing(0.2, 0.2)
+
+local minSpeed = 30 / 3.6
+local maxSpeed = 150 / 3.6
+local targetSpeedIndex = 0
+local testStartingSpeed = maxSpeed + 10
+local nextMeasureSpeed = maxSpeed
+local targetSpeedStepSize = 2 --m/s
+
+local targetAngleIndex = 0
+local minAngle = 0.5
+local maxAngle = 20
+local targetAngleStepSize = 1
+
+local measurementsTest1 = {}
+local measurementsTest2 = {}
+local measurementCounter = 0
+local avgMeasurements = {}
+local maxSteerAngle = 0
+local maxSteerAngleTimer = 0
+local maxSteerAngleCounter = 0
+
+local idleState = "Idling"
+local initState = "Initialization"
+local startingState = "Starting"
+local measureState = "Measuring"
+local settleState = "Settling"
+local finishedState = "Finished"
+local endState = "Testend"
+
+local testState = idleState
+local activeTest = 1
+local initWaitingTime = 2
+local settleTimer = 0
+local settleWatchdogTimer = 0
+local settleTime = 1
+
+local CMU = nil
+
+local function round(value)
+  return floor(value + 0.5)
+end
+
+-- switches to next vehicle
+local function killswitch()
+  --print(" === killswitch ===")
+  obj:queueGameEngineLua("util_calibrateESC.vehicleDone()")
+end
+
+local function watchdogHeartbeat()
+  obj:queueGameEngineLua("util_calibrateESC.heartbeat()")
+end
+
+local ccIntegral = 0
+local ccTargetSpeed
+local ccThrottleSmoother = newTemporalSmoothing(0.99, 0.99)
+local ccDisableSmoother = newTemporalSmoothing(0.5, 0.5)
+local ccHasReachedTargetSpeed = false
+
+local function updateCC(dt)
+  local throttleOverride
+  ccHasReachedTargetSpeed = false
+  if ccTargetSpeed then
+    local acc = sensors.gy2 / obj:getGravity()
+    local accError = max(acc - 0.4, 0)
+
+    local currentSpeed = electrics.values.wheelspeed or 0
+    local error = ccTargetSpeed - currentSpeed
+    ccIntegral = max(min(ccIntegral + error * dt, 1), 0)
+    local targetThrottle = max(max(min(error * 0.5 + ccIntegral * 0.01, 1), 0) - accError * 10, 0)
+    throttleOverride = ccThrottleSmoother:getUncapped(targetThrottle, dt)
+    ccHasReachedTargetSpeed = abs(error) / ccTargetSpeed <= 0.03
+
+    ccDisableSmoother:set(throttleOverride)
+  else
+    throttleOverride = ccDisableSmoother:getUncapped(0, dt)
+    if throttleOverride == 0 then
+      throttleOverride = nil
+    end
+  end
+
+  controller.getControllerSafe("vehicleController").setAggressionOverride(1)
+
+  electrics.values.throttleOverride = throttleOverride
+end
+
+local function updateGFX(dt)
+  if workerCoroutine ~= nil then
+    local errorfree, value = coroutine.resume(workerCoroutine)
+    if not errorfree then
+      log("E", logTag, debug.traceback(workerCoroutine, "workerCoroutine: " .. value))
+    end
+    watchdogHeartbeat()
+    if coroutine.status(workerCoroutine) == "dead" then
+      log("I", logTag, "coroutine dead, hitting killswitch")
+      killswitch()
+      workerCoroutine = nil
+      return
+    end
+  end
+end
+
+local function updateUI()
+  guihooks.trigger("ESCSkewStiffnessChange", {currentSpeed = 0, currentAngle = currentTargetAngle, state = testState, progress = 0, stiffnessFront = 0, stiffnessRear = 0})
+end
+
+local function setState(state)
+  testState = state
+  updateUI()
+
+  if state == settleState then
+    settleTimer = settleTime
+  end
+end
+
+local function increaseAngle()
+  targetAngleIndex = targetAngleIndex + 1
+end
+
+local function increaseSpeed()
+  targetSpeedIndex = targetSpeedIndex + 1
+end
+
+local function setMaxPhysicsSpeed(enable)
+  speedFactor = enable and highSpeedFactor or 0
+  obj:queueGameEngineLua("be:setPhysicsSpeedFactor(" .. speedFactor .. ")")
+end
+
+local function updateFixedTest1(dt)
+  if testState == idleState then
+    return
+  end
+
+  updateCC(dt)
+
+  currentTargetAngle = minAngle + targetAngleIndex * targetAngleStepSize
+  local targetSteeringInput = maxSteerAngle ~= 0 and (currentTargetAngle / maxSteerAngle) or 0
+  local steeringInput = steeringSmoother:getUncapped(targetSteeringInput, dt)
+
+  if testState == initState then
+    steeringInput = 1
+    ccTargetSpeed = 0
+    maxSteerAngleTimer = maxSteerAngleTimer + dt
+    if maxSteerAngleTimer > initWaitingTime then
+      maxSteerAngle = maxSteerAngle + math.deg(CMU.vehicleData.frontWheelAngle)
+      maxSteerAngleCounter = maxSteerAngleCounter + 1
+      if maxSteerAngleTimer > 2 * initWaitingTime then
+        maxSteerAngle = maxSteerAngle / maxSteerAngleCounter
+        maxSteerAngleTimer = 0
+        maxSteerAngleCounter = 0
+
+        targetAngleIndex = 0
+        targetSpeedIndex = 0
+
+        setState(settleState)
+      end
+    end
+  elseif testState == settleState then
+    ccTargetSpeed = minSpeed + targetSpeedIndex * targetSpeedStepSize
+    settleWatchdogTimer = settleWatchdogTimer + dt
+    if ccHasReachedTargetSpeed then
+      if targetSteeringInput == steeringInput then
+        settleTimer = settleTimer - dt
+
+        if settleTimer <= 0 then
+          settleWatchdogTimer = 0
+          setState(measureState)
+        end
+      end
+    else
+      settleTimer = settleTime
+    end
+    if settleWatchdogTimer >= 10 then
+      settleWatchdogTimer = 0
+      if ccTargetSpeed < maxSpeed then
+        increaseSpeed()
+        targetAngleIndex = 0
+        setState(settleState)
+      else
+        setState(finishedState)
+      end
+    end
+  elseif testState == measureState then
+    local speed = round(CMU.sensorHub.vX * 100) / 100
+
+    local yawAV = CMU.sensorHub.yawAV
+    local bodySlipAngle = CMU.virtualSensors.reference.bodySlipAngle
+
+    avgMeasurements.speed = (avgMeasurements.speed or 0) + speed
+    avgMeasurements.angle = (avgMeasurements.angle or 0) + CMU.vehicleData.frontWheelAngle
+    avgMeasurements.yawAV = (avgMeasurements.yawAV or 0) + yawAV
+    avgMeasurements.bodySlipAngle = (avgMeasurements.bodySlipAngle or 0) + bodySlipAngle
+    measurementCounter = measurementCounter + 1
+
+    if measurementCounter == 10 then
+      local avgSpeed = avgMeasurements.speed / measurementCounter
+      local avgAngle = avgMeasurements.angle / measurementCounter
+      local avgYawAV = avgMeasurements.yawAV / measurementCounter
+      local avgBSA = avgMeasurements.bodySlipAngle / measurementCounter
+      table.insert(measurementsTest1, {speed = ceil(avgSpeed), angle = avgAngle, yawAV = avgYawAV, bodySlipAngle = avgBSA})
+      measurementCounter = 0
+      avgMeasurements = {}
+
+      if ccTargetSpeed < maxSpeed then
+        if currentTargetAngle < maxAngle then
+          increaseAngle()
+          setState(settleState)
+        else
+          increaseSpeed()
+          targetAngleIndex = 0
+          setState(settleState)
+        end
+      else
+        setState(finishedState)
+      end
+    end
+  elseif testState == finishedState then
+    currentTargetAngle = 0
+    ccTargetSpeed = nil
+    setMaxPhysicsSpeed(false)
+    setState(endState)
+    activeTest = -1
+  end
+
+  input.event("steering", -steeringInput, 1)
+end
+
+local function updateFixedTest2(dt)
+  if testState == idleState then
+    return
+  end
+
+  updateCC(dt)
+
+  currentTargetAngle = minAngle + targetAngleIndex * targetAngleStepSize
+  local targetSteeringInput = maxSteerAngle ~= 0 and (currentTargetAngle / maxSteerAngle) or 0
+  local steeringInput = steeringSmoother:getUncapped(targetSteeringInput, dt)
+
+  if testState == initState then
+    steeringInput = 1
+    ccTargetSpeed = 0
+    maxSteerAngleTimer = maxSteerAngleTimer + dt
+    if maxSteerAngleTimer > initWaitingTime then
+      maxSteerAngle = maxSteerAngle + math.deg(CMU.vehicleData.frontWheelAngle)
+      maxSteerAngleCounter = maxSteerAngleCounter + 1
+      if maxSteerAngleTimer > 2 * initWaitingTime then
+        maxSteerAngle = maxSteerAngle / maxSteerAngleCounter
+        maxSteerAngleTimer = 0
+        maxSteerAngleCounter = 0
+
+        targetAngleIndex = 0
+        targetSpeedIndex = 0
+
+        setState(settleState)
+      end
+    end
+  elseif testState == settleState then
+    ccTargetSpeed = minSpeed + targetSpeedIndex * targetSpeedStepSize
+    settleWatchdogTimer = settleWatchdogTimer + dt
+    if ccHasReachedTargetSpeed then
+      if targetSteeringInput == steeringInput then
+        settleTimer = settleTimer - dt
+
+        if settleTimer <= 0 then
+          settleWatchdogTimer = 0
+          setState(measureState)
+        end
+      end
+    else
+      settleTimer = settleTime
+    end
+    if settleWatchdogTimer >= 20 then
+      settleWatchdogTimer = 0
+      if ccTargetSpeed < maxSpeed then
+        increaseSpeed()
+        targetAngleIndex = 0
+        setState(settleState)
+      else
+        setState(finishedState)
+      end
+    end
+  elseif testState == measureState then
+    local velocity = vec3(obj:getVelocity())
+    local directionVector = vec3(obj:getDirectionVector())
+    local actualVelocity = (directionVector:dot(velocity) / (directionVector:length() * directionVector:length()) * directionVector):length()
+    local velocityVector = vec3(velocity.x, velocity.y, 0)
+    local dot = velocityVector:dot(directionVector)
+    local floatAngle = acos(min(max(dot / (directionVector:length() * velocityVector:length()), -1), 1))
+
+    local yawRateCalibration = -abs(CMU.sensorHub.yawAV)
+    local wheelAngleFrontCalibration = -abs(CMU.vehicleData.frontWheelAngle)
+    local wheelAngleRearCalibration = -abs(CMU.vehicleData.rearWheelAngle)
+
+    local vehicleStats = CMU.vehicleData.vehicleStats
+
+    local stiffnessFront = (vehicleStats.distanceCOGRearAxle * vehicleStats.mass * yawRateCalibration * actualVelocity) / ((vehicleStats.distanceCOGFrontAxle + vehicleStats.distanceCOGRearAxle) * (wheelAngleFrontCalibration - (vehicleStats.distanceCOGFrontAxle * yawRateCalibration / actualVelocity) - floatAngle))
+    local stiffnessRear = ((yawRateCalibration * vehicleStats.mass * actualVelocity) - stiffnessFront * (wheelAngleFrontCalibration - (vehicleStats.distanceCOGFrontAxle * yawRateCalibration / actualVelocity) - floatAngle)) / (wheelAngleRearCalibration + (vehicleStats.distanceCOGRearAxle * yawRateCalibration / actualVelocity) - floatAngle)
+
+    avgMeasurements.stiffnessFront = (avgMeasurements.stiffnessFront or 0) + stiffnessFront
+    avgMeasurements.stiffnessRear = (avgMeasurements.stiffnessRear or 0) + stiffnessRear
+
+    measurementCounter = measurementCounter + 1
+
+    if measurementCounter == 100 then
+      local avgStiffnessFront = avgMeasurements.stiffnessFront / measurementCounter
+      local avgStiffnessRear = avgMeasurements.stiffnessRear / measurementCounter
+
+      measurementsTest2.maxStiffnessFront = max((measurementsTest2.maxStiffnessFront or 0), avgStiffnessFront)
+      measurementsTest2.maxStiffnessRear = max((measurementsTest2.maxStiffnessRear or 0), avgStiffnessRear)
+
+      measurementCounter = 0
+      avgMeasurements = {}
+
+      if ccTargetSpeed < maxSpeed then
+        if currentTargetAngle < maxAngle then
+          increaseAngle()
+          setState(settleState)
+        else
+          increaseSpeed()
+          targetAngleIndex = 0
+          setState(settleState)
+        end
+      else
+        setState(finishedState)
+      end
+    end
+  elseif testState == finishedState then
+    currentTargetAngle = 0
+    ccTargetSpeed = nil
+    setMaxPhysicsSpeed(false)
+    setState(endState)
+    activeTest = -1
+  end
+
+  input.event("steering", steeringInput, 1)
+end
+
+local function updateFixedStepCallback(dt)
+  updateFixedTest2(dt)
+end
+
+local function updateGFXCallback(dt)
+end
+
+local function combineTestData()
+  local filepath = "vehicles/" .. model_key .. "/drivingDynamics/" .. config_key .. ".stat.json"
+  local data = {vehicleData = {cornerWheels = {"FR", "FL", "RR", "RL"}}}
+
+  -- for _, v in ipairs(measurementsTest1) do
+  --   data[v.speed] = data[v.speed] or {}
+  --   table.insert(data[v.speed], {frontWheelAngle = v.angle, measuredYawAV = v.yawAV, measuredBodySlipAngle = v.bodySlipAngle})
+  -- end
+
+  --TODO combine with test2 data
+  data.vehicleData.skewStiffnessFront = floor(measurementsTest2.maxStiffnessFront / 1000) * 1000
+  data.vehicleData.skewStiffnessRear = floor(measurementsTest2.maxStiffnessRear / 1000) * 1000
+
+  jsonWriteFile(filepath, data, true)
+
+  -- local filePivot = io.open(filepathCSV, "w")
+  -- filePivot:write("Angle,Yaw,Body Slip Angle\r\n0,0,0\r\n")
+
+  -- for _, v in pairs(data[10] or {}) do
+  --   filePivot:write(string.format("%.0f,%.0f,%.0f\r\n", v.frontWheelAngle * 1000, v.measuredYawAV * 1000, v.measuredBodySlipAngle * 1000))
+  -- end
+
+  -- filePivot:close()
+end
+
+local function onInit()
+  setMaxPhysicsSpeed(false)
+
+  currentTargetAngle = 0
+  targetAngleIndex = 0
+
+  measurementsTest1 = {}
+  measurementsTest2 = {}
+  maxSteerAngle = 0
+  maxSteerAngleTimer = 0
+  maxSteerAngleCounter = 0
+
+  setState(idleState)
+end
+
+local function startSkewStiffnessTest()
+  log("D", "ESC", "Starting skew stiffness test")
+
+  local CMUControllers = controller.getControllersByType("drivingDynamics/CMU")
+  if not CMUControllers or #CMUControllers == 0 or #CMUControllers > 1 then
+    log("E", "escMeasurement", "Vehicle does not have a valid ESC/CMU")
+    setState(endState)
+    return
+  end
+
+  CMU = CMUControllers[1]
+  CMU.registerCalibrationCallback(M.updateFixedStepCallback, "updateFixedStep")
+  CMU.registerCalibrationCallback(M.updateGFXCallback, "updateFixedStep")
+  CMU.disableSystemsForCalibration()
+
+  activeTest = 1
+  onInit()
+  setState(initState)
+  setMaxPhysicsSpeed(true)
+end
+
+local function stopSkewStiffnessTest()
+  log("D", "ESC", "Stopping skew stiffness test")
+  ccTargetSpeed = nil
+
+  setMaxPhysicsSpeed(false)
+  setState(finishedState)
+end
+
+local function performTests(vehicleName, configName)
+  workerCoroutine =
+    coroutine.create(
+    function()
+      -- save for later usage
+      model_key = vehicleName
+      config_key = configName
+      log("I", logTag, string.format(" *** testing car: %s->%s ***", model_key, config_key))
+
+      local timer = HighPerfTimer()
+      local dt = 0
+      local fixedDt = 1 / 100
+
+      startSkewStiffnessTest()
+
+      while testState ~= endState do
+        -- dt = dt + timer:stopAndReset() / 1000
+        -- if dt >= fixedDt then
+        --   if activeTest == 1 then
+        --     updateFixedTest1(dt * speedFactor)
+        --   elseif activeTest == 2 then
+        --   end
+        --   coroutine.yield()
+        --   dt = 0
+        -- end
+        coroutine.yield()
+      end
+
+      combineTestData()
+
+      stopSkewStiffnessTest()
+
+      log("I", logTag, " *** finished ***")
+    end
+  )
+end
+
+-- public interface
+M.onInit = onInit
+M.onReset = onInit
+M.updateGFX = updateGFX
+M.startSkewStiffnessTest = startSkewStiffnessTest
+M.stopSkewStiffnessTest = stopSkewStiffnessTest
+M.performTests = performTests
+
+M.updateFixedStepCallback = updateFixedStepCallback
+M.updateGFXCallback = updateGFXCallback
+
+return M

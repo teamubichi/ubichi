@@ -1,0 +1,55 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local C = {}
+
+C.name = 'Traffic Parameters'
+C.description = 'Sets various parameters for traffic.'
+C.color = ui_flowgraph_editor.nodeColors.traffic
+C.icon = ui_flowgraph_editor.nodeIcons.traffic
+C.category = 'once_instant'
+C.tmpSecondPassFlag = true
+C.pinSchema = {
+  { dir = 'in', type = 'string', name = 'aiMode', default = 'traffic', description = 'AI mode of all vehicles in traffic.' },
+  { dir = 'in', type = 'number', name = 'spawnRate', default = 1, description = 'Respawn rate of traffic; can be between 0 and 3.' },
+  { dir = 'in', type = 'number', name = 'directionBias', description = 'Respawn average direction; can be between -1 and 1 (-1 is away from you, and 1 is towards you).' },
+  { dir = 'in', type = 'number', hidden = true, default = 1, name = 'policeStrictness', description = 'Multiplier for how strongly the police will judge your driving; set to 0 to disable pursuits.' },
+  { dir = 'in', type = 'number', hidden = true, name = 'poolAmount', description = 'Amount of vehicles to set as inactive and add to the pooling system.' },
+}
+
+C.tags = {'traffic', 'ai'}
+
+local aiModes = {'traffic', 'random', 'flee', 'chase', 'follow', 'stop'}
+
+function C:postInit()
+  local t = {}
+  for _, v in ipairs(aiModes) do
+    table.insert(t, {value = v})
+  end
+  self.pinInLocal.aiMode.hardTemplates = t
+end
+
+function C:workOnce()
+  if self.pinIn.aiMode.value ~= nil then
+    for _, id in ipairs(gameplay_traffic.getTrafficList()) do
+      gameplay_traffic.setAiMode(id, self.pinIn.aiMode.value)
+    end
+  end
+  if self.pinIn.spawnRate.value ~= nil then
+    gameplay_traffic.setTrafficVars({spawnValue = self.pinIn.spawnRate.value})
+  end
+  if self.pinIn.directionBias.value ~= nil then
+    gameplay_traffic.setTrafficVars({spawnDirBias = self.pinIn.directionBias.value})
+  end
+  if self.pinIn.policeStrictness.value ~= nil then
+    gameplay_traffic.setTrafficVars({policeScoreCoef = self.pinIn.policeStrictness.value})
+  end
+  if self.pinIn.poolAmount.value ~= nil then
+    gameplay_traffic.setTrafficVars({sleepQueueSize = self.pinIn.poolAmount.value})
+  end
+end
+
+return _flowgraph_createNode(C)

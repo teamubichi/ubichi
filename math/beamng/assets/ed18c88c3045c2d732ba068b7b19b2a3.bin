@@ -1,0 +1,302 @@
+local M = {}
+
+local ffi = require("ffi")
+local im = extensions.ui_imgui
+local imguiUtils = require('ui/imguiUtils')
+local vEditor
+local jbeam_main = require("jbeam/loader")
+local imguiUtils = require('ui/imguiUtils')
+
+local im = extensions.ui_imgui
+local partsWindow = im.BoolPtr(false)
+local partsPtr = {}
+local partItems = {}
+local partType ={}
+local curState = {}
+local comboIndex = {}
+local textColor = im.ImVec4(1.0, 1.0, 0.0, 1.0)
+--local tuningWindow = im.BoolPtr(false)
+local min = math.min
+local max = math.max
+local  categories = {}
+local subCategories = {}
+local cat = {}
+local flag = true
+local currentConfig = {}
+local ptrTable = {}
+local types ={}
+local tuningVariables = {}
+
+local function init(parts)
+  curState = partmgmt.getConfig()
+  for k,v in pairs(parts) do
+    partsPtr[k] = im.IntPtr(0)
+    for kp,pp in pairs(v) do
+      if pp.parts and tableSize(pp.parts) > 0 then
+        init(pp.parts)
+      end
+    end
+  end
+end
+
+local function checkParts(k,comboItems,p,pp)
+  if im.Combo2(k,partsPtr[k], comboItems) then
+    curState.parts[k] = pp[partsPtr[k][0]+1]
+    comboIndex[k] = partsPtr[k][0]
+    if partType[k] and partType[k]:find('licenseplate_design') then
+      local pn = pp[partsPtr[k][0]+1]
+      p[partsPtr[k][0]+1].partName = pn
+      for i, v1 in ipairs(jbeam_main.partMap[partType[k]]) do
+        if v1.partName == pn and v1.licenseplate_path then
+          obj:queueGameEngineLua("core_vehicles.setPlateText( false, "..obj:getID()..",'"..v1.licenseplate_path.. "')")
+        end
+      end
+      partsWindow[0] =true
+    end
+
+    core_performance.pushEvent('2.11 skin')
+    if obj.ibody and partType[k] and (partType[k]:find('skin_') or partType[k] == 'paint_design') then
+      for i, v1 in ipairs(jbeam_main.partMap[k]) do
+        local pn = pp[partsPtr[k][0]+1]
+        p[partsPtr[k][0]+1].partName =  pn
+        if v1.partName == pn then
+          local skinSlot = v1.slotType
+          if skinSlot == 'paint_design' then skinSlot = '' end
+          obj.ibody:setSkin( skinSlot..'.'..(v1.skinName or v1.globalSkin) )
+          if obj.ibody then
+            obj.ibody:meshCommit()
+          end
+          if v1.default_color ~= nil then
+            obj:queueGameEngineLua("core_vehicles.setVehicleColorsNames( "..obj:getID()..", "..dumps( {v.default_color,v.default_color_2,v.default_color_3} ).. ")")
+          end
+        end
+      end
+    end
+    core_performance:popEvent() -- 2.11 skin
+
+    partmgmt.setPartsConfig(curState.parts,true)
+   -- partmgmt.setConfig({parts = curState, vars = v.userVars, settings = v.userSettings}, true)
+  end
+  if im.IsItemHovered() then
+    partmgmt.selectPart(k,true)
+  end
+end
+
+function M.displayParts(parts, fullpath)
+  for k, p in pairs(parts) do
+    local newPath = fullpath .. '/' .. tostring(k)
+    local open = im.TreeNode2(newPath, k)
+    local comboItems = ''
+    im.SameLine()
+    local itemActiveId = 1
+    local itemActive = nil
+    local partItem = {}
+    for kp, pp in pairs(p) do
+      comboItems = comboItems .. pp.partName .. '\0'
+      table.insert(partItem,pp.partName)
+      partType[k] = pp.partType
+      if pp.active then
+        itemActiveId = kp
+        itemActive = pp
+      end
+    end
+    partItems[k] = partItem
+    comboItems = comboItems .. '\0\0'
+    comboIndex[k] = partsPtr[k][0]
+    checkParts(k,comboItems,p,partItem)
+
+    if open then
+      if itemActive and itemActive.parts and tableSize(itemActive.parts) > 0 then
+        M.displayParts(itemActive.parts, newPath)
+      end
+      im.TreePop()
+    end
+  end
+end
+
+local function partConfigwindow()
+  M.displayParts(v.data.slotMap,'parts')
+end
+----Tuning config ----
+local function varValToDisVal (v,testval)
+	local vData
+	if not testval then
+ 	 vData =  (v.val - v.min) / (v.max - v.min)
+ 	else
+ 		vData =(testval -v.min) /  (v.max - v.min)
+ 	end
+  --Utils.roundDec( Utils.round(vData * (v.maxDis - v.minDis), v.stepDis) + v.minDis, v.stepDis.countDecimals() );
+  return vData * (v.maxDis - v.minDis) + v.minDis
+end
+
+local function reset()
+  for k,value in pairs(v.data.variables) do
+    ptrTable[value.name][0] = value.default
+    value.val = value.default
+    value.valDis = varValToDisVal(value)
+    ptrTable[value.name][0] = varValToDisVal(value,value.default)
+  end
+  tuningVariables = {}
+  partmgmt.setConfigVars(tuningVariables,true)
+end
+
+local function getVariablesConfig(name,value)
+  for key,vv in pairs(v.data.variables) do
+    if key == name then
+      local vDis = (value - vv.minDis) / (vv.maxDis - vv.minDis)
+      vv.val = vDis * (vv.max - vv.min) + vv.min
+      return vv.val
+    end
+  end
+end
+
+
+local function tuningVarDisplay()
+  for k,val in pairs(categories) do
+    im.TextColored(textColor,k)
+    if #val~=0 then
+      for _,subCat in pairs(val) do
+        im.Indent()
+        im.TextColored(textColor, subCat)
+        im.Unindent()
+        for _,value in pairs(v.data.variables) do
+          if value.category == k and value.subCategory == subCat then
+            im.PushItemWidth(400)
+            if types[value.name] == 'float' then
+             im.SliderFloat(value.title..'##'..value.name,ptrTable[value.name],value.minDis,value.maxDis,"%.3f") --then  end
+              im.SameLine()
+            	im.PushItemWidth(100)
+            	if im.InputFloat(value.unit, ptrTable[value.name],value.stepDis,0,"%.3f") then
+              	if ptrTable[value.name][0] >value.maxDis then ptrTable[value.name][0] = value.maxDis end
+              	if ptrTable[value.name][0] <value.minDis then ptrTable[value.name][0] = value.minDis end
+            	end
+           	elseif types[value.name] == 'int' then
+           		im.SliderInt(value.title..'##'..value.name,ptrTable[value.name],value.minDis,value.maxDis,"%.3f") --then  end
+           	  im.SameLine()
+            	im.PushItemWidth(100)
+            	if im.InputInt(value.unit, ptrTable[value.name],value.stepDis) then
+              	if ptrTable[value.name][0] >value.maxDis then ptrTable[value.name][0] = value.maxDis end
+              	if ptrTable[value.name][0] <value.minDis then ptrTable[value.name][0] = value.minDis end
+            	end
+           	end
+           	tuningVariables[value.name]  = varValToDisVal(value,ptrTable[value.name][0] )
+           	 tuningVariables[value.name] = getVariablesConfig(value.name,tuningVariables[value.name])
+         -- 	tuningVariables[value.name]  = varValToDisVal(value,tuningVariables[value.name] )
+          end
+        end
+      end
+    else
+      for _,value in pairs(v.data.variables) do
+        if value.category == k then
+          im.PushItemWidth(400)
+         	if types[value.name] == 'float' then
+            im.SliderFloat(value.title..'##'..value.name,ptrTable[value.name],value.minDis,value.maxDis,"%.3f") --then  end
+            im.SameLine()
+            im.PushItemWidth(100)
+            if im.InputFloat(value.unit, ptrTable[value.name],value.stepDis,0,"%.3f") then
+              if ptrTable[value.name][0] >value.maxDis then ptrTable[value.name][0] = value.maxDis end
+              if ptrTable[value.name][0] <value.minDis then ptrTable[value.name][0] = value.minDis end
+            end
+          elseif types[value.name] == 'int' then
+           	im.SliderInt(value.title..'##'..value.name,ptrTable[value.name],value.minDis,value.maxDis,"%.3f") --then  end
+           	im.SameLine()
+            im.PushItemWidth(100)
+            if im.InputInt(value.unit, ptrTable[value.name],value.stepDis) then
+              if ptrTable[value.name][0] >value.maxDis then ptrTable[value.name][0] = value.maxDis end
+              if ptrTable[value.name][0] <value.minDis then ptrTable[value.name][0] = value.minDis end
+            end
+          end
+          tuningVariables[value.name] = varValToDisVal(value,ptrTable[value.name][0] )
+          tuningVariables[value.name] = getVariablesConfig(value.name,tuningVariables[value.name])
+     --     tuningVariables[value.name]  = varValToDisVal(value,tuningVariables[value.name] )
+        end
+      end
+    end
+  end
+end
+
+local function tableFindvalue(t,element)
+  for k,v in pairs(t) do
+    if k == element then
+      return true
+    end
+  end
+  return false
+end
+
+local function tuningVar()
+  for k,value in pairs(v.data.variables) do
+    value.valDis = varValToDisVal(value)
+
+    local s = tostring(value.stepDis)
+    local i, j = s:find('%.')
+    if i then
+    	ptrTable[value.name] = im.FloatPtr(value.valDis)
+    	types[value.name] ='float'
+    else
+    	ptrTable[value.name] = im.IntPtr(value.valDis)
+    	types[value.name] = "int"
+    end
+    if not tableFindvalue(categories, value.category) then
+     categories[value.category] = {}
+    end
+    if value.subCategory and not tableFindKey(categories[value.category],value.subCategory) then
+      table.insert(categories[value.category],value.subCategory)
+    end
+  end
+end
+
+local function tuningWindow()
+  tuningVarDisplay()
+  im.Separator()
+  if im.Button('Reset') then reset() end
+    im.SameLine()
+    if im.Button('Apply') then
+     partmgmt.setConfigVars(tuningVariables,true) --['$fuel']
+  end
+end
+
+---- End of Tuning Config --
+
+function M.initialize(editorInstance)
+  vEditor = editorInstance
+  vEditor.modesButtons.veh = {}
+  vEditor.partWindowActive = false
+  vEditor.partConfigwindow = partConfigwindow
+  vEditor.tuningWindow = tuningWindow
+  vEditor.tuningVar = tuningVar
+  vEditor.initParts = init
+end
+
+
+local function getValues(tbl)
+ local res = {}
+  for k,v in pairs(tbl) do
+    res[k] = v
+  end
+  return res
+end
+
+function M.onSerialize()
+  return {
+    ptr = getValues(comboIndex),
+    tuningVar = getValues(tuningVariables),
+  }
+end
+
+
+function M.onDeserialized(data)
+  for k,v in pairs(data.ptr) do
+    if partsPtr[k] then
+      partsPtr[k][0] = v
+    end
+  end
+  tuningVariables = getValues(data.tuningVar)
+  for k,v in pairs(tuningVariables) do
+    if ptrTable[k] then
+      ptrTable[k][0] = v
+    end
+  end
+end
+
+return M

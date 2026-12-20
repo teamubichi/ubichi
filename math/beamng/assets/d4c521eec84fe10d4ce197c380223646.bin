@@ -1,0 +1,118 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2004, 487
+  size: 1920, 416
+  orig: 1920, 416
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 1899
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+car
+  rotate: false
+  xy: 2004, 3196
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+car1
+  rotate: false
+  xy: 2, 2
+  size: 192, 161
+  orig: 192, 161
+  offset: 0, 0
+  index: -1
+dust
+  rotate: false
+  xy: 2, 1032
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+dusttail
+  rotate: false
+  xy: 2410, 218
+  size: 351, 267
+  orig: 351, 267
+  offset: 0, 0
+  index: -1
+dusttires
+  rotate: false
+  xy: 2763, 218
+  size: 351, 267
+  orig: 351, 267
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2981
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+flags
+  rotate: false
+  xy: 2, 165
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+flags2
+  rotate: false
+  xy: 2004, 2329
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+foreground
+  rotate: false
+  xy: 2004, 1462
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+guys
+  rotate: true
+  xy: 2004, 237
+  size: 248, 404
+  orig: 248, 404
+  offset: 0, 0
+  index: -1
+guys2
+  rotate: false
+  xy: 3116, 337
+  size: 115, 148
+  orig: 115, 148
+  offset: 0, 0
+  index: -1
+mount
+  rotate: false
+  xy: 2004, 905
+  size: 1920, 555
+  orig: 1920, 555
+  offset: 0, 0
+  index: -1
+rad1
+  rotate: false
+  xy: 4006, 3994
+  size: 53, 67
+  orig: 53, 67
+  offset: 0, 0
+  index: -1
+rad2
+  rotate: false
+  xy: 1924, 2912
+  size: 53, 67
+  orig: 53, 67
+  offset: 0, 0
+  index: -1

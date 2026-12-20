@@ -1,0 +1,95 @@
+angular.module('beamng.apps')
+
+.directive('traffic', [function () {
+  return {
+    templateUrl: '/ui/modules/apps/traffic/app.html',
+    replace: false,
+    restrict: 'E',
+    scope: false,
+    controller: function ($scope, $element, $attrs) {
+      $scope.appStyle = {appWidth: '100%', appHeight: '100%', appShow: 'visible', cornerRight: '0px'};
+      $scope.visible = true;
+      $scope.cornerChar = '-';
+      $scope.unit = 'km/h';
+      $scope.convert = [2.2369, 3.6];
+      $scope.metric = true;
+      $scope.legalSpeed = true;
+      $scope.quantity = 1;
+      $scope.speedLimit = 70;
+      $scope.respawn = 1;
+
+      $scope.aiModeOptions = ['Traffic', 'Random', 'Flee', 'Chase', 'Follow', 'Stop'];
+      $scope.debugOptions = ['Off', 'Traffic', 'Target', 'Speeds', 'Trajectory', 'Route'];
+      $scope.awareOptions = ['Auto', 'Off', 'On'];
+
+      this.toggleAll = function() {
+        $scope.visible = !$scope.visible;
+        if($scope.visible == false) {
+          $scope.appStyle = {appWidth: '16px', appHeight: '16px', appShow: 'hidden', cornerRight: 'auto'};
+          $scope.cornerChar = '+';
+        } else {
+          $scope.appStyle = {appWidth: '100%', appHeight: '100%', appShow: 'visible', cornerRight: '0px'};
+          $scope.cornerChar = '-';
+        }
+      };
+
+      this.setAiMode = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.setTrafficVars( ${bngApi.serializeToLua({aiMode: this.aiModeOptions})} )`);
+      };
+
+      this.setDebugMode = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.setTrafficVars( ${bngApi.serializeToLua({aiDebug: this.debugOptions})} )`);
+      };
+
+      this.setAwareMode = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.setTrafficVars( ${bngApi.serializeToLua({aiAware: this.awareOptions})} )`);
+      };
+
+      this.setSpeedLimit = function() {
+        var value = (!$scope.legalSpeed) ? this.speedLimit / $scope.convert[Number($scope.metric)] : -1;
+        bngApi.engineLua(`extensions.gameplay_traffic.setTrafficVars( ${bngApi.serializeToLua({speedLimit: value})} )`);
+      };
+
+      this.toggleUnits = function() {
+        $scope.metric = !$scope.metric;
+        $scope.unit = ($scope.metric) ? 'km/h' : 'mph';
+        this.setSpeedLimit();
+      };
+
+      this.setQuantity = function() {
+        bngApi.engineLua(`extensions.core_multiSpawn.setQuantity( ${bngApi.serializeToLua(this.quantity)} )`);
+      };
+
+      this.setRespawn = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.setTrafficVars( ${bngApi.serializeToLua({spawnValue: this.respawn})} )`);
+      };
+
+      this.spawn = function() {
+        bngApi.engineLua(`extensions.core_multiSpawn.setGroup("app", extensions.core_multiSpawn.createGroup())`);
+        bngApi.engineLua(`extensions.core_multiSpawn.setupVehicles( ${bngApi.serializeToLua(this.quantity)} )`);
+      };
+
+      this.delete = function() {
+        bngApi.engineLua(`extensions.core_multiSpawn.deleteVehicles( ${bngApi.serializeToLua(this.quantity)} )`);
+        bngApi.engineLua(`extensions.hook("stopTracking", {Name = "TrafficEnabled"})`);
+      };
+
+      this.activate = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.activate(true)`);
+        if (bngApi.engineLua(`gameplay_traffic.getNumOfTraffic()`) > 0) {
+          bngApi.engineLua(`extensions.hook("startTracking", {Name = "TrafficEnabled"})`);
+        }
+      };
+
+      this.deactivate = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.deactivate(true)`);
+        bngApi.engineLua(`extensions.hook("stopTracking", {Name = "TrafficEnabled"})`);
+      };
+
+      this.refresh = function() {
+        bngApi.engineLua(`extensions.gameplay_traffic.refreshVehicles(true)`);
+      };
+    },
+    controllerAs: 'ctrl'
+  };
+}]);
