@@ -1,0 +1,217 @@
+angular.module('beamng.stuff')
+
+.constant('Credits', [
+  { translateId: 'ui.credits.programmers', members: [
+      {first: 'Thomas',        last: 'Fischer',          aka: 'tdev',          title: 'CEO / Development Manager'},
+      {first: 'Lefteris',      last: 'Stamatogiannakis', aka: 'estama',        title: 'CTO / Physics / Sound / AI'},
+      {first: 'Luis',          last: 'Anton Rebollo',    aka: 'Souga',         title: 'Senior Lead Engine / Render Developer'},
+      {first: 'Bruno',         last: 'Gonzalez',         aka: 'stenyak',       title: 'Senior Developer / Gameplay Lead'},
+      {first: 'Andrew',        last: 'Kabakwu',          aka: '',              title: 'Senior Developer'},
+      {first: 'Fabian',        last: 'Enkler',           aka: 'Diamondback',   title: 'Senior Vehicle Developer'},
+      {first: 'Timo',          last: 'Stabbert',         aka: '',              title: 'Developer'},
+      {first: 'Nourelhoda',    last: 'Mohamed',          aka: '',              title: 'Developer'},
+      {first: 'Ludger',        last: 'Meyer-Wülfing',    aka: 'meywue',        title: 'Developer'},
+      {first: 'Thomas',        last: 'Portassau',        aka: 'thomatoes50',   title: 'Developer'},
+      {first: 'Felix',         last: 'Unger',            aka: '',              title: 'Developer'},
+      {first: 'Nicusor',       last: 'Nedelcu',          aka: '',              title: 'Senior Tools Developer'},
+      {first: 'Thomas',        last: 'Wilczynski',       aka: 'Gamergull',     title: 'Developer'},
+      {first: 'Adam',          last: 'Percival',         aka: 'Stoat Muldoon', title: 'Vehicle Designer'},
+      {first: 'James',         last: 'Heslop',           aka: 'Krallopian',    title: 'Content Creator'},
+      {first: 'Marc',          last: 'Müller',           aka: 'Palculator',    title: 'Developer'},
+      {first: 'Petros',        last: 'Kondylis',         aka: '',              title: 'Senior AI Developer'},
+      {first: 'Leander',       last: 'Beernaert',        aka: '',              title: 'Senior Engine Developer'},
+      {first: 'George',        last: 'Troulitakis',      aka: 'AtmanB',        title: 'Junior UI / Web Developer'},
+      {first: 'Pascale',       last: 'Maul',             aka: '',              title: 'Junior Developer'},
+      {first: 'Ananda Neelam', last: 'Thathayya',        aka: 'Nadeox1',       title: 'Junior Technical Artist'},
+      {first: 'John',          last: 'Beinecke',         aka: '',              title: 'Developer'},
+  ]},
+  { translateId: 'ui.credits.vehicleDesigners', members: [
+      {first: 'Gabriel',       last: 'Fink',       aka: 'gabester',   title: 'Vehicle Art Director'},
+      {first: 'Mitchell',      last: 'Sahl',       aka: 'B25Mitch',   title: 'Vehicle / Environment 3D Artist'},
+      {first: 'Corey',         last: 'Bergerud',   aka: 'Goosah',     title: 'Vehicle Physics Engineer'},
+      {first: 'Alexandr',      last: 'Shesternin', aka: '',           title: 'Vehicle Lead 3D Artist'},
+      {first: 'Jared',         last: 'Samuelson',  aka: '',           title: 'Senior Vehicle Artist / Outsourcing Manager / Subaru Expert'},
+      {first: 'Dennis',        last: 'Mateja',     aka: 'NinetyNine', title: 'Junior Vehicle Designer'},
+      {first: 'Andreas',       last: 'Focht',      aka: '',           title: 'Vehicle Designer'},
+      {first: 'Daniel',        last: 'Russo',      aka: '',           title: 'Vehicle 3D Artist'},
+      {first: 'Karol',         last: 'Miklas',     aka: '',           title: 'Vehicle 3D Artist - Outsource freelance'},
+      {first: 'Manish',        last: 'Rawat',      aka: '',           title: 'Vehicle 3D Artist - Outsource freelance'},
+  ]},
+  { translateId: 'ui.credits.environmentArtists', members: [
+      {first: 'Sam',         last: 'Hutchinson',     aka: 'LJFHutch',    title: 'Environment Art Director'},
+      {first: 'Christin',    last: 'Walther',        aka: '',            title: 'Lead 3D Artist'},
+      {first: 'Luca',        last: 'Brighi',         aka: '',            title: '3D Artist'},
+      {first: 'Sebastien',   last: 'Pelletier',      aka: 'DoullPepper', title: 'Environment 3D Artist'},
+  ]},
+  { translateId: 'ui.credits.conceptArtists2D', members: [
+      {first: 'Mary Jane',   last: 'Pajaron',         aka: '', title: '2D / Concept Artist'},
+  ]},
+  { translateId: 'ui.credits.gameDesigners', members: [
+      {first: 'SanityCheckMyGame',   last: '',        aka: '', title: 'Additional Design'},
+  ]},
+  { translateId: 'ui.credits.organization', members: [
+      {first: 'Christoforos',   last: 'Lambrianidis', aka: '', title: 'CFO'},
+      {first: 'Özgen',          last: 'Saatçilar',    aka: '', title: 'Communications Consultant'},
+      {first: 'Eva ',           last: 'Pigova',       aka: '', title: 'Business Dev. Manager'},
+      {first: 'Nhung Van',      last: 'Ho',           aka: '', title: 'Project Assistant'},
+      {first: 'Marie Cécile',   last: 'Jacq',         aka: '', title: 'Producer'},
+      {first: 'Sandra',         last: 'Campos',       aka: '', title: 'Accounting Assistant'},
+      {first: 'Ulrike',         last: 'Lentz',        aka: '', title: 'Executive Assistant'},
+  ]},
+  { translateId: 'ui.credits.qa', members: [
+      {first: 'Colin',        last: 'Wenz',         aka: 'synsol',     title: 'QA Lead'},
+      {first: 'Przemysław',   last: 'Wolny',        aka: 'Car_Killer', title: 'QA / Mod Support'},
+  ]},
+  { translateId: 'ui.credits.sound', members: [
+      {first: 'Sebastian',      last: 'Emling',    aka: '',    title: 'Audio Designer'},
+      {first: 'Mark',           last: 'Knight',    aka: 'TDK', title: 'Audio Designer'},
+  ]},
+  { translateId: 'ui.credits.sysops', members: [
+      {first: 'Charalampos',      last: 'Tsipizidis',    aka: '', title: 'System Administrator'},
+  ]},
+  { translateId: 'ui.credits.customerSupport', members: [
+      {first: 'Nataliia',     last: 'Dmytriievska',    aka: 'Leeloo',        title: 'Communications & Marketing Lead'},
+      {first: 'Mariia',       last: 'Gumarova',        aka: 'Fluffy Panda',  title: 'Community Support Assistant'},
+  ]},
+  { translateId: 'ui.credits.formerTeamMembers', members: [
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Aaron',         last: 'Sutcliffe',         aka: '',        title: 'Programmer / Vehicle Creation'},
+      {first: 'Artem',         last: 'Arbatskii',         aka: '',        title: 'Programmer'},
+      {first: 'Arturo',        last: 'Campos',            aka: '',        title: 'Programmer'},
+      {first: 'Ben',           last: 'Payne',             aka: '',        title: 'Programmer'},
+      {first: 'Boluwatife',    last: 'Falaye',            aka: '',        title: 'Programmer'},
+      {first: 'Clément',       last: 'Roche',             aka: '',        title: 'Programmer'},
+      {first: 'Edelmar',       last: 'Schneider',         aka: '',        title: 'Programmer'},
+      {first: 'Eike',          last: 'Externest',         aka: '',        title: 'Programmer'},
+      {first: 'Georgios',      last: 'Siantikos',         aka: 'gntikos', title: 'User Interface'},
+      {first: 'Guillem',       last: 'Ortega Fernandez',  aka: '',        title: 'Programmer'},
+      {first: 'Jali',          last: 'Hautala',           aka: 'Jalkku',  title: 'Programmer / Vehicle Creation'},
+      {first: 'Jeremy',        last: 'Lu',                aka: '',        title: 'Programmer'},
+      {first: 'Juan',          last: 'Mendez',            aka: '',        title: 'Programmer'},
+      {first: 'Mark',          last: 'Vince',             aka: '',        title: 'Programmer'},
+      {first: 'Matti',         last: 'Yrjänheikki',       aka: 'Masa',    title: 'Programmer'},
+      {first: 'Mayowa David',  last: 'Abogunrin',         aka: '',        title: 'Programmer'},
+      {first: 'Max',           last: 'Razer',             aka: '',        title: 'Programmer'},
+      {first: 'Mirco',         last: 'Weigel',            aka: 'theshark',title: 'User Interface'},
+      {first: 'Moncef',        last: 'Slimane',           aka: '',        title: 'Programmer'},
+      {first: 'Paul',          last: 'Görs',              aka: '',        title: 'Programmer'},
+      {first: 'Svetlozar',     last: 'Valchev',           aka: '',        title: 'User Interface'},
+      {first: 'Theodoros',     last: 'Manouilidis',       aka: '',        title: 'User Interface'},
+      {first: 'Vasilis',       last: 'Douvaras',          aka: '',        title: 'Programmer'},
+      {first: 'Waldemar',      last: 'Zeitler',           aka: '',        title: 'Programmer'},
+      {first: 'Xiaoyi',        last: 'Wang',              aka: '',        title: 'Programmer'},
+      {first: 'Yale',          last: 'Hartmann',          aka: '',        title: 'User Interface'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Adrian',        last: 'Baboi',             aka: '',        title: 'Vehicle creation'},
+      {first: 'Brandon',       last: 'Proulx',            aka: 'Hondune', title: 'Vehicle creation'},
+      {first: 'Carlos',        last: 'Bergillos Varela',  aka: 'CarlosAir',title:'Vehicle creation'},
+      {first: 'David',         last: 'Thurlbeck',         aka: '',        title: 'Vehicle creation'},
+      {first: 'Janne',         last: 'Nummela',           aka: '',        title: 'Vehicle creation'},
+      {first: 'Jukka',         last: 'Muikkula',          aka: 'Miura',   title: 'Vehicle creation'},
+      {first: 'Mardem',        last: 'Pires das Dores',   aka: '',        title: 'Vehicle creation'},
+      {first: 'Mikko',         last: 'Lesonen',           aka: '',        title: 'Vehicle creation'},
+      {first: 'Renju',         last: 'Therakathu',        aka: '',        title: 'Vehicle creation'},
+      {first: 'Sam',           last: 'Millington',        aka: 'DrowsySam',title:'Vehicle creation / Support'},
+      {first: 'Sebastian',     last: 'Wessel',            aka: '',        title: 'Vehicle creation'},
+      {first: 'Virtual Mechanix',last: '',                aka: '',        title: 'Vehicle creation, outsourcing agency'},
+      {first: 'Winston',       last: 'Broderick',         aka: '',        title: 'Vehicle creation'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Annisa',        last: 'Utami',             aka: '',        title: 'Environment Artist'},
+      {first: 'Justin',        last: 'Roczniak',          aka: 'Donoteat',title: 'Environment Artist'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Lisa',          last: 'Steinberg',         aka: '',        title: '2D Artist'},
+      {first: 'Moses',         last: 'Mulinge',           aka: '',        title: '2D Artist'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Matthias',      last: 'Niebergall',        aka: '',        title: 'Game designer'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Arend',         last: 'Stührmann',         aka: '',        title: 'Producer'},
+      {first: 'Elmar',         last: 'Berghöfer',         aka: '',        title: 'Research'},
+      {first: 'Nhung Van',     last: 'Ho',                aka: '',        title: 'Project Assistant'},
+      {first: 'Saskia',        last: 'Opitz',             aka: '',        title: 'Administration'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Barend',        last: 'van der Meulen',    aka: '',        title: 'QA / Mod support'},
+      {first: 'Hala',          last: 'Mahmoud',           aka: '',        title: 'ui.credits.qa'},
+      {first: 'Jan Niklas',    last: 'Hasse',             aka: '',        title: 'ui.credits.qa'},
+      {first: 'Kamil',         last: 'Kozak',             aka: '',        title: 'ui.credits.qa'},
+      {first: 'Kemisola',      last: 'Adeniyi',           aka: '',        title: 'ui.credits.qa'},
+      {first: 'Kaja',          last: 'Jambrek',           aka: '',        title: 'ui.credits.qa'},
+      {first: 'Rajinder',      last: 'Rajinder',          aka: '',        title: 'ui.credits.qa'},
+      {first: 'Safdar',        last: 'Mahmood',           aka: '',        title: 'ui.credits.qa'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Konstantinos',  last: 'Stamou',            aka: '',        title: 'ui.credits.sysops'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+      {first: 'Erik',          last: 'Heldt',             aka: '',        title: 'Documentation'},
+      {first: 'Harm',          last: 'Schulz',            aka: '',        title: 'ui.credits.customerSupport'},
+      {first: '',              last: '',                  aka: '',        title: ''},
+  ]},
+  { translateId: 'ui.credits.ourAwesomeCommunity', members: [
+      {first: 'Richard',  last: 'Sixsmith',    aka: 'Metalmuncher'},
+      {first: 'Tom',      last: 'Verhoeve',    aka: 'Mythbuster'},
+      {first: 'Sergy',    last: 'Karpowicz',   aka: '0xsergy'},
+      {first: 'Dustin',   last: 'Kutchara',    aka: 'dkutch'},
+      {first: 'Daniel',   last: 'Jones',       aka: 'daniel_j'},
+      {first: 'Dennis',   last: 'Wrekenhorst', aka: 'Dennis-W'},
+      {first: 'Sven',     last: 'Nabeck',      aka: 'sputnik_1'},
+      {first: 'Yannis',   last: 'Vaiopoulos',  aka: 'JohnV'},
+      {first: 'Kristian', last: 'Fagerland',   aka: ''},
+      {first: '',         last: '',            aka: 'Fufsgfen'}
+  ]},
+  { translateId: 'ui.credits.specialThanksTo', members: [
+      {first: 'Pierre-Michel',   last: 'Ricordel',     aka: 'pricorde'},
+  ]},
+  { translateId: 'ui.credits.soundtrack', members: [
+      {first: 'Gabriel "gabester" Fink',    last: 'Copyright 2014', aka: 'Lonle'},
+      {first: 'Mark "TDK" Knight',          last: 'Copyright 2018', aka: 'Element No. 10'},
+      {first: 'Mark "TDK" Knight',          last: 'Copyright 2018', aka: 'Getting Away'},
+      {first: 'Mark "TDK" Knight',          last: 'Copyright 2018', aka: 'Juno Rocks'},
+      {first: 'Mark "TDK" Knight',          last: 'Copyright 2018', aka: 'Neon Night Racer'},
+      {first: 'Mark "TDK" Knight',          last: 'Copyright 2018', aka: 'Night Driver'}
+  ]},
+  { translateId: 'ui.credits.madePossibleWith', members: [
+      {first: 'FMOD Studio by Firelight Technologies Pty Ltd.', last: '', aka: ''},
+      {first: 'LuaJIT',                                         last: '', aka: ''},
+      {first: 'lua-intf, LuaBridge',                            last: '', aka: ''},
+      {first: 'Chromium Embedded Framework',                    last: '', aka: ''},
+      {first: 'AngularJS',                                      last: '', aka: ''},
+      {first: 'Material Design',                                last: '', aka: ''},
+      {first: 'LuaSocket',                                      last: '', aka: ''}
+  ]}
+])
+
+/**
+ * @ngdoc controller
+ * @name beamng.stuff:CreditsController
+ * @requires logger
+ * @requires $scope
+ * @requires $state
+ * @requires beamng.stuff:Credits
+ *
+ * @description
+ * Basic controller for the credits scene
+**/
+.controller('CreditsController', ['logger', '$scope', '$state', '$timeout', 'Credits',
+function(logger, $scope, $state, $timeout, Credits) {
+  document.getElementById('bng-credits-wrapper').focus();
+  bngApi.engineScript('hideCursor();');
+
+  var vm = this;
+  vm.credits = Credits;
+
+  vm.exit = function ($event) {
+    if ($event)
+      logger.debug('[CreditsController] exiting by keypress event %o', $event);
+    $state.go('menu.mainmenu');
+  };
+
+  document.getElementsByClassName('bng-credits-end')[0].addEventListener('webkitAnimationEnd', function() {
+      vm.timeOutPromise = $timeout(function() {
+        vm.exit();
+      }, 4000);
+    });
+
+  $scope.$on('$destroy', function () {
+    logger.debug('[CreditsController] destroyed. Clearing timeout %o', vm.timeOutPromise);
+    $timeout.cancel(vm.timeOutPromise);
+    bngApi.engineScript('showCursor();');
+  });
+}]);

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 250 250" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g id="Monochrome-Variant" serif:id="Monochrome Variant">
+        <g id="Button_X">
+            <g transform="matrix(0.91975,0,0,0.91975,10.0312,10.0312)">
+                <circle cx="125" cy="125" r="125" style="fill:rgb(68,68,68);"/>
+            </g>
+            <g transform="matrix(1.19352,0,0,1.19352,25.4826,157.845)">
+                <g transform="matrix(144,0,0,144,28.3972,24.8283)">
+                    <path d="M0.752,-0L0.535,-0L0.379,-0.239L0.219,-0L0.012,-0L0.27,-0.366L0.017,-0.727L0.234,-0.727L0.385,-0.501L0.54,-0.727L0.748,-0.727L0.494,-0.374L0.752,-0Z" style="fill:white;fill-rule:nonzero;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

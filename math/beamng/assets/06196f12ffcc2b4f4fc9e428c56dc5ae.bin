@@ -1,0 +1,73 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local function updateGFX(dt)
+end
+
+local function ensureDataTypes(data, expectedTypes)
+  for k, v in ipairs(expectedTypes) do
+    if type(data[k]) ~= v then
+      print(string.format("Received wrong data type on param %d, expected: %q, actual: %q", k, v, type(data[k])))
+      return false
+    end
+  end
+  return true
+end
+
+local function setFreeze(params)
+  if not ensureDataTypes(params, {"boolean"}) then
+    return {failReason = "wrong params"}
+  end
+  local freeze = params[1]
+  controller.setFreeze(freeze and 1 or 0)
+end
+
+local function getData(id, system, ...)
+  local cmdString = string.format("extensions.core_vehicleBridge.callbackFromVlua(%d, %q)", id, serialize {Some = "Data"})
+  obj:queueGameEngineLua(cmdString)
+end
+
+local function executeAction(id, action, ...)
+  local params = {...}
+  --print(string.format("Doing thing %q with data %q", action, dumps(params)))
+  if not id or not action then
+    print("invalid data, ignoring request!")
+    return
+  end
+
+  local result
+  if action == "setFreeze" then
+    result = setFreeze(params)
+  elseif action == "setVehicleIgnition" then
+  else
+    result = {failReason = "unknown action"}
+    print(string.format("Received unknown action %q with id %d", action, id))
+  end
+
+  if result ~= nil then
+  --tell gelua about this result
+  end
+end
+
+local function onReset()
+end
+
+local function onInit()
+end
+
+local function onExtensionLoaded()
+end
+
+-- public interface
+M.onInit = onInit
+M.onReset = onReset
+M.updateGFX = updateGFX
+M.onExtensionLoaded = onExtensionLoaded
+
+M.getData = getData
+M.executeAction = executeAction
+
+return M

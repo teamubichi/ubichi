@@ -1,0 +1,52 @@
+
+RWTexture2DArray<float4> imgSrc : register(u0);
+RWTexture2DArray<float4> imgOutput : register(u1);
+
+
+cbuffer data : register(b0) {
+    uint sliceIdx;
+};
+
+#define type1x1 float4
+
+struct type2x2 {
+    type1x1 values[4];
+};
+
+#define loadSample1x1(img, offset) imageLoad(img, offset)
+#define loadSample2x2(img, offset) imageLoad(img, offset)
+
+// reduction function?
+type1x1 reduce_max(type1x1 samples[4]) {
+    return max(max(samples[0], samples[1]), max(samples[2], samples[3]));
+}
+
+type1x1 reduce_min(type1x1 samples[4]) {
+    return min(min(samples[0], samples[1]), min(samples[2], samples[3]));
+}
+
+type1x1 reduce_avg(type1x1 samples[4]) {
+    return (samples[0] + samples[1] + samples[2] + samples[3]) * 0.25;
+}
+
+type1x1 reduce(type2x2 samples) {
+    return reduce_avg(samples);
+}
+
+[numthreads(8, 8, 1)] // thread per wave or group
+void main(uint3 dispatchThreadID : SV_DispatchThreadID) {
+    // each thread read 2x2 samples
+    int2 texelWrite = int2(dispatchThreadID.xy);
+    int2 texelRead = texelWrite * 2;
+
+    type1x1 values[4];
+    values[0] = imgSrc.Load(int3(texelRead + int2(0, 0), sliceIdx));
+    values[1] = imgSrc.Load(int3(texelRead + int2(1, 0), sliceIdx));
+    values[2] = imgSrc.Load(int3(texelRead + int2(0, 1), sliceIdx));
+    values[3] = imgSrc.Load(int3(texelRead + int2(1, 1), sliceIdx));
+
+    type1x1 sampleReduced = reduce_avg(values);
+
+    // store
+    imgOutput[int3(texelWrite, sliceIdx)] = (float4)sampleReduced;
+}

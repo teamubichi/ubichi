@@ -1,0 +1,320 @@
+local M = {}
+
+local logTag = "walk"
+local walkingActive
+local vehicleInFront
+local atParkingSpeed = true
+local showMessageLastFrame = false
+local togglingEnabled = true
+local vehicleBlacklist = {}
+
+local lowerStoppingSpeed = 5.0/3.6
+local higherStoppingSpeed = 6.0/3.6
+
+local function getVehicleByID(id)
+  if id then return be:getObjectByID(id) end
+end
+
+local function getPlayerUnicycle()
+  local veh = be:getPlayerVehicle(0)
+  if veh and veh:getJBeamFilename() == "unicycle" then
+    return veh
+  end
+end
+
+local function isWalking()
+  return getPlayerUnicycle() ~= nil
+end
+
+local function getUnicyleAtPosition(pos, visibilityPoint)
+  local unicycle
+  for _, veh in ipairs(getAllVehicles()) do
+    if veh:getJBeamFilename() == "unicycle" and not veh:getActive() then
+      unicycle = veh
+      break
+    end
+  end
+  if unicycle then
+    unicycle:setActive(1)
+    spawn.safeTeleport(unicycle, pos, nil, nil, visibilityPoint, false)
+  else
+    unicycle = extensions.core_vehicles.spawnNewVehicle("unicycle", {pos = pos, visibilityPoint = visibilityPoint, removeTraffic = false})
+  end
+  return unicycle
+end
+
+-- returns a position near the driver's door
+local function getDoorsidePosRot(veh)
+  local refNodes = extensions.core_vehicle_manager.getVehicleData(veh:getID()).vdata.refNodes[0]
+  local ref  = vec3(veh:getNodePosition(refNodes.ref))
+  local left = vec3(veh:getNodePosition(refNodes.left))
+  local carLeft = (left-ref):normalized()
+  local driverNode, rightHandDrive = core_camera.getDriverData(veh)
+  driverNode = driverNode or 0
+  local driverPos = vec3(veh:getPosition())+vec3(veh:getNodePosition(driverNode))
+
+  local initCorner = rightHandDrive and veh.initialNodePosBB.minExtents or veh.initialNodePosBB.maxExtents
+  local initDriverPos = veh:getInitialNodePosition(driverNode)
+  local driverPosOffset = math.abs((initCorner.x - initDriverPos.x) + 0.7)
+
+  local pos = driverPos + driverPosOffset * carLeft * (rightHandDrive and -1 or 1)
+  local target = vec3(veh:getPosition()) + ref
+  local front = (target-pos):normalized() -- look from pos towards the center
+  front.z = 0
+  local up = vec3(0,0,1)
+  return pos, front, up
+end
+
+local function getDriverPos(veh)
+  local driverNode = core_camera.getDriverData(veh)
+  return vec3(veh:getPosition())+vec3(veh:getNodePosition(driverNode or 0))
+end
+
+local function setUnicycleInactive(unicycle)
+  be.nodeGrabber:clearVehicleFixedNodes(unicycle:getID())
+  unicycle:setActive(0)
+end
+
+local function getInVehicle(vehicle)
+  local unicycle = getPlayerUnicycle()
+  be:enterVehicle(0, vehicle)
+  if unicycle then
+    setUnicycleInactive(unicycle)
+  end
+end
+
+local function getOutOfVehicle(vehicle, pos, rot)
+  local visibilityPoint
+  if vehicle and not pos then
+    local doorsidePos, front, up = getDoorsidePosRot(vehicle)
+    pos = doorsidePos
+    visibilityPoint = getDriverPos(vehicle)
+  end
+  local unicycle = getUnicyleAtPosition(pos, visibilityPoint)
+
+  local camData = core_camera.getCameraDataById(unicycle:getID())
+  if camData and camData.unicycle then
+    local unicyclePos = vec3(unicycle:getPosition())
+    local finalDir
+    if rot then
+      finalDir = rot * vec3(0,1,0)
+    elseif visibilityPoint then
+      finalDir = (visibilityPoint - unicyclePos)
+    else
+      finalDir = vec3(0,1,0)
+    end
+    camData.unicycle:setCustomData({pos = unicyclePos, front = finalDir, up = vec3(0,0,1)})
+  end
+  be:enterVehicle(0, unicycle)
+end
+
+-- pos and rot are optional
+local function setWalkingMode(enabled, pos, rot)
+  if not atParkingSpeed or not togglingEnabled or (core_replay.getState() == 'playing') then
+    return false, getPlayerUnicycle() and getPlayerUnicycle():getID()
+  end
+  if enabled then
+    if not getPlayerUnicycle() then
+      getOutOfVehicle(be:getPlayerVehicle(0), pos, rot)
+    end
+  else
+    if vehicleInFront then
+      getInVehicle(vehicleInFront)
+    end
+  end
+  local playerUnicycle = getPlayerUnicycle()
+  if enabled then
+    return playerUnicycle ~= nil, playerUnicycle and playerUnicycle:getID()
+  else
+    return not playerUnicycle, playerUnicycle and playerUnicycle:getID()
+  end
+end
+
+-- pos and rot are optional
+local function toggleWalkingMode()
+  setWalkingMode(not isWalking())
+end
+
+local function setAtParkingSpeed(veh, dtSim)
+  if dtSim <= 0 then return end -- physics are paused, or we're in a high fps + slow motion scenario, where physics cannot advance on some frames (due to not having reached 0.5ms timestep of physics, yet)
+  -- prevent flicker while hovering over threshold speed by using a different limit on each direction
+  if veh then
+    local vehicleVelocity = veh:getVelocity():len()
+    if vehicleVelocity < lowerStoppingSpeed then atParkingSpeed = true end
+    if vehicleVelocity > higherStoppingSpeed then atParkingSpeed = false end
+  else
+    atParkingSpeed = true
+  end
+end
+
+local function boundingBoxDistance(p, bb)
+  local points = {}
+  for i = 0, 7 do
+    table.insert(points, vec3(bb:getPoint(i)))
+  end
+
+  -- 1,2,3,4 front
+  -- 5,6,7,8 back
+  local minDist = math.huge
+  -- lower points
+  minDist = math.min(minDist, p:distanceToLineSegment(points[1], points[4]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[4], points[8]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[8], points[5]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[5], points[1]))
+
+  -- upper points
+  minDist = math.min(minDist, p:distanceToLineSegment(points[2], points[3]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[3], points[7]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[7], points[6]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[6], points[2]))
+
+  -- left
+  minDist = math.min(minDist, p:distanceToLineSegment(points[1], points[6]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[2], points[5]))
+  -- front
+  minDist = math.min(minDist, p:distanceToLineSegment(points[1], points[3]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[2], points[4]))
+  -- right
+  minDist = math.min(minDist, p:distanceToLineSegment(points[3], points[8]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[4], points[7]))
+  -- back
+  minDist = math.min(minDist, p:distanceToLineSegment(points[5], points[7]))
+  minDist = math.min(minDist, p:distanceToLineSegment(points[6], points[8]))
+  return minDist
+end
+
+local function onUpdate(dtReal, dtSim)
+  local showMessage = false
+  local unicycle = getPlayerUnicycle()
+  if unicycle then
+    local vehPos = vec3(unicycle:getPosition())
+    local closestHit = 2
+    vehicleInFront = nil
+    for vehId, veh in activeVehiclesIterator() do
+      if veh:getJBeamFilename() ~= "unicycle" and not arrayFindValueIndex(extensions.gameplay_traffic.getTrafficList(), vehId) and not vehicleBlacklist[vehId] then
+        local otherBB = veh:getSpawnWorldOOBB()
+        if otherBB:isInitialized() then
+          local dist = boundingBoxDistance(vehPos, otherBB)
+          if dist < closestHit then
+            vehicleInFront = veh
+            closestHit = dist
+          end
+        end
+      end
+    end
+    if vehicleInFront then
+      setAtParkingSpeed(vehicleInFront, dtSim)
+      if atParkingSpeed and togglingEnabled then
+        showMessage = true
+      end
+    end
+
+    -- set visibility of unicycle vehicle
+    local camPos = vec3(getCameraPosition())
+    local driverNode = core_camera.getDriverDataById(unicycle:getID())
+    local driverPos = vec3(unicycle:getPosition()) + vec3(unicycle:getNodePosition(driverNode or 0))
+    local alpha = clamp(camPos:distance(driverPos) - 0.1 , 0, 1)
+    unicycle:setMeshAlpha(alpha, "", false)
+  else
+    setAtParkingSpeed(be:getPlayerVehicle(0), dtSim)
+  end
+
+  if showMessage ~= showMessageLastFrame then
+    if showMessage then
+      ui_message("ui.inputActions.gameplay.toggleWalkingMode.enterMessage", 10, "walkingmode")
+    else
+      ui_message("", 0, "walkingmode")
+    end
+  end
+  showMessageLastFrame = showMessage
+end
+
+local function getVehicleInFront()
+  return vehicleInFront
+end
+
+local function isAtParkingSpeed()
+  return atParkingSpeed
+end
+
+local function onSerialize()
+  return {togglingEnabled = togglingEnabled, vehicleBlacklist = vehicleBlacklist}
+end
+
+local function onDeserialize(data)
+  togglingEnabled = data.togglingEnabled
+  vehicleBlacklist = data.vehicleBlacklist
+end
+
+local function getPosRot()
+  local unicycle = getPlayerUnicycle()
+  if isWalking() and unicycle then
+    return vec3(unicycle:getPosition()), quat(getCameraQuat())
+  end
+end
+
+local function enableToggling(enabled)
+  togglingEnabled = enabled
+end
+
+local function isTogglingEnabled()
+  return togglingEnabled
+end
+
+local function addVehicleToBlacklist(vehId)
+  vehicleBlacklist[vehId] = true
+end
+
+local function removeVehicleFromBlacklist(vehId)
+  vehicleBlacklist[vehId] = nil
+end
+
+local function isVehicleBlacklisted(vehId)
+  return vehicleBlacklist[vehId]
+end
+
+local function clearBlacklist()
+  vehicleBlacklist = {}
+end
+
+local function getBlacklist()
+  return vehicleBlacklist
+end
+
+local function onClientStartMission(missionFile)
+  clearBlacklist()
+  togglingEnabled = true
+end
+
+local function onVehicleSwitched(oldId, newId, player)
+  -- Reset the alpha to 1 when switching away from a unicycle
+  local unicycle = scenetree.findObjectById(oldId)
+  if unicycle and unicycle.getJBeamFilename and unicycle:getJBeamFilename() == "unicycle" then
+    unicycle:setMeshAlpha(1, "", false)
+  end
+end
+
+M.isWalking = isWalking
+M.getPosRot = getPosRot
+M.getVehicleInFront = getVehicleInFront
+M.isAtParkingSpeed = isAtParkingSpeed
+M.toggleWalkingMode = toggleWalkingMode
+M.enableToggling = enableToggling
+M.isTogglingEnabled = isTogglingEnabled
+M.setWalkingMode = setWalkingMode
+M.getInVehicle = getInVehicle
+M.getDoorsidePosRot = getDoorsidePosRot
+M.getPlayerUnicycle = getPlayerUnicycle
+M.addVehicleToBlacklist = addVehicleToBlacklist
+M.removeVehicleFromBlacklist = removeVehicleFromBlacklist
+M.isVehicleBlacklisted = isVehicleBlacklisted
+M.clearBlacklist = clearBlacklist
+M.getBlacklist = getBlacklist
+
+M.onUpdate = onUpdate
+M.onSerialize = onSerialize
+M.onDeserialize = onDeserialize
+M.onClientStartMission = onClientStartMission
+M.onVehicleSwitched = onVehicleSwitched
+
+return M

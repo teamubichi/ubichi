@@ -1,0 +1,148 @@
+{
+"defaultLaps":3,
+"pathnodes":[
+  {
+    "normal":[
+      -0.904892,
+      -0.425638,
+      0.00200599
+    ],
+    "pos":[
+      -165.909,
+      191.167,
+      0.650447
+    ],
+    "navRadiusScale":1,
+    "oldId":33,
+    "radius":5,
+    "name":"Pathnode 33",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.198567,
+      -0.980086,
+      0.00131713
+    ],
+    "pos":[
+      -254.183,
+      165.272,
+      0.623668
+    ],
+    "navRadiusScale":1,
+    "oldId":34,
+    "radius":5,
+    "name":"Pathnode 34",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      -0.873559,
+      0.486717,
+      -0.00120814
+    ],
+    "pos":[
+      -344.294,
+      176.57,
+      0.626267
+    ],
+    "navRadiusScale":1,
+    "oldId":36,
+    "radius":5,
+    "name":"Pathnode 36",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      0.824632,
+      0.565668,
+      -0.00107456
+    ],
+    "pos":[
+      -308.121,
+      256.763,
+      0.620368
+    ],
+    "navRadiusScale":1,
+    "oldId":38,
+    "radius":5,
+    "name":"Pathnode 38",
+    "mode":"manual"
+  },
+  {
+    "normal":[
+      0.823618,
+      -0.567143,
+      -0.00134835
+    ],
+    "pos":[
+      -206.756,
+      281.113,
+      0.651157
+    ],
+    "navRadiusScale":1,
+    "oldId":40,
+    "radius":5,
+    "name":"Pathnode 40",
+    "mode":"manual"
+  }
+],
+"startPositions":[
+  {
+    "oldId":43,
+    "pos":[
+      -165.495,
+      190.723,
+      0.622436
+    ],
+    "name":"Start Position 43",
+    "rot":[
+      0,
+      0,
+      0.880691,
+      -0.473691
+    ]
+  }
+],
+"defaultStartPosition":43,
+"segments":[
+  {
+    "to":34,
+    "oldId":35,
+    "from":33,
+    "name":"Segment 35",
+    "mode":"waypoint"
+  },
+  {
+    "to":36,
+    "oldId":37,
+    "from":34,
+    "name":"Segment 37",
+    "mode":"waypoint"
+  },
+  {
+    "to":38,
+    "oldId":39,
+    "from":36,
+    "name":"Segment 39",
+    "mode":"waypoint"
+  },
+  {
+    "to":40,
+    "oldId":41,
+    "from":38,
+    "name":"Segment 41",
+    "mode":"waypoint"
+  },
+  {
+    "to":33,
+    "oldId":42,
+    "from":40,
+    "name":"Segment 42",
+    "mode":"waypoint"
+  }
+],
+"startNode":33,
+"name":"Racepath Multilap Demo",
+"description":"Description"
+}

@@ -1,0 +1,50 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local im  = ui_imgui
+
+local ffi = require('ffi')
+
+local C = {}
+
+C.name = 'Context Translation'
+C.color = ui_flowgraph_editor.nodeColors.ui
+C.icon = ui_flowgraph_editor.nodeIcons.ui
+C.description = "Creates a context-sensitive translation object."
+C.category = 'repeat_instant'
+C.tmpSecondPassFlag = true
+C.pinSchema = {
+  {dir = 'in', type = 'string', name = 'translationString', description = 'Translation String.', fixed=true},
+  {dir = 'out', type = 'table', name = 'value', description = 'Translation Object.'},
+}
+
+C.tags = {}
+C.allowedManualPinTypes = {
+  flow = false,
+  string = true,
+  number = true,
+  bool = true,
+  any = true,
+  table = true,
+  vec3 = true,
+  quat = true,
+  color = true,
+}
+
+function C:init()
+  self.savePins = true
+  self.allowCustomInPins = true
+end
+
+
+function C:work()
+  self.pinOut.value.value = {txt = self.pinIn.translationString.value, context = {}}
+  for nm, pin in pairs(self.pinInLocal) do
+    if nm ~= 'flow' and nm ~= 'translationString' then
+      self.pinOut.value.value.context[nm] = self.pinIn[nm].value
+    end
+  end
+end
+
+return _flowgraph_createNode(C)

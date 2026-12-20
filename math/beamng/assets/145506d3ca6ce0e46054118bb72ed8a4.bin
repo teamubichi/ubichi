@@ -1,0 +1,35 @@
+#include "shaders/common/bge.hlsl"
+
+
+#include "../postFx.hlsl"
+
+uniform_sampler2D( backBuffer, 0 );   // The original backbuffer.
+uniform_sampler2D( prepassTex, 1 );   // The pre-pass depth and normals.
+uniform_sampler2D( prepassDepthTex, 2 );
+
+uniform float brightScalar;
+uniform float4 sunColor;
+uniform float3 lightDirection;
+
+static const float3 LUMINANCE_VECTOR = float3(0.3125f, 0.6154f, 0.0721f);
+
+
+float4 main( PFXVertToPix IN ) : SV_TARGET0
+{
+    float4 col = float4( 0, 0, 0, 1 );
+    
+    // Get the depth at this pixel.
+    float depth = decodeGBuffer( prepassDepthTex, prepassTex, IN.uv0, projParams ).w;
+
+     if ( depth >= 0.999 )
+     {
+
+        float sunHorizon = saturate(dot(float3(0, 0, 1), lightDirection));
+        float factor = saturate(0.001 / sunHorizon);
+        col = float4(sunColor.rgb / hdrLuminance(sunColor.rgb), 1) * brightScalar * factor;
+        
+        // Debug
+        //col = float4(1, 0.80, 0.55,1);
+    }
+    return col;
+}

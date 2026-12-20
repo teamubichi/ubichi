@@ -1,0 +1,87 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local im = ui_imgui
+local toolWindowName = "AI Path Route Test"
+local fromPos, toPos
+local route = require('/lua/ge/extensions/gameplay/route/route')()
+local doTrack = false
+
+local function onEditorGui()
+  if editor.beginWindow(toolWindowName,toolWindowName, im.WindowFlags_MenuBar) then
+    local change = false
+    change = change or fromPos:update()
+    if im.Button("Set 'From' to player vehicle") then
+      fromPos:set(vec3(be:getPlayerVehicle(0):getPosition()))
+      change = true
+    end
+    change = change or toPos:update()
+    if im.Button("Set 'To' to Camera") then
+      local cameraPosition = getCameraPosition()
+      local position = quat(getCameraQuat()) * vec3(0, 15, 0)
+      local beforeCam = position + cameraPosition
+      toPos:set(beforeCam)
+      change = true
+    end
+
+    if change then
+      route:setupPath(fromPos.pos, toPos.pos)
+      doTrack = false
+    end
+    for i, e in ipairs(route.path) do
+      local clr = rainbowColor(#route.path, i, 1)
+      debugDrawer:drawSphere(vec3(e.pos):toPoint3F(), 1, ColorF(clr[1],clr[2],clr[3],0.6))
+      if e.wp then
+        --debugDrawer:drawTextAdvanced(e.pos:toPoint3F(), String(e.wp), ColorF(1,1,1,1), true, false, ColorI(0,0,0,192))
+      end
+      if i > 1 then
+        --debugDrawer:drawLine(vec3(e.pos):toPoint3F(), vec3(route.path[i-1].pos):toPoint3F(), )
+        debugDrawer:drawSquarePrism(
+          vec3(e.pos):toPoint3F(), vec3(route.path[i-1].pos):toPoint3F(),
+          Point2F(2,0.5),
+          Point2F(2,0.5),
+          ColorF(clr[1],clr[2],clr[3],0.4))
+      end
+      debugDrawer:drawTextAdvanced(vec3(e.pos):toPoint3F(), String(string.format("%0.1fm", e.distToTarget or -1)), ColorF(1,1,1,1), true, false, ColorI(0,0,0,192))
+    end
+    debugDrawer:drawTextAdvanced(fromPos.pos:toPoint3F(), String("From"), ColorF(1,1,1,1), true, false, ColorI(0,0,0,192))
+    debugDrawer:drawTextAdvanced(toPos.pos:toPoint3F(), String("To"), ColorF(1,1,1,1), true, false, ColorI(0,0,0,192))
+
+    if im.Button("Start Tracking User Vehicle") then
+      doTrack = true
+    end
+    if doTrack then
+      if be:getPlayerVehicle(0) then
+        local idx, dist = route:trackVehicle(be:getPlayerVehicle(0))
+        im.Text(string.format("Idx: %d, distance: %0.1f", idx or -1, dist or -1))
+      else
+        im.Text("No player vehicle!")
+      end
+    end
+
+    editor.endWindow()
+  end
+end
+
+local function onWindowMenuItem() editor.showWindow(toolWindowName) end
+
+local function onEditorInitialized()
+  editor.registerWindow(toolWindowName, im.ImVec2(400,600))
+  editor.addWindowMenuItem("AI Path Route Test", onWindowMenuItem, {groupMenuName = 'Experimental'})
+  fromPos = require('/lua/ge/extensions/editor/util/transformUtil')("From","From")
+  fromPos.allowScale = false
+  fromPos.allowRotate = false
+
+  toPos = require('/lua/ge/extensions/editor/util/transformUtil')("To","To")
+  toPos.allowScale = false
+  toPos.allowRotate = false
+end
+
+M.onEditorInitialized = onEditorInitialized
+M.onEditorGui = onEditorGui
+
+
+return M

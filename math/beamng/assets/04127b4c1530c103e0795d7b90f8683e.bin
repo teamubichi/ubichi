@@ -1,0 +1,324 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+-- This file contains several smoothing filters. Please refer to the documentation
+-- created by BeamNG
+
+local max, min, abs = math.max, math.min, math.abs
+
+-- Filter codenames
+FILTER_KBD    = 0
+FILTER_PAD    = 1
+FILTER_DIRECT = 2
+FILTER_KBD2   = 3
+
+--=Spring based temporal
+local temporalSpring = {}
+temporalSpring.__index = temporalSpring
+
+function newTemporalSpring(spring, damp, startingValue)
+  local data = {spring = spring or 10, damp = damp or 2, state = startingValue or 0, vel = 0}
+  setmetatable(data, temporalSpring)
+  return data
+end
+
+function temporalSpring:get(sample, dt)
+  self.vel = self.vel * max(1 - self.damp * dt, 0) + (sample - self.state) * min(self.spring * dt, 1/dt)
+  self.state = self.state + self.vel * dt
+  return self.state
+end
+
+function temporalSpring:getWithSpringDamp(sample, dt, spring, damp)
+  self.vel = self.vel * max(1 - damp * dt, 0) + (sample - self.state) * min(spring * dt, 1/dt)
+  self.state = self.state + self.vel * dt
+  return self.state
+end
+
+function temporalSpring:set(sample)
+  self.state = sample
+  self.vel = 0
+end
+
+function temporalSpring:value()
+  return self.state
+end
+
+-- S-curve temporal
+local temporalSigmoidSmoothing = {}
+temporalSigmoidSmoothing.__index = temporalSigmoidSmoothing
+
+function newTemporalSigmoidSmoothing(inRate, startAccel, stopAccel, outRate, startingValue)
+  local rate = inRate or 1
+  local startaccel = startAccel or math.huge
+  local data = {[false] = rate, [true] = outRate or rate, startAccel = startaccel, stopAccel = stopAccel or startaccel, state = startingValue or 0, prevvel = 0}
+  setmetatable(data, temporalSigmoidSmoothing)
+  return data
+end
+
+function temporalSigmoidSmoothing:get(sample, dt)
+  local dif = sample - self.state
+
+  local prevvel = self.prevvel * max(sign(self.prevvel * dif), 0)
+  local vsq = prevvel * prevvel
+  local absdif = abs(dif)
+  local difsign = sign(dif)
+  local acceldt
+
+  local absdif2 = absdif * 2
+  if vsq > absdif2 * self.stopAccel then
+    acceldt = -difsign * min((vsq / absdif2) * dt, abs(prevvel))
+  else
+    acceldt = difsign * self.startAccel * dt
+  end
+
+  local ratelimit = self[dif * self.state >= 0]
+  self.state = self.state + difsign * min(min(abs(prevvel + 0.5 * acceldt), ratelimit) * dt, absdif)
+  self.prevvel = difsign * min(abs(prevvel + acceldt), ratelimit)
+  return self.state
+end
+
+function temporalSigmoidSmoothing:getWithRateAccel(sample, dt, ratelimit, startAccel, stopAccel)
+  local dif = sample - self.state
+  local prevvel = self.prevvel * max(sign(self.prevvel * dif), 0)
+  local vsq = prevvel * prevvel
+  local absdif = abs(dif)
+  local difsign = sign(dif)
+  local acceldt
+
+  local absdif2 = absdif * 2
+  if vsq > absdif2 * (stopAccel or startAccel) then
+    acceldt = -difsign * min((vsq / absdif2) * dt, abs(prevvel))
+  else
+    acceldt = difsign * startAccel * dt
+  end
+
+  self.state = self.state + difsign * min(min(abs(prevvel + 0.5 * acceldt), ratelimit) * dt, absdif)
+  self.prevvel = difsign * min(abs(prevvel + acceldt), ratelimit)
+  return self.state
+end
+
+function temporalSigmoidSmoothing:set(sample)
+  self.state = sample
+  self.prevvel = 0
+end
+
+function temporalSigmoidSmoothing:value()
+  return self.state
+end
+
+-- Exponential/Non Linear temporal
+local temporalSmoothingNonLinear = {}
+temporalSmoothingNonLinear.__index = temporalSmoothingNonLinear
+
+function newTemporalSmoothingNonLinear(inRate, outRate, startingValue)
+  local rate = min(inRate or 1, 1e+30)
+  local data = {[false] = rate, [true] = min(outRate or rate, 1e+30), state = startingValue or 0}
+  setmetatable(data, temporalSmoothingNonLinear)
+  return data
+end
+
+function temporalSmoothingNonLinear:get(sample, dt)
+  local st = self.state
+  local dif = sample - st
+  local ratedt = self[dif * st >= 0] * dt
+  st = st + dif * ratedt / (1 + ratedt)
+  self.state = st
+  return st
+end
+
+function temporalSmoothingNonLinear:getWithRate(sample, dt, rate)
+  local st = self.state
+  local ratedt = rate * dt
+  st = st + (sample - st) * min(ratedt / (1 + ratedt), 1)
+  self.state = st
+  return st
+end
+
+function temporalSmoothingNonLinear:set(sample)
+  self.state = sample
+end
+
+function temporalSmoothingNonLinear:value()
+  return self.state
+end
+
+function temporalSmoothingNonLinear:reset()
+  self.state = 0
+end
+
+-- Linear temporal
+local temporalSmoothing = {}
+temporalSmoothing.__index = temporalSmoothing
+
+function newTemporalSmoothing(inRate, outRate, autoCenterRate, startingValue)
+  inRate = max(inRate or 1, 1e-307)
+  startingValue = startingValue or 0
+
+  local data = {[false] = inRate, [true] = max(outRate or inRate, 1e-307),
+                autoCenterRate = max(autoCenterRate or inRate, 1e-307),
+                _startingValue = startingValue,
+                state = startingValue}
+
+  setmetatable(data, temporalSmoothing)
+
+  if data.autoCenterRate ~= inRate then
+    data.getUncapped = data.getUncappedAutoCenter
+  end
+  return data
+end
+
+function temporalSmoothing:getUncappedAutoCenter(sample, dt)
+  local st = self.state
+  local dif = (sample - st)
+  local rate
+
+  if sample == 0 then
+    rate = self.autoCenterRate  -- autocentering
+  else
+    rate = self[dif * st >= 0]
+  end
+  st = st + dif * min(rate * dt / abs(dif), 1)
+  self.state = st
+  return st
+end
+
+function temporalSmoothing:getUncapped(sample, dt) -- no autocenter
+  local st = self.state
+  local dif = sample - st
+  st = st + dif * min(self[dif * st >= 0] * dt / abs(dif), 1)
+  self.state = st
+  return st
+end
+
+function temporalSmoothing:get(sample, dt)
+  return max(min(self:getUncapped(sample, dt), 1), -1)
+end
+
+function temporalSmoothing:getWithRateUncapped(sample, dt, rate)
+  local st = self.state
+  local dif = (sample - st)
+  st = st + dif * min(rate * dt / (abs(dif) + 1e-307), 1)
+  self.state = st
+  return st
+end
+
+function temporalSmoothing:getWithRate(sample, dt, rate)
+  return max(min(self:getWithRateUncapped(sample, dt, rate), 1), -1)
+end
+
+function temporalSmoothing:reset()
+  self.state = self._startingValue
+end
+
+function temporalSmoothing:value()
+  return self.state
+end
+
+function temporalSmoothing:set(v)
+  self.state = v
+end
+
+--== Linear ==--
+local linearSmoothing = {}
+linearSmoothing.__index = linearSmoothing
+
+function newLinearSmoothing(dt, inRate, outRate)
+  inRate = max(inRate or 1, 1e-307)
+  local data = {[false] = inRate * dt, [true] = max(outRate or inRate, 1e-307) * dt, state = 0}
+  setmetatable(data, linearSmoothing)
+  return data
+end
+
+function linearSmoothing:get(sample) -- no autocenter
+  local st = self.state
+  local dif = (sample - st)
+  st = st + dif * min(self[dif * st >= 0] / abs(dif), 1)
+  self.state = st
+  return st
+end
+
+function linearSmoothing:set(v)
+  self.state = v
+end
+
+function linearSmoothing:reset()
+  self.state = 0
+end
+
+-- Exponential
+local ExponentialSmoothing = {}
+ExponentialSmoothing.__index = ExponentialSmoothing
+
+function newExponentialSmoothing(window, startingValue)
+  local data = {a = 2 / window, _startingValue = startingValue or 0, st = startingValue or 0}
+  setmetatable(data, ExponentialSmoothing)
+  return data
+end
+
+function ExponentialSmoothing:get(sample)
+  local st = self.st
+  st = st + self.a * (sample - st)
+  self.st = st
+  return st
+end
+
+function ExponentialSmoothing:getWindow(sample, window)
+  local st = self.st
+  st = st + 2 * (sample - st) / max(window, 2)
+  self.st = st
+  return st
+end
+
+function ExponentialSmoothing:value()
+  return self.st
+end
+
+function ExponentialSmoothing:set(value)
+  self.st = value
+end
+
+function ExponentialSmoothing:reset(value)
+  self.st = value or self._startingValue
+end
+
+-- Double Exponential Brown
+local DoubleExponentialSmoothing = {}
+DoubleExponentialSmoothing.__index = DoubleExponentialSmoothing
+
+function newDoubleExponentialSmoothing(window, startingValue)
+  startingValue, a = startingValue or 0, 2 / window
+  local data = {a = a, startingValue = startingValue or 0, st = startingValue or 0, st2 = startingValue}
+  setmetatable(data, DoubleExponentialSmoothing)
+  return data
+end
+
+function DoubleExponentialSmoothing:get(sample)
+  local a, st, st2 = self.a, self.st, self.st2
+  st = st + a * (sample - st)
+  st2 = st2 + a * (st - st2)
+  self.st, self.st2 = st, st2
+  return 2 * st - st2
+end
+
+function DoubleExponentialSmoothing:getWindow(sample, window)
+  local a, st, st2 = 2 / max(window, 2), self.st, self.st2
+  st = st + a * (sample - st)
+  st2 = st2 + a * (st - st2)
+  self.st, self.st2 = st, st2
+  return 2 * st - st2
+end
+
+function DoubleExponentialSmoothing:value()
+  return 2 * self.st - self.st2
+end
+
+function DoubleExponentialSmoothing:set(value)
+  self.st = value
+  self.st2 = self.st
+end
+
+function DoubleExponentialSmoothing:reset(value)
+  self.st = value or self._startingValue
+  self.st2 = self.st
+end

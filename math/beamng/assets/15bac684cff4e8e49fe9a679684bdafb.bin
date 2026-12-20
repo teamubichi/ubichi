@@ -1,0 +1,27 @@
+
+background.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rocks1
+  rotate: false
+  xy: 2, 1872
+  size: 2000, 1868
+  orig: 2000, 1868
+  offset: 0, 0
+  index: -1
+rocks2
+  rotate: false
+  xy: 2, 2
+  size: 2000, 1868
+  orig: 2000, 1868
+  offset: 0, 0
+  index: -1
+sky
+  rotate: false
+  xy: 2004, 1872
+  size: 2000, 1868
+  orig: 2000, 1868
+  offset: 0, 0
+  index: -1

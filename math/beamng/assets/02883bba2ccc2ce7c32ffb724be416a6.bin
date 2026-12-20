@@ -1,0 +1,31 @@
+
+struct Appdata
+{
+	float3 position   : POSITION;
+	float4 color      : COLOR;
+   uint instanceId   : SV_InstanceID;
+};
+struct Conn
+{
+   float4 HPOS             : SV_Position;
+   float4 color            : COLOR;
+};
+
+struct InstanceData {
+    float4x4 objTransform;
+    float4 objColor;
+};
+
+StructuredBuffer<InstanceData> instances : register(t2);
+
+uniform float4x4  modelview;
+uniform uint instanceOffset;
+
+Conn main( Appdata In )
+{
+   Conn Out;
+   float4x4 objToCamera =  mul( modelview, transpose(instances[instanceOffset+In.instanceId].objTransform) );
+   Out.HPOS = mul(objToCamera, float4(In.position,1));
+   Out.color =instances[instanceOffset+In.instanceId].objColor;
+   return Out;
+}

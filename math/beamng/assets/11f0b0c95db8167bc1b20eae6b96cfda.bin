@@ -1,0 +1,152 @@
+
+local M = {}
+
+local im = extensions.ui_imgui
+local imguiUtils = require('ui/imguiUtils')
+local utils = {"veUtils", "veMenu"}
+local vEditor
+
+local inspectorTypeHandlers = {}
+local windowsState = {}
+
+
+local function veLog(msg)
+  log("I", "Vehicle editor", msg)
+end
+
+local function veLogDebug(msg)
+  log("I", "Vehicle editor", msg)
+end
+
+local function veLogError(msg)
+  log("E", "Vehicle editor", msg)
+end
+
+local function veLogWarn(msg)
+  log("W", "Vehicle editor", msg)
+end
+
+local function mouseRayTest()
+  --requestFromVehicleCamDir(tostring(vEditor.vehicle:getID()))
+end
+
+local function registerInspectorTypeHandler(typeName, guiCallback)
+  table.insert(inspectorTypeHandlers , {typeName = typeName, guiCallback = guiCallback})
+end
+
+local function addModesButton(itemText,actionFunc,tbl,info)
+  table.insert(tbl , {itemText = itemText, actionFunc = actionFunc, info = info})
+  table.sort( tbl,
+    function(a, b)
+      if a.itemText < b.itemText then return true else return false end
+    end)
+end
+
+local function addModesTabItem(itemText, buttons, info)
+  vEditor.modesTabItem[itemText] = buttons
+end
+
+local function openInspector()
+  local wndName = "Jbeam Inspector"
+  if editor.isWindowVisible(wndName) then return wndName end
+  editor.registerWindow(wndName, im.ImVec2(700,650),im.ImVec2(0,710))
+  editor.showWindow(wndName)
+  return wndName
+end
+
+local function registerWindow(windowName, defaultSize, defaultPos, defaultVisibleBoolean)
+  local prevVis = defaultVisibleBoolean or false
+  if windowsState[windowName] then prevVis = windowsState[windowName].visible[0] end
+  windowsState[windowName] = { visible = im.BoolPtr(prevVis), defaultSize = defaultSize, defaultPos = defaultPos }
+end
+
+local function unregisterWindow(windowName)
+  windowsState[windowName] = nil
+end
+
+local function isWindowVisible(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return false
+  else
+    return wnd.visible[0]
+  end
+end
+
+local function getWindowVisibleBoolPtr(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return nil
+  else
+    return wnd.visible
+  end
+end
+
+local function hideWindow(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then
+    return
+  else
+    wnd.visible[0] = false
+  end
+end
+
+local function setupWindow(windowName)
+  local wnd = windowsState[windowName]
+  if not wnd then return end
+  if wnd.defaultSize then
+    im.SetNextWindowSize(wnd.defaultSize, im.Cond_FirstUseEver)
+  end
+  if wnd.defaultPos then
+    im.SetNextWindowPos(wnd.defaultPos, im.Cond_FirstUseEver)
+  end
+end
+
+local function serializeWindowsState(state)
+  -- we must collapse the visible im.BoolPtr to a normal bool
+  for key, val in pairs(windowsState) do
+    val.isVisible = val.visible[0]
+  end
+  state.windowsState = windowsState
+end
+
+local function deserializeWindowsState(state)
+  local wstate = state.windowsState or {}
+  for key, val in pairs(wstate) do
+    windowsState[key] = val
+  end
+  -- we must collapse the visibleBool into im.BoolPtr
+  for key, val in pairs(windowsState) do
+    val.visible = im.BoolPtr(val.isVisible or false)
+    -- delete the serialized bool member
+    val.isVisible = nil
+  end
+end
+
+local function initialize(instance)
+  vEditor = instance
+  vEditor.addModesTabItem = addModesTabItem
+  vEditor.addModesButton = addModesButton
+  vEditor.veLog = veLog
+  vEditor.veLogDebug = veLogDebug
+  vEditor.veLogError = veLogError
+  vEditor.veLogWarn = veLogWarn
+  vEditor.modesButtons = {}
+  vEditor.modesTabItem = {}
+  vEditor.inspectorTypeHandlers = inspectorTypeHandlers
+  vEditor.find = {}
+  vEditor.part = {}
+  vEditor.selecteModeActive = true
+  vEditor.selected  = ""
+  vEditor.openInspector = openInspector
+  vEditor.mouseRayTest = mouseRayTest
+  vEditor.registerInspectorTypeHandler = registerInspectorTypeHandler
+  vEditor.getWindowsState = function() return windowsState end
+
+end
+
+
+M.initialize = initialize
+
+
+return M

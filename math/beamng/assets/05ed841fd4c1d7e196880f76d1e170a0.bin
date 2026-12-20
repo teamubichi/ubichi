@@ -1,0 +1,110 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+anna
+  rotate: false
+  xy: 2, 2688
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+annahand
+  rotate: false
+  xy: 2, 1581
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+annalowerarm
+  rotate: false
+  xy: 2004, 2688
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+annasecndarm
+  rotate: false
+  xy: 2, 474
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+annaupperarm
+  rotate: false
+  xy: 2004, 1581
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+bg
+  rotate: false
+  xy: 2004, 474
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+line1
+  rotate: false
+  xy: 2, 238
+  size: 549, 234
+  orig: 549, 234
+  offset: 0, 0
+  index: -1
+line2
+  rotate: false
+  xy: 2, 2
+  size: 549, 234
+  orig: 549, 234
+  offset: 0, 0
+  index: -1
+sb
+  rotate: false
+  xy: 553, 238
+  size: 549, 234
+  orig: 549, 234
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+camera
+  rotate: false
+  xy: 2004, 1134
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+player
+  rotate: false
+  xy: 2, 2216
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+rock1
+  rotate: false
+  xy: 2, 1109
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+rock2
+  rotate: false
+  xy: 2004, 2216
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1
+rock3
+  rotate: false
+  xy: 2, 2
+  size: 2000, 1105
+  orig: 2000, 1105
+  offset: 0, 0
+  index: -1

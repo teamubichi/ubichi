@@ -1,0 +1,151 @@
+{
+"savedFilename":"racepathDemo.flow.json",
+"version":0.1,
+"savedDir":"/flowEditor/demo/races/",
+"activeGraphId":1,
+"macros":{},
+"debugEnabled":false,
+"name":"racepathDemo",
+"graphs":{
+  "1":{
+    "children":{},
+    "showTab":true,
+    "links":[
+      [
+        684,
+        "flow",
+        694,
+        "flow",
+        false
+      ],
+      [
+        684,
+        "flow",
+        694,
+        "flow_flow",
+        false
+      ],
+      [
+        1058,
+        "objID",
+        694,
+        "flow_vehId",
+        false
+      ],
+      [
+        1061,
+        "value",
+        694,
+        "flow_raceFile",
+        false
+      ]
+    ],
+    "dirty":false,
+    "viewPos":[
+      -150,
+      280
+    ],
+    "viewZoom":1,
+    "name":"Racepath Demo",
+    "type":"graph",
+    "nodes":{
+      "694":{
+        "vars":[
+          {
+            "fixedType":false,
+            "mergeStrat":"last",
+            "index":1,
+            "type":"string",
+            "name":"state",
+            "value":"none"
+          },
+          {
+            "fixedType":false,
+            "mergeStrat":"last",
+            "index":2,
+            "type":"number",
+            "name":"vehId",
+            "value":0
+          }
+        ],
+        "pos":[
+          387,
+          312
+        ],
+        "data":{
+          "file":"/flowEditor/demo/races/racepathLeaf.flow.json"
+        },
+        "type":"util/reference/projectReference",
+        "hiddenPins":{
+          "p_out":{
+            "flow_accept":false,
+            "flow_flow":false,
+            "flow_close":false,
+            "flow":false
+          },
+          "p_in":{
+            "flow_vehId":false,
+            "flow_raceFile":false,
+            "flow_flow":false,
+            "flow_clear":false,
+            "flow":false
+          }
+        }
+      },
+      "1061":{
+        "pos":[
+          37,
+          480
+        ],
+        "data":{
+          "wrapSize":10000,
+          "value":"/flowEditor/demo/demo.race.json"
+        },
+        "type":"types/string",
+        "hiddenPins":{
+          "p_out":{
+            "value":false
+          },
+          "p_in":{}
+        }
+      },
+      "1058":{
+        "pos":[
+          149,
+          396
+        ],
+        "data":{},
+        "type":"scene/getPlayerVehicle",
+        "hiddenPins":{
+          "p_out":{
+            "objID":false
+          },
+          "p_in":{}
+        }
+      },
+      "684":{
+        "pos":[
+          199,
+          311
+        ],
+        "data":{},
+        "type":"events/onUpdate",
+        "hiddenPins":{
+          "p_out":{
+            "dtReal":true,
+            "dtSim":true,
+            "dtRaw":true,
+            "flow":false
+          },
+          "p_in":{}
+        }
+      }
+    },
+    "variables":{},
+    "description":"This is the description for graph main"
+  }
+},
+"currentGraphID":1,
+"variables":{},
+"description":"Project description."
+}

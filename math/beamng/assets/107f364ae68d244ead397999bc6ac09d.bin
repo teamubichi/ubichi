@@ -1,0 +1,15 @@
+{
+    "type": "postfx",
+    "name": "ssao",
+    "title": "Screen Space Ambient Occlusion (WIP)",
+    "settings": [
+        {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "bool",
+            "default": true,
+            "tsVar": "$PostFXManager::PostFX::EnableSSAO",
+            "shaderObject": "SSAOPostFx"
+        }
+    ]
+}

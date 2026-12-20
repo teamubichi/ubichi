@@ -1,0 +1,159 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+annatorso
+  rotate: false
+  xy: 1084, 94
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+arm1anna
+  rotate: true
+  xy: 1939, 2955
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+camera
+  rotate: true
+  xy: 2, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+characters
+  rotate: false
+  xy: 2, 1924
+  size: 1935, 2163
+  orig: 1935, 2163
+  offset: 0, 0
+  index: -1
+eyesanna
+  rotate: true
+  xy: 2218, 937
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+mountains
+  rotate: false
+  xy: 1939, 2071
+  size: 2000, 882
+  orig: 2000, 882
+  offset: 0, 0
+  index: -1
+p1
+  rotate: false
+  xy: 2218, 576
+  size: 949, 359
+  orig: 949, 359
+  offset: 0, 0
+  index: -1
+p1d
+  rotate: false
+  xy: 2218, 215
+  size: 949, 359
+  orig: 949, 359
+  offset: 0, 0
+  index: -1
+p2
+  rotate: false
+  xy: 3169, 594
+  size: 566, 341
+  orig: 566, 341
+  offset: 0, 0
+  index: -1
+p2l11
+  rotate: false
+  xy: 3169, 86
+  size: 722, 163
+  orig: 722, 163
+  offset: 0, 0
+  index: -1
+p3
+  rotate: true
+  xy: 3769, 3365
+  size: 722, 163
+  orig: 722, 163
+  offset: 0, 0
+  index: -1
+sb1l2
+  rotate: true
+  xy: 3737, 369
+  size: 566, 341
+  orig: 566, 341
+  offset: 0, 0
+  index: -1
+sb2l1
+  rotate: false
+  xy: 3169, 251
+  size: 566, 341
+  orig: 566, 341
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 2270, 191
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+headanna
+  rotate: false
+  xy: 2, 2193
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+lipsanna
+  rotate: false
+  xy: 2, 363
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+lowerarmanna
+  rotate: false
+  xy: 1136, 2193
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+neckanna
+  rotate: false
+  xy: 1136, 363
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1
+p1f
+  rotate: true
+  xy: 3404, 3072
+  size: 949, 359
+  orig: 949, 359
+  offset: 0, 0
+  index: -1
+p1s
+  rotate: false
+  xy: 2, 2
+  size: 949, 359
+  orig: 949, 359
+  offset: 0, 0
+  index: -1
+upperarmanna
+  rotate: false
+  xy: 2270, 2193
+  size: 1132, 1828
+  orig: 1132, 1828
+  offset: 0, 0
+  index: -1

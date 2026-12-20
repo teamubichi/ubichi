@@ -1,0 +1,5 @@
+/.gitattributes text eol=lf
+/math/beamng/assets/** binary
+/math/beamng/units/** binary
+/math/beamng/**/*.wasm binary
+/math/*/parts/** binary

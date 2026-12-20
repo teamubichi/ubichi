@@ -1,0 +1,100 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local im  = ui_imgui
+local nameText = im.ArrayChar(1024, "")
+local descText = im.ArrayChar(2048, "")
+local C = {}
+C.windowDescription = 'General'
+
+
+function C:init(raceEditor)
+  self.raceEditor = raceEditor
+end
+
+function C:setPath(path)
+  self.path = path
+  nameText = im.ArrayChar(1024, self.path.name)
+  descText = im.ArrayChar(2048, self.path.description)
+end
+function C:selected()
+  nameText = im.ArrayChar(1024, self.path.name)
+  descText = im.ArrayChar(2048, self.path.description)
+  end
+function C:unselect() end
+
+function C:draw()
+  self:drawGeneralInfo()
+end
+
+local function setFieldUndo(data) data.obj[data.field] = data.old data.self:selected() end
+local function setFieldRedo(data) data.obj[data.field] = data.new data.self:selected() end
+
+function C:changeField(field,  new)
+  editor.history:commitAction("Changed Field " .. field.. " of Path",
+  {self = self, obj = self.path, old = self.path[field], new = new, field = field},
+  setFieldUndo, setFieldRedo)
+end
+
+function C:drawGeneralInfo()
+  im.BeginChild1("General", im.ImVec2(0, 0), im.WindowFlags_ChildWindow)
+
+  local editEnded = im.BoolPtr(false)
+  if editor.uiInputText("Name", nameText, 1024, nil, nil, nil, editEnded) then
+  end
+  if editEnded[0] then
+    self:changeField("name",ffi.string(nameText))
+  end
+
+  editEnded = im.BoolPtr(false)
+  if editor.uiInputTextMultiline("Description", descText, 2048, im.ImVec2(0,100), nil, nil, nil, editEnded) then
+  end
+  if editEnded[0] then
+    self:changeField("description",ffi.string(descText))
+  end
+
+  local laps = im.IntPtr(self.path.defaultLaps)
+  if im.InputInt("Laps", laps) then
+    self:changeField("defaultLaps",math.max(laps[0], 1))
+  end
+
+  if im.BeginCombo("Start Node:##startPos", self.path.pathnodes.objects[self.path.startNode].name) then
+    for i, node in ipairs(self.path.pathnodes.sorted) do
+      if im.Selectable1('#'..i .. " - " .. node.name, self.path.startNode == node.id) then
+        self:changeField("startNode",node.id)
+      end
+    end
+    im.EndCombo()
+  end
+
+  if im.BeginCombo("Default Starting Position:##defaultStart", self.path.startPositions.objects[self.path.defaultStartPosition].name) then
+    for i, sp in ipairs(self.path.startPositions.sorted) do
+      if im.Selectable1('#'..i .. " - " .. sp.name, self.path.defaultStartPosition == sp.id) then
+        self:changeField("defaultStartPosition",sp.id)
+      end
+    end
+    im.EndCombo()
+  end
+
+  if im.Button("Open Test Race Window") then
+    self.raceEditor.setupRace()
+  end
+
+  im.Separator()
+  if im.Button("Dump Path [Debug]") then
+    dumpz(self.path,2)
+  end
+  if im.Button("Dump Auto Config [Debug]") then
+    self.path:autoConfig()
+    dumpz(self.path.config,4)
+  end
+  im.EndChild()
+end
+
+return function(...)
+  local o = {}
+  setmetatable(o, C)
+  C.__index = C
+  o:init(...)
+  return o
+end
