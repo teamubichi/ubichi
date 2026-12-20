@@ -1,0 +1,39 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+--[[
+
+ColorF is in gamma space. NEVER do operation on this class.
+
+Usage:
+
+a = colorF(0.5,0.5,0.5, 1)
+b = colorF({0.5,0.5,0.5,1})
+]]
+
+local newLuaColorrgba
+local LuaColor = {}
+LuaColor.__index = LuaColor
+
+local ffifound, ffi = pcall(require, 'ffi')
+if ffifound then
+  -- FFI available, so use it
+  ffi.cdef [[struct __LuaColor_t {double r,g,b,a;};]]
+  newLuaColorrgba = ffi.typeof("struct __LuaColor_t")
+  ffi.metatype("struct __LuaColor_t", LuaColor)
+else
+  ffi = nil
+  -- no FFI available, compatibility mode
+  newLuaColorrgba = function (r, g, b, a)
+   return setmetatable({ r = r, g = g, b = b, a = a }, LuaColor)
+  end
+end
+
+function colorF(r, g, b, a)
+  if type(r) == 'table' and #r == 4 then
+    return {r[1]/255, r[2]/255, r[3]/255, r[4]/255}
+  else
+    return {r/255 or 1, g/255 or 1, b/255 or 1, a/255 or 1}
+  end
+end

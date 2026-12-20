@@ -1,0 +1,62 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 2, 865
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 2867
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+car
+  rotate: false
+  xy: 1924, 3086
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+dust
+  rotate: true
+  xy: 865, 865
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+dustcar
+  rotate: true
+  xy: 3926, 3750
+  size: 197, 159
+  orig: 197, 159
+  offset: 0, 0
+  index: -1
+ground
+  rotate: false
+  xy: 1924, 2877
+  size: 1240, 207
+  orig: 1240, 207
+  offset: 0, 0
+  index: -1
+mg
+  rotate: false
+  xy: 2, 2
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+smoke
+  rotate: true
+  xy: 1728, 865
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1

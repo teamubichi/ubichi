@@ -1,0 +1,384 @@
+local M = {}
+local im = extensions.ui_imgui
+local ffi = require('ffi')
+local dbgdraw = require('utils/debugDraw')
+
+local prefsLoaded
+local beamPropTbl = {}
+local beamVisTbl
+local beamMode = "Empty"
+local modeIndex = im.IntPtr(0)
+local wndName = "Beam visualization modes"
+M.menuEntry = "Debug Apps/BeamVis"
+
+-- these are defined in C, do not change the values
+local NORMALTYPE = 0
+local BEAM_ANISOTROPIC = 1
+local BEAM_BOUNDED = 2
+local BEAM_PRESSURED = 3
+local BEAM_LBEAM = 4
+local BEAM_BROKEN = 5
+local BEAM_HYDRO = 6
+local BEAM_SUPPORT = 7
+
+local beamColors = {}
+
+beamColors[NORMALTYPE] = {0, 1, 0, 1}
+beamColors[BEAM_HYDRO] = {63/255, 102/255, 190/255, 1}
+beamColors[BEAM_ANISOTROPIC] = {1, 0, 1, 1}
+beamColors[BEAM_BOUNDED] = {1, 1, 0, 1}
+beamColors[BEAM_LBEAM] = {196/255, 8/255, 0, 1}
+beamColors[BEAM_SUPPORT] = {235/255, 135/255, 63/255, 1}
+beamColors[BEAM_PRESSURED] = {96/255, 128/255, 200/255, 1}
+beamColors[BEAM_BROKEN] = {1, 0, 0, 1}
+
+local beamDebugModes = {
+  Empty = {order = 1},
+  stress = {DragScale = 10, valueRanges = {min = im.IntPtr(0), max = im.IntPtr(10000)}, min = 0, max = 10000, beamScale = im.FloatPtr(0.005), order = 2},
+  deformation = {DragScale = 0.005, valueRanges = {min = im.FloatPtr(0.0), max = im.FloatPtr(2.0)}, min = 0.0, max = 2.0 , beamScale = im.FloatPtr(0.005), order = 3},
+  deformgroups = {beamDeform = true, beamScale = im.FloatPtr(0.005), selectedBeamPtr = im.IntPtr(0), order = 4},
+  breakgroups = {beamBreak = true, beamScale = im.FloatPtr(0.005), selectedBeamPtr = im.IntPtr(0), order = 5},
+  beamSpring = {DragScale = 10000, valueRanges = {}, beamScale = im.FloatPtr(0.005), col = ffi.new("float[4]", {[0] = 1, 0, 0, 1}), order = 6},
+  beamType = {DragScale = 1, valueRanges = {}, beamScale = im.FloatPtr(0.005), order = 7},
+  beamDamp = {DragScale = 100, valueRanges = {}, beamScale = im.FloatPtr(0.005), col = ffi.new("float[4]", {[0] = 1, 0, 0, 1}), order = 8},
+  beamStrength = {DragScale = 1000, valueRanges = {}, beamScale = im.FloatPtr(0.005), col = ffi.new("float[4]", {[0] = 1, 0, 0, 1}), order = 9},
+  dampCutoffHz = {DragScale = 10, valueRanges = {}, beamScale = im.FloatPtr(0.005), col = ffi.new("float[4]", {[0] = 1, 0, 0, 1}), order = 10},
+  deformLimitExpansion = {DragScale = 0.005, valueRanges = {}, min = 0.0, max = 2.0, beamScale = im.FloatPtr(0.005), col = ffi.new("float[4]", {[0] = 1, 0, 0, 1}), usesFloat = true, order = 11}
+}
+
+local function onEditorRegisterPreferences(prefsRegistry)
+  prefsRegistry:registerCategory("veEditor", "Vehicle Editor")
+  prefsRegistry:registerSubCategory("veEditor", "beams")
+
+  for mode, data in pairs(beamDebugModes) do
+    -- {name = {type, default value, desc, label (nil for auto Sentence Case), min, max, hidden, advanced, customUiFunc, enumLabels}}
+    local preferences = {}
+    if data.valueRanges and data.valueRanges.min then
+      local pref1 = {}
+      pref1[mode .. "ValueRangesMin"] = {"number", data.valueRanges.min[0], "", nil, data.min, data.max, true}
+      table.insert(preferences, pref1)
+
+      local pref2 = {}
+      pref2[mode .. "ValueRangesMax"] = {"number", data.valueRanges.max[0], "", nil, data.min, data.max, true}
+      table.insert(preferences, pref2)
+    end
+
+    if data.beamScale then
+      local pref = {}
+      pref[mode .. "BeamScale"] = {"number", data.beamScale[0], "", nil, 0, nil, true}
+      table.insert(preferences, pref)
+    end
+
+    if data.col then
+      local pref = {}
+      pref[mode .. "Color"] = {"ColorF", ColorF(data.col[0], data.col[1], data.col[2], data.col[3]), "", nil, nil, nil, true}
+      table.insert(preferences, pref)
+    end
+    prefsRegistry:registerPreferences("veEditor", "beams", preferences)
+  end
+  prefsLoaded = true
+end
+
+local function getMaxAndMinValues(propValues)
+  local min = math.huge
+  local max = -math.huge
+  for _,val in pairs(propValues) do
+    if type(val) == "number" then
+      if val > max and val ~= math.huge then
+        max = val
+      end
+      if val < min then
+        min = val
+      end
+    end
+  end
+  return min,max
+end
+
+local function changeBeamMode(mode)
+  beamMode = mode
+  if not (beamMode == "stress" or beamMode == "deformation") then
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=false; bdebug.state.vehicle.beamVisMode = nil; bdebug.state.vehicle.beamVis = "off"; bdebug.setState(bdebug.state)')
+  end
+
+  for i = 1, #beamPropTbl do
+    if mode == beamPropTbl[i] then
+      modeIndex[0] = i-1
+      return
+    end
+  end
+  modeIndex[0] = 0
+end
+
+local function cycleBeamMode()
+  modeIndex[0] = (modeIndex[0] + 1) % #beamPropTbl
+  changeBeamMode(beamPropTbl[modeIndex[0]+1])
+
+  if not editor.isWindowVisible(wndName) then
+    editor.showWindow(wndName)
+  end
+end
+
+local function init()
+  beamPropTbl = {}
+  for k,v in pairs(beamDebugModes) do
+    table.insert(beamPropTbl,k)
+  end
+  table.sort(beamPropTbl, function(a,b) return beamDebugModes[a].order < beamDebugModes[b].order end)
+  beamVisTbl = im.ArrayCharPtrByTbl(beamPropTbl)
+
+  vEditor.changeBeamMode = changeBeamMode
+  vEditor.cycleBeamMode = cycleBeamMode
+end
+
+local function countBeams(minVal,maxVal,key)
+  local beamCount = 0
+  for i = 0, #vEditor.vehData.beams-1 do
+    if type(vEditor.vehData.beams[i][key]) == "number" and vEditor.vehData.beams[i][key] >= minVal and vEditor.vehData.beams[i][key] <= maxVal then
+      beamCount = beamCount +1
+    end
+  end
+  im.Text('Number of beams in this range '..tostring(beamCount))
+end
+
+-------------------------------------------------------------------------------------------------
+local function calculatePropValue(mode)
+  im.BeginChild1(mode, im.ImVec2(0,200), true, im.WindowFlags_NoScrollWithMouse)
+  if mode == "breakgroups" or mode == "deformgroups" then
+    local prop = mode == "breakgroups" and "breakGroup" or "deformGroup"
+    local i = 1
+    local groups = {}
+    local wasDrawn = {}
+    for i = 0, tableSizeC(vEditor.vehData.beams) - 1 do
+      local beam = vEditor.vehData.beams[i]
+      if beam[prop] and beam[prop] ~= "" then
+        local breakGroups = type(beam[prop]) == "table" and beam[prop] or {beam[prop]}
+        for _,v in pairs(breakGroups) do
+          if not groups[v] then
+            groups[v] = i
+            i = i + 1
+          end
+          local c = getContrastColorF(groups[v])
+          local pos1 = vEditor.vehicleNodes[beam.id1]
+          local pos2 = vEditor.vehicleNodes[beam.id2]
+          dbgdraw.Cylinder(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, beamDebugModes[mode].beamScale[0], c.r, c.g, c.b, c.a)
+          if not wasDrawn[v] then
+            dbgdraw.Text(pos1.x, pos1.y, pos1.z, v, c.r, c.g, c.b, c.a)
+            wasDrawn[v] = 1
+          end
+        end
+      end
+    end
+  elseif mode == "stress" or mode == "deformation" then
+    if beamDebugModes[mode].valueRanges.max[0] > beamDebugModes[mode].max then
+      beamDebugModes[mode].valueRanges.max[0] = beamDebugModes[mode].max
+    end
+    if beamDebugModes[mode].valueRanges.min[0] < beamDebugModes[mode].min then
+      beamDebugModes[mode].valueRanges.min[0] = beamDebugModes[mode].min
+    end
+    local editEnded = false
+    if mode == "stress" then
+      im.DragIntRange2("Range ##".. mode, beamDebugModes[mode].valueRanges.min, beamDebugModes[mode].valueRanges.max, beamDebugModes[mode].DragScale, beamDebugModes[mode].min, beamDebugModes[mode].max, "Min: %d ", "Max: %d ")
+      editEnded = im.IsItemDeactivatedAfterEdit() or editEnded
+    elseif mode == "deformation" then
+      im.DragFloatRange2("Range ##".. mode, beamDebugModes[mode].valueRanges.min, beamDebugModes[mode].valueRanges.max, beamDebugModes[mode].DragScale, beamDebugModes[mode].min, beamDebugModes[mode].max, "Min: %.3f ", "Max: %.3f ")
+      editEnded = im.IsItemDeactivatedAfterEdit() or editEnded
+    end
+    if editEnded then
+      editor.setPreference("veEditor.beams." .. mode .. "ValueRangesMin", beamDebugModes[mode].valueRanges.min[0])
+      editor.setPreference("veEditor.beams." .. mode .. "ValueRangesMax", beamDebugModes[mode].valueRanges.max[0])
+    end
+    local rangeList = {}
+    rangeList.min = beamDebugModes[mode].valueRanges.min[0]
+    rangeList.max = beamDebugModes[mode].valueRanges.max[0]
+    rangeList.beamScale = beamDebugModes[mode].beamScale[0]
+    vEditor.vehicle:queueLuaCommand('bdebug.state.vehicle.beamVisMode =' .. serialize(rangeList) .. '; bdebug.state.debugEnabled=true; bdebug.state.vehicle.beamVis ="' .. mode .. '"; bdebug.setState(bdebug.state)')
+  end
+  im.SliderFloat(" Beams size ##"..mode, beamDebugModes[mode].beamScale, 0.001, 0.05, "%.3f", 4)
+  if im.IsItemDeactivatedAfterEdit() then
+    editor.setPreference("veEditor.beams." .. mode .. "BeamScale", beamDebugModes[mode].beamScale[0])
+  end
+  im.EndChild()
+end
+
+local function checkBeamProp(prop)
+  if prop == "Empty" then return end
+  local found = false
+  local propValuesTbl = {}
+  for _,beam in pairs(vEditor.vehData.beams) do
+    if beam[prop] then
+      found = true
+      if not arrayFindValueIndex(propValuesTbl, beam[prop]) then
+        table.insert(propValuesTbl, beam[prop])
+      end
+    end
+  end
+
+  if found then
+    if beamDebugModes[prop] then
+      local k = prop
+      if not beamDebugModes[k].active then
+        beamDebugModes[k].min, beamDebugModes[k].max = getMaxAndMinValues(propValuesTbl)
+        if beamDebugModes[k].usesFloat then
+          -- Add a small delta to account for float precision
+          beamDebugModes[k].min = beamDebugModes[k].min - 0.00001
+          beamDebugModes[k].max = beamDebugModes[k].max + 0.00001
+        end
+        beamDebugModes[k].valueRanges.min = beamDebugModes[k].usesFloat and im.FloatPtr(beamDebugModes[k].min) or im.IntPtr(beamDebugModes[k].min)
+        beamDebugModes[k].valueRanges.max = beamDebugModes[k].usesFloat and im.FloatPtr(beamDebugModes[k].max) or im.IntPtr(beamDebugModes[k].max)
+        beamDebugModes[k].active = true
+      end
+      if beamDebugModes[k].valueRanges.max[0] > beamDebugModes[k].max then
+        beamDebugModes[k].valueRanges.max[0] = beamDebugModes[k].max
+      end
+      if beamDebugModes[k].valueRanges.min[0] < beamDebugModes[k].min then
+        beamDebugModes[k].valueRanges.min[0] = beamDebugModes[k].min
+      end
+      im.BeginChild1(prop,im.ImVec2(0,200), true, im.WindowFlags_NoScrollWithMouse)
+      if beamDebugModes[k].usesFloat then
+        im.DragFloatRange2("Range ##"..k, beamDebugModes[k].valueRanges.min, beamDebugModes[k].valueRanges.max, beamDebugModes[k].DragScale, 0, 0, "Min: %.3f ", "Max: %.3f ")
+      else
+        im.DragIntRange2("Range ##"..k, beamDebugModes[k].valueRanges.min, beamDebugModes[k].valueRanges.max, beamDebugModes[k].DragScale, 0, 0, "Min: %d ", "Max: %d ")
+      end
+      if im.IsItemDeactivatedAfterEdit() then
+        editor.setPreference("veEditor.beams." .. k .. "ValueRangesMin", beamDebugModes[k].valueRanges.min[0])
+        editor.setPreference("veEditor.beams." .. k .. "ValueRangesMax", beamDebugModes[k].valueRanges.max[0])
+      end
+      im.SliderFloat(" Beams size ##g ", beamDebugModes[k].beamScale, 0.001, 0.05, "%.3f", 4)
+      if im.IsItemDeactivatedAfterEdit() then
+        editor.setPreference("veEditor.beams." .. k .. "BeamScale", beamDebugModes[k].beamScale[0])
+      end
+      if beamDebugModes[k].col then
+        im.SameLine()
+        im.ColorEdit4("Beams Color", beamDebugModes[k].col, im.flags(im.ColorEditFlags_NoInputs, im.ColorEditFlags_NoLabel, im.ColorEditFlags_AlphaBar))
+        if im.IsItemDeactivatedAfterEdit() then
+          local color = beamDebugModes[k].col
+          editor.setPreference("veEditor.beams." .. k .. "Color", ColorF(color[0], color[1], color[2], color[3]))
+        end
+      end
+      im.Text('Maximum '..prop..' '..tostring(beamDebugModes[k].max))
+      im.Text('Minimum '..prop..' '..tostring(beamDebugModes[k].min))
+
+      if prop == "beamDamp" or prop == "beamSpring" or prop == "beamStrength"  or prop == "dampCutoffHz"  or prop == "deformLimitExpansion" then
+        local color = {beamDebugModes[k].col[0], beamDebugModes[k].col[1], beamDebugModes[k].col[2], beamDebugModes[k].col[3]}
+        local minVal = beamDebugModes[k].valueRanges.min[0]
+        local maxVal = beamDebugModes[k].valueRanges.max[0]
+        local brightness = (color[1] + color[1] + color[1]) / 3
+        local beamScale = beamDebugModes[k].beamScale[0]
+        for i = 0, tableSizeC(vEditor.vehData.beams) - 1 do
+          local beam = vEditor.vehData.beams[i]
+          if type(beam[k]) == "number" and beam[k] >= minVal and beam[k] <= maxVal then
+            local relValue = 1/(maxVal-minVal)*(beam[k]-minVal)
+            local relColor = {color[1], color[2], color[3], color[4]}
+            relColor[1] = color[1] * relValue + brightness * (1-relValue)
+            relColor[2] = color[2] * relValue + brightness * (1-relValue)
+            relColor[3] = color[3] * relValue + brightness * (1-relValue)
+
+            local pos1 = vEditor.vehicleNodes[beam.id1]
+            local pos2 = vEditor.vehicleNodes[beam.id2]
+            dbgdraw.Cylinder(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, beamScale, relColor[1], relColor[2], relColor[3], relColor[4])
+          end
+        end
+      end
+      if prop == "beamType" then
+        for i = 0, tableSizeC(vEditor.vehData.beams) - 1 do
+          local beam = vEditor.vehData.beams[i]
+          local pos1 = vEditor.vehicleNodes[beam.id1]
+          local pos2 = vEditor.vehicleNodes[beam.id2]
+          local beamScale = beamDebugModes[k].beamScale[0]
+          local color = beamColors[beam.beamType]
+          if not color then color = beamColors[NORMALTYPE] end
+          dbgdraw.Cylinder(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, beamScale, color[1], color[2], color[3], color[4])
+        end
+      end
+      countBeams(beamDebugModes[k].valueRanges.min[0], beamDebugModes[k].valueRanges.max[0], k)
+      im.EndChild()
+    end
+  end
+  if not found then
+    calculatePropValue(prop)
+  end
+end
+
+local function onEditorGui()
+  if prefsLoaded then
+    for mode, data in pairs(beamDebugModes) do
+      if data.valueRanges and data.valueRanges.min then
+        data.valueRanges.min[0] = editor.getPreference("veEditor.beams." .. mode .. "ValueRangesMin")
+        data.valueRanges.max[0] = editor.getPreference("veEditor.beams." .. mode .. "ValueRangesMax")
+      end
+      if data.beamScale then
+        data.beamScale[0] = editor.getPreference("veEditor.beams." .. mode .. "BeamScale")
+      end
+      if data.col then
+        local colorF = editor.getPreference("veEditor.beams." .. mode .. "Color")
+        data.col = ffi.new("float[4]", {[0] = colorF.r, colorF.g, colorF.b, colorF.a})
+      end
+    end
+    prefsLoaded = false
+  end
+  if editor.beginWindow(wndName, wndName) then
+    if vEditor.vehData and vEditor.vehicle then
+      im.TextColored(im.ImVec4(0.3, 0.9, 0.2, 1.0),"Beams Properties ")
+      im.SameLine()
+      if im.Combo1("", modeIndex, beamVisTbl) then
+        changeBeamMode(beamPropTbl[modeIndex[0]+1])
+      end
+      checkBeamProp(beamMode)
+    end
+  end
+  editor.endWindow()
+end
+
+
+local function onSerialize()
+  return {
+    modeIndex = modeIndex[0],
+  }
+end
+
+local function onDeserialized(data)
+  init()
+  modeIndex[0] = data.modeIndex
+end
+
+local function open()
+  editor.showWindow(wndName)
+end
+
+local function onEditorInitialized()
+  if vEditor.modesButtons then
+    vEditor.addModesButton("Beam visualization modes",open,vEditor.modesButtons.beams)
+    vEditor.addModesTabItem("Beams",vEditor.modesButtons.beams)
+    editor.registerWindow(wndName, im.ImVec2(500,200))
+  end
+  init()
+end
+
+local function onVehicleSwitched(oldVehicle, newVehicle, player)
+  init()
+end
+
+local function onEditorToolWindowHide(closedWindow)
+  if closedWindow == wndName and vEditor.vehicle then
+    vEditor.vehicle:queueLuaCommand('bdebug.state.debugEnabled=false; bdebug.state.vehicle.beamVisMode = nil; bdebug.state.vehicle.beamVis = "off"; bdebug.setState(bdebug.state)')
+  end
+end
+
+local function onEditorToolWindowShow(window)
+  if window == wndName and vEditor.vehicle then
+    changeBeamMode(beamPropTbl[modeIndex[0]+1])
+  end
+end
+
+M.onSerialize = onSerialize
+M.onDeserialized = onDeserialized
+M.onVehicleSwitched = onVehicleSwitched
+M.onEditorGui = onEditorGui
+M.onEditorInitialized = onEditorInitialized
+M.onEditorToolWindowHide = onEditorToolWindowHide
+M.onEditorToolWindowShow = onEditorToolWindowShow
+M.onEditorRegisterPreferences = onEditorRegisterPreferences
+M.open = open
+return M
+

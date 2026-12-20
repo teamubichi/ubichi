@@ -1,0 +1,89 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+anna1
+  rotate: false
+  xy: 2, 1191
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+annahead
+  rotate: false
+  xy: 1924, 1084
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+arm2anna
+  rotate: false
+  xy: 2, 109
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+bg
+  rotate: false
+  xy: 2, 2273
+  size: 2000, 543
+  orig: 2000, 543
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 1924, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 2818
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+house
+  rotate: false
+  xy: 2004, 3033
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+truck
+  rotate: false
+  xy: 2004, 2166
+  size: 2000, 865
+  orig: 2000, 865
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+anna
+  rotate: false
+  xy: 2166, 902
+  size: 1920, 1020
+  orig: 1920, 1020
+  offset: 0, 0
+  index: -1
+floor
+  rotate: true
+  xy: 2, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+leg
+  rotate: true
+  xy: 1084, 2
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,60 @@
+#ifndef SH_H_HLSL
+#define SH_H_HLSL
+
+#ifndef PI
+#define PI 3.14159265358979323846
+#endif
+
+struct ColorSH9 {
+   float3 coefs[9];
+};
+
+static const float cosineA0 = PI;
+static const float cosineA1 = (2.0f * PI) / 3.0f;
+static const float cosineA2 = PI / 4.0f;
+
+ColorSH9 getColorSH9(float4 coefs[9]) {
+   ColorSH9 sh9;
+   for(int i = 0; i < 9; ++i) {
+      sh9.coefs[i] = coefs[i].rgb;
+   }
+   return sh9;
+}
+
+ColorSH9 projectOntoSH9Color(in float3 n, in float3 color, in float A0, in float A1, in float A2) {
+    ColorSH9 sh;
+
+    // 0
+    sh.coefs[0] = 0.282095f * A0 * color;
+
+    // 1
+    sh.coefs[1] = -0.488603f * n.y * A1 * color;
+    sh.coefs[2] = 0.488603f * n.z * A1 * color;
+    sh.coefs[3] = -0.488603f * n.x * A1 * color;
+
+    // 2
+    sh.coefs[4] = 1.092548f * n.x * n.y * A2 * color;
+    sh.coefs[5] = -1.092548f * n.y * n.z * A2 * color;
+    sh.coefs[6] = 0.315392f * (3.0f * n.z * n.z - 1.0f) * A2 * color;
+    sh.coefs[7] = -1.092548f * n.x * n.z * A2 * color;
+    sh.coefs[8] = 0.546274f * (n.x * n.x - n.y * n.y) * A2 * color;
+
+    return sh;
+}
+
+float3 dotProductSH(in ColorSH9 a, in ColorSH9 b) {
+   float3 result = 0.0f;
+
+   [unroll]
+   for(uint i = 0; i < 9; ++i)
+      result += a.coefs[i] * b.coefs[i];
+
+   return result;
+}
+
+float3 evalSHIrradiance(in ColorSH9 sh, in float3 dir) {
+   ColorSH9 dirSH = projectOntoSH9Color(dir, 1.0f, cosineA0, cosineA1, cosineA2);
+   return max(0, dotProductSH(dirSH, sh));
+}
+
+#endif //SH_H_HLSL

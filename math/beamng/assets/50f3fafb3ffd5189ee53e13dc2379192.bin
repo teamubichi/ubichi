@@ -1,0 +1,253 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+local im  = ui_imgui
+local pathnodePosition = im.ArrayFloat(3)
+local pathnodeNormal = im.ArrayFloat(3)
+local pathnodeRadius = im.FloatPtr(0)
+local nameText = im.ArrayChar(1024, "")
+
+local C = {}
+C.windowDescription = 'Locations'
+
+function C:init(sitesEditor, key)
+  self.sitesEditor = sitesEditor
+  self.key = key
+  self.current = nil
+end
+
+function C:setSites(sites)
+  self.sites = sites
+  self.list = sites[self.key]
+  self.current = nil
+end
+
+function C:select(zone)
+  self.current = zone
+  if self.current ~= nil then
+    self:updateTransform()
+  end
+  self.currentVertex = nil
+  self.currentPlane = nil
+end
+
+function C:findVert(mouseInfo, objects)
+  local minNodeDist = 4294967295
+  local closest = nil
+  local clrF = ColorF(1,1,1,0.75)
+  for idx, obj in pairs(objects) do
+    local distNodeToCam = (obj.pos - mouseInfo.camPos):length()
+    local nodeRayDistance = (obj.pos - mouseInfo.camPos):cross(mouseInfo.rayDir):length() / mouseInfo.rayDir:length()
+    --local nodeRayDistance = (node.pos - camPos):cross(rayDir):length() / rayDir:length()
+    local sphereRadius = (mouseInfo.camPos - obj.pos):length() / 40
+    debugDrawer:drawSphere(obj.pos:toPoint3F(), sphereRadius, clrF)
+    --local sphereRadius = obj.radius
+    if nodeRayDistance <= sphereRadius then
+      if distNodeToCam < minNodeDist then
+        minNodeDist = distNodeToCam
+        closest = obj
+      end
+    end
+  end
+  return closest
+end
+
+
+function C:tryInsert()
+  if #self.current.vertices < 2 then return end
+  local objs = {}
+
+  for i, v in ipairs(self.current.vertices) do
+    table.insert(objs, {
+      pos = (v.pos + self.current.vertices[v.next].pos)/2,
+      radius = 3,
+      orig = i
+    })
+
+  end
+  local hit = self:findVert(self.mouseInfo, objs)
+  if hit and self.mouseInfo.down then
+    self.current:addVertex(hit.pos, hit.orig+1)
+  end
+
+end
+
+function C:input(mouseInfo)
+  self.mouseInfo = mouseInfo
+  if not self.current then return end
+  if editor.keyModifiers.shift then
+        -- adding
+    if not editor.isAxisGizmoHovered() and mouseInfo.down then
+      self.current:addVertex(mouseInfo._downPos)
+    end
+  elseif editor.keyModifiers.alt then
+    self:tryInsert()
+  else
+    -- selecting
+    local hit = self:findVert(mouseInfo, self.current.vertices)
+    if not editor.isAxisGizmoHovered() and mouseInfo.down then
+      self.currentPlane = nil
+      self.currentVertex = hit
+      self:updateTransform()
+    end
+  end
+end
+
+
+function C:updateTransform()
+  local transform = QuatF(0,0,0,0):getMatrix()
+  if self.currentVertex then
+    transform:setPosition(self.currentVertex.pos:toPoint3F())
+  end
+  if self.currentPlane then
+    local rotation
+    if editor.getAxisGizmoAlignment() == editor.AxisGizmoAlignment_Local then
+      local q = quatFromDir(quatFromEuler(0,math.pi/2,0)*self.currentPlane.normal, vec3(0,0,1))
+      rotation = QuatF(q.x, q.y, q.z, q.w)
+    else
+      rotation = QuatF(0, 0, 0, 1)
+    end
+    transform = rotation:getMatrix()
+    transform:setPosition(self.currentPlane.pos:toPoint3F())
+  end
+  editor.setAxisGizmoTransform(transform)
+end
+
+
+function C:beginDrag()
+  if self.currentVertex then
+    self._beginZ = self.currentVertex.pos.z
+  end
+  if self.currentPlane then
+    self.beginDragRotation = deepcopy(quatFromDir(quatFromEuler(0,math.pi/2,0)*self.currentPlane.normal, vec3(0,0,1)))
+  end
+end
+
+function C:dragging()
+  -- update/save our gizmo matrix
+  if editor.getAxisGizmoMode() == editor.AxisGizmoMode_Translate then
+    if self.currentVertex then
+      local succ
+      self.currentVertex.pos = vec3(editor.getAxisGizmoTransform():getColumn(3))
+      self.currentVertex.pos, succ = self:dropToTerrain(self.currentVertex.pos)
+      if not succ then
+        self.currentVertex.pos.z = self._beginZ
+      end
+      debugDrawer:drawLine((self.currentVertex.pos + vec3(0,0,-1000)):toPoint3F(), (self.currentVertex.pos+vec3(0,0, 1000)):toPoint3F(), ColorF(0,0,1,1))
+    end
+    if self.currentPlane then
+      self.currentPlane.pos = vec3(editor.getAxisGizmoTransform():getColumn(3))
+    end
+  elseif editor.getAxisGizmoMode() == editor.AxisGizmoMode_Rotate then
+    if self.currentPlane then
+      local gizmoTransform = editor.getAxisGizmoTransform()
+      local rotation = QuatF(0,0,0,1)
+
+      rotation:setFromMatrix(gizmoTransform)
+
+      if editor.getAxisGizmoAlignment() == editor.AxisGizmoAlignment_Local then
+        self.currentPlane.normal = quat(rotation)*vec3(0,0,1)
+      else
+        self.currentPlane.normal = self.beginDragRotation * quat(rotation)*vec3(0,0,1)
+      end
+    end
+  end
+end
+
+function C:dropToTerrain(pos)
+  local p = vec3(pos)
+  if core_terrain then
+    p.z = (core_terrain.getTerrainHeight(p:toPoint3F()) or p.z)
+    return p, true
+  end
+  return p, false
+end
+
+function C:endDragging()
+  -- undo action
+  if self.currentVertex then
+    self.currentVertex.pos = self:dropToTerrain(self.currentVertex.pos)
+  end
+  self.current:processVertices()
+end
+
+
+
+function C:create(pos)
+  local zone = self.list:create()
+  return zone
+end
+
+function C:drawElement(zone)
+  self.current = zone
+  if self.currentVertex or self.currentPlane then
+    editor.updateAxisGizmo(function() self:beginDrag() end, function() self:endDragging() end, function() self:dragging() end)
+    editor.drawAxisGizmo()
+  end
+
+  local avail = im.GetContentRegionAvail()
+  im.Text("Vertex Count: " .. (#self.current.vertices))
+
+  if im.Button("Delete current vertex") then
+    if self.currentVertex then
+      self.current:removeVertex(self.currentVertex.index)
+    end
+    self.currentVertex = nil
+  end
+  if im.IsItemHovered() then
+    if self.currentVertex then
+      debugDrawer:drawSphere(self.currentVertex.pos:toPoint3F(), 2, ColorF(1,0,0,1))
+    end
+  end
+  if im.Button("Auto Planes") then
+    self.current:autoPlanes()
+  end
+  local topActive = im.BoolPtr(self.current.top.active)
+  if im.Checkbox("Top Plane", topActive) then
+    self.current.top.active = topActive[0]
+  end
+  if self.current.top.active then
+    im.SameLine()
+    if im.Button("Edit Top plane") then
+      self.currentVertex = nil
+      self.currentPlane = self.current.top
+      self:updateTransform()
+    end
+  end
+  local botActive = im.BoolPtr(self.current.bot.active)
+  if im.Checkbox("Bot Plane", botActive) then
+    self.current.bot.active = botActive[0]
+  end
+  if self.current.bot.active then
+    im.SameLine()
+    if im.Button("Edit Bot plane") then
+      self.currentVertex = nil
+      self.currentPlane = self.current.bot
+      self:updateTransform()
+    end
+  end
+  local pos
+  if be:getPlayerVehicle(0) then
+    pos = vec3(be:getPlayerVehicle(0):getPosition())
+  else
+    pos = vec3(getCameraPosition())
+  end
+  zone:drawFence((pos), pos+vec3(1000,0,0),ColorI(255,128,128,128))
+  local prof = hptimer()
+  local inside = self.current:containsPoint2D(pos)
+  local time = prof:stop()
+  im.Text("New")
+  im.Text("Inside: " .. dumps(inside) .. " Time: " .. (time) .. "ms")
+  im.Text(zone.name)
+
+end
+
+
+
+return function(...)
+  local o = {}
+  setmetatable(o, C)
+  C.__index = C
+  o:init(...)
+  return o
+end

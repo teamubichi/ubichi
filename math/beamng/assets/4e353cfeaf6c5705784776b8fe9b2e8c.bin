@@ -1,0 +1,7 @@
+[main::connectivity]
+offline=1
+disable_lan_only=0
+disable_networking=1
+
+[main::general]
+enable_overlay=0

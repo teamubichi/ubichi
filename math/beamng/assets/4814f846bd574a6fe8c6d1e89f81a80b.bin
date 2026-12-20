@@ -1,0 +1,48 @@
+
+RWTexture2D<float> imgSrc : register(u0); // dx11_0 devices dont support read for complex formats
+RWTexture2D<float> imgOutput : register(u1);
+
+#define type2x2 float4
+#define type1x1 float
+
+#define loadSample1x1(img, offset) imageLoad(img, offset)
+#define loadSample2x2(img, offset) imageLoad(img, offset)
+
+// reduction function?
+type1x1 reduce_max(type2x2 samples) {
+    return max(max(samples[0], samples[1]), max(samples[2], samples[3]));
+}
+
+type1x1 reduce_min(type2x2 samples) {
+    return min(min(samples[0], samples[1]), min(samples[2], samples[3]));
+}
+
+type1x1 reduce_avg(type2x2 samples) {
+    return (samples[0] + samples[1] + samples[2] + samples[3]) * 0.25;
+}
+
+type1x1 reduce(type2x2 samples) {
+    return reduce_avg(samples);
+}
+
+float4 encode(type1x1 samples) {
+    return float4(samples.x, 0, 0, 0);
+}
+
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID) {
+    // first mip, each thread read 2x2 samples
+    int2 texel = int2(dispatchThreadID.xy) * 2;
+    type2x2 samples = type2x2(
+        imgSrc.Load(int2(texel + int2(0, 0))).r,
+        imgSrc.Load(int2(texel + int2(1, 0))).r,
+        imgSrc.Load(int2(texel + int2(0, 1))).r,
+        imgSrc.Load(int2(texel + int2(1, 1))).r
+    );
+
+    // convert depth to linear and reduce
+    type1x1 sampleReduced = reduce(samples);
+
+    // store
+    imgOutput[int2(dispatchThreadID.xy)] = sampleReduced;
+}

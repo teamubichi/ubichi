@@ -1,0 +1,89 @@
+
+skeleton.png
+size: 4096,4096
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 2, 865
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2, 2867
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+fg
+  rotate: false
+  xy: 1924, 3086
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+line1
+  rotate: false
+  xy: 1924, 2934
+  size: 528, 150
+  orig: 528, 150
+  offset: 0, 0
+  index: -1
+mg
+  rotate: true
+  xy: 865, 865
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+p
+  rotate: false
+  xy: 2, 2
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+ponytail
+  rotate: true
+  xy: 1728, 865
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+r
+  rotate: true
+  xy: 2591, 1084
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+rhead
+  rotate: false
+  xy: 2004, 2
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1
+sb
+  rotate: true
+  xy: 3926, 3419
+  size: 528, 150
+  orig: 528, 150
+  offset: 0, 0
+  index: -1
+
+skeleton2.png
+size: 2048,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+smoj3
+  rotate: false
+  xy: 2, 2
+  size: 2000, 861
+  orig: 2000, 861
+  offset: 0, 0
+  index: -1

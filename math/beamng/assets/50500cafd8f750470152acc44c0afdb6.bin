@@ -1,0 +1,131 @@
+<account-info id='account-info' class="loadingHint" ></account-info>
+
+<div ng-if="!shipping" style="font-weight:bold;width:400px;position:fixed;padding-left:5px;top:5px;left:5px;font-size:60px;font-family:Roboto;margin:0;background-color:rgba(0,0,0,0.6);color:white;border-radius:0px 0px 10px 0px;">DEV RELEASE</div>
+
+<div bng-nav-root>
+
+  <div layout="column" id="versioninfo" layout-align="end end" style="max-width: 400px; max-height: 400px;">
+    <online-message style="min-height: 100px; overflow-y: hidden;"></online-message>
+    <version-info style="cursor: pointer; width: calc(100% - 16px); padding: 8px;" class="loadingHint"></version-info>
+  </div>
+
+  <center class="mainmenu">
+
+   <md-grid-list
+    class="grid"
+    md-cols="6"
+    md-row-height="13:12"
+    md-gutter="2vh">
+
+    <md-grid-tile class="title" md-colspan="6">
+      <!--
+      <object data="/ui/images/drive.svg" style="max-width: 90%; max-height: 75%; pointer-events: none;"></object>
+      -->
+      <div ng-if="techLicense"><img style="max-width: 100%;" src="/ui/images/tech.png"></div>
+      <div ng-if="!techLicense"><logo src="::product"></logo></div>
+    </md-grid-tile>
+
+
+    <md-grid-tile  md-rowspan="2" md-colspan="4" class="tile play other" ui-sref="menu.playmodes" bng-nav-item bng-sound-class="bng_button_main_ui_default" bng-nav-default-focus="true">
+      <div data-fittext data-fittext-max="inherit" layout="row" class="uppercase">
+        <span><md-icon class="material-icons mainmenuItems">layers</md-icon>{{'ui.mainmenu.play' | translate}}</span><br/>
+      </div>
+    </md-grid-tile>
+
+
+
+    <md-grid-tile md-rowspan="1" md-colspan="2" class="other tile" ui-sref="menu.options.graphics" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+      <div data-fittext data-fittext-max="inherit" class="uppercase">
+        {{ 'ui.mainmenu.options' | translate}}
+      </div>
+    </md-grid-tile>
+
+
+      <md-grid-tile md-colspan="1" class="other tile" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+        <a href="http-external://go.beamng.com/devblog" class="blur-fg" layout="column" layout-align="center center" style="height: 100%; width: 100%;">
+          <span data-fittext data-fittext-max="inherit" ng-class="{'heading-long': (('ui.mainmenu.news' | translate).length) > 5}" class="heading" >{{ 'ui.mainmenu.news' | translate }}</span>
+          <span style="font-size: 0.7em;" ng-if="dateShort !== undefined">{{:: dateShort}}</span>
+        </a>
+      </md-grid-tile>
+
+
+
+
+      <md-grid-tile md-rowspan="1" class="other tile" ui-sref="menu.help" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+        <div data-fittext data-fittext-max="inherit" ng-class="{'heading-long': (('ui.mainmenu.help' | translate).length) > 5}" class="heading" >{{ 'ui.mainmenu.help' | translate}}</div>
+      </md-grid-tile>
+
+      <md-grid-tile md-colspan="2" class="other tile" ng-class="{'other tile smaller': total !== 0}" ui-sref="{{values.onlineFeatures === 'disable' ? 'menu.mods.local' : 'menu.mods.repository'}}"
+      bng-nav-item bng-sound-class="bng_button_main_ui_default" ng-if="(total > 0 || values.onlineFeatures !== 'disable') && !values.disableModsAfterUpdate">
+        <div class="blur-fg" layout="column" layout-align="center center" style="height: 100%; width: 100%">
+          <span ng-if="values.onlineFeatures === 'disable'" class="heading uppercase">{{ 'ui.mainmenu.mods' | translate}}</span>
+          <span data-fittext data-fittext-max="inherit" ng-if="values.onlineFeatures === 'enable'" class="heading uppercase">{{ 'ui.mainmenu.repo' | translate}}</span>
+          <span ng-if="total !== 0" style="font-size: 0.6em;" translate="ui.modmanager.numActive" translate-values="numActiveObj()"></span>
+        </div>
+      </md-grid-tile>
+
+      <md-grid-tile md-colspan="2" class="modsDisabled tile" ui-sref="menu.mods.local"
+      bng-nav-item bng-sound-class="bng_button_main_ui_default" ng-if="values.disableModsAfterUpdate === true">
+        <div class="blur-fg" layout="column" layout-align="center center" style="height: 100%; width: 100%">
+          <span class="heading uppercase">{{ 'ui.mainmenu.mods' | translate}}</span>
+          <span style="font-size: 0.8em;font-weight:bold;color:rgb(255, 177, 177)">{{ 'ui.options.camera.disabled' | translate }}</span>
+        </div>
+      </md-grid-tile>
+
+      <!-- <md-grid-tile md-rowspan="1" md-colspan="2" class="other tile" ng-click="garage();" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+        <div class="uppercase">
+          {{ 'ui.mainmenu.garage' | translate}}
+        </div>
+      </md-grid-tile> -->
+
+
+
+
+
+      <!-- <md-grid-tile md-colspan="2" class="tile other" ui-sref="menu.mods.repository" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+        <div class="uppercase">
+          {{ 'ui.mainmenu.repo' | translate}}
+        </div>
+      </md-grid-tile> -->
+
+
+      <md-grid-tile md-colspan="2" class="other tile" ui-sref="menu.replay" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+        <div data-fittext data-fittext-max="inherit" class="uppercase">
+          {{ 'ui.dashboard.replay' | translate | uppercase}}
+        </div>
+      </md-grid-tile>
+
+    <!-- <md-grid-tile md-colspan="2" class="other tile" ui-sref="menu.modwizard" bng-nav-item bng-sound-class="bng_button_main_ui_default" ng-if="values.devMode">
+      <div class="uppercase">
+        {{ 'ui.mainmenu.modwizard' | translate}}
+      </div>
+    </md-grid-tile>  -->
+
+      <md-grid-tile md-colspan="2" class="other tile" ui-sref="credits" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+        <div data-fittext data-fittext-max="inherit" class="uppercase">
+          {{ 'ui.mainmenu.credits' | translate}}
+        </div>
+      </md-grid-tile>
+
+    <md-grid-tile md-colspan="2" class="other tile" ng-click="quit();" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+      <div class="uppercase">
+        <md-icon class="material-icons mainmenuItems">exit_to_app</md-icon>{{ 'ui.mainmenu.exit' | translate}}
+      </div>
+    </md-grid-tile>
+
+    <md-grid-tile ui-sref="iconViewer" ng-if="!app.shipping" md-colspan="1" class="other tile" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+      <div class="uppercase">
+         Icons
+      </div>
+    </md-grid-tile>
+
+    <md-grid-tile ui-sref="menu.menu2view" ng-if="!app.shipping" md-colspan="1" class="other tile" bng-nav-item bng-sound-class="bng_button_main_ui_default">
+      <div class="uppercase">
+         UI V3
+      </div>
+    </md-grid-tile>
+
+  </md-grid-list>
+  </center>
+
+</div>

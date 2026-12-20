@@ -1,0 +1,22 @@
+{
+    "type": "postfx",
+    "name": "lightrays",
+    "title": "Lightrays",
+    "settings": [
+        {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "bool",
+            "default": true,
+            "tsVar": "$PostFXManager::PostFX::EnableLightRays",
+            "shaderObject": "LightRayPostFX"
+        },
+        {
+            "name": "brightness",
+            "title": "Brightness",
+            "range": [0, 2],
+            "default": 0.75,
+            "tsVar": "$LightRayPostFX::brightScalar"
+        }
+    ]
+}

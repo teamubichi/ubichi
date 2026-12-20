@@ -1,0 +1,96 @@
+#include "shaders/common/bge.hlsl"
+
+#include "farFrustumQuad.hlsl"
+#include "../../lighting.hlsl"
+#include "lightingUtils.hlsl"
+#include "../shadowMap/shadowMapIO_HLSL.h"
+#include "softShadow.hlsl"
+#include "shaders/common/lighting/shadowMap/shadowMapPSSM.h.hlsl"
+
+uniform_sampler2D( prePassBuffer, 0);
+uniform_sampler2D( prePassDepthBuffer, 1);
+uniform_sampler2D( ShadowMap, 2);
+
+uniform_sampler2D( prePassBuffer1, 5);
+uniform_sampler2D( prePassBuffer2, 6);
+uniform_sampler2D( prePassBuffer3, 7);
+
+// IBL
+uniform_samplerCUBE( diffIBL, 8);
+uniform_samplerCUBE( specIBL, 9);
+
+uniform_sampler2D( prePassBuffer4, 10);
+uniform_sampler2D( prePassBuffer5, 11);
+
+#ifdef USE_SSAO_MASK
+uniform_sampler2D( ssaoMask, 3);
+uniform float4 rtParams3;
+#endif
+
+#ifdef BGE_USE_DEFERRED_SHADING
+#include "shaders/common/lighting/pbr/lighting.h.hlsl"
+#endif
+
+//#define PSSM_DEBUG_RENDER
+
+uniform float3 lightDirection;
+uniform float4 lightColor;
+uniform float  lightBrightness;
+uniform float4 lightAmbient;
+
+uniform float3 eyePosWorld;
+uniform float3 vEye;
+
+uniform float4 zNearFarInvNearFar;
+uniform float4 lightMapParams;
+
+
+LightBufferOutput main( FarFrustumQuadConnectP IN )
+{
+   // Sample/unpack the normal/z data
+   GBuffer2 gbuffer = (GBuffer2)0;
+
+   gbuffer.depth = tex2Dlod( prePassDepthBuffer, float4(IN.uv0, 0, 0) ).r;
+   gbuffer.target0 = tex2Dlod( prePassBuffer, float4(IN.uv0, 0, 0) );
+   gbuffer.target1 = prePassBuffer1._texture.SampleLevel( prePassDepthBuffer._filter, IN.uv0, 0, 0 );
+
+   float3 wsEyeVec = normalize(IN.wsEyeRay);
+
+   GBufferData material = (GBufferData)0;
+   decodeGBuffer(gbuffer, projParams, material);
+
+   float3 worldPos = calculateWorldPosition(material.realDepth, wsEyeVec, eyePosWorld, normalize(vEye));
+   float3 H = normalize( -lightDirection + -wsEyeVec );
+   float dotNL = max(1e-5, dot(material.normal, -lightDirection));
+   float dotNV = max(1e-5, dot(material.normal, -wsEyeVec));
+   float dotVH = max(1e-5, dot(-wsEyeVec, H));
+   float dotNH = max(1e-5, dot(material.normal, H));
+
+    float3 debugColor = 1;
+
+    // Fully unshadowed.
+    float unshadowed = 1.0;
+
+    // Sample the AO texture.
+    float ssao = 1.0;
+   #ifdef USE_SSAO_MASK
+      ssao = 1.0 - tex2D( ssaoMask, viewportCoordToRenderTarget( IN.uv0.xy, rtParams3 ) ).r;
+   #endif
+
+   #ifndef NO_SHADOW
+      unshadowed = calcShadowPSSM(ShadowMap, worldPos, material.realDepth, IN.uv0, dotNL, debugColor);
+   #endif // !NO_SHADOW
+
+   float Sat_NL_Att = saturate( dotNL * unshadowed ) * lightBrightness;
+   float3 lightColorOut = lightMapParams.rgb * lightColor.rgb;
+
+   #ifdef PSSM_DEBUG_RENDER
+      lightColorOut = debugColor;
+   #endif
+
+   // Specular term
+   LightBufferOutput outData = (LightBufferOutput)0;
+   float4 specular = AL_CalcSpecular(material, -lightDirection, -wsEyeVec) * Sat_NL_Att * float4(lightColorOut, 1);
+   lightinfoCondition(outData, lightColorOut * Sat_NL_Att, Sat_NL_Att, specular, 0);
+   return outData;
+}

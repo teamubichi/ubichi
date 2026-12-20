@@ -1,0 +1,472 @@
+ -- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+local im = ui_imgui
+local imUtils = require("ui/imguiUtils")
+
+local terrainMaterialEditorWindowName = "terrainMaterialEditor"
+local materialEditorWindowSize = nil
+local materialEditorMapThumbnailSize = im.ImVec2(48,48)
+local terrainMtlProxy
+local terrainMtlCopyProxy
+local fontSize
+
+local NotificationState_Ok = 0
+local NotificationState_ErrorMtlNameFirstCharIsNumber = 1
+local NotificationState_ErrorMtlNameIsEmpty = 2
+local notificationState = 0 -- 0: all good, 1: mat name's first char must not be a number, 2: material name must not be empty
+
+local function editMaterial(mtlProxy)
+  -- if the previous edited material proxy was a newly created material and was not saved, then delete it as it was a temporary material
+  if terrainMtlCopyProxy and terrainMtlCopyProxy.material and terrainMtlCopyProxy.isNew then
+    terrainMtlCopyProxy.material:deleteObject()
+    terrainMtlCopyProxy = nil
+  end
+
+  if not mtlProxy then
+    -- create a new TerrainMaterial object
+    local newName = editor_terrainEditor.getUniqueMtlName("NewMaterial")
+    local newMtl = TerrainMaterial()
+    newMtl:setInternalName(newName)
+    mtlProxy = editor_terrainEditor.createMaterialProxy(-1, newMtl:getOrCreatePersistentID(), newMtl, newName, false, true)
+    mtlProxy.isNew = true
+    mtlProxy.fileName = editor_terrainEditor.getVars().levelPath .. editor_terrainEditor.getMatFilePath()
+    newMtl:setFileName(mtlProxy.fileName)
+  end
+  terrainMtlProxy = mtlProxy
+  terrainMtlCopyProxy = editor_terrainEditor.createMaterialProxy(-1, mtlProxy.persistentId, mtlProxy.material, mtlProxy.internalName)
+  terrainMtlCopyProxy = editor_terrainEditor.copyMaterialProxyWithInputs(terrainMtlCopyProxy)
+  terrainMtlCopyProxy.isNew = terrainMtlProxy.isNew
+  notificationState = NotificationState_Ok
+end
+
+local function applyMtlChanges()
+  local forbiddenName = false
+  local newName = ffi.string(terrainMtlCopyProxy.nameInput)
+  -- we have a new name
+  if terrainMtlCopyProxy.internalName ~= newName then
+    for _, mtl in ipairs(editor_terrainEditor.getMaterialsInJson()) do
+      if mtl.internalName == newName then
+        forbiddenName = true
+        break
+      end
+    end
+  end
+
+  -- copy the material object from list to current material proxy
+  terrainMtlProxy.material = terrainMtlCopyProxy.material
+
+  if not forbiddenName then
+    if terrainMtlCopyProxy.fileName == "" then editor.logError("Empty filename for terrain material: "  .. terrainMtlProxy.internalName) end
+    -- we must delete the entry from the file first, because if the name changed, the old material will remain in the file
+    scenetree.terrEd_PersistMan:removeObjectFromFileLua(terrainMtlCopyProxy.material)
+    terrainMtlCopyProxy.internalName = newName
+    terrainMtlProxy.material:setInternalName(newName)
+    terrainMtlProxy.internalName = newName
+  else
+    editor.logWarn("Cannot set the terrain material name " .. newName .. ", already taken.")
+    terrainMtlCopyProxy.nameInput = im.ArrayChar(32, terrainMtlCopyProxy.internalName)
+    terrainMtlProxy.internalName = terrainMtlCopyProxy.internalName
+  end
+
+  -- set the material properties from the edited material proxy
+  terrainMtlProxy.material:setDiffuseMap(terrainMtlCopyProxy.diffuseMap)
+  terrainMtlProxy.material:setDiffuseSize(terrainMtlCopyProxy.diffuseSizeInput[0])
+  terrainMtlProxy.material:setNormalMap(terrainMtlCopyProxy.normalMap)
+  terrainMtlProxy.material:setDetailMap(terrainMtlCopyProxy.detailMap)
+  terrainMtlProxy.material:setMacroMap(terrainMtlCopyProxy.macroMap)
+  terrainMtlProxy.material:setDetailSize(terrainMtlCopyProxy.detailSizeInput[0])
+  terrainMtlProxy.material:setDetailStrength(terrainMtlCopyProxy.detailStrengthInput[0])
+  terrainMtlProxy.material:setDetailDistance(terrainMtlCopyProxy.detailDistanceInput[0])
+  terrainMtlProxy.material:setMacroSize(terrainMtlCopyProxy.macroSizeInput[0])
+  terrainMtlProxy.material:setMacroDistance(terrainMtlCopyProxy.macroDistanceInput[0])
+  terrainMtlProxy.material:setMacroStrength(terrainMtlCopyProxy.macroStrengthInput[0])
+  terrainMtlProxy.material:setUseSideProjection(terrainMtlCopyProxy.useSideProjectionInput[0])
+  terrainMtlProxy.material:setParallaxScale(terrainMtlCopyProxy.parallaxScaleInput[0])
+  terrainMtlProxy.material:setGroundmodelName(terrainMtlCopyProxy.groundmodelName)
+  terrainMtlProxy.groundmodelName = terrainMtlCopyProxy.groundmodelName
+  terrainMtlProxy.fileName = terrainMtlCopyProxy.fileName
+end
+
+local function terrainMaterialEditor_Accept()
+  local oldMaterialName = terrainMtlCopyProxy.internalName
+  local materialName = ffi.string(terrainMtlCopyProxy.nameInput)
+
+  -- check if a material name has been set
+  if string.len(materialName) == 0 then
+    notificationState = NotificationState_ErrorMtlNameIsEmpty
+  else
+    local index = -1
+    -- find the index if it exists in paint materials
+    for i, mtlProxy in ipairs(editor_terrainEditor.getPaintMaterialProxies()) do
+      if mtlProxy.internalName == oldMaterialName then
+        index = i - 1
+        break
+      end
+    end
+
+    if terrainMtlCopyProxy.isNew then
+      terrainMtlCopyProxy.material:registerObject("")
+      editor_terrainEditor.getMaterialsInJson()[terrainMtlCopyProxy.uniqueID] = terrainMtlCopyProxy
+    end
+
+    applyMtlChanges()
+
+    -- change the name in the paint materials also and find the index if it exists in there
+    for _, mtlProxy in ipairs(editor_terrainEditor.getPaintMaterialProxies()) do
+      if mtlProxy.internalName == oldMaterialName then
+        mtlProxy.internalName = materialName
+        break
+      end
+    end
+
+    terrainMtlProxy.dirty = true
+
+    if index ~= -1 then
+      if editor_terrainEditor.getTerrainBlock() then
+        editor_terrainEditor.getTerrainBlock():updateMaterial(index, terrainMtlProxy.internalName)
+      end
+      terrainMtlProxy.index = index
+      editor_terrainEditor.updatePaintMaterialProxies()
+      terrainMtlProxy.isNew = nil
+    end
+
+    scenetree.terrEd_PersistMan:setDirty(terrainMtlProxy.material, terrainMtlProxy.fileName or "")
+    terrainMtlCopyProxy.isNew = nil
+    editor_terrainEditor.setMaterialsDirty()
+    editor_terrainEditor.setTerrainDirty()
+    editor_terrainEditor.saveTerrainAndMaterials()
+  end
+end
+
+local function onEditorGui()
+  if editor.beginWindow(terrainMaterialEditorWindowName, "Terrain Material Library") then
+    local btnHeight = math.ceil(im.GetFontSize()) + 2
+    --TODO: move to terrain.lua api
+    fontSize = math.ceil(im.GetFontSize())
+    if editor_terrainEditor then editor_terrainEditor.setupVars() end
+    materialEditorWindowSize = im.GetWindowSize()
+    im.Columns(2)
+    -- TERRAIN MATERIALS COLUMN
+    if im.BeginChild1("Terrain Materials##Child", nil, true) then
+      im.TextUnformatted("Material Library")
+      im.SameLine()
+      -- Add new material
+      if editor.uiIconImageButton(editor.icons.add, im.ImVec2(fontSize, fontSize)) then
+        editMaterial()
+        terrainMtlProxy.dirty = true
+        scenetree.terrEd_PersistMan:setDirty(terrainMtlProxy.material, editor_terrainEditor.getVars().levelPath .. editor_terrainEditor.getMatFilePath())
+        terrainMtlProxy.uniqueID = terrainMtlProxy.material.internalName .. "-" .. terrainMtlProxy.material:getOrCreatePersistentID()
+      end
+
+      im.SameLine()
+      -- Delete selected material
+      if editor.uiIconImageButton(editor.icons.delete, im.ImVec2(fontSize, fontSize)) and terrainMtlProxy and terrainMtlProxy.material then
+        --TODO: undo
+        local index = editor_terrainEditor.getTerrainBlockMaterialIndex(terrainMtlProxy.internalName)
+        local canDelete = true
+
+        if index ~= -1 then
+          if tableSize(editor_terrainEditor.getPaintMaterialProxies()) == 1 then
+            editor.logWarn("Cannot delete terrain material, there must be at least one in the library and terrain block")
+            canDelete = false
+          else
+            if editor_terrainEditor.getTerrainBlock() then
+              editor_terrainEditor.getTerrainBlock():removeMaterial(index - 1)
+              editor_terrainEditor.setTerrainDirty()
+            end
+          end
+        end
+
+        if canDelete then
+          editor_terrainEditor.setMaterialsDirty()
+          scenetree.terrEd_PersistMan:removeObjectFromFileLua(terrainMtlProxy.material, terrainMtlProxy.fileName)
+          editor_terrainEditor.updatePaintMaterialProxies()
+          terrainMtlProxy.material:deleteObject()
+          editor_terrainEditor.getMaterialsInJson()[terrainMtlProxy.uniqueID] = nil
+          terrainMtlProxy = nil
+          terrainMtlCopyProxy = nil
+        end
+      end
+      im.Separator()
+
+      local name = ""
+      if terrainMtlCopyProxy then
+        name = terrainMtlCopyProxy.internalName
+      end
+      for id, mtl in pairs(editor_terrainEditor.getMaterialsInJson()) do
+        if im.Selectable1(mtl.internalName .. "##Terrain Materials" .. id, name == mtl.internalName, nil,
+          im.ImVec2(im.GetContentRegionAvailWidth() - (editor_terrainEditor.getVars().style.ItemSpacing.x + btnHeight), 0))
+         then
+          editMaterial(mtl)
+        end
+      end
+      im.Separator()
+    end
+    im.EndChild()
+    im.NextColumn()
+    -- MATERIAL PROPERTIES COLUMN
+    local size = im.ImVec2(0, materialEditorWindowSize.y - (fontSize + 2 * editor_terrainEditor.getVars().style.FramePadding.y + editor_terrainEditor.getVars().style.WindowPadding.y) - (fontSize + editor_terrainEditor.getVars().style.WindowPadding.y + editor_terrainEditor.getVars().style.ItemSpacing.y) - (fontSize + editor_terrainEditor.getVars().style.ItemSpacing.y))
+    if im.BeginChild1("Material Properties##Child", size, true) and terrainMtlCopyProxy and terrainMtlProxy then
+      local childWidth = im.GetItemRectSize().x
+      im.TextUnformatted("Material Properties")
+      im.Separator()
+      -- mat name
+      im.TextUnformatted("Name")
+      im.SameLine()
+      if im.InputText("##MaterialNameInput", terrainMtlCopyProxy.nameInput, nil, im.flags(im.InputTextFlags_CharsNoBlank)) then
+        local firstChar = tonumber(string.sub(ffi.string(terrainMtlCopyProxy.nameInput), 1, 1))
+        if firstChar and type(firstChar) == "number" then
+          notificationState = 1
+        else
+          notificationState = 0
+        end
+      end
+      im.Separator()
+
+      local groundModelName = terrainMtlCopyProxy.groundmodelName
+      local groundModelNamesSorted = {}
+      for k, v in pairs(core_environment.groundModels) do
+        table.insert(groundModelNamesSorted, k)
+      end
+      table.sort(groundModelNamesSorted)
+      if not tableContains(groundModelNamesSorted, string.upper(groundModelName)) then groundModelName = "" end
+      im.Text("Ground Model:")
+      im.SameLine()
+      if im.BeginCombo("##groundModels", groundModelName) then
+        for _, gmName in ipairs(groundModelNamesSorted) do
+          if im.Selectable1(gmName) then
+            notificationState = 0
+            terrainMtlCopyProxy.groundmodelName = gmName
+          end
+        end
+        im.EndCombo()
+      end
+      -- diffuse
+      im.PushID1("mat_properties_image_button_diffuse")
+      if im.ImageButton(terrainMtlCopyProxy.diffuseMapObj.texId, materialEditorMapThumbnailSize, nil, nil, 1) then
+        editor_fileDialog.openFile(
+          function(data) editor_terrainEditor.updateMap(terrainMtlCopyProxy, "diffuse", data.filepath) end,
+          {{"Any files", "*"}, {"Images", {".png", ".dds", ".jpg"}}, {"DDS", ".dds"}, {"PNG", ".png"}, {"JPG", ".jpg"}},
+          false, editor_terrainEditor.getVars().lastPath .. editor_terrainEditor.getTerrainFolder(), true)
+      end
+      im.PopID()
+      if terrainMtlCopyProxy.diffuseMap ~= "" then
+        im.tooltip(terrainMtlCopyProxy.diffuseMap)
+      end
+      editor_terrainEditor.dragDropTarget(terrainMtlCopyProxy, "diffuse")
+      im.SameLine()
+      im.BeginGroup()
+      im.TextUnformatted("Diffuse")
+      im.SameLine()
+      local removeMapButtonCursorX = childWidth - editor_terrainEditor.getVars().style.ItemInnerSpacing.x - fontSize - editor_terrainEditor.getVars().style.ScrollbarSize
+      im.SetCursorPosX(removeMapButtonCursorX)
+      if editor.uiIconImageButton(editor.icons.delete, im.ImVec2(fontSize, fontSize)) then
+        editor_terrainEditor.removeMap(terrainMtlCopyProxy, "diffuse")
+      end
+      im.tooltip("Remove diffuse map")
+      local cursorPosX = im.GetCursorPosX()
+      local itemWidth = childWidth - cursorPosX - editor_terrainEditor.getVars().style.WindowPadding.x / 2 - im.CalcTextSize("Parallax Scale").x - editor_terrainEditor.getVars().style.ItemInnerSpacing.x - editor_terrainEditor.getVars().style.ScrollbarSize
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Size##Diffuse", terrainMtlCopyProxy.diffuseSizeInput, 1, 10, "%.0f")
+      im.PopItemWidth()
+      im.Checkbox("Use Side Projection##Diffuse", terrainMtlCopyProxy.useSideProjectionInput)
+      im.EndGroup()
+      im.Separator()
+      -- macro
+      im.PushID1("mat_properties_image_button_macro")
+      if im.ImageButton(terrainMtlCopyProxy.macroMapObj.texId, materialEditorMapThumbnailSize, nil, nil, 1) then
+        editor_fileDialog.openFile(
+          function(data) editor_terrainEditor.updateMap(terrainMtlCopyProxy, "macro", data.filepath) end,
+          {{"Any files", "*"}, {"Images",{".png", ".dds", ".jpg"}}, {"DDS", ".dds"},{"PNG", ".png"},{"JPG", ".jpg"}},
+          false, editor_terrainEditor.getVars().lastPath .. editor_terrainEditor.getTerrainFolder(), true)
+      end
+      im.PopID()
+      if terrainMtlCopyProxy.macroMap ~= "" then
+        im.tooltip(terrainMtlCopyProxy.macroMap)
+      end
+      editor_terrainEditor.dragDropTarget(terrainMtlCopyProxy, "macro")
+      im.SameLine()
+      im.BeginGroup()
+      im.TextUnformatted("Macro")
+      im.SameLine()
+      im.SetCursorPosX(removeMapButtonCursorX)
+      if editor.uiIconImageButton(editor.icons.delete, im.ImVec2(fontSize, fontSize)) then
+        editor_terrainEditor.removeMap(terrainMtlCopyProxy, "macro")
+      end
+      im.tooltip("Remove macro map")
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Strength##Macro", terrainMtlCopyProxy.macroStrengthInput, 0.01, 0.1, "%.2f")
+      im.PopItemWidth()
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Size##Macro", terrainMtlCopyProxy.macroSizeInput, 1, 10, "%.0f")
+      im.PopItemWidth()
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Distance##Macro", terrainMtlCopyProxy.macroDistanceInput, 1, 10, "%.0f")
+      im.PopItemWidth()
+      im.EndGroup()
+      im.Separator()
+      -- detail
+      im.PushID1("mat_properties_image_button_detail")
+      if im.ImageButton(terrainMtlCopyProxy.detailMapObj.texId, materialEditorMapThumbnailSize, nil, nil, 1) then
+        editor_fileDialog.openFile(
+          function(data) editor_terrainEditor.updateMap(terrainMtlCopyProxy, "detail", data.filepath) end,
+          {{"Any files", "*"}, {"Images", {".png", ".dds", ".jpg"}}, {"DDS", ".dds"}, {"PNG", ".png"},{"JPG", ".jpg"}},
+          false, editor_terrainEditor.getVars().lastPath .. editor_terrainEditor.getTerrainFolder(), true)
+      end
+      im.PopID()
+      if terrainMtlCopyProxy.detailMap ~= "" then
+        im.tooltip(terrainMtlCopyProxy.detailMap)
+      end
+      editor_terrainEditor.dragDropTarget(terrainMtlCopyProxy, "detail")
+      im.SameLine()
+      im.BeginGroup()
+      im.TextUnformatted("Detail")
+      im.SameLine()
+      im.SetCursorPosX(removeMapButtonCursorX)
+      if editor.uiIconImageButton(editor.icons.delete, im.ImVec2(fontSize, fontSize)) then
+        editor_terrainEditor.removeMap(terrainMtlCopyProxy, "detail")
+      end
+      im.tooltip("Remove detail map")
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Strength##Detail", terrainMtlCopyProxy.detailStrengthInput, 0.01, 0.1, "%.2f")
+      im.PopItemWidth()
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Size##Detail", terrainMtlCopyProxy.detailSizeInput, 1, 10, "%.0f")
+      im.PopItemWidth()
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Distance##Detail", terrainMtlCopyProxy.detailDistanceInput, 1, 10, "%.0f")
+      im.PopItemWidth()
+      im.EndGroup()
+      im.Separator()
+      -- normal
+      im.PushID1("mat_properties_image_button_normal")
+      if im.ImageButton(terrainMtlCopyProxy.normalMapObj.texId, materialEditorMapThumbnailSize, nil, nil, 1) then
+        editor_fileDialog.openFile(
+          function(data) editor_terrainEditor.updateMap(terrainMtlCopyProxy, "normal", data.filepath) end,
+          {{"Any files", "*"}, {"Images", {".png", ".dds", ".jpg"}}, {"DDS", ".dds"}, {"PNG", ".png"}, {"JPG", ".jpg"}},
+          false, editor_terrainEditor.getVars().lastPath .. editor_terrainEditor.getTerrainFolder(), true)
+      end
+      im.PopID()
+      if terrainMtlCopyProxy.normalMap ~= "" then
+        im.tooltip(terrainMtlCopyProxy.normalMap)
+      end
+      editor_terrainEditor.dragDropTarget(terrainMtlCopyProxy, "normal")
+      im.SameLine()
+      im.BeginGroup()
+      im.TextUnformatted("Normal")
+      im.SameLine()
+      im.SetCursorPosX(removeMapButtonCursorX)
+      if editor.uiIconImageButton(editor.icons.delete, im.ImVec2(fontSize, fontSize)) then
+        editor_terrainEditor.removeMap(terrainMtlCopyProxy, "normal")
+      end
+      im.tooltip("Remove normal map")
+      im.PushItemWidth(itemWidth)
+      im.InputFloat("Parallax Scale##Normal", terrainMtlCopyProxy.parallaxScaleInput, 0.01, 0.1, "%.2f")
+      im.PopItemWidth()
+      im.EndGroup()
+      im.Separator()
+
+      -- roughness
+      local textureImgui = function(id, map, texId, strength, size, distance)
+        im.PushID1("mat_properties_image_button_"..id)
+        if im.ImageButton(texId, materialEditorMapThumbnailSize, nil, nil, 1) then
+          editor_fileDialog.openFile(
+            function(data) editor_terrainEditor.updateMap(terrainMtlCopyProxy, id, data.filepath) end,
+            {{"Any files", "*"}, {"Images", {".png", ".dds", ".jpg"}}, {"DDS", ".dds"}, {"PNG", ".png"}, {"JPG", ".jpg"}},
+            false, editor_terrainEditor.getVars().lastPath .. editor_terrainEditor.getTerrainFolder(), true)
+        end
+        im.PopID()
+        if map ~= "" then
+          im.tooltip(map)
+        end
+        editor_terrainEditor.dragDropTarget(terrainMtlCopyProxy, id)
+        im.SameLine()
+        im.BeginGroup()
+        im.TextUnformatted(id)
+        im.SameLine()
+        im.SetCursorPosX(removeMapButtonCursorX)
+        if editor.uiIconImageButton(editor.icons.delete, im.ImVec2(fontSize, fontSize)) then
+          editor_terrainEditor.removeMap(terrainMtlCopyProxy, id)
+        end
+        im.tooltip("Remove " .. id .. " map")
+        im.PushItemWidth(itemWidth)
+        im.InputFloat("Strength##"..id, strength, 0.01, 0.1, "%.2f")
+        im.PopItemWidth()
+        im.PushItemWidth(itemWidth)
+        im.InputFloat("Size##"..id, size, 1, 10, "%.0f")
+        im.PopItemWidth()
+        im.PushItemWidth(itemWidth)
+        im.InputFloat("Distance##"..id, distance, 1, 10, "%.0f")
+        im.PopItemWidth()
+        im.EndGroup()
+      end
+
+      im.TextUnformatted("This is a WIP of new Materials 1.5. Don't use it, is not future proof")
+      textureImgui("roughnessBase", terrainMtlCopyProxy.roughnessBaseMap, terrainMtlCopyProxy.roughnessBaseMapObj.texId,
+        terrainMtlCopyProxy.roughnessBaseStrengthInput, terrainMtlCopyProxy.roughnessBaseSizeInput, terrainMtlCopyProxy.roughnessBaseDistanceInput)
+      textureImgui("roughnessMacro", terrainMtlCopyProxy.roughnessMacroMap, terrainMtlCopyProxy.roughnessMacroMapObj.texId,
+        terrainMtlCopyProxy.roughnessMacroStrengthInput, terrainMtlCopyProxy.roughnessMacroSizeInput, terrainMtlCopyProxy.roughnessMacroDistanceInput)
+      textureImgui("roughnessDetail", terrainMtlCopyProxy.roughnessDetailMap, terrainMtlCopyProxy.roughnessDetailMapObj.texId,
+        terrainMtlCopyProxy.roughnessDetailStrengthInput, terrainMtlCopyProxy.roughnessDetailSizeInput, terrainMtlCopyProxy.roughnessDetailDistanceInput)
+      im.Separator()
+    end
+    im.EndChild()
+    if notificationState == 1 then
+      im.TextColored(im.ImVec4(1.0, 0.0, 0.0, 1.0), "First character must not be a number.")
+    elseif notificationState == 2 then
+      im.TextColored(im.ImVec4(1.0, 0.0, 0.0, 1.0), "Material name must not be empty.")
+    elseif notificationState == 3 then
+      im.TextColored(im.ImVec4(1.0, 0.0, 0.0, 1.0), "This material already exists.")
+    end
+    if terrainMtlCopyProxy then
+      if not terrainMtlCopyProxy.isNew then
+        if im.SmallButton("Save Changes To File") then
+          terrainMaterialEditor_Accept()
+        end
+      else
+        if im.SmallButton("Add Material") then
+          terrainMaterialEditor_Accept()
+        end
+        im.SameLine()
+        if im.SmallButton("Cancel") then
+          terrainMtlCopyProxy.material:deleteObject()
+          terrainMtlCopyProxy = nil
+        end
+      end
+    end
+    im.Columns(1)
+  end
+  editor.endWindow()
+end
+
+local function showTerrainMaterialsEditor(internalName)
+  for id, mtl in pairs(editor_terrainEditor.getMaterialsInJson()) do
+    if mtl.internalName == internalName then
+      editMaterial(mtl)
+    end
+  end
+  editor.showWindow(terrainMaterialEditorWindowName)
+end
+
+local function onEditorInitialized()
+  editor.registerWindow(terrainMaterialEditorWindowName, im.ImVec2(710,530))
+  editor.showTerrainMaterialsEditor = showTerrainMaterialsEditor
+end
+
+local function onEditorActivated()
+  -- we need to update (load) the material library so we can show the list of materials
+  if editor.isWindowVisible(terrainMaterialEditorWindowName) then
+    editor_terrainEditor.updateMaterialLibrary()
+  end
+end
+
+-- public interface
+M.dependencies = {"editor_terrainEditor"}
+M.onEditorInitialized = onEditorInitialized
+M.onEditorGui = onEditorGui
+M.onEditorActivated = onEditorActivated
+
+return M

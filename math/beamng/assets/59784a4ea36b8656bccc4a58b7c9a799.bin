@@ -1,0 +1,282 @@
+<link href="/ui/modules/photomode/photomode.css" rel="stylesheet" />
+
+<div class="photo-mode-container" ng-show="photo.showControls">
+  <div style="position: absolute; top:0; right: 0; bottom: 0; left:0;" layout="column" ng-show="photo.settings.showGrid">
+    <div layout-align="row" ng-repeat="num in [1,2,3]" layout="row" flex>
+      <div ng-repeat="num in [1,2,3]" flex style="border:rgba(0, 0, 0, 0.3) 1px solid;"></div>
+    </div>
+  </div>
+  <div class="tl" layout layout-align="center center">
+    <md-button class="md-fab" ng-click="photo.takePic()" bng-sound="{click: 'event:>UI>Photo Trigger'}">
+      <md-icon class="material-icons">photo_camera</md-icon>
+      <md-tooltip md-direction="bottom">{{ 'ui.photomode.takeScreen' | translate }}</md-tooltip>
+    </md-button>
+    <md-button class="md-fab" ng-click="photo.doBigScreenShot()" bng-sound="{click: 'event:>UI>Photo Trigger'}">
+      <md-icon class="material-icons">aspect_ratio</md-icon>
+      <md-tooltip md-direction="bottom">{{ 'ui.photomode.takebigScreen' | translate }}</md-tooltip>
+    </md-button>
+    <md-button md-no-ink class="md-fab" ng-click="photo.sharePic()" bng-sound="{click: 'event:>UI>Photo Upload Steam'}">
+      <md-icon class="material-icons">share</md-icon>
+      <md-tooltip md-direction="bottom">{{ 'ui.photomode.uploadScreen' | translate }}</md-tooltip>
+    </md-button>
+    <md-button ng-if="photo.steamAvailable" md-no-ink class="md-fab" ng-click="photo.steamPic()" bng-sound="{click: 'event:>UI>Photo Upload BeamNG'}">
+      <md-icon  md-svg-src="/ui/modules/photomode/steam-logo.svg"></md-icon>
+      <md-tooltip md-direction="bottom">{{ 'ui.photomode.steamScreen' | translate }}</md-tooltip>
+    </md-button>
+
+    <md-button md-no-ink class="md-fab" ng-click="photo.openScreenshotsFolderInExplorer()">
+      <md-icon class="material-icons">folder_open</md-icon>
+      <md-tooltip md-direction="bottom">{{ 'ui.photomode.openScreenshotsFolder' | translate }}</md-tooltip>
+    </md-button>
+  </div>
+
+  <div class="tr" layout layout-align="center center">
+  </div>
+
+  <div class="bl" layout layout-align="center center">
+    <md-button md-no-ink class="md-fab" ui-sref="menu">
+      <md-icon class="material-icons">close</md-icon>
+      <md-tooltip md-direction="right">{{ 'ui.photomode.quitPhotoMode' | translate}}</md-tooltip>
+    </md-button>
+  </div>
+
+  <div class="br" layout layout-align="center center">
+    <md-button md-no-ink class="md-fab" ng-click="photo.toggleSettings()" ng-if="!photo.settings.visible">
+      <md-icon class="material-icons">settings</md-icon>
+      <md-tooltip md-direction="left">{{ 'ui.photomode.advancedImgSettings' | translate}}</md-tooltip>
+    </md-button>
+  </div>
+
+  <!-- Settings -->
+  <div ng-if="photo.settings.visible">
+    <md-content class="photomode-settings">
+      <!-- Close button -->
+      <md-button class="photomode-close md-warn" ng-click="photo.toggleSettings()" aria-label="_">
+        <md-icon class="material-icons">expand_more</md-icon>
+        <md-tooltip md-direction="left">{{ 'ui.photomode.advancedImgSettingsClose' | translate }}</md-tooltip>
+      </md-button>
+
+      <!-- General Settings -->
+      <md-list-item layout>
+        <p flex="35"><md-icon class="material-icons photomode-icons">zoom_in</md-icon>{{ 'ui.photomode.fov' | translate}}</p>
+        <md-slider flex ng-model="photo.settings.fov" min="10" max="120" step="0.05" aria-label="_"></md-slider>
+        <div>{{photo.settings.fov.toFixed(1)}}°</div>
+      </md-list-item>
+
+      <md-list-item layout>
+        <p flex="35"><md-icon class="material-icons photomode-icons">directions_run</md-icon>{{ 'ui.photomode.cameraSpeed' | translate}}</p>
+        <md-slider flex ng-model="photo.settings.cameraSpeed" min="2" max="100" step="0.5" aria-label="_"></md-slider>
+        <div>{{photo.settings.cameraSpeed.toFixed(1)}}</div>
+      </md-list-item>
+
+      <md-list-item layout>
+        <p flex="35"><md-icon class="material-icons photomode-icons">rotate_right</md-icon>{{ 'ui.photomode.roll' | translate}}</p>
+        <md-slider flex ng-model="photo.settings.roll" min="-90" max="90" step="0.01" aria-label="_"></md-slider>
+        <div>{{photo.settings.roll.toFixed(1)}}</div>
+      </md-list-item>
+
+      <md-list-item layout ng-if="photo.environment.state.time >= 0">
+        <p flex="35"><md-icon class="material-icons photomode-icons">av_timer</md-icon>{{ 'ui.photomode.tod' | translate}}</p>
+        <md-slider flex ng-model="photo.environment.state.time" min="0" max="1" step="0.001"
+                        ng-change="photo.environment.submitState()"
+                        ng-disabled="photo.environment.state.time < 0"
+                        aria-label="_">
+        </md-slider>
+        <div>{{ timeAsString.slice(0, 5) }}</div>
+      </md-list-item>
+
+      <!-- Filters -->
+      <md-list-item layout>
+        <p flex="60"><md-icon class="material-icons photomode-icons">camera_enhance</md-icon>{{ 'ui.photomode.colorCorrection' | translate}}</p>
+        <md-select ng-model="currentState" flex aria-label="_">
+          <md-option md-no-ink ng-selected="true" ng-click="photo.setColorCorrectionRamp($event, -1)" value="-1">Default</md-option>
+          <md-option md-no-ink ng-repeat="item in photo.colorCorrectionRamps" ng-click="photo.setColorCorrectionRamp($event, item.filename)">
+            {{ item.filename.replace("/art/postfx/", "").replace(".png", "") }}
+          </md-option>
+        </md-select>
+      </md-list-item>
+
+      <!-- Filter Strenght | Show only if actually using a custom filter -->
+      <md-list-item layout ng-hide="currentState == -1">
+        <p flex="35"><md-icon class="material-icons photomode-icons">texture</md-icon>{{ 'ui.photomode.colorCorrectionStrength' | translate}}</p>
+        <md-slider flex ng-model="photo.settings.colorCorrectionStrength" min="0" max="1" step="0.001" aria-label="_"></md-slider>
+        <div>{{photo.settings.colorCorrectionStrength.toFixed(2)}}</div>
+      </md-list-item>
+
+
+      <!-- PostFX -->
+      <md-divider class="horizontal-divider" ng-if="photo.PostFXDOFGeneralEnabled || photo.PostFXSSAOGeneralEnabled || photo.advancedSettings"></md-divider>
+      <div class="postfx-frame" ng-if="photo.PostFXDOFGeneralEnabled || photo.PostFXSSAOGeneralEnabled || photo.advancedSettings">
+
+        <!-- DOF -->
+        <bng-accordion flex class="vAccordion--default" ng-if="photo.PostFXDOFGeneralEnabled">
+          <bng-accordion-pane class="md-list-item" is-open="false">
+            <bng-pane-header style="border: none; margin: -10px 0px;">
+              <p flex="35" style="padding: 0px 6px; font-size: 90%;">
+                    {{ 'ui.photomode.dofControls' | translate }}
+                  </p>
+                </bng-pane-header>
+                <bng-pane-body style="border-left: 1px rgba(0, 0, 0, 0.25) dashed; padding-left: 5px; margin-left: 5px;">
+
+                <!-- Autofocus cannot raycast onto vehicles -->
+                <!-- <div style="margin-left: 5px;">
+                  <md-checkbox ng-model="photo.settings.dofAutofocus" aria-label="_" md-no-ink>Autofocus</md-checkbox>
+                </div> -->
+
+                <md-list-item layout>
+                  <p flex="35"><md-icon class="material-icons photomode-icons">blur_on</md-icon>{{ 'ui.photomode.dofMaxBlurNear' | translate }}</p>
+                  <md-slider flex ng-model="photo.settings.dofMaxBlurNear" min="0" max="1" step="0.001" aria-label="_"></md-slider>
+                  <span style="text-align: right" flex="10">{{ photo.settings.dofMaxBlurNear.toFixed(2) }}</span>
+                </md-list-item>
+
+                <md-list-item layout>
+                  <p flex="35"><md-icon class="material-icons photomode-icons">blur_on</md-icon>{{ 'ui.photomode.dofMaxBlurFar' | translate }}</p>
+                  <md-slider flex ng-model="photo.settings.dofMaxBlurFar" min="0" max="1" step="0.001" aria-label="_"></md-slider>
+                  <span style="text-align: right" flex="10">{{ photo.settings.dofMaxBlurFar.toFixed(2) }}</span>
+                </md-list-item>
+
+                <md-list-item layout>
+                  <p flex="35"><md-icon class="material-icons photomode-icons">center_focus_strong</md-icon>{{ 'ui.photomode.dofFocusRange' | translate }}</p>
+                  <md-slider flex ng-model="photo.settings.dofFocusRange" min="-50" max="200" step="0.001" aria-label="_" ng-disabled="photo.settings.dofAutofocus"></md-slider>
+                  <span style="text-align: right" flex="10">{{ photo.settings.dofFocusRange.toFixed(2) }}</span>
+                </md-list-item>
+
+                <md-list-item layout>
+                  <p flex="35"><md-icon class="material-icons photomode-icons">camera</md-icon>{{ 'ui.photomode.dofAperture' | translate }}</p>
+                  <md-slider flex ng-model="photo.settings.dofAperture" min="0" max="2000" step="0.001" aria-label="_"></md-slider>
+                  <span style="text-align: right" flex="10">{{ photo.settings.dofAperture.toFixed(2) }}</span>
+                </md-list-item>
+
+            </bng-pane-body>
+          </bng-accordion-pane>
+        </bng-accordion>
+
+        <!-- SSAO -->
+        <bng-accordion flex class="vAccordion--default" ng-if="photo.PostFXSSAOGeneralEnabled">
+          <bng-accordion-pane class="md-list-item" is-open="false">
+            <bng-pane-header style="border: none; margin: -10px 0px;">
+              <p flex="35" style="padding: 0px 6px; font-size: 90%;">
+                {{ 'ui.photomode.SSAOControls' | translate }}
+              </p>
+            </bng-pane-header>
+            <bng-pane-body style="border-left: 1px rgba(0, 0, 0, 0.25) dashed; padding-left: 5px; margin-left: 5px;">
+
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">texture</md-icon>{{ 'ui.photomode.SSAOContrast' | translate }}</p>
+                <md-slider flex ng-model="photo.settings.SSAOContrast" min="1" max="10" step="0.001" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ photo.settings.SSAOContrast.toFixed(2) }}</span>
+              </md-list-item>
+
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">leak_add</md-icon>{{ 'ui.photomode.SSAORadius' | translate }}</p>
+                <md-slider flex ng-model="photo.settings.SSAORadius" min="0.01" max="2" step="0.001" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ photo.settings.SSAORadius.toFixed(2) }}</span>
+              </md-list-item>
+
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">high_quality</md-icon>{{ 'ui.photomode.SSAOQuality' | translate }}</p>
+                <md-slider flex ng-model="photo.settings.SSAOQuality" min="1" max="2" step="1" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ photo.settings.SSAOQualityText }}</span>
+              </md-list-item>
+
+
+
+            </bng-pane-body>
+          </bng-accordion-pane>
+        </bng-accordion>
+
+
+        <!-- Rendering -->
+        <bng-accordion flex class="vAccordion--default" ng-if="photo.advancedSettings">
+          <bng-accordion-pane class="md-list-item" is-open="false">
+            <bng-pane-header style="border: none; margin: -10px 0px;">
+              <p flex="35" style="padding: 0px 6px; font-size: 90%;">
+                Rendering Controls
+              </p>
+            </bng-pane-header>
+            <bng-pane-body style="border-left: 1px rgba(0, 0, 0, 0.25) dashed; padding-left: 5px; margin-left: 5px;">
+
+              <p style="margin: 0 0 0 0; font-size: 75%; margin-left: 10px; padding: 5px;
+              background-color: rgb(244,67,54); color: white; border-radius: 5px;
+              max-width: 90%; margin: auto; font-weight: bold; text-align: center;">
+              <md-icon style="color: white; position: relative; margin: 0px 4px 0px 0px;">warning</md-icon>
+              Rendering settings are not reset on exit! Game may freeze, use with caution!
+              </p>
+
+              <!-- Shadows -->
+              <p style="margin: 0px; font-size: 75%; padding-left: 10px; padding-top: 10px;">Sun Shadows Parameters</p>
+
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">gradient</md-icon>Shadow Resolution</p>
+                <md-slider flex ng-model="photo.settings.shadowSize" min="9" max="11" step="1" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ shadowSizeLabel }}px</span>
+              </md-list-item>
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">straighten</md-icon>Shadow Distance</p>
+                <md-slider flex ng-model="photo.settings.shadowDistance" min="1000" max="10000" step="1" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ photo.settings.shadowDistance.toFixed(2) }}</span>
+              </md-list-item>
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">linear_scale</md-icon>Log Weight</p>
+                <md-slider flex ng-model="photo.settings.logWeight" min="0.75" max="1" step="0.0001" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ photo.settings.logWeight.toFixed(4) }}</span>
+                <md-tooltip md-direction="left">Higher values will result in sharper sharper near camera, but shorter distance</md-tooltip>
+              </md-list-item>
+
+              <!-- LOD -->
+              <p style="margin: 0 0 0 0; font-size: 75%; padding-left: 10px; padding-top: 10px;">Level of Detail</p>
+
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">compare</md-icon>Object LOD Scale</p>
+                <md-slider flex ng-model="photo.settings.detailAdjust" min="1" max="10" step="0.5" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">x{{ photo.settings.detailAdjust.toFixed(1) }}</span>
+                <md-tooltip md-direction="left">Higher values will let high quality models be visible from farther</md-tooltip>
+              </md-list-item>
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">landscape</md-icon>Terrain LOD Scale</p>
+                <md-slider flex ng-model="photo.settings.lodScale" min="0.001" max="1" step="0.001" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">{{ photo.settings.lodScale.toFixed(3) }}</span>
+                <md-tooltip md-direction="left">Lower values will let terrain have more details at distance</md-tooltip>
+              </md-list-item>
+              <md-list-item layout>
+                <p flex="35"><md-icon class="material-icons photomode-icons">nature</md-icon>Groundcover Scale</p>
+                <md-slider flex ng-model="photo.settings.GroundCoverScale" min="1" max="10" step="0.5" aria-label="_"></md-slider>
+                <span style="text-align: right" flex="10">x{{ photo.settings.GroundCoverScale.toFixed(1) }}</span>
+                <md-tooltip md-direction="left">Higher values will cause grass to be more dense</md-tooltip>
+              </md-list-item>
+
+            </bng-pane-body>
+          </bng-accordion-pane>
+        </bng-accordion>
+
+      </div>
+
+
+      <md-divider class="horizontal-divider"></md-divider>
+
+      <!-- Checkboxes -->
+      <div layout="row" layout-align="center center"style="width: 600px">
+        <md-checkbox ng-model="photo.settings.showGrid" aria-label="_" md-no-ink>{{ 'ui.photomode.showGrid' | translate}}</md-checkbox>
+        <md-checkbox ng-model="photo.dynReflectionEnabled" ng-change="photo.toggleDynReflection()" aria-label="_" md-no-ink> Reflections</md-checkbox>
+        <md-checkbox ng-model="photo.PostFXSSAOGeneralEnabled" ng-change="photo.toggleSSAOPostFX()" aria-label="_" md-no-ink>SSAO</md-checkbox>
+        <md-checkbox ng-model="photo.PostFXDOFGeneralEnabled" ng-change="photo.toggleDOFPostFX()" aria-label="_" md-no-ink>Depth of Field</md-checkbox>
+        <!-- Rendering -->
+        <md-checkbox ng-if="!photo.shipping" ng-model="photo.advancedSettings" aria-label="_" md-no-ink>Rendering</md-checkbox>
+      </div>
+
+      <!-- Advanced -->
+      <md-divider ng-if="!photo.shipping" class="horizontal-divider"></md-divider>
+      <div ng-if="!photo.shipping" layout="row" layout-align="center center"style="width: 600px">
+        <md-button class="md-raised md-warn md-warn-button" ng-click="photo.doHugeScreenShot()" style="padding-left: 5px;">
+          <md-icon style="position: relative; bottom: 1px; padding-right: 2px;">warning</md-icon>
+          Huge Screenshot</md-button>
+        <md-button class="md-raised md-primary-button" ng-click="photo.doBigScreenShot()" style="padding-left: 5px;">
+          <md-icon style="position: relative; bottom: 1px; padding-right: 2px;">hd</md-icon>
+          Big Screenshot</md-button>
+        <md-button class="md-raised md-primary-button" ng-click="photo.openPostFXManager()" style="padding-left: 5px;">
+          <md-icon style="position: relative; bottom: 1px; padding-right: 2px;">tune</md-icon>
+          PostFX Manager</md-button>
+      </div>
+    </md-content>
+  </div>
+</div>

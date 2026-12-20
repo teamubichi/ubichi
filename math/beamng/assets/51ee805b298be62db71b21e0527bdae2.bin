@@ -1,0 +1,34 @@
+#include "../postFx.hlsl"
+#include "shaders/common/bge.hlsl"
+
+Texture2D<float4> backbuffer : register(t0);
+RWTexture2D<float4> destTex : register(u0);
+
+cbuffer ConstSettingsCBuffer : register(b0)
+{
+    // The threshold luminace value for pixels which are
+    // considered "bright" and need to be bloomed.
+    float brightPassThreshold;  // 1.0f
+};
+
+SamplerState samplerState
+{
+   Filter = MIN_MAG_MIP_LINEAR;
+   AddressU = CLAMP;
+   AddressV = CLAMP;
+};
+
+// Define the number of threads to be executed in a single thread group when we dispatch the compute shader.
+[numthreads(8, 8, 1)]
+void main(uint3 dispatchThreadID : SV_DispatchThreadID)
+{
+    const uint2 storePos = uint2(dispatchThreadID.xy);
+
+    float4 sample = hdrDecode(backbuffer[storePos]);
+
+    // Determine the brightness of this particular pixel.
+    float lum = hdrLuminance( sample.rgb );
+
+    // Write the colour to the bright-pass render target
+    destTex[storePos] = float4(lum.rrr, 1.0);
+}

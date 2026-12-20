@@ -1,0 +1,84 @@
+{
+"skeleton": { "hash": "ETWZJtBRHpg0v3qC2R7gWpudjQY", "spine": "3.5.43", "width": 2009.49, "height": 1084.02, "images": "" },
+"bones": [
+	{ "name": "root", "x": 2.03, "y": 6.09 },
+	{ "name": "bone", "parent": "root", "length": 689.79, "rotation": 101.4, "x": 886.03, "y": -237.15 },
+	{ "name": "bone2", "parent": "bone", "length": 465.19, "rotation": 6.64, "x": 367.26, "y": 4.65 },
+	{ "name": "fade", "parent": "root", "length": 581.3, "rotation": 2.02, "x": -134.95, "y": 211.96 }
+],
+"slots": [
+	{ "name": "Images/playerhad", "bone": "bone2", "attachment": "Images/playerhad" },
+	{ "name": "Images/player", "bone": "bone", "attachment": "Images/player" },
+	{ "name": "Images/fade", "bone": "fade", "attachment": "Images/fade" },
+	{ "name": "camera", "bone": "root", "attachment": "camera" }
+],
+"skins": {
+	"default": {
+		"Images/fade": {
+			"Images/fade": { "x": 312.97, "y": -62.94, "rotation": -2.02, "width": 2000, "height": 1080 }
+		},
+		"Images/player": {
+			"Images/player": { "x": 525.17, "y": 607.53, "rotation": -101.4, "width": 2000, "height": 1071 }
+		},
+		"Images/playerhad": {
+			"Images/playerhad": { "x": 221.73, "y": 579.12, "rotation": -108.04, "width": 2000, "height": 1071 }
+		},
+		"camera": {
+			"camera": { "x": 185.19, "y": 156.07, "width": 1920, "height": 1080 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"Images/fade": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 0.8333, "color": "ffffffff" },
+					{ "time": 1.1667, "color": "ffffff00" }
+				]
+			}
+		},
+		"bones": {
+			"bone": {
+				"translate": [
+					{
+						"time": 0.9,
+						"x": 971.05,
+						"y": 0,
+						"curve": [ 0.329, 0, 0.663, 0.34 ]
+					},
+					{ "time": 3.3667, "x": 38.4, "y": 0 }
+				],
+				"scale": [
+					{
+						"time": 0.9,
+						"x": 2.023,
+						"y": 2.023,
+						"curve": [ 0.323, 0, 0.657, 0.34 ]
+					},
+					{ "time": 3.3667, "x": 1.052, "y": 1.052 }
+				]
+			},
+			"bone2": {
+				"translate": [
+					{ "time": 1.4, "x": 10.24, "y": 0 }
+				]
+			},
+			"fade": {
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1.142 }
+				]
+			},
+			"root": {
+				"rotate": [
+					{ "time": 0.2333, "angle": 0.13 }
+				]
+			}
+		}
+	}
+}
+}

@@ -1,0 +1,116 @@
+{
+    "header":{"type":"campaign", "version": 2},
+    "title": "campaigns.utah.chapter_1.title",
+    "description": "campaigns.utah.chapter_1.description",
+    "authors": "BeamNG",
+    "difficulty": "5",
+    "date":1455193290,
+    "summaryHeading" : "campaigns.utah.chapter_1.summaryHeading",
+    "summaryMessage" : " campaigns.utah.chapter_1.summaryMessage",
+    "startingLocation" : "subsection_main.cliffjump",
+    "subsections": {
+      "subsection_main": {
+        "locations": 
+        {
+            "cliffjump":
+            {
+                "title": "campaigns.utah.chapter_1.cliffjump.title",
+                "description": "campaigns.utah.chapter_1.cliffjump.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_cliffjump.json",
+                "nextScenario": "dragrace",
+            },
+
+            "dragrace":
+            {
+                "title": "campaigns.utah.chapter_1.dragrace.title",
+                "description": "campaigns.utah.chapter_1.dragrace.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_drag.json",
+                "nextScenario": "bridge",
+            },
+            
+            "bridge":
+            {
+                "title": "campaigns.utah.chapter_1.bridge.title",
+                "description": "campaigns.utah.chapter_1.bridge.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_bridge.json",
+                "nextScenario": "ramcliff",
+            },
+            
+            "ramcliff":
+            {
+                "title": "campaigns.utah.chapter_1.ramcliff.title",
+                "description": "campaigns.utah.chapter_1.ramcliff.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_ramcliff.json",
+                "nextScenario": "suspension",
+            },
+
+            "suspension":
+            {
+                "title": "campaigns.utah.chapter_1.suspension.title",
+                "description": "campaigns.utah.chapter_1.suspension.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_suspension.json",
+                "nextScenario": "cannon",
+            },     
+
+          "cannon":
+            {
+                "title": "campaigns.utah.chapter_1.cannon.title",
+                "description": "campaigns.utah.chapter_1.cannon.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_cannon.json",
+                "nextScenario": "crawling",
+            },
+
+          "crawling":
+            {
+                "title": "campaigns.utah.chapter_1.crawling.title",
+                "description": "campaigns.utah.chapter_1.crawling.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_crawl.json",
+                "nextScenario": "hilldrop",
+            },
+
+          "hilldrop":
+            {
+                "title": "campaigns.utah.chapter_1.hilldrop.title",
+                "description": "campaigns.utah.chapter_1.hilldrop.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_hilldrop.json",
+                "nextScenario": "jump",
+            },
+
+          "jump":
+            {
+                "title": "campaigns.utah.chapter_1.jump.title",
+                "description": "campaigns.utah.chapter_1.jump.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_jump.json",
+                "nextScenario": "walljump",
+            },
+
+            "walljump":
+            {
+                "title": "campaigns.utah.chapter_1.walljump.title",
+                "description": "campaigns.utah.chapter_1.walljump.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_walljump.json",
+                "nextScenario": "highway",
+            },  
+
+          "highway":
+            {
+                "title": "campaigns.utah.chapter_1.highway.title",
+                "description": "campaigns.utah.chapter_1.highway.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_highway.json",
+                "achievements": [
+                    {"key": "CHAPTER1_COMPLETE", "requires":[{ "type": "hidden", "dataType":"statistics", "data": "overall_pass" }]}
+                ]             
+            },   
+        
+             "rubberband":
+            {
+                "title": "campaigns.utah.chapter_1.rubberband.title",
+                "description": "campaigns.utah.chapter_1.rubberband.title",
+                "path": "levels/Utah/scenarios/chapter_1/chapter_1_rubberband.json",
+                "onFailure": "rubberband",
+                "PendingTriggers": 0
+            },        
+        } 
+      }
+    }
+}
