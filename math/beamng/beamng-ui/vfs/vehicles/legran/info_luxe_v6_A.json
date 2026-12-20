@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":9.5,
+  "0-100 mph":27.9,
+  "0-60 mph":9,
+  "100-0 km/h":39.9,
+  "60-0 mph":122.2,
+  "60-100 mph":18.9,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.225
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":0.986,
+  "Config Type":"Factory",
+  "Configuration":"Luxe V6 (A)",
+  "Description":"Top of the line model, equipped with a 3.8 liter V6 and anti-lock brakes",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":1500,
+  "Power":152,
+  "PowerPeakRPM":"4600 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":54.9305819,
+  "Torque":255,
+  "TorquePeakRPM":"3100 - 4000",
+  "Transmission":"Automatic",
+  "Value":4400,
+  "Weight":1480,
+  "Weight/Power":9.73684211,
+  "defaultPaintName1":"Maroon",
+  "defaultPaintName3":"Jet Black"
+}

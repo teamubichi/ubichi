@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":7.1,
+  "0-100 mph":22.4,
+  "0-60 mph":6.7,
+  "100-0 km/h":33.7,
+  "60-0 mph":102.3,
+  "60-100 mph":15.7,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.166,
+  "Config Type":"Factory",
+  "Configuration":"Vivace E",
+  "Description":"Medium-range electric model",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Battery",
+  "Off-Road Score":27,
+  "Population":17000,
+  "Power":196,
+  "PowerPeakRPM":"4200 - 6350",
+  "Propulsion":"Electric",
+  "Top Speed":45.1532515,
+  "Torque":345,
+  "TorquePeakRPM":"0 - 4100",
+  "Transmission":"Other",
+  "Value":35000,
+  "Weight":1710,
+  "Weight/Power":8.7244898,
+  "defaultPaintName1":"Vert Pistache"
+}

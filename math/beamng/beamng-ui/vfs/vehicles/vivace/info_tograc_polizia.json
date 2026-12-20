@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":10.1,
+  "0-100 mph":28.7,
+  "0-120 mph":0,
+  "0-60 mph":9.5,
+  "100-0 km/h":35.4,
+  "60-0 mph":107.6,
+  "60-100 mph":19.2,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.798,
+      -0.288
+    ],
+    [
+      1.17,
+      2.489,
+      1.327
+    ]
+  ],
+  "Braking G":1.112,
+  "Config Type":"Police",
+  "Configuration":"Tograc Polizia (M)",
+  "Description":"Police Crossover variant with a 4-cylinder diesel engine and all-wheel drive",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":41,
+  "Performance Class":"0",
+  "Population":20,
+  "Power":150,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":53.8090874,
+  "Torque":315,
+  "TorquePeakRPM":"1700 - 3250",
+  "Transmission":"Manual",
+  "Value":33900,
+  "Weight":1625,
+  "Weight/Power":10.8333333,
+  "defaultPaintName1":"Blanc Lunaire"
+}

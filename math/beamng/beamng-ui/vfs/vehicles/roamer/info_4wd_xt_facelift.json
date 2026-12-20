@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":7.7,
+  "0-100 mph":21.3,
+  "0-200 km/h":48.6,
+  "0-60 mph":7,
+  "100-0 km/h":42.6,
+  "100-200 km/h":40.9,
+  "60-0 mph":131.2,
+  "60-100 mph":14.3,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.58,
+      1.482
+    ]
+  ],
+  "Braking G":0.923,
+  "Config Type":"Factory",
+  "Configuration":"4WD XT (A) (Facelift)",
+  "Description":"High-end facelift model with a large V8 and 4WD",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":5000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":58.5877099,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":14000,
+  "Weight":2235,
+  "Weight/Power":8.46590909,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Deep Plum"
+}

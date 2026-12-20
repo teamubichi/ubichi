@@ -33,8 +33,9 @@ async function moduleFile(url){
   if(url.endsWith('/loading.js'))code=code.replace("status.textContent = text === 'WebGL 2 unavailable'", "status.textContent = text === 'This game requires an isolated HTTPS page.' ? 'This build uses shared memory and cannot run from a local HTML file.' : text === 'WebGL 2 unavailable'")
   if(url.endsWith('/player.js')){
     code=code.replace("tab.location.replace(new URL('../?game=' + encodeURIComponent(currentLesson.id), import.meta.url).href)","const address=new URL(location.href);address.searchParams.set('game',currentLesson.id);tab.location.replace(address.href)")
+    code=code.replace('if (lesson.useFrameUrl) {','if (lesson.useFrameUrl && !lesson.singleFile) {')
     code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'')
-      .replace('frame.src = lesson.url;', 'if(lesson.local) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
+      .replace('frame.src = lesson.url;', 'if(lesson.local||(lesson.useFrameUrl&&!lesson.singleFile)) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;if(html===null)frame.src=lesson.url;else launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
       .replace('gamepad; cross-origin-isolated','gamepad *; cross-origin-isolated')
       .replaceAll('event.origin !== location.origin ||', "event.origin !== location.origin && !(location.protocol==='file:' && event.origin==='null') ||")
       .replaceAll('location.origin,',"location.protocol==='file:'?'*':location.origin,")
@@ -69,6 +70,19 @@ async function boot(){
   for(const link of doc.querySelectorAll('link[rel=stylesheet],link[rel=icon]')){
     const path=link.getAttribute('href')
     link.href=path==='css/art.css'?blob(await text(path),'text/css'):address(path)
+    if(link.rel==='icon'){
+      try{
+        const response=await load(path)
+        if(response.ok){
+          const bytes=new Uint8Array(await response.arrayBuffer())
+          if(bytes[0]===0&&bytes[1]===0&&bytes[2]===1&&bytes[3]===0){
+            let binary=''
+            for(const byte of bytes)binary+=String.fromCharCode(byte)
+            link.href='data:image/x-icon;base64,'+btoa(binary)
+          }
+        }
+      }catch{ /* Keep the original icon URL if unavailable. */ }
+    }
     document.head.append(link)
   }
   document.body.dataset.page='home'
@@ -107,6 +121,10 @@ document.addEventListener('error',event=>{
 function reader(base,pack){
   const cache=new Map()
   const pending=new Map()
+  const streaming=pack?.streamOnly
+  const partLimit=pack?.files['disc.rvz'] ? 11 : pack?.files['pikmin_boot.wasm'] ? 5 : streaming ? 1 : 2
+  const queue=[]
+  let active=0
   const inflated=new Map()
   const nameOf=url=>pack&&url.startsWith(base)?decodeURIComponent(url.slice(base.length).split(/[?#]/)[0]):undefined
   function lookup(url){
@@ -124,6 +142,10 @@ function reader(base,pack){
       const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
       const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
       const job=(async()=>{
+        if(streaming){
+          if(active>=2)await new Promise(resolve=>queue.push(resolve))
+          else active++
+        }
         for(const origin of new Set([root,raw])){
           try{
             const r=await nativeFetch(origin+path)
@@ -134,10 +156,16 @@ function reader(base,pack){
         }
         throw Error('Incomplete game download')
       })().then(data=>{
-        if(cache.size>=2)cache.delete(cache.keys().next().value)
+        if(cache.size>=partLimit)cache.delete(cache.keys().next().value)
         cache.set(n,data)
         return data
-      }).finally(()=>pending.delete(n))
+      }).finally(()=>{
+        pending.delete(n)
+        if(streaming){
+          if(queue.length)queue.shift()()
+          else active--
+        }
+      })
       pending.set(n,job)
     }
     return pending.get(n)
@@ -155,7 +183,7 @@ function reader(base,pack){
         const bytes=new Uint8Array(await r.arrayBuffer())
         if(r.status===206&&bytes.length===to-from)return bytes
         if(r.status===200&&bytes.length===expected){
-          if(cache.size>=2)cache.delete(cache.keys().next().value)
+          if(cache.size>=partLimit)cache.delete(cache.keys().next().value)
           cache.set(n,bytes)
           return bytes.subarray(from,to)
         }
@@ -171,7 +199,12 @@ function reader(base,pack){
     }))
   }
   function partSync(n){
-    if(cache.has(n))return cache.get(n)
+    if(cache.has(n)){
+      const data=cache.get(n)
+      cache.delete(n)
+      cache.set(n,data)
+      return data
+    }
     const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
     const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
     for(const origin of new Set([root,raw])){
@@ -184,17 +217,17 @@ function reader(base,pack){
         if(x.status!==200||text.length!==expected)continue
         const data=new Uint8Array(expected)
         for(let i=0;i<expected;i++)data[i]=text.charCodeAt(i)
-        if(cache.size>=2)cache.delete(cache.keys().next().value)
+        if(cache.size>=partLimit)cache.delete(cache.keys().next().value)
         cache.set(n,data)
         return data
       }catch{}
     }
   }
-  function readSync(url){
+  function readSync(url,position=0,count=Infinity){
     const entry=lookup(url)
     if(!entry)return
     if(entry[3]&&inflated.has(nameOf(url)))return inflated.get(nameOf(url))
-    const [offset,length]=entry,out=new Uint8Array(length)
+    const offset=entry[0]+position,length=Math.min(count,entry[1]-position),out=new Uint8Array(length)
     for(let at=offset;at<offset+length;){
       const data=partSync(Math.floor(at/pack.partSize))
       if(!data)return
@@ -210,12 +243,13 @@ function reader(base,pack){
     const [offset,length,size,method]=entry
     let at=offset
     let stream=new ReadableStream({async pull(controller){
+      if (!length) return controller.close()
       const n=Math.floor(at/pack.partSize)
       const data=await chunk(n)
       const start=at%pack.partSize
       const piece=data.subarray(start,start+offset+length-at)
       at+=piece.length
-      controller.enqueue(piece)
+      controller.enqueue(streaming && piece.length<data.length/2 ? piece.slice() : piece)
       if(at>=offset+length)controller.close()
     }},{highWaterMark:0})
     if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
@@ -248,10 +282,16 @@ function reader(base,pack){
     Object.defineProperty(response,'url',{value:url})
     return response
   }
-  return {read,lookup,readSync,prepareSync}
+  return {read,lookup,readSync,prepareSync,chunk}
 }
 function attach(){
   const {read,lookup,readSync,base,root}=parent.ubichiAssets
+  if(/\/(rain-world|pikmin|pikmin-2)\/$/.test(base)){
+    const assets=parent.ubichiAssets
+    addEventListener('pagehide',()=>{
+      if(parent.ubichiAssets===assets)parent.releaseGameFiles()
+    },{once:true})
+  }
   if(parent.ubichiAssets.portWorker)window.portWorker=parent.ubichiAssets.portWorker
   if(origin==='null')delete Navigator.prototype.serviceWorker
   if(base.match(/\/(chuchel|henry-stickmin-collection|1-on-1-soccer)\/$/)){
@@ -463,13 +503,36 @@ function attach(){
   }})
 }
 const gameURLs=[]
-window.gamePage=async lesson=>{
-  if(!window.ubichiInflateSync)await import(root+'js/vendor/inflate.js')
+window.releaseGameFiles=()=>{
   for(const url of gameURLs)URL.revokeObjectURL(url)
   gameURLs.length=0
+  window.ubichiAssets=null
+}
+window.gamePage=async lesson=>{
+  window.releaseGameFiles()
+  if(lesson.singleFile){
+    const source=await text(address('single-file.js',lesson.url))
+    const uri=blob(source,'text/javascript')
+    gameURLs.push(uri)
+    const {build}=await import(uri)
+    return build({entry:lesson.url,root,raw,text,makeURL(data,type='text/javascript'){
+      const url=blob(data,type)
+      gameURLs.push(url)
+      return url
+    }})
+  }
+  if(['pikmin','pikmin-2'].includes(lesson.id)){
+    if(crossOriginIsolated&&new URL(root).origin===location.origin && navigator.serviceWorker){
+      const {prepareLessons}=await import(root+'js/boot.js')
+      if(await prepareLessons())return ''
+      return null
+    }
+    if(!WebAssembly.Suspending||!WebAssembly.promising)throw Error('This game needs WebAssembly JSPI.')
+  }
+  if(!window.ubichiInflateSync)await import(root+'js/vendor/inflate.js')
   const base=address('.',lesson.url)
   const retro=lesson.id.startsWith('retro-bowl')
-  const simple=retro||['gilla','fnf-vslice','osu','simulacra','silksong','pikuniku','rain-world','pikmin','pikmin-2','1v1-lol'].includes(lesson.id)
+  const simple=retro||['gilla','fnf-vslice','osu','simulacra','silksong','pikuniku','1v1-lol'].includes(lesson.id)
   let pack=null
   if(!simple){
     const path=base.slice(root.length)+'pack.json'
@@ -522,6 +585,41 @@ window.gamePage=async lesson=>{
   }
   Object.assign(assets,{base,root})
   let html=await text(lesson.url)
+  if(['pikmin','pikmin-2'].includes(lesson.id)){
+    const filename=lesson.id==='pikmin'?'pikmin_boot.js':'pikmin2.js'
+    if(pack.startupParts){
+      for(let i=0;i<pack.startupParts.length;i+=2){
+        await Promise.all(pack.startupParts.slice(i,i+2).map(assets.chunk))
+      }
+    }
+    html=html.replace('<head>','<head><script src="../../js/gd-runtime.js"></script><script src="../../js/disc-runtime.js"></script>')
+      .replace("if (!self.crossOriginIsolated) missing.push","if (!window.threadless) missing.push")
+      .replace("script.src = 'pikmin_boot.js';",'script.textContent = window.portWorker;')
+    const source=(await text(base+filename))
+      .replace('!!globalThis.window','!globalThis.WorkerGlobalScope')
+      .replace('globalThis.document?.currentScript?.src',JSON.stringify(base+filename))
+      .replaceAll('navigator.storage.getDirectory()', 'globalThis.discRoot()')
+      .replace('new WebAssembly.Instance(wasmModule,getWasmImports())','await WebAssembly.instantiate(wasmModule,getWasmImports())')
+      .replace('WebAssembly.promising(getWasmTableEntry(ptr))(arg)','self.runPort(getWasmTableEntry(ptr))(arg)')
+      .replace('var invokeEntryPoint=(ptr,arg)','var invokeEntryPoint=async(ptr,arg)')
+      .replace('var result=getWasmTableEntry(ptr)(arg)','var result=await self.runPort(getWasmTableEntry(ptr))(arg)')
+      .replace('try{_sadx_web_gpu_slice()}','try{self.runGpuSlice(_sadx_web_gpu_slice)}')
+      .replace(';function handleMessage(e){try{',';async function handleMessage(e){try{')
+      .replace('try{invokeEntryPoint(msgData','try{await invokeEntryPoint(msgData')
+      .replace('wasmModule=msgData.wasmModule;createWasm();run()', 'wasmModule=msgData.wasmModule;await createWasm();run()')
+      .replace('var maybeExit=()=>{','var maybeExit=()=>{if(ENVIRONMENT_IS_PTHREAD&&self.discRunning)return;')
+      .replace(/var len=FileSystemFileHandle.prototype.createSyncAccessHandle[^]*?(?=accessID=wasmfsOPFSAccessHandles)/,'accessHandle=await globalThis.openDiscFile(fileHandle);')
+    assets.portWorker=source
+    const read=assets.read
+    assets.read=async(url,...args)=>{
+      if(url===base+filename)return new Response(source)
+      const r=await read(url,...args)
+      if(url===base+'pikmin2-page.js')return new Response((await r.text())
+        .replace('if (!crossOriginIsolated)', 'if (!window.threadless)')
+        .replace(/async function startAudio\(Module, ctx\) \{[^]*?\n\}/,'const startAudio = window.playDiscAudio;'))
+      return r
+    }
+  }
   const cooperative=!crossOriginIsolated&&['nodebuster','portal','parappa-2'].includes(lesson.id)
   if(cooperative){
     if(!WebAssembly.Suspending||!WebAssembly.promising)throw Error('This game needs a browser with WebAssembly JSPI.')

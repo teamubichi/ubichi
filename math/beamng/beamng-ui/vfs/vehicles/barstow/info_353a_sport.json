@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":8.1,
+  "0-100 mph":18.2,
+  "0-200 km/h":34.2,
+  "0-60 mph":7.7,
+  "100-0 km/h":42.1,
+  "100-200 km/h":26.1,
+  "60-0 mph":126.9,
+  "60-100 mph":10.5,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":0.933,
+  "Config Type":"Factory",
+  "Configuration":"353 V8 RoadSport Package (A)",
+  "Description":"The RoadSport Package adds heavy-duty springs and shocks, 4-barrel carburetors, and hidden headlights",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":800,
+  "Power":245,
+  "PowerPeakRPM":"4200 - 5000",
+  "Propulsion":"ICE",
+  "Top Speed":55.8334779,
+  "Torque":465,
+  "TorquePeakRPM":"2100 - 3300",
+  "Transmission":"Automatic",
+  "Value":39500,
+  "Weight":1670,
+  "Weight/Power":6.81632653,
+  "defaultPaintName1":"Tropical Sea",
+  "defaultPaintName3":"Chrome"
+}

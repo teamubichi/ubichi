@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":22.8,
+  "0-200 km/h":52.8,
+  "0-60 mph":8.5,
+  "100-0 km/h":42.4,
+  "100-200 km/h":43.7,
+  "60-0 mph":127.7,
+  "60-100 mph":14.2,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.228
+    ],
+    [
+      1.408,
+      2.77,
+      1.15
+    ]
+  ],
+  "Braking G":0.928,
+  "Config Type":"Factory",
+  "Configuration":"SE 4400 V8 (A)",
+  "Description":"Features a 4.4 liter V8, 4-speed automatic transmission, improved interior and alloy wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Population":2500,
+  "Power":179,
+  "PowerPeakRPM":"3850 - 4400",
+  "Propulsion":"ICE",
+  "Top Speed":59.0387563,
+  "Torque":345,
+  "TorquePeakRPM":"2850 - 3650",
+  "Transmission":"Automatic",
+  "Value":4200,
+  "Weight":1645,
+  "Weight/Power":9.18994413,
+  "defaultPaintName1":"Bermuda Blue",
+  "defaultPaintName2":"Steel Gray"
+}

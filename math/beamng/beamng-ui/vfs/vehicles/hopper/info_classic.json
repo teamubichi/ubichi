@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":11.3,
+  "0-100 mph":65.5,
+  "0-60 mph":10.5,
+  "100-0 km/h":44.7,
+  "60-0 mph":135.4,
+  "60-100 mph":54.9,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.508
+    ],
+    [
+      1.475,
+      1.76,
+      1.13
+    ]
+  ],
+  "Braking G":0.879,
+  "Config Type":"Factory",
+  "Configuration":"Classic (M)",
+  "Description":"A tribute to a classic military vehicle",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":45,
+  "Performance Class":"4",
+  "Population":50,
+  "Power":123,
+  "PowerPeakRPM":"4450 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":45.2162624,
+  "Torque":220,
+  "TorquePeakRPM":"2000 - 3400",
+  "Transmission":"Manual",
+  "Value":8100,
+  "Weight":1395,
+  "Weight/Power":11.3414634,
+  "Years":{
+    "max":2001,
+    "min":1989
+  },
+  "defaultPaintName1":"Army Green"
+}

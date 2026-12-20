@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":11.8,
+  "0-100 mph":59.7,
+  "0-60 mph":11.1,
+  "100-0 km/h":50.8,
+  "60-0 mph":155.1,
+  "60-100 mph":48.6,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.26
+    ],
+    [
+      1.66,
+      3.04,
+      1.47
+    ]
+  ],
+  "Braking G":0.775,
+  "Config Type":"Service",
+  "Configuration":"Taxi (M)",
+  "Description":"Taxi version",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"2",
+  "Population":150,
+  "Power":155,
+  "PowerPeakRPM":"3500 - 4050",
+  "Propulsion":"ICE",
+  "Top Speed":45.4980761,
+  "Torque":355,
+  "TorquePeakRPM":"1550 - 2350",
+  "Transmission":"Manual",
+  "Value":28000,
+  "Weight":1830,
+  "Weight/Power":11.8064516,
+  "defaultPaintName1":"Taxi Yellow"
+}

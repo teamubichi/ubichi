@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":10.1,
+  "0-100 mph":32.6,
+  "0-120 mph":0,
+  "0-60 mph":9.6,
+  "100-0 km/h":43.6,
+  "60-0 mph":131.8,
+  "60-100 mph":23,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.901,
+  "Config Type":"Factory",
+  "Configuration":"291 V8 4-Door Sedan (A)",
+  "Description":"Base model, equipped with a 291 cubic inch 'Fleet-Power' small-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":800,
+  "Power":162,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":48.3022478,
+  "Torque":370,
+  "TorquePeakRPM":"1950 - 2750",
+  "Transmission":"Automatic",
+  "Value":21000,
+  "Weight":1705,
+  "Weight/Power":10.5246914,
+  "defaultPaintName1":"Dusted Mica",
+  "defaultPaintName3":"Chrome"
+}

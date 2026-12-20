@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":7.1,
+  "0-100 mph":16.9,
+  "0-200 km/h":29.5,
+  "0-60 mph":6.7,
+  "100-0 km/h":34.6,
+  "100-200 km/h":22.4,
+  "60-0 mph":105.2,
+  "60-100 mph":10.2,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.11,
+      -0.182
+    ],
+    [
+      1.33,
+      3.08,
+      1.07
+    ]
+  ],
+  "Braking G":1.135,
+  "Config Type":"Factory",
+  "Configuration":"RWD Base (M)",
+  "Description":"Base RWD model with a 2.5 liter flat 4",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"6",
+  "Population":4000,
+  "Power":209,
+  "PowerPeakRPM":"5900 - 7000",
+  "Propulsion":"ICE",
+  "Top Speed":65.9101892,
+  "Torque":260,
+  "TorquePeakRPM":"3750 - 5450",
+  "Transmission":"Manual",
+  "Value":39500,
+  "Weight":1405,
+  "Weight/Power":6.72248804,
+  "defaultPaintName1":"Technetium"
+}

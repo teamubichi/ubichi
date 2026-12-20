@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":4,
+  "0-100 mph":9.1,
+  "0-200 km/h":13.8,
+  "0-60 mph":3.9,
+  "100-0 km/h":30.7,
+  "100-200 km/h":9.8,
+  "60-0 mph":92.4,
+  "60-100 mph":5.2,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.142
+    ],
+    [
+      1.365,
+      2.38,
+      0.98
+    ]
+  ],
+  "Braking G":1.28,
+  "Config Type":"Factory",
+  "Configuration":"390 GTR Group 4 (M)",
+  "Description":"This version of the 390 GTR features a 'Scuderia Bolide' livery, diffuser, spoiler, and racing slicks",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":19,
+  "Performance Class":"9",
+  "Population":3,
+  "Power":415,
+  "PowerPeakRPM":"8250 - 9200",
+  "Propulsion":"ICE",
+  "Top Speed":82.470917,
+  "Torque":355,
+  "TorquePeakRPM":"5950 - 8500",
+  "Transmission":"Manual",
+  "Value":250000,
+  "Weight":1380,
+  "Weight/Power":3.3253012,
+  "defaultPaintName1":"Bianco Perla"
+}

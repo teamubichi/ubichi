@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.4,
+  "0-100 mph":20.2,
+  "0-120 mph":39.2,
+  "0-200 km/h":49.7,
+  "0-60 mph":7,
+  "100-0 km/h":37.4,
+  "100-200 km/h":42.3,
+  "60-0 mph":114.1,
+  "60-100 mph":13.2,
+  "60-120 mph":32.7,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.27
+    ]
+  ],
+  "Braking G":1.052,
+  "Config Type":"Police",
+  "Configuration":"Police Package (DCT)",
+  "Description":"Base on Sport with police extras",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"6",
+  "Population":10,
+  "Power":158,
+  "PowerPeakRPM":"6000 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":58.5614263,
+  "Torque":205,
+  "TorquePeakRPM":"3300 - 5100",
+  "Transmission":"DCT",
+  "Value":25500,
+  "Weight":1370,
+  "Weight/Power":8.67088608,
+  "defaultPaintName1":"Pearl White"
+}

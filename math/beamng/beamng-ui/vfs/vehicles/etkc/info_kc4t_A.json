@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":6.6,
+  "0-100 mph":16.8,
+  "0-120 mph":27.6,
+  "0-200 km/h":31.1,
+  "0-60 mph":6.2,
+  "100-0 km/h":35.1,
+  "100-200 km/h":24.5,
+  "60-0 mph":106.8,
+  "60-100 mph":10.6,
+  "60-120 mph":21.2,
+  "Body Style":"Coupe",
+  "BoundingBox":[
+    [
+      -0.73,
+      -1.42,
+      -0.18
+    ],
+    [
+      1.39,
+      3.03,
+      1.16
+    ]
+  ],
+  "Braking G":1.12,
+  "Config Type":"Factory",
+  "Configuration":"Kc4t (A)",
+  "Description":"Equipped with a turbocharged 4-cylinder engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"6",
+  "Population":20500,
+  "Power":183,
+  "PowerPeakRPM":"4700 - 5950",
+  "Propulsion":"ICE",
+  "Top Speed":64.901737,
+  "Torque":300,
+  "TorquePeakRPM":"1350 - 4200",
+  "Transmission":"Automatic",
+  "Value":68000,
+  "Weight":1475,
+  "Weight/Power":8.06010929,
+  "defaultPaintName1":"Pearl White"
+}

@@ -98,6 +98,8 @@ export async function loadLessons() {
         id,
         name: entry.name.trim(),
         url: lessonAddress(entry.url),
+        singleFile: entry.singleFile === true && !entry.external,
+        useFrameUrl: entry.useFrameUrl === true && !entry.external,
         cover: entry.cover ? lessonAddress(entry.cover) : '',
         card: entry.card ? lessonAddress(entry.card) : '',
         loader: entry.loader === true,

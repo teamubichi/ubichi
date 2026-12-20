@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":5.6,
+  "0-100 mph":11.8,
+  "0-120 mph":0,
+  "0-200 km/h":17.4,
+  "0-60 mph":5.4,
+  "100-0 km/h":25.8,
+  "100-200 km/h":11.8,
+  "60-0 mph":79.1,
+  "60-100 mph":6.4,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.858,
+      -0.243
+    ],
+    [
+      1.17,
+      2.725,
+      1.197
+    ]
+  ],
+  "Braking G":1.526,
+  "Config Type":"Custom",
+  "Configuration":"Vivace S 310 Arsenic Trackday (M)",
+  "Description":"Equipped with a powerful 4-cylinder engine, along with race suspension, brakes and tires",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"0",
+  "Population":10,
+  "Power":351,
+  "PowerPeakRPM":"5500 - 6300",
+  "Propulsion":"ICE",
+  "Top Speed":77.4547402,
+  "Torque":460,
+  "TorquePeakRPM":"2550 - 5500",
+  "Transmission":"Manual",
+  "Value":49500,
+  "Weight":1355,
+  "Weight/Power":3.86039886,
+  "defaultPaintName1":"Blanc Lunaire"
+}

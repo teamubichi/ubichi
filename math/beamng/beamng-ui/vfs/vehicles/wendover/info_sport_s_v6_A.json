@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":9.4,
+  "0-100 mph":25.3,
+  "0-200 km/h":73.6,
+  "0-60 mph":8.9,
+  "100-0 km/h":42.1,
+  "100-200 km/h":64.2,
+  "60-0 mph":129.6,
+  "60-100 mph":16.4,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.228
+    ],
+    [
+      1.408,
+      2.77,
+      1.15
+    ]
+  ],
+  "Braking G":0.934,
+  "Config Type":"Factory",
+  "Configuration":"Sport S 3800 (A)",
+  "Description":"The Sport S package includes an upgraded 3.8 liter V6, sport suspension and exhaust, alloy wheels and a rear spoiler",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Population":2500,
+  "Power":170,
+  "PowerPeakRPM":"4700 - 5300",
+  "Propulsion":"ICE",
+  "Top Speed":55.848648,
+  "Torque":275,
+  "TorquePeakRPM":"3150 - 4050",
+  "Transmission":"Automatic",
+  "Value":5000,
+  "Weight":1630,
+  "Weight/Power":9.58823529,
+  "defaultPaintName1":"Charcoal"
+}

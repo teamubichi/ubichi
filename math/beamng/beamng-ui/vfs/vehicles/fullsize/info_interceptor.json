@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.9,
+  "0-100 mph":19.9,
+  "0-120 mph":35.1,
+  "0-200 km/h":38.1,
+  "0-60 mph":8.5,
+  "100-0 km/h":38.8,
+  "100-200 km/h":29.3,
+  "60-0 mph":119,
+  "60-100 mph":11.5,
+  "60-120 mph":27.3,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.16,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.32
+    ]
+  ],
+  "Braking G":1.013,
+  "Config Type":"Police",
+  "Configuration":"Police Interceptor (A)",
+  "Description":"Police interceptor model with sport intake and upgraded suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"5",
+  "Population":50,
+  "Power":240,
+  "PowerPeakRPM":"4400 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":62.4778596,
+  "Torque":450,
+  "TorquePeakRPM":"2650 - 3400",
+  "Transmission":"Automatic",
+  "Value":10500,
+  "Weight":1865,
+  "Weight/Power":7.77083333,
+  "Years":{
+    "max":1994,
+    "min":1990
+  },
+  "defaultPaintName1":"Pearl White"
+}

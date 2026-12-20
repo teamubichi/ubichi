@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":21.9,
+  "0-120 mph":0,
+  "0-60 mph":8.4,
+  "100-0 km/h":43.2,
+  "60-0 mph":130.5,
+  "60-100 mph":13.6,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.91,
+  "Config Type":"Factory",
+  "Configuration":"353 V8 Marshal 2-Door Hardtop (A)",
+  "Description":"Mid-trim model, equipped with a 353 cubic inch 'Super-Thrust' big-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":300,
+  "Power":217,
+  "PowerPeakRPM":"3800 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":53.5166955,
+  "Torque":455,
+  "TorquePeakRPM":"2000 - 3000",
+  "Transmission":"Automatic",
+  "Value":28000,
+  "Weight":1725,
+  "Weight/Power":7.94930876,
+  "defaultPaintName1":"Midnight Blue",
+  "defaultPaintName3":"Chrome"
+}

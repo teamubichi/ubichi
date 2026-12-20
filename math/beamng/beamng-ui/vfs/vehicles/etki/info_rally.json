@@ -1,0 +1,50 @@
+{
+  "0-100 km/h":5.9,
+  "0-100 mph":14.6,
+  "0-120 mph":14,
+  "0-200 km/h":25,
+  "0-60 mph":5.6,
+  "100-0 km/h":32.6,
+  "100-200 km/h":19.1,
+  "60-0 mph":98.4,
+  "60-100 mph":9,
+  "60-120 mph":9.5,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.204
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.208,
+  "Config Type":"Custom",
+  "Configuration":"Rally - Gravel (M)",
+  "Description":"A rally variant with all-wheel drive, tuned for dirt and gravel, based on a production chassis",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":35,
+  "Performance Class":"8",
+  "Population":5,
+  "Power":256,
+  "PowerPeakRPM":"5750 - 6600",
+  "Propulsion":"ICE",
+  "Top Speed":61.2274681,
+  "Torque":330,
+  "TorquePeakRPM":"4500 - 5500",
+  "Transmission":"Manual",
+  "Value":94000,
+  "Weight":1480,
+  "Weight/Power":5.78125,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Fire Red"
+}

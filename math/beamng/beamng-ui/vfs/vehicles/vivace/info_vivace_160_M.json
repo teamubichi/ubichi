@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9.6,
+  "0-100 mph":23.2,
+  "0-120 mph":0,
+  "0-200 km/h":52.3,
+  "0-60 mph":9.1,
+  "100-0 km/h":32.2,
+  "100-200 km/h":42.8,
+  "60-0 mph":99.9,
+  "60-100 mph":14.1,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.223,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 160 (M)",
+  "Description":"High-end model with a 4-cylinder engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":30000,
+  "Power":163,
+  "PowerPeakRPM":"5550 - 6250",
+  "Propulsion":"ICE",
+  "Top Speed":57.5822728,
+  "Torque":265,
+  "TorquePeakRPM":"1250 - 3300",
+  "Transmission":"Manual",
+  "Value":22500,
+  "Weight":1465,
+  "Weight/Power":8.98773006,
+  "defaultPaintName1":"Blanc Lavande"
+}

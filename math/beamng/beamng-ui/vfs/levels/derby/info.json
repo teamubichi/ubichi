@@ -1,0 +1,35 @@
+{
+    "title": "levels.derby.info.title",
+    "description": "levels.derby.info.description",
+    "previews": ["derby_preview_1.jpg", "derby_preview_2.jpg", "derby_preview_3.jpg"],
+    "size": [1024,1024],
+	"country": "levels.common.country.usa",
+    "biome": "levels.derby.info.biome",
+    "roads": "levels.derby.info.roads",
+    "suitablefor": "levels.derby.info.suitablefor",
+    "features": "levels.derby.info.features",
+    "authors": "BeamNG",
+	"defaultSpawnPointName":"spawn_default",
+"spawnPoints":[
+  {
+    "translationId":"Grass/mud arena",
+    "objectname":"spawn_mudarena",
+    "preview":"spawn_mudarena_preview.jpg"
+  },
+  {
+    "translationId":"Grass/asphalt arena",
+    "objectname":"spawn_default",
+    "preview":"spawn_mixarena_preview.jpg"
+  },
+  {
+    "translationId":"Concrete arena",
+    "objectname":"spawn_concretearena",
+    "preview":"spawn_concretearena_preview.jpg"
+  },
+  {
+    "translationId":"The Big 8",
+    "objectname":"spawn_littlepass",
+    "preview":"spawn_littlepass_preview.jpg"
+  }
+]
+}

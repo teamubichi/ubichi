@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":9.5,
+  "0-100 mph":25.3,
+  "0-120 mph":0,
+  "0-60 mph":9.1,
+  "100-0 km/h":32,
+  "60-0 mph":99.3,
+  "60-100 mph":16.2,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.327
+    ]
+  ],
+  "Braking G":1.23,
+  "Config Type":"Police",
+  "Configuration":"Vivace Polizia (M)",
+  "Description":"Police Base model with a larger 4-cylinder diesel engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":30,
+  "Power":150,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":55.3657613,
+  "Torque":315,
+  "TorquePeakRPM":"1700 - 3250",
+  "Transmission":"Manual",
+  "Value":25500,
+  "Weight":1495,
+  "Weight/Power":9.96666667,
+  "defaultPaintName1":"Blanc Lunaire"
+}

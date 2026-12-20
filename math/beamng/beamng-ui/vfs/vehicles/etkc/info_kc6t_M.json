@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.2,
+  "0-100 mph":10.9,
+  "0-120 mph":14.6,
+  "0-200 km/h":16.9,
+  "0-60 mph":5,
+  "100-0 km/h":34,
+  "100-200 km/h":11.6,
+  "60-0 mph":103.1,
+  "60-100 mph":5.9,
+  "60-120 mph":9.6,
+  "Body Style":"Coupe",
+  "BoundingBox":[
+    [
+      -0.73,
+      -1.42,
+      -0.18
+    ],
+    [
+      1.39,
+      3.03,
+      1.16
+    ]
+  ],
+  "Braking G":1.157,
+  "Config Type":"Factory",
+  "Configuration":"Kc6t (M)",
+  "Description":"Equipped with a turbocharged 6-cylinder engine, 19 inch wheels, and sport suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"8",
+  "Population":600,
+  "Power":330,
+  "PowerPeakRPM":"5100 - 6350",
+  "Propulsion":"ICE",
+  "Top Speed":69.7345986,
+  "Torque":475,
+  "TorquePeakRPM":"1600 - 4950",
+  "Transmission":"Manual",
+  "Value":103000,
+  "Weight":1500,
+  "Weight/Power":4.54545455,
+  "defaultPaintName1":"Crimson Red"
+}

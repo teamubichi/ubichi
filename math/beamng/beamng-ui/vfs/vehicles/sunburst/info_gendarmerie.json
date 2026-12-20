@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":5.4,
+  "0-100 mph":13.2,
+  "0-120 mph":16.5,
+  "0-200 km/h":23.8,
+  "0-60 mph":5.2,
+  "100-0 km/h":32.1,
+  "100-200 km/h":18.3,
+  "60-0 mph":96.7,
+  "60-100 mph":8.1,
+  "60-120 mph":11.5,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.32
+    ]
+  ],
+  "Braking G":1.226,
+  "Config Type":"Police",
+  "Configuration":"Gendarmerie (DCT)",
+  "Description":"French Gendarmerie unit based on the AWD Sport S",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":28,
+  "Performance Class":"6",
+  "Population":5,
+  "Power":222,
+  "PowerPeakRPM":"5900 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":66.9373301,
+  "Torque":305,
+  "TorquePeakRPM":"3050 - 4400",
+  "Transmission":"DCT",
+  "Value":36000,
+  "Weight":1385,
+  "Weight/Power":6.23873874,
+  "defaultPaintName1":"Pearl White"
+}

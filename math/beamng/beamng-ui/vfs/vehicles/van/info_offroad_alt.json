@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.9,
+  "0-100 mph":31.2,
+  "0-60 mph":9.3,
+  "100-0 km/h":49.6,
+  "60-0 mph":151.5,
+  "60-100 mph":21.9,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.49,
+      -0.4183
+    ],
+    [
+      1.78,
+      4.16,
+      1.73
+    ]
+  ],
+  "Braking G":0.792,
+  "Config Type":"Custom",
+  "Configuration":"H35 Vandal (M)",
+  "Description":"The H35 Vandal has lifted suspension, off-road brakes and shocks, 31 inch off-road tires, and other accessories",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":30,
+  "Power":258,
+  "PowerPeakRPM":"4250 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":51.6330218,
+  "Torque":465,
+  "TorquePeakRPM":"2000 - 3850",
+  "Transmission":"Manual",
+  "Value":27500,
+  "Weight":2635,
+  "Weight/Power":10.2131783,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Scarlet Red"
+}

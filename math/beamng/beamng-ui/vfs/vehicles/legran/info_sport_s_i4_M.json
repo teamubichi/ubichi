@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":11.8,
+  "0-100 mph":39.7,
+  "0-60 mph":11.1,
+  "100-0 km/h":38.1,
+  "60-0 mph":116.4,
+  "60-100 mph":28.6,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.223
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":1.033,
+  "Config Type":"Factory",
+  "Configuration":"Sport S (M)",
+  "Description":"Equipped with an upgraded 2.5L inline 4 engine, sport suspension, alloy wheels, and anti-lock brakes",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"5",
+  "Population":900,
+  "Power":115,
+  "PowerPeakRPM":"5250 - 5800",
+  "Propulsion":"ICE",
+  "Top Speed":49.0096584,
+  "Torque":200,
+  "TorquePeakRPM":"2900 - 3750",
+  "Transmission":"Manual",
+  "Value":4200,
+  "Weight":1420,
+  "Weight/Power":12.3478261,
+  "defaultPaintName1":"Quicksilver"
+}

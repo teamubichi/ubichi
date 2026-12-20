@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.2,
+  "0-100 mph":12.9,
+  "0-200 km/h":18.9,
+  "0-60 mph":7,
+  "100-0 km/h":36.6,
+  "100-200 km/h":11.7,
+  "60-0 mph":111.7,
+  "60-100 mph":5.8,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.28,
+      -0.22
+    ],
+    [
+      1.408,
+      2.65,
+      1.15
+    ]
+  ],
+  "Braking G":1.074,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"Fitted with a powerful supercharged V8, race suspension and an aftermarket body kit",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC + N2O",
+  "Off-Road Score":20,
+  "Power":447,
+  "PowerPeakRPM":"3950 - 4500",
+  "Propulsion":"ICE",
+  "Top Speed":73.4376669,
+  "Torque":830,
+  "TorquePeakRPM":"3050 - 3800",
+  "Transmission":"Manual",
+  "Value":10000,
+  "Weight":1685,
+  "Weight/Power":3.76957494,
+  "Years":{
+    "max":1995,
+    "min":1992
+  },
+  "defaultPaintName1":"Pearl White"
+}

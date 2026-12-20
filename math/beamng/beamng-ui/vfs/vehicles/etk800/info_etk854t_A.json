@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":6.8,
+  "0-100 mph":17.7,
+  "0-120 mph":30.8,
+  "0-200 km/h":33.1,
+  "0-60 mph":6.4,
+  "100-0 km/h":35.6,
+  "100-200 km/h":26.3,
+  "60-0 mph":108.1,
+  "60-100 mph":11.3,
+  "60-120 mph":24.2,
+  "Body Style":"Wagon",
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.05,
+      -0.23
+    ],
+    [
+      1.35,
+      2.62,
+      1.165
+    ]
+  ],
+  "Braking G":1.106,
+  "Config Type":"Factory",
+  "Configuration":"854t (A)",
+  "Description":"Touring model with turbocharged 4-cylinder engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"6",
+  "Population":15000,
+  "Power":183,
+  "PowerPeakRPM":"4700 - 5950",
+  "Propulsion":"ICE",
+  "Top Speed":64.042683,
+  "Torque":300,
+  "TorquePeakRPM":"1350 - 4200",
+  "Transmission":"Automatic",
+  "Value":41000,
+  "Weight":1550,
+  "Weight/Power":8.46994536,
+  "defaultPaintName1":"Scarlet Red"
+}

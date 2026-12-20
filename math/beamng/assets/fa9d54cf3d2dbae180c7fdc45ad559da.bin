@@ -1,0 +1,87 @@
+{
+"skeleton": { "hash": "MHiUoMQ+NAgnyqTWuqOMxStkoa0", "spine": "3.5.43", "width": 2026.43, "height": 1096.37, "images": "" },
+"bones": [
+	{ "name": "root", "x": 12.68, "y": -22.83 },
+	{ "name": "bone", "parent": "root", "length": 876.59, "rotation": -178.26, "x": 717.66, "y": 236.28 },
+	{ "name": "bone2", "parent": "root", "length": 844.89, "rotation": -178.23, "x": 678.91, "y": 290.63 }
+],
+"slots": [
+	{ "name": "Images/bg", "bone": "root", "attachment": "Images/bg" },
+	{ "name": "Images/dust", "bone": "bone", "attachment": "Images/dust" },
+	{ "name": "Images/dust2", "bone": "bone2", "attachment": "Images/dust" }
+],
+"skins": {
+	"default": {
+		"Images/bg": {
+			"Images/bg": { "x": 169.28, "y": 183.26, "width": 2000, "height": 1071 }
+		},
+		"Images/dust": {
+			"Images/dust": { "x": 559.1, "y": 10.67, "rotation": 178.26, "width": 2000, "height": 1071 }
+		},
+		"Images/dust2": {
+			"Images/dust": { "x": 496.42, "y": 92.07, "rotation": 178.23, "width": 2000, "height": 1071 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"Images/dust": {
+				"color": [
+					{ "time": 0, "color": "ffffff5c" },
+					{ "time": 4.3333, "color": "ffffffb1" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "Images/dust" }
+				]
+			},
+			"Images/dust2": {
+				"color": [
+					{ "time": 0, "color": "ffffffba" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "Images/dust" }
+				]
+			}
+		},
+		"bones": {
+			"bone": {
+				"translate": [
+					{
+						"time": 0,
+						"x": 397.57,
+						"y": 0,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 4.3333, "x": 449.43, "y": 0 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.882, "y": 1.757 }
+				]
+			},
+			"bone2": {
+				"rotate": [
+					{ "time": 0, "angle": 0.67 }
+				],
+				"translate": [
+					{
+						"time": 0,
+						"x": 1025.02,
+						"y": -158.06,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 4.3333, "x": 302.87, "y": -146.67 }
+				]
+			},
+			"root": {
+				"rotate": [
+					{ "time": 0.2333, "angle": 0.13 }
+				],
+				"scale": [
+					{ "time": 0.2333, "x": 1.061, "y": 1.061 }
+				]
+			}
+		}
+	}
+}
+}

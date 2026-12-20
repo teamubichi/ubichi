@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.8,
+  "0-100 mph":29.4,
+  "0-60 mph":9.3,
+  "100-0 km/h":40.7,
+  "60-0 mph":125.2,
+  "60-100 mph":20.1,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.6,
+      -1.41,
+      -0.2829
+    ],
+    [
+      1.7,
+      4.153,
+      1.41
+    ]
+  ],
+  "Braking G":0.965,
+  "Config Type":"Factory",
+  "Configuration":"D15 Custom Classic (M)",
+  "Description":"The Custom Classic features sport suspension and exhaust, and a retro-style cosmetic package reminiscent of earlier generations of D-Series trucks",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":1500,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":50.6843904,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Manual",
+  "Value":10000,
+  "Weight":2170,
+  "Weight/Power":9.7309417,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Autumn Yellow",
+  "defaultPaintName2":"Butterscotch"
+}

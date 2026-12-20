@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":45,
+  "0-120 mph":18.8,
+  "0-60 mph":38.5,
+  "100-0 km/h":47.7,
+  "60-0 mph":146.6,
+  "60-120 mph":12.7,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.49,
+      -0.4683
+    ],
+    [
+      1.78,
+      4.16,
+      1.73
+    ]
+  ],
+  "Braking G":0.824,
+  "Config Type":"Custom",
+  "Configuration":"The Vantastic (M)",
+  "Description":"The perfect vehicle for your next offroad camping ad-van-ture. I'm not sorry",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":57,
+  "Performance Class":"3",
+  "Population":20,
+  "Power":152,
+  "PowerPeakRPM":"4200 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":31.5878286,
+  "Torque":275,
+  "TorquePeakRPM":"1700 - 3700",
+  "Transmission":"Manual",
+  "Value":16750,
+  "Weight":2625,
+  "Weight/Power":17.2697368,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Opal Green",
+  "defaultPaintName3":"Charcoal"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.2,
+  "0-100 mph":15.4,
+  "0-120 mph":0,
+  "0-200 km/h":24.4,
+  "0-60 mph":7,
+  "100-0 km/h":31.7,
+  "100-200 km/h":17.2,
+  "60-0 mph":95.7,
+  "60-100 mph":8.5,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.858,
+      -0.243
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.24,
+  "Config Type":"Factory",
+  "Configuration":"Vivace S 270 (M)",
+  "Description":"Sport model with a larger 4-cylinder engine and sport suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":11000,
+  "Power":269,
+  "PowerPeakRPM":"5550 - 6450",
+  "Propulsion":"ICE",
+  "Top Speed":69.1187607,
+  "Torque":350,
+  "TorquePeakRPM":"2100 - 5400",
+  "Transmission":"Manual",
+  "Value":35500,
+  "Weight":1510,
+  "Weight/Power":5.6133829,
+  "defaultPaintName1":"Jaune Imperial"
+}

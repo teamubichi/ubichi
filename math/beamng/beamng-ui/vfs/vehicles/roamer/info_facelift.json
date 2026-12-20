@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":8.2,
+  "0-100 mph":23.1,
+  "0-200 km/h":74.9,
+  "0-60 mph":7.6,
+  "100-0 km/h":42.8,
+  "100-200 km/h":66.7,
+  "60-0 mph":132,
+  "60-100 mph":15.5,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.58,
+      1.44
+    ]
+  ],
+  "Braking G":0.918,
+  "Config Type":"Factory",
+  "Configuration":"Base (A) (Facelift)",
+  "Description":"Refreshed styling and a more powerful engine tune to keep up with the times",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"4",
+  "Population":20000,
+  "Power":233,
+  "PowerPeakRPM":"4100 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":55.7366026,
+  "Torque":425,
+  "TorquePeakRPM":"3000 - 3800",
+  "Transmission":"Automatic",
+  "Value":11000,
+  "Weight":2100,
+  "Weight/Power":9.01287554,
+  "Years":{
+    "max":2005,
+    "min":2000
+  },
+  "defaultPaintName1":"Pearl White"
+}

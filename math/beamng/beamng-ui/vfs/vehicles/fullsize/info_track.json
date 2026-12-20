@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.7,
+  "0-100 mph":10.9,
+  "0-120 mph":20.2,
+  "0-200 km/h":16.7,
+  "0-60 mph":5.1,
+  "100-0 km/h":29.1,
+  "100-200 km/h":11,
+  "60-0 mph":90,
+  "60-100 mph":5.8,
+  "60-120 mph":13.9,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1.35,
+  "Config Type":"Custom",
+  "Configuration":"Track (M)",
+  "Description":"Equipped with a powerful supercharged V8, custom 18 inch wheels, and racing equipment",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":21,
+  "Performance Class":"6",
+  "Population":200,
+  "Power":436,
+  "PowerPeakRPM":"4200 - 4950",
+  "Propulsion":"ICE",
+  "Top Speed":77.0203551,
+  "Torque":795,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Manual",
+  "Value":23000,
+  "Weight":1810,
+  "Weight/Power":4.15137615,
+  "defaultPaintName1":"Sea Blue",
+  "defaultPaintName3":"Charcoal"
+}

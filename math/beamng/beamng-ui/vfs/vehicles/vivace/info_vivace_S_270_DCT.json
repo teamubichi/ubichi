@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6,
+  "0-100 mph":12.7,
+  "0-120 mph":0,
+  "0-200 km/h":20.6,
+  "0-60 mph":5.7,
+  "100-0 km/h":33,
+  "100-200 km/h":14.6,
+  "60-0 mph":100,
+  "60-100 mph":7,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.858,
+      -0.243
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.191,
+  "Config Type":"Factory",
+  "Configuration":"Vivace S 270 (DCT)",
+  "Description":"Sport model with a larger 4-cylinder engine and sport suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":21000,
+  "Power":269,
+  "PowerPeakRPM":"5550 - 6450",
+  "Propulsion":"ICE",
+  "Top Speed":68.9234707,
+  "Torque":350,
+  "TorquePeakRPM":"2100 - 5400",
+  "Transmission":"DCT",
+  "Value":36600,
+  "Weight":1520,
+  "Weight/Power":5.65055762,
+  "defaultPaintName1":"Jaune Imperial"
+}

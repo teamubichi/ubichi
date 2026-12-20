@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":23.7,
+  "0-60 mph":21.4,
+  "100-0 km/h":36.5,
+  "60-0 mph":108.3,
+  "BoundingBox":[
+    [
+      -0.595,
+      -1.51,
+      -0.22824
+    ],
+    [
+      0.905,
+      1.98,
+      1.215
+    ]
+  ],
+  "Braking G":1.078,
+  "Config Type":"Factory",
+  "Configuration":"110 A (M)",
+  "Description":"Base model with 1100cc engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"2",
+  "Population":2000,
+  "Power":34,
+  "PowerPeakRPM":"2850 - 3450",
+  "Propulsion":"ICE",
+  "Top Speed":31.9779963,
+  "Torque":95,
+  "TorquePeakRPM":"1700 - 2500",
+  "Transmission":"Manual",
+  "Value":6500,
+  "Weight":735,
+  "Weight/Power":21.6176471,
+  "Years":{
+    "max":1968,
+    "min":1964
+  },
+  "defaultPaintName1":"Verde Edera"
+}

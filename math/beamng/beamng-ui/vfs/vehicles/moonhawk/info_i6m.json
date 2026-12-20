@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10.8,
+  "0-100 mph":39.4,
+  "0-60 mph":10.2,
+  "100-0 km/h":40.4,
+  "60-0 mph":123.9,
+  "60-100 mph":29.2,
+  "BoundingBox":[
+    [
+      -0.28,
+      -2.03,
+      -0.245
+    ],
+    [
+      1.82,
+      3.3,
+      1.16
+    ]
+  ],
+  "Braking G":0.974,
+  "Config Type":"Factory",
+  "Configuration":"I6 (M)",
+  "Description":"Base inline 6 model from 1976-1978",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"2",
+  "Population":3500,
+  "Power":151,
+  "PowerPeakRPM":4500,
+  "Propulsion":"ICE",
+  "Top Speed":49.1933269,
+  "Torque":320,
+  "TorquePeakRPM":1900,
+  "Transmission":"Manual",
+  "Value":6000,
+  "Weight":1610,
+  "Weight/Power":10.6622517,
+  "Years":{
+    "max":1978,
+    "min":1976
+  },
+  "defaultPaintName1":"Steel Blue",
+  "defaultPaintName3":"Chrome"
+}

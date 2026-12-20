@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.9,
+  "0-100 mph":19.4,
+  "0-120 mph":44.7,
+  "0-200 km/h":41.7,
+  "0-60 mph":7.5,
+  "100-0 km/h":37,
+  "100-200 km/h":33.7,
+  "60-0 mph":113.1,
+  "60-100 mph":11.9,
+  "60-120 mph":36.7,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.06,
+      -0.195
+    ],
+    [
+      1.33,
+      2.76,
+      1.22
+    ]
+  ],
+  "Braking G":1.061,
+  "Config Type":"Factory",
+  "Configuration":"2.7 LX V6 (A)",
+  "Description":"Equipped with a smooth, powerful V6 engine and alloy wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":7000,
+  "Power":175,
+  "PowerPeakRPM":"5700 - 6400",
+  "Propulsion":"ICE",
+  "Top Speed":60.2872392,
+  "Torque":245,
+  "TorquePeakRPM":"3250 - 4600",
+  "Transmission":"Automatic",
+  "Value":7500,
+  "Weight":1430,
+  "Weight/Power":8.17142857,
+  "defaultPaintName1":"Maroon"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":2.5,
+  "0-100 mph":5,
+  "0-200 km/h":7.5,
+  "0-60 mph":2.5,
+  "100-0 km/h":28.7,
+  "100-200 km/h":5,
+  "60-0 mph":88.6,
+  "60-100 mph":2.5,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.4,
+      -0.192
+    ],
+    [
+      1.33,
+      3.38,
+      1.18
+    ]
+  ],
+  "Braking G":1.371,
+  "Config Type":"Custom",
+  "Configuration":"Hillclimb - Asphalt (DCT)",
+  "Description":"Extreme aero and turbocharged horsepower push this car to the performance limits of a production chassis",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"13",
+  "Population":10,
+  "Power":811,
+  "PowerPeakRPM":7700,
+  "Propulsion":"ICE",
+  "Top Speed":77.2454331,
+  "Torque":740,
+  "TorquePeakRPM":"6800 - 8000",
+  "Transmission":"DCT",
+  "Value":136000,
+  "Weight":1455,
+  "Weight/Power":1.79408138,
+  "defaultPaintName1":"Brilliance",
+  "defaultPaintName2":"Tropic",
+  "defaultPaintName3":"Carbon"
+}

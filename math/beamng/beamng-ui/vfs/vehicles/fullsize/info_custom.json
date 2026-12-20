@@ -1,0 +1,50 @@
+{
+  "0-100 km/h":8.1,
+  "0-100 mph":17.2,
+  "0-120 mph":20.2,
+  "0-200 km/h":31,
+  "0-60 mph":7.8,
+  "100-0 km/h":38.7,
+  "100-200 km/h":22.9,
+  "60-0 mph":118.6,
+  "60-100 mph":9.4,
+  "60-120 mph":13.9,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.24
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1.015,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (A)",
+  "Description":"Tuned for street racing and cruising down the highway with an upgraded engine, sport suspension and mag wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"6",
+  "Population":100,
+  "Power":283,
+  "PowerPeakRPM":"5000 - 5600",
+  "Propulsion":"ICE",
+  "Top Speed":67.4555452,
+  "Torque":425,
+  "TorquePeakRPM":"3150 - 4550",
+  "Transmission":"Automatic",
+  "Value":15500,
+  "Weight":1825,
+  "Weight/Power":6.44876325,
+  "Years":{
+    "max":1997,
+    "min":1993
+  },
+  "defaultPaintName1":"Champagne",
+  "defaultPaintName2":"Light Brown"
+}

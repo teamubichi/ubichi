@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":4.3,
+  "0-100 mph":7.6,
+  "0-120 mph":0,
+  "0-200 km/h":10.8,
+  "0-300 km/h":40.9,
+  "0-60 mph":4.2,
+  "100-0 km/h":35,
+  "100-200 km/h":6.5,
+  "60-0 mph":106.4,
+  "60-100 mph":3.5,
+  "60-120 mph":13.9,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.266
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1.124,
+  "Config Type":"Custom",
+  "Configuration":"Drag (A)",
+  "Description":"Faster than any police department",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC + N2O",
+  "Off-Road Score":25,
+  "Performance Class":"6",
+  "Population":200,
+  "Power":1130,
+  "PowerPeakRPM":"4300 - 5250",
+  "Propulsion":"ICE",
+  "Top Speed":84.341968,
+  "Torque":2250,
+  "TorquePeakRPM":2900,
+  "Transmission":"Automatic",
+  "Value":21000,
+  "Weight":1745,
+  "Weight/Power":1.54424779,
+  "defaultPaintName1":"Scarlet Red",
+  "defaultPaintName3":"Bone White"
+}

@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":3.2,
+  "0-100 mph":5.4,
+  "0-200 km/h":7,
+  "0-200 mph":13,
+  "0-300 km/h":11.8,
+  "0-60 mph":3.1,
+  "100-0 km/h":44,
+  "100-200 km/h":3.8,
+  "60-0 mph":134.1,
+  "60-100 mph":2.3,
+  "BoundingBox":[
+    [
+      -1.09,
+      -1.54,
+      -0.319
+    ],
+    [
+      2.11,
+      11.42,
+      2.675
+    ]
+  ],
+  "Braking G":0.894,
+  "Config Type":"Custom",
+  "Configuration":"Hero",
+  "Description":"Equipped with JATO liquid fuel rockets, better suited for express routes",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":23,
+  "Population":1,
+  "Power":350,
+  "PowerPeakRPM":1900,
+  "Propulsion":"ICE",
+  "Top Speed":101.804443,
+  "Torque":1475,
+  "TorquePeakRPM":1200,
+  "Transmission":"Automatic",
+  "Value":205000,
+  "Weight":11915,
+  "Weight/Power":34.0428571,
+  "defaultPaintName1":"Pearl White"
+}

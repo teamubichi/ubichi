@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9.8,
+  "0-100 mph":16.8,
+  "0-120 mph":22.2,
+  "0-200 km/h":26,
+  "0-60 mph":9.5,
+  "100-0 km/h":35,
+  "100-200 km/h":16.2,
+  "60-0 mph":106.3,
+  "60-100 mph":7.3,
+  "60-120 mph":15.8,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.86,
+      -0.217
+    ],
+    [
+      1.23,
+      2.06,
+      1.13
+    ]
+  ],
+  "Braking G":1.125,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"Customized with a body kit, carbon fiber hood, aftermarket wheels, race suspension, and a turbo",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo + N2O",
+  "Off-Road Score":21,
+  "Performance Class":"5",
+  "Population":200,
+  "Power":287,
+  "PowerPeakRPM":"5850 - 6800",
+  "Propulsion":"ICE",
+  "Top Speed":65.2114018,
+  "Torque":380,
+  "TorquePeakRPM":"4050 - 4850",
+  "Transmission":"Manual",
+  "Value":9000,
+  "Weight":1020,
+  "Weight/Power":3.55400697,
+  "defaultPaintName1":"Sunset Purple"
+}

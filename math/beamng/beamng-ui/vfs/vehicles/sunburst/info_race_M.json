@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":4.8,
+  "0-100 mph":10.1,
+  "0-120 mph":12.3,
+  "0-200 km/h":14.9,
+  "0-60 mph":4.6,
+  "100-0 km/h":27.6,
+  "100-200 km/h":10.1,
+  "60-0 mph":85.1,
+  "60-100 mph":5.5,
+  "60-120 mph":7.9,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.875,
+      -0.22
+    ],
+    [
+      1.28,
+      2.54,
+      1.19
+    ]
+  ],
+  "Braking G":1.424,
+  "Config Type":"Custom",
+  "Configuration":"Track (M)",
+  "Description":"Race suspension, wheels, tires, turbocharger, a large spoiler, and a roll cage make for an excellent track car",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":30,
+  "Power":358,
+  "PowerPeakRPM":"6550 - 7500",
+  "Propulsion":"ICE",
+  "Top Speed":74.5574635,
+  "Torque":395,
+  "TorquePeakRPM":"5350 - 6500",
+  "Transmission":"Manual",
+  "Value":65000,
+  "Weight":1365,
+  "Weight/Power":3.81284916,
+  "defaultPaintName1":"Flame Orange",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Charcoal"
+}

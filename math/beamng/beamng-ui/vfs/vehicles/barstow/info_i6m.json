@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":12.1,
+  "0-100 mph":40.8,
+  "0-60 mph":10.7,
+  "100-0 km/h":38.8,
+  "60-0 mph":118.8,
+  "60-100 mph":30,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":1.014,
+  "Config Type":"Factory",
+  "Configuration":"232 I6 (M)",
+  "Description":"Equipped with a 232 cubic inch 'Super-Thrift' inline 6",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"3",
+  "Population":2000,
+  "Power":124,
+  "PowerPeakRPM":"3450 - 4000",
+  "Propulsion":"ICE",
+  "Top Speed":48.7031187,
+  "Torque":285,
+  "TorquePeakRPM":"1450 - 2350",
+  "Transmission":"Manual",
+  "Value":15000,
+  "Weight":1510,
+  "Weight/Power":12.1774194,
+  "defaultPaintName1":"Cream",
+  "defaultPaintName3":"Chrome"
+}

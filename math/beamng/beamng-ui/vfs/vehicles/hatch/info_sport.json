@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":10.3,
+  "0-100 mph":26.9,
+  "0-120 mph":73.4,
+  "0-60 mph":9.8,
+  "100-0 km/h":34,
+  "60-0 mph":103.2,
+  "60-100 mph":17.1,
+  "60-120 mph":65.7,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.202
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.155,
+  "Config Type":"Factory",
+  "Configuration":"1.5 ZXi (M)",
+  "Description":"Sport model with stiffer suspension, larger wheels and tires, body colored trim, and a more powerful engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":4000,
+  "Power":115,
+  "PowerPeakRPM":"5800 - 6750",
+  "Propulsion":"ICE",
+  "Top Speed":51.5383232,
+  "Torque":150,
+  "TorquePeakRPM":"3700 - 5150",
+  "Transmission":"Manual",
+  "Value":6300,
+  "Weight":990,
+  "Weight/Power":8.60869565,
+  "defaultPaintName1":"Brilliant Blue"
+}

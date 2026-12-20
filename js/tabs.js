@@ -1,6 +1,6 @@
 import { loadSites } from './sites.js';
 const presets = {
-  none: { title: 'ubichi', icon: new URL('../favicon.ico', import.meta.url).href },
+  none: { title: 'ubichi', icon: document.querySelector('link[data-tab-icon][href^="data:image/"]')?.href || new URL('../favicon.ico', import.meta.url).href },
   ixl: { title: 'IXL | Math, Language Arts, Science, Social Studies, and Spanish', icon: 'ixl.ico' },
   google: { title: 'Google', icon: 'google.ico' },
   blooket: { title: 'Blooket', icon: 'blooket.webp' },

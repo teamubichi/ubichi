@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":5.7,
+  "0-100 mph":10.8,
+  "0-200 km/h":16.5,
+  "0-60 mph":5.5,
+  "100-0 km/h":28.9,
+  "100-200 km/h":10.8,
+  "60-0 mph":86.4,
+  "60-100 mph":5.3,
+  "BoundingBox":[
+    [
+      -0.28,
+      -1.92,
+      -0.238
+    ],
+    [
+      1.82,
+      3.1,
+      1.16
+    ]
+  ],
+  "Braking G":1.36,
+  "Config Type":"Custom",
+  "Configuration":"Track (M)",
+  "Description":"Equipped with race suspension, fender flares, a spoiler, and other race parts",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Performance Class":"7",
+  "Population":20,
+  "Power":422,
+  "PowerPeakRPM":"5550 - 6300",
+  "Propulsion":"ICE",
+  "Top Speed":76.227057,
+  "Torque":555,
+  "TorquePeakRPM":"4150 - 5300",
+  "Transmission":"Manual",
+  "Value":56000,
+  "Weight":1665,
+  "Weight/Power":3.94549763,
+  "Years":{
+    "max":1975,
+    "min":1973
+  },
+  "defaultPaintName1":"Citrus Orange",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Jet Black"
+}

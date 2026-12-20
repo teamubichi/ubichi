@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":22.9,
+  "0-120 mph":40.8,
+  "0-200 km/h":83.4,
+  "0-60 mph":8.2,
+  "100-0 km/h":40.1,
+  "100-200 km/h":74.7,
+  "60-0 mph":123.3,
+  "60-100 mph":14.7,
+  "60-120 mph":32.8,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.3,
+      -0.2
+    ],
+    [
+      1.28,
+      3.05,
+      1.09
+    ]
+  ],
+  "Braking G":0.979,
+  "Config Type":"Factory",
+  "Configuration":"Base (A)",
+  "Description":"Base model with steel wheels and hubcaps",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":31,
+  "Performance Class":"4",
+  "Population":7000,
+  "Power":138,
+  "PowerPeakRPM":"5550 - 6450",
+  "Propulsion":"ICE",
+  "Top Speed":55.8043403,
+  "Torque":190,
+  "TorquePeakRPM":"3700 - 5000",
+  "Transmission":"Automatic",
+  "Value":4000,
+  "Weight":1230,
+  "Weight/Power":8.91304348,
+  "defaultPaintName1":"Steel Gray"
+}

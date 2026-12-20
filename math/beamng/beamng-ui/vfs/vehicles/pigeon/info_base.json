@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":28.4,
+  "0-60 mph":25.9,
+  "100-0 km/h":71.1,
+  "60-0 mph":216,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.08,
+      2.012,
+      1.27
+    ]
+  ],
+  "Braking G":0.553,
+  "Config Type":"Factory",
+  "Configuration":"Base (M)",
+  "Description":"Base model 3 wheeled pickup, the absolute minimum in utility transportation. ",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":2000,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":31.7290826,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":1000,
+  "Weight":620,
+  "Weight/Power":19.375,
+  "defaultPaintName1":"Verdant Green"
+}

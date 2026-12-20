@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":12.7,
+  "0-60 mph":11.9,
+  "100-0 km/h":39.3,
+  "60-0 mph":120.5,
+  "BoundingBox":[
+    [
+      -0.5,
+      -1.67,
+      -0.263
+    ],
+    [
+      1.14,
+      2.65,
+      1.19
+    ]
+  ],
+  "Braking G":1.001,
+  "Config Type":"Factory",
+  "Configuration":"Base Mira-Matic (A)",
+  "Description":"Base model with Mira-Matic automatic transmission",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":800,
+  "Power":85,
+  "PowerPeakRPM":"4200 - 4950",
+  "Propulsion":"ICE",
+  "Top Speed":39.8502123,
+  "Torque":155,
+  "TorquePeakRPM":"2050 - 3900",
+  "Transmission":"Automatic",
+  "Value":8500,
+  "Weight":1070,
+  "Weight/Power":12.5882353,
+  "defaultPaintName1":"Cream White",
+  "defaultPaintName3":"Chrome"
+}

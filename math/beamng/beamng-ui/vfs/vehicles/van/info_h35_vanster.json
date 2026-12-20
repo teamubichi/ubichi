@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":26.5,
+  "0-60 mph":8.3,
+  "100-0 km/h":53.6,
+  "60-0 mph":167.4,
+  "60-100 mph":18.1,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.78,
+      4.175,
+      1.73
+    ]
+  ],
+  "Braking G":0.733,
+  "Config Type":"Factory",
+  "Configuration":"H35 Vanster (A)",
+  "Description":"The H35 features a heavy duty frame, rear axle and suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"3",
+  "Population":6000,
+  "Power":258,
+  "PowerPeakRPM":"4250 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":53.6182814,
+  "Torque":465,
+  "TorquePeakRPM":"2000 - 3850",
+  "Transmission":"Automatic",
+  "Value":14000,
+  "Weight":2540,
+  "Weight/Power":9.84496124,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Champagne"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.2,
+  "0-100 mph":14.5,
+  "0-120 mph":21.7,
+  "0-200 km/h":28.1,
+  "0-60 mph":5.9,
+  "100-0 km/h":37.3,
+  "100-200 km/h":21.9,
+  "60-0 mph":113.9,
+  "60-100 mph":8.6,
+  "60-120 mph":15.6,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.3,
+      -0.2
+    ],
+    [
+      1.28,
+      3.05,
+      1.18
+    ]
+  ],
+  "Braking G":1.055,
+  "Config Type":"Police",
+  "Configuration":"Special Pursuit Unit (A)",
+  "Description":"This police version has a turbocharger and sport suspension, but retains an automatic transmission",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":31,
+  "Performance Class":"6",
+  "Population":5,
+  "Power":202,
+  "PowerPeakRPM":"5500 - 6250",
+  "Propulsion":"ICE",
+  "Top Speed":63.0373444,
+  "Torque":280,
+  "TorquePeakRPM":"3450 - 4800",
+  "Transmission":"Automatic",
+  "Value":14000,
+  "Weight":1225,
+  "Weight/Power":6.06435644,
+  "defaultPaintName1":"Pearl White"
+}

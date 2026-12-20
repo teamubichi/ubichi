@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.7,
+  "0-100 mph":29.1,
+  "0-60 mph":9,
+  "100-0 km/h":54.9,
+  "60-0 mph":168.5,
+  "60-100 mph":20.1,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.78,
+      4.683,
+      1.73
+    ]
+  ],
+  "Braking G":0.717,
+  "Config Type":"Factory",
+  "Configuration":"H35 Vanster Long Wheelbase (A)",
+  "Description":"Heavy duty suspension and extended frame",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":4000,
+  "Power":258,
+  "PowerPeakRPM":"4250 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":53.2046978,
+  "Torque":465,
+  "TorquePeakRPM":"2000 - 3850",
+  "Transmission":"Automatic",
+  "Value":15000,
+  "Weight":2740,
+  "Weight/Power":10.620155,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Carbon Gray"
+}

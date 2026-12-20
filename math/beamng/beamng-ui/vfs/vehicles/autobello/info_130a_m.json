@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":16.4,
+  "0-60 mph":15.2,
+  "100-0 km/h":33.1,
+  "60-0 mph":100.2,
+  "BoundingBox":[
+    [
+      -0.605,
+      -1.545,
+      -0.21524
+    ],
+    [
+      0.905,
+      1.98,
+      1.215
+    ]
+  ],
+  "Braking G":1.187,
+  "Config Type":"Factory",
+  "Configuration":"130 A (M)",
+  "Description":"Premium model with 1300cc engine, front disc brakes, sport front sway bar, and larger wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":45,
+  "Performance Class":"3",
+  "Population":1000,
+  "Power":45,
+  "PowerPeakRPM":"3350 - 4050",
+  "Propulsion":"ICE",
+  "Top Speed":36.0216914,
+  "Torque":110,
+  "TorquePeakRPM":"1650 - 2450",
+  "Transmission":"Manual",
+  "Value":9000,
+  "Weight":735,
+  "Weight/Power":16.3333333,
+  "Years":{
+    "max":1968,
+    "min":1964
+  },
+  "defaultPaintName1":"Blu Tropicale"
+}

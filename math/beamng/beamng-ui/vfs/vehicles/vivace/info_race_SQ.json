@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":5,
+  "0-100 mph":9.3,
+  "0-200 km/h":14,
+  "0-60 mph":4.8,
+  "100-0 km/h":25.6,
+  "100-200 km/h":8.9,
+  "60-0 mph":78.4,
+  "60-100 mph":4.5,
+  "BoundingBox":[
+    [
+      -0.817,
+      -1.858,
+      -0.243
+    ],
+    [
+      1.137,
+      2.725,
+      1.197
+    ]
+  ],
+  "Braking G":1.537,
+  "Config Type":"Custom",
+  "Configuration":"Vivace Race (Sequential)",
+  "Description":"Equipped with a powerful 4-cylinder engine, front-wheel drive, and a full complement of race upgrades and accessories",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":20,
+  "Performance Class":"8",
+  "Population":5,
+  "Power":356,
+  "PowerPeakRPM":"5500 - 6350",
+  "Propulsion":"ICE",
+  "Top Speed":73.4556368,
+  "Torque":465,
+  "TorquePeakRPM":"2950 - 5500",
+  "Transmission":"Sequential",
+  "Value":67900,
+  "Weight":1285,
+  "Weight/Power":3.60955056,
+  "defaultPaintName1":"Bleu France",
+  "defaultPaintName2":"Bleu de Minuit",
+  "defaultPaintName3":"Blanc Lunaire"
+}

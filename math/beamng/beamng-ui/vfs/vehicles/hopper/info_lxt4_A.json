@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.8,
+  "0-60 mph":11,
+  "100-0 km/h":45.9,
+  "60-0 mph":141.9,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.508
+    ],
+    [
+      1.475,
+      1.76,
+      1.22
+    ]
+  ],
+  "Braking G":0.857,
+  "Config Type":"Factory",
+  "Configuration":"LXT-4 (A)",
+  "Description":"Mid-trim 4-cylinder model with a hardtop and anti-lock brakes",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":45,
+  "Performance Class":"4",
+  "Population":3000,
+  "Power":123,
+  "PowerPeakRPM":"4450 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":43.286031,
+  "Torque":220,
+  "TorquePeakRPM":"2000 - 3400",
+  "Transmission":"Automatic",
+  "Value":5350,
+  "Weight":1495,
+  "Weight/Power":12.1544715,
+  "Years":{
+    "max":2001,
+    "min":1989
+  },
+  "defaultPaintName1":"Pearl White"
+}

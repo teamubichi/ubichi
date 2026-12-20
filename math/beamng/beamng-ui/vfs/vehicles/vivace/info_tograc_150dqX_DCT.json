@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":8.5,
+  "0-100 mph":25.8,
+  "0-120 mph":0,
+  "0-60 mph":7.9,
+  "100-0 km/h":36,
+  "60-0 mph":109.6,
+  "60-100 mph":17.9,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.798,
+      -0.288
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.093,
+  "Config Type":"Factory",
+  "Configuration":"Tograc 150dQX (DCT)",
+  "Description":"Crossover variant with the optional All Terrain Package, 4-cylinder diesel engine and all-wheel drive",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":41,
+  "Performance Class":"0",
+  "Population":15000,
+  "Power":150,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":52.8002786,
+  "Torque":315,
+  "TorquePeakRPM":"1700 - 3250",
+  "Transmission":"DCT",
+  "Value":32200,
+  "Weight":1640,
+  "Weight/Power":10.9333333,
+  "defaultPaintName1":"Marron Leger"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":12,
+  "0-100 mph":76.2,
+  "0-60 mph":11.2,
+  "100-0 km/h":50.3,
+  "60-0 mph":153.6,
+  "60-100 mph":65,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.26
+    ],
+    [
+      1.66,
+      3.04,
+      1.41
+    ]
+  ],
+  "Braking G":0.782,
+  "Config Type":"Factory",
+  "Configuration":"V8 Super-Matic (A)",
+  "Description":"Equipped with a 3-speed automatic",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"3",
+  "Population":600,
+  "Power":155,
+  "PowerPeakRPM":"3500 - 4050",
+  "Propulsion":"ICE",
+  "Top Speed":44.9466061,
+  "Torque":355,
+  "TorquePeakRPM":"1550 - 2350",
+  "Transmission":"Automatic",
+  "Value":28000,
+  "Weight":1830,
+  "Weight/Power":11.8064516,
+  "defaultPaintName1":"Fine Blue",
+  "defaultPaintName2":"Pearl White"
+}

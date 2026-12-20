@@ -1,0 +1,10 @@
+{
+"title":"Showroom",
+"authors":"BeamNG",
+"previews":["showroom_v2_preview.jpg"],
+"description":"Studio environment. Background color is selectable from the Showroom Tools window. Use with Dynamic Reflections disabled",
+// paths can either be absolute or relative to level root
+"flowgraphs":[
+  "controls.flow.json",
+  ]
+}

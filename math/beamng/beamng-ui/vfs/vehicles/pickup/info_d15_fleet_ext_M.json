@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":12.9,
+  "0-100 mph":72.9,
+  "0-60 mph":12,
+  "100-0 km/h":42.2,
+  "60-0 mph":127.4,
+  "60-100 mph":60.8,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.6,
+      -1.41,
+      -0.2999
+    ],
+    [
+      1.7,
+      4.173,
+      1.41
+    ]
+  ],
+  "Braking G":0.931,
+  "Config Type":"Factory",
+  "Configuration":"D15 Fleet Extended Cab (M)",
+  "Description":"A lengthened frame adds room for an extended cab with an extra row of seating and an additional pair of rear-opening doors",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":15000,
+  "Power":164,
+  "PowerPeakRPM":"4300 - 4950",
+  "Propulsion":"ICE",
+  "Top Speed":45.636574,
+  "Torque":290,
+  "TorquePeakRPM":"1850 - 3900",
+  "Transmission":"Manual",
+  "Value":5600,
+  "Weight":2095,
+  "Weight/Power":12.7743902,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Pearl White"
+}

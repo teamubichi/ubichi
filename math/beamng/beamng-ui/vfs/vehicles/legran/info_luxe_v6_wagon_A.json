@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":10.1,
+  "0-100 mph":30.5,
+  "0-60 mph":9.5,
+  "100-0 km/h":41.7,
+  "60-0 mph":125.5,
+  "60-100 mph":20.9,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.225
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":0.942,
+  "Config Type":"Factory",
+  "Configuration":"Luxe Grandiose V6 (A)",
+  "Description":"Top of the line wagon model, equipped with a 3.8 liter V6, wood paneling and anti-lock brakes",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":1500,
+  "Power":152,
+  "PowerPeakRPM":"4600 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":54.227552,
+  "Torque":255,
+  "TorquePeakRPM":"3100 - 4000",
+  "Transmission":"Automatic",
+  "Value":4500,
+  "Weight":1560,
+  "Weight/Power":10.2631579,
+  "defaultPaintName1":"Forest Green",
+  "defaultPaintName3":"Jet Black"
+}

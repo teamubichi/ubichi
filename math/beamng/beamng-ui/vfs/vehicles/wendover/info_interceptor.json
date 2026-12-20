@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":7.6,
+  "0-100 mph":17,
+  "0-200 km/h":30.7,
+  "0-60 mph":7.2,
+  "100-0 km/h":40,
+  "100-200 km/h":23.1,
+  "60-0 mph":119.9,
+  "60-100 mph":9.8,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.38,
+      -0.22
+    ],
+    [
+      1.408,
+      2.77,
+      1.61
+    ]
+  ],
+  "Braking G":0.983,
+  "Config Type":"Police",
+  "Configuration":"Police Interceptor (A)",
+  "Description":"Built for speeding down the highway, chasing down would-be criminals",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":27,
+  "Population":500,
+  "Power":255,
+  "PowerPeakRPM":"3950 - 4450",
+  "Propulsion":"ICE",
+  "Top Speed":64.2772134,
+  "Torque":470,
+  "TorquePeakRPM":"3100 - 3850",
+  "Transmission":"Automatic",
+  "Value":8000,
+  "Weight":1720,
+  "Weight/Power":6.74509804,
+  "defaultPaintName1":"Pearl White"
+}

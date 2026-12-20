@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":7.9,
+  "0-100 mph":22.1,
+  "0-200 km/h":54.3,
+  "0-60 mph":7.5,
+  "100-0 km/h":41.3,
+  "100-200 km/h":46.4,
+  "60-0 mph":124.2,
+  "60-100 mph":14.6,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.57,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.05,
+      1.44
+    ]
+  ],
+  "Braking G":0.952,
+  "Config Type":"Police",
+  "Configuration":"LXT35 Police Package (Unmarked) (A)",
+  "Description":"The LXT35 Police Package features a pushbar, heavy duty suspension, steel wheels, concealed flashers, a spotlight, and a larger engine",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"6",
+  "Population":900,
+  "Power":298,
+  "PowerPeakRPM":4400,
+  "Propulsion":"ICE",
+  "Top Speed":58.7270236,
+  "Torque":515,
+  "TorquePeakRPM":"2350 - 3950",
+  "Transmission":"Automatic",
+  "Value":20000,
+  "Weight":2650,
+  "Weight/Power":8.89261745,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Jet Black"
+}

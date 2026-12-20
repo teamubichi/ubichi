@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":11.2,
+  "0-100 mph":33.9,
+  "0-120 mph":69.2,
+  "0-60 mph":10.6,
+  "100-0 km/h":39.5,
+  "60-0 mph":118.5,
+  "60-100 mph":23.3,
+  "60-120 mph":58.9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":0.994,
+  "Config Type":"Factory",
+  "Configuration":"2400 (A)",
+  "Description":"Base model, equipped with a 2.4 liter engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":2500,
+  "Power":131,
+  "PowerPeakRPM":"5300 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":53.7207217,
+  "Torque":185,
+  "TorquePeakRPM":"2950 - 5050",
+  "Transmission":"Automatic",
+  "Value":6000,
+  "Weight":1415,
+  "Weight/Power":10.8015267,
+  "Years":{
+    "max":1989,
+    "min":1985
+  },
+  "defaultPaintName1":"Cream"
+}

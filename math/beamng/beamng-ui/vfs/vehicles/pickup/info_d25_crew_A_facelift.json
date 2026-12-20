@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.5,
+  "0-100 mph":24.7,
+  "0-120 mph":59.9,
+  "0-60 mph":7.9,
+  "100-0 km/h":62,
+  "60-0 mph":189.1,
+  "60-100 mph":16.9,
+  "60-120 mph":52.2,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.42,
+      -0.4103
+    ],
+    [
+      1.82,
+      4.96,
+      1.41
+    ]
+  ],
+  "Braking G":0.634,
+  "Config Type":"Factory",
+  "Configuration":"D25 V8 Crew Cab (A)",
+  "Description":"An even longer frame and crew cab with 4 full length doors gives the rear passengers of this D25 extra leg room for more comfort, at the cost of diminishing practicality",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":2000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":54.0215883,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":12780,
+  "Weight":2380,
+  "Weight/Power":9.01515152,
+  "Years":{
+    "max":2003,
+    "min":1998
+  },
+  "defaultPaintName1":"Burgundy",
+  "defaultPaintName2":"Oxide Red"
+}

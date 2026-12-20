@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":10.2,
+  "0-100 mph":29.2,
+  "0-60 mph":9.7,
+  "100-0 km/h":41,
+  "60-0 mph":125.9,
+  "60-100 mph":19.5,
+  "BoundingBox":[
+    [
+      -0.56,
+      -2.13,
+      -0.225
+    ],
+    [
+      1.22,
+      2.73,
+      1.2
+    ]
+  ],
+  "Braking G":0.959,
+  "Config Type":"Custom",
+  "Configuration":"The Objectionable (M)",
+  "Description":"Bigger, badder, heavier.",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Performance Class":"4",
+  "Population":100,
+  "Power":143,
+  "PowerPeakRPM":"4700 - 5550",
+  "Propulsion":"ICE",
+  "Top Speed":54.5483285,
+  "Torque":230,
+  "TorquePeakRPM":"3050 - 4200",
+  "Transmission":"Manual",
+  "Value":800,
+  "Weight":1480,
+  "Weight/Power":10.3496503,
+  "defaultPaintName1":"Flame Orange",
+  "defaultPaintName2":"Charcoal",
+  "defaultPaintName3":"Cream"
+}

@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":5.5,
+  "0-100 mph":11.7,
+  "0-120 mph":13.6,
+  "0-200 km/h":18.9,
+  "0-60 mph":5.3,
+  "100-0 km/h":31.9,
+  "100-200 km/h":13.4,
+  "60-0 mph":99,
+  "60-100 mph":6.5,
+  "60-120 mph":9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.207
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.233,
+  "Config Type":"Factory",
+  "Configuration":"2400tix TTSport Evolution (M)",
+  "Description":"Factory homologation model, with all-wheel drive, a Brigsby body kit, and race suspension",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"8",
+  "Population":5,
+  "Power":330,
+  "PowerPeakRPM":"5450 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":69.8279364,
+  "Torque":440,
+  "TorquePeakRPM":"4300 - 5350",
+  "Transmission":"Manual",
+  "Value":77000,
+  "Weight":1490,
+  "Weight/Power":4.51515152,
+  "Years":{
+    "max":1989,
+    "min":1987
+  },
+  "defaultPaintName1":"Jet Black"
+}

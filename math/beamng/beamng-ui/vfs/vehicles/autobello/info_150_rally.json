@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":23.6,
+  "0-60 mph":8.3,
+  "100-0 km/h":31.1,
+  "60-0 mph":93.5,
+  "60-100 mph":15.3,
+  "BoundingBox":[
+    [
+      -0.615,
+      -1.46,
+      -0.22224
+    ],
+    [
+      0.915,
+      2.14,
+      1.215
+    ]
+  ],
+  "Braking G":1.266,
+  "Config Type":"Factory",
+  "Configuration":"150 Corse Rally - Gravel (M)",
+  "Description":"Factory-built rally car with a roll cage and rally upgrades",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"5",
+  "Population":20,
+  "Power":91,
+  "PowerPeakRPM":"4650 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":47.8993436,
+  "Torque":145,
+  "TorquePeakRPM":"3850 - 4600",
+  "Transmission":"Manual",
+  "Value":36000,
+  "Weight":750,
+  "Weight/Power":8.24175824,
+  "Years":{
+    "max":1973,
+    "min":1967
+  },
+  "defaultPaintName1":"Bianco Perla",
+  "defaultPaintName2":"Blu Ghiaccio",
+  "defaultPaintName3":"Giallo Solare"
+}

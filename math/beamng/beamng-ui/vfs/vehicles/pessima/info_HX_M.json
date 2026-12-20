@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":12.7,
+  "0-100 mph":32.4,
+  "0-60 mph":11.5,
+  "100-0 km/h":40.2,
+  "60-0 mph":120.5,
+  "60-100 mph":20.9,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.93,
+      -0.215
+    ],
+    [
+      1.3,
+      2.6,
+      1.14
+    ]
+  ],
+  "Braking G":0.979,
+  "Config Type":"Factory",
+  "Configuration":"1.8 HX (M)",
+  "Description":"High efficiency model with tall gearing, low rolling resistance tires, and aerodynamic hubcaps",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":3300,
+  "Power":123,
+  "PowerPeakRPM":"5450 - 5950",
+  "Propulsion":"ICE",
+  "Top Speed":54.4889376,
+  "Torque":165,
+  "TorquePeakRPM":"3950 - 5400",
+  "Transmission":"Manual",
+  "Value":4200,
+  "Weight":1310,
+  "Weight/Power":10.6504065,
+  "defaultPaintName1":"Pearl White"
+}

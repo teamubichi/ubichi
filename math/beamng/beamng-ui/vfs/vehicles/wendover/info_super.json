@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.2,
+  "0-100 mph":11.3,
+  "0-200 km/h":16.9,
+  "0-60 mph":4.9,
+  "100-0 km/h":32.1,
+  "100-200 km/h":11.7,
+  "60-0 mph":99.8,
+  "60-100 mph":6.4,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.22
+    ],
+    [
+      1.408,
+      2.74,
+      1.15
+    ]
+  ],
+  "Braking G":1.223,
+  "Config Type":"Factory",
+  "Configuration":"Fink Appliances Ten Thousand (M)",
+  "Description":"The Fink Appliances Ten Thousand (or FATT for short) is the brainchild of an eccentric billionaire who in 1994 set out to create the ultimate law enforcement vehicle. Fitted with all the best off-the-shelf performance components from the Bruckell catalogue, the FATT features state of the art 1990s technology such as the iconic strobing radar scanner, digital HUD and a tape player. Although only one FATT was ever produced, it was used to great effect by a lone detective throughout the 90s and early 2000s to bring justice to the streets of Belasco.",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC + N2O",
+  "Off-Road Score":28,
+  "Population":1,
+  "Power":447,
+  "PowerPeakRPM":"3950 - 4500",
+  "Propulsion":"ICE",
+  "Top Speed":67.9064933,
+  "Torque":830,
+  "TorquePeakRPM":"3050 - 3800",
+  "Transmission":"Manual",
+  "Value":65000,
+  "Weight":1715,
+  "Weight/Power":3.83668904,
+  "Years":{
+    "max":1995,
+    "min":1992
+  },
+  "defaultPaintName1":"Jet Black"
+}

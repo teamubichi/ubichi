@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":3.1,
+  "0-100 mph":7.2,
+  "0-200 km/h":11.6,
+  "0-60 mph":2.9,
+  "100-0 km/h":26.1,
+  "100-200 km/h":8.5,
+  "60-0 mph":80,
+  "60-100 mph":4.2,
+  "BoundingBox":[
+    [
+      -0.82,
+      -1.858,
+      -0.238
+    ],
+    [
+      1.14,
+      2.542,
+      1.248
+    ]
+  ],
+  "Braking G":1.508,
+  "Config Type":"Custom",
+  "Configuration":"Vivace Rally - Asphalt (Sequential)",
+  "Description":"Equipped with a powerful 4-cylinder engine, all-wheel drive, and a full complement of rally upgrades and accessories",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"8",
+  "Population":4,
+  "Power":381,
+  "PowerPeakRPM":"5900 - 6950",
+  "Propulsion":"ICE",
+  "Top Speed":59.1991,
+  "Torque":485,
+  "TorquePeakRPM":"2700 - 5600",
+  "Transmission":"Sequential",
+  "Value":91300,
+  "Weight":1300,
+  "Weight/Power":3.41207349,
+  "defaultPaintName1":"Gris Argent",
+  "defaultPaintName2":"Gris Anthracite",
+  "defaultPaintName3":"Orange Sanguine"
+}

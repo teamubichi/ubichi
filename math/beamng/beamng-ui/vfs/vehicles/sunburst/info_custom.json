@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.2,
+  "0-100 mph":10.2,
+  "0-120 mph":12.2,
+  "0-200 km/h":15.6,
+  "0-60 mph":5,
+  "100-0 km/h":32.5,
+  "100-200 km/h":10.4,
+  "60-0 mph":100.9,
+  "60-100 mph":5.2,
+  "60-120 mph":7.8,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.23
+    ]
+  ],
+  "Braking G":1.211,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"Modified with a mix of Sport RS and custom parts",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo + N2O",
+  "Off-Road Score":27,
+  "Performance Class":"8",
+  "Population":50,
+  "Power":425,
+  "PowerPeakRPM":"6500 - 7500",
+  "Propulsion":"ICE",
+  "Top Speed":75.8282056,
+  "Torque":480,
+  "TorquePeakRPM":"4500 - 6250",
+  "Transmission":"Manual",
+  "Value":34000,
+  "Weight":1370,
+  "Weight/Power":3.22352941,
+  "defaultPaintName1":"Flame Orange",
+  "defaultPaintName2":"Pearl White"
+}

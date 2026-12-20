@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":11.6,
+  "0-100 mph":44.5,
+  "0-60 mph":10.9,
+  "100-0 km/h":43.6,
+  "60-0 mph":134.6,
+  "60-100 mph":33.7,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.6,
+      -1.42,
+      -0.3099
+    ],
+    [
+      1.7,
+      4.91,
+      1.41
+    ]
+  ],
+  "Braking G":0.902,
+  "Config Type":"Factory",
+  "Configuration":"D15 V8 4WD Crew Cab (M)",
+  "Description":"A lengthened frame adds room for a crew cab with four doors",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":3000,
+  "Power":197,
+  "PowerPeakRPM":"3950 - 4600",
+  "Propulsion":"ICE",
+  "Top Speed":48.2515254,
+  "Torque":375,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Manual",
+  "Value":9000,
+  "Weight":2415,
+  "Weight/Power":12.2588832,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Charcoal"
+}

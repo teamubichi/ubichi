@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.7,
+  "0-100 mph":31.9,
+  "0-60 mph":9.1,
+  "100-0 km/h":44.6,
+  "60-0 mph":134.9,
+  "60-100 mph":22.8,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.57,
+      -0.3399
+    ],
+    [
+      1.65,
+      3.625,
+      1.579
+    ]
+  ],
+  "Braking G":0.882,
+  "Config Type":"Police",
+  "Configuration":"Sheriff (A)",
+  "Description":"Equipped with off-road tires and a slight lift for backwoods police work",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":51,
+  "Performance Class":"6",
+  "Population":20,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":51.4709321,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":25000,
+  "Weight":2360,
+  "Weight/Power":10.5829596,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Pearl White"
+}

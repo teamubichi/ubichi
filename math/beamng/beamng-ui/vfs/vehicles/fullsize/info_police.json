@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":9.3,
+  "0-100 mph":21.9,
+  "0-120 mph":35.1,
+  "0-200 km/h":48.5,
+  "0-60 mph":8.9,
+  "100-0 km/h":39,
+  "100-200 km/h":39.2,
+  "60-0 mph":119.5,
+  "60-100 mph":13,
+  "60-120 mph":27.3,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.16,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.36
+    ]
+  ],
+  "Braking G":1.009,
+  "Config Type":"Police",
+  "Configuration":"Police Package (A)",
+  "Description":"The Police Package features a pushbar, heavy duty suspension, steel wheels, a lightbar, police livery, spotlights, and a larger engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"5",
+  "Population":50,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":58.5426673,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":8500,
+  "Weight":1875,
+  "Weight/Power":8.40807175,
+  "Years":{
+    "max":1994,
+    "min":1990
+  },
+  "defaultPaintName1":"Pearl White"
+}

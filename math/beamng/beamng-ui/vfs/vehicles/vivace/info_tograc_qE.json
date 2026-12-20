@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":5.1,
+  "0-100 mph":11.7,
+  "0-60 mph":4.9,
+  "100-0 km/h":38.9,
+  "60-0 mph":116.5,
+  "60-100 mph":6.8,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.798,
+      -0.293
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.01,
+  "Config Type":"Factory",
+  "Configuration":"Tograc qE",
+  "Description":"Long-range dual-motor AWD electric crossover",
+  "Drivetrain":"Other",
+  "Fuel Type":"Battery",
+  "Off-Road Score":34,
+  "Population":15030,
+  "Power":364,
+  "PowerPeakRPM":"5700 - 6650",
+  "Propulsion":"Electric",
+  "Top Speed":50.7094107,
+  "Torque":540,
+  "TorquePeakRPM":"0 - 4200",
+  "Transmission":"Other",
+  "Value":41000,
+  "Weight":1935,
+  "Weight/Power":5.31593407,
+  "defaultPaintName1":"Bleu Verdoyant"
+}

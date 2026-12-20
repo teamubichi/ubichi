@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":9.2,
+  "0-100 mph":21.4,
+  "0-120 mph":33.5,
+  "0-200 km/h":43.9,
+  "0-60 mph":8.8,
+  "100-0 km/h":39.2,
+  "100-200 km/h":34.7,
+  "60-0 mph":120.3,
+  "60-100 mph":12.6,
+  "60-120 mph":26,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.16,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.31
+    ]
+  ],
+  "Braking G":1.002,
+  "Config Type":"Police",
+  "Configuration":"Police Package (Unmarked) (A)",
+  "Description":"The Police Package features a pushbar, heavy duty suspension, steel wheels, concealed flashers, a spotlight, and a larger engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"5",
+  "Population":15,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":60.7729879,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":8000,
+  "Weight":1860,
+  "Weight/Power":8.34080717,
+  "Years":{
+    "max":1994,
+    "min":1990
+  },
+  "defaultPaintName1":"Carbon Gray"
+}

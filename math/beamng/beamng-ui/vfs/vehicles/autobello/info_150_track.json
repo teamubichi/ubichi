@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":6.2,
+  "0-100 mph":16.1,
+  "0-60 mph":5.9,
+  "100-0 km/h":26.7,
+  "60-0 mph":82.2,
+  "60-100 mph":10.2,
+  "BoundingBox":[
+    [
+      -0.65,
+      -1.535,
+      -0.21524
+    ],
+    [
+      0.95,
+      2.06,
+      1.215
+    ]
+  ],
+  "Braking G":1.471,
+  "Config Type":"Factory",
+  "Configuration":"150 Corse Track (M)",
+  "Description":"Factory-built race car with a roll cage and racing upgrades",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":20,
+  "Power":128,
+  "PowerPeakRPM":"4900 - 5450",
+  "Propulsion":"ICE",
+  "Top Speed":55.3343291,
+  "Torque":190,
+  "TorquePeakRPM":"4400 - 5050",
+  "Transmission":"Manual",
+  "Value":35000,
+  "Weight":750,
+  "Weight/Power":5.859375,
+  "Years":{
+    "max":1973,
+    "min":1967
+  },
+  "defaultPaintName1":"Alabastro",
+  "defaultPaintName2":"Verde Vibrante",
+  "defaultPaintName3":"Rosso Fuoco"
+}

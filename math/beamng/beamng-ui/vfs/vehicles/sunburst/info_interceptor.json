@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":4.2,
+  "0-100 mph":9.6,
+  "0-120 mph":12.7,
+  "0-200 km/h":15.6,
+  "0-60 mph":4,
+  "100-0 km/h":31,
+  "100-200 km/h":11.4,
+  "60-0 mph":93.5,
+  "60-100 mph":5.6,
+  "60-120 mph":8.3,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.22
+    ],
+    [
+      1.28,
+      2.54,
+      1.27
+    ]
+  ],
+  "Braking G":1.267,
+  "Config Type":"Police",
+  "Configuration":"Police Interceptor (DCT)",
+  "Description":"High-speed police interceptor unit based on the AWD Sport RS",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"8",
+  "Population":5,
+  "Power":298,
+  "PowerPeakRPM":"6150 - 6950",
+  "Propulsion":"ICE",
+  "Top Speed":73.6412452,
+  "Torque":375,
+  "TorquePeakRPM":"3500 - 5400",
+  "Transmission":"DCT",
+  "Value":38000,
+  "Weight":1395,
+  "Weight/Power":4.68120805,
+  "defaultPaintName1":"Pearl White"
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":12.1,
+  "0-100 mph":36.8,
+  "0-120 mph":0,
+  "0-60 mph":11.4,
+  "100-0 km/h":35.1,
+  "60-0 mph":106.9,
+  "60-100 mph":25.4,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.119,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 110d (M)",
+  "Description":"Base model with a 4-cylinder diesel engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":30000,
+  "Power":110,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":49.7453054,
+  "Torque":255,
+  "TorquePeakRPM":"1500 - 2550",
+  "Transmission":"Manual",
+  "Value":19600,
+  "Weight":1450,
+  "Weight/Power":13.1818182,
+  "defaultPaintName1":"Cyan Acier"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":10,
+  "0-100 mph":27.9,
+  "0-200 km/h":75.6,
+  "0-60 mph":9.4,
+  "100-0 km/h":42.6,
+  "100-200 km/h":65.7,
+  "60-0 mph":128.6,
+  "60-100 mph":18.6,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.228
+    ],
+    [
+      1.408,
+      2.77,
+      1.15
+    ]
+  ],
+  "Braking G":0.922,
+  "Config Type":"Factory",
+  "Configuration":"SE 3800 (A)",
+  "Description":"Features a 3.8 liter V6, 4-speed automatic transmission, improved interior and chrome alloy wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Population":2500,
+  "Power":155,
+  "PowerPeakRPM":"4600 - 5250",
+  "Propulsion":"ICE",
+  "Top Speed":56.3006463,
+  "Torque":255,
+  "TorquePeakRPM":"3100 - 4000",
+  "Transmission":"Automatic",
+  "Value":4000,
+  "Weight":1625,
+  "Weight/Power":10.483871,
+  "defaultPaintName1":"Dusted Mica"
+}

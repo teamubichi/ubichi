@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":34.3,
+  "0-60 mph":8.2,
+  "100-0 km/h":41.7,
+  "60-0 mph":125.6,
+  "60-100 mph":26.1,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.525
+    ],
+    [
+      1.475,
+      1.76,
+      1.27
+    ]
+  ],
+  "Braking G":0.942,
+  "Config Type":"Factory",
+  "Configuration":"Sport Special (A)",
+  "Description":"Special edition with off-road tires and a factory stripe",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":500,
+  "Power":164,
+  "PowerPeakRPM":"4350 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":47.6860322,
+  "Torque":300,
+  "TorquePeakRPM":"2050 - 3300",
+  "Transmission":"Automatic",
+  "Value":8750,
+  "Weight":1540,
+  "Weight/Power":9.3902439,
+  "Years":{
+    "max":1994,
+    "min":1991
+  },
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Aquamarine"
+}

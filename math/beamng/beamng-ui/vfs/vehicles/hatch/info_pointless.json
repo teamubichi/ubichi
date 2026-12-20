@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.1,
+  "0-100 mph":34.2,
+  "0-60 mph":10.6,
+  "100-0 km/h":35.2,
+  "60-0 mph":107,
+  "60-100 mph":23.7,
+  "BoundingBox":[
+    [
+      -0.57,
+      -1.885,
+      -0.197
+    ],
+    [
+      1.13,
+      1.99,
+      1.13
+    ]
+  ],
+  "Braking G":1.117,
+  "Config Type":"Custom",
+  "Configuration":"The Pointless (M)",
+  "Description":"When you've understeered into a haybale on the outside of turn 2 and a Gavril D15 is moments from significantly shortening your car, you just have to wonder; why even bother?",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"1",
+  "Population":0,
+  "Power":87,
+  "PowerPeakRPM":"5350 - 6050",
+  "Propulsion":"ICE",
+  "Top Speed":49.2814553,
+  "Torque":125,
+  "TorquePeakRPM":"3350 - 4750",
+  "Transmission":"Manual",
+  "Value":1200,
+  "Weight":900,
+  "Weight/Power":10.3448276,
+  "defaultPaintName1":"Fire Red",
+  "defaultPaintName2":"Carbon Gray",
+  "defaultPaintName3":"Carbon Gray"
+}

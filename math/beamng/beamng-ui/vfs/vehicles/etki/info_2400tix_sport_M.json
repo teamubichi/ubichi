@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.8,
+  "0-100 mph":19.1,
+  "0-120 mph":22.9,
+  "0-200 km/h":36.8,
+  "0-60 mph":7.4,
+  "100-0 km/h":36.9,
+  "100-200 km/h":28.9,
+  "60-0 mph":112.7,
+  "60-100 mph":11.7,
+  "60-120 mph":17.4,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.065,
+  "Config Type":"Factory",
+  "Configuration":"2400tix TTSport (M)",
+  "Description":"Sport model, with anti-lock brakes, all-wheel drive, a turbo, sport suspension, wheels, and a spoiler",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":28,
+  "Performance Class":"6",
+  "Population":20,
+  "Power":206,
+  "PowerPeakRPM":"5300 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":62.7055438,
+  "Torque":295,
+  "TorquePeakRPM":"3300 - 4800",
+  "Transmission":"Manual",
+  "Value":28000,
+  "Weight":1475,
+  "Weight/Power":7.16019417,
+  "Years":{
+    "max":1989,
+    "min":1987
+  },
+  "defaultPaintName1":"Scarlet Red"
+}

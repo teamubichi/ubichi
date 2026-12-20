@@ -1,6 +1,7 @@
 (() => {
   const W = WebAssembly;
-  if (globalThis.crossOriginIsolated || !W.Suspending || !W.promising) return;
+  const cooperative64 = globalThis.document?.currentScript?.hasAttribute('data-cooperative64');
+  if ((!cooperative64 && globalThis.crossOriginIsolated) || !W.Suspending || !W.promising) return;
   const { Instance, Module: Compiled } = W;
   const Shared = new W.Memory({ initial: 0, maximum: 0, shared: true }).buffer.constructor;
   globalThis.SharedArrayBuffer ??= Shared;
@@ -19,6 +20,131 @@
   const limits = (b, i) => { const flags = b[i]; let j = leb(b, i + 1)[1]; if (flags & 1) j = leb(b, j)[1]; return j; };
   const kind = value => Object.prototype.toString.call(value).slice(20, -1);
   const heap = () => { const buffer = memory.buffer; if (view.buffer !== buffer) view = new Int32Array(buffer); return view; };
+
+  // Memory64 guests use inline atomic waits instead of Emscripten's futex
+  // functions. A private table keeps all existing function indices stable.
+  if (cooperative64) {
+    const join = chunks => {
+      const out = new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));
+      let pos=0;
+      for(const chunk of chunks){ out.set(chunk,pos); pos+=chunk.length; }
+      return out;
+    };
+    const wrap = (tag,data) => join([[tag],uleb(data.length),data]);
+    const signature = [96,4,126,127,126,126,1,127];
+    const field = [6,95,95,119,97,105,116];
+    function rewrite(bytes, expected) {
+      const result=[bytes.subarray(0,8)];
+      let type,table,start,imported=0,seen=0;
+      for(let i=8;i<bytes.length;){
+        const tag=bytes[i++], [len,at]=leb(bytes,i);
+        i=at+len;
+        const [n,p]=leb(bytes,at);
+        let data=bytes.subarray(at,i);
+        if(tag===2){
+          let j=p;
+          for(let k=0;k<n;k++){
+            j=skip(bytes,skip(bytes,j));
+            const kind=bytes[j++];
+            if(kind===0){imported++;j=leb(bytes,j)[1];}
+            else if(kind===2)j=limits(bytes,j);
+            else throw Error('Unsupported cooperative module import');
+          }
+        }
+        if(tag===8)start=n;
+        if(tag===1||tag===4||tag===7){
+          if(tag===1)type=n;
+          if(tag===4)table=n;
+          const item=tag===1?signature:tag===4?[112,1,1,1]:[...field,1,...uleb(table)];
+          data=join([uleb(n+1),bytes.subarray(p,i),item]);
+        }
+        if(tag===10){
+          const bodies=[uleb(n)];
+          let j=p;
+          for(let k=0;k<n;k++){
+            const [length,begin]=leb(bytes,j);
+            const end=begin+length, chunks=[];
+            let from=begin;
+            // The data segment initializer runs synchronously before the
+            // table can be populated. Instances are created serially.
+            if(k+imported!==start)for(let x=begin;x<end-3;x++){
+              if(bytes[x]!==254||bytes[x+1]!==1||bytes[x+2]!==2)continue;
+              const [offset,next]=leb(bytes,x+3);
+              const imm=uleb(offset);
+              if(imm.at(-1)&64){imm[imm.length-1]|=128;imm.push(0);}
+              chunks.push(bytes.subarray(from,x),[66,...imm,65,0,17,...uleb(type),...uleb(table)]);
+              seen++;from=next;x=next-1;
+            }
+            chunks.push(bytes.subarray(from,end));
+            const body=join(chunks);
+            bodies.push(uleb(body.length),body);
+            j=end;
+          }
+          data=join(bodies);
+        }
+        result.push(wrap(tag,data));
+      }
+      if(seen!==expected)throw Error('Unexpected Memory64 wait sites: '+seen);
+      return W.compile(join(result));
+    }
+    const adapter = new Compiled(new Uint8Array([0,97,115,109,1,0,0,0,
+      ...section(1,[1,...signature]),...section(2,[1,0,0,0,0]),...section(7,[1,0,0,0])]));
+    const pendingWaits = new Set();
+    let stopped=false;
+    function stop(){
+      stopped=true;
+      for(const {words,index} of pendingWaits)Atomics.notify(words,index);
+      pendingWaits.clear();
+    }
+    window.addEventListener('pagehide',stop,{once:true});
+    function attach(instance,mem){
+      const words=new Int32Array(mem.buffer);
+      const wait=new W.Suspending((address,value,ns,offset)=>{
+        if(stopped)throw Error('Guest stopped');
+        const index=Number(address+offset)/4;
+        const r=Atomics.waitAsync(words,index,value,ns<0n?Infinity:Number(ns)/1e6);
+        const code=s=>s==='ok'?0:s==='not-equal'?1:2;
+        if(!r.async)return code(r.value);
+        const token={words,index};
+        pendingWaits.add(token);
+        return r.value.then(result=>{
+          pendingWaits.delete(token);
+          if(stopped)throw Error('Guest stopped');
+          return code(result);
+        });
+      });
+      instance.exports.__wait.set(0,new Instance(adapter,{'':{'':wait}}).exports['']);
+      return instance;
+    }
+    let deadline=0;
+    function yieldIfNeeded(){
+      if(performance.now()<deadline)return;
+      deadline=performance.now()+8;
+      return globalThis.scheduler?.yield?.() ?? new Promise(resolve=>setTimeout(resolve,0));
+    }
+    function task(create){
+      let closed=false;
+      const scope={cooperative:window.threadless,postMessage(data){
+        queueMicrotask(()=>{if(!closed)port.onmessage?.({data});});
+      }};
+      const port={
+        postMessage(data){
+          Promise.resolve().then(()=>!closed&&scope.onmessage({data})).catch(error=>{
+            if(!closed)port.onerror?.({message:error.message,error});
+          });
+        },
+        terminate(){
+          closed=true;
+          scope.dispose?.();
+          scope.onmessage=port.onmessage=port.onerror=null;
+        }
+      };
+      create(scope);
+      return port;
+    }
+    window.threadless={rewrite,attach,task,yieldIfNeeded,stop};
+    return;
+  }
 
   function patch(source) {
     const b = source instanceof Uint8Array ? source : ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : new Uint8Array(source);

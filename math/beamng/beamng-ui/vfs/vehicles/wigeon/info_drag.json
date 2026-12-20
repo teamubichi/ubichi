@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":5.6,
+  "0-100 mph":12,
+  "0-60 mph":5.1,
+  "100-0 km/h":49.5,
+  "60-0 mph":150.9,
+  "60-100 mph":6.9,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2033
+    ],
+    [
+      1.15,
+      1.504,
+      1.268
+    ]
+  ],
+  "Braking G":0.794,
+  "Config Type":"Custom",
+  "Configuration":"The Darter (M)",
+  "Description":"Speedy 3 wheeled drag racer",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"1",
+  "Population":1200,
+  "Power":207,
+  "PowerPeakRPM":"7400 - 8450",
+  "Propulsion":"ICE",
+  "Top Speed":54.5154403,
+  "Torque":205,
+  "TorquePeakRPM":"5100 - 6700",
+  "Transmission":"Manual",
+  "Value":5000,
+  "Weight":555,
+  "Weight/Power":2.68115942,
+  "default_color":"Sea Blue",
+  "default_color_2":"Solar Yellow",
+  "default_color_3":"Solar Yellow"
+}

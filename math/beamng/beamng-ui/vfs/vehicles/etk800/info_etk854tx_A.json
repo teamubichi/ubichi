@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":6.8,
+  "0-100 mph":18.1,
+  "0-120 mph":29.9,
+  "0-200 km/h":34,
+  "0-60 mph":6.4,
+  "100-0 km/h":34.2,
+  "100-200 km/h":27.2,
+  "60-0 mph":103.7,
+  "60-100 mph":11.7,
+  "60-120 mph":23.4,
+  "Body Style":"Wagon",
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.05,
+      -0.225
+    ],
+    [
+      1.35,
+      2.62,
+      1.165
+    ]
+  ],
+  "Braking G":1.151,
+  "Config Type":"Factory",
+  "Configuration":"854tx (A)",
+  "Description":"AWD touring model with turbocharged 4-cylinder engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"6",
+  "Population":4000,
+  "Power":183,
+  "PowerPeakRPM":"4700 - 5950",
+  "Propulsion":"ICE",
+  "Top Speed":64.2306007,
+  "Torque":300,
+  "TorquePeakRPM":"1350 - 4200",
+  "Transmission":"Automatic",
+  "Value":46500,
+  "Weight":1600,
+  "Weight/Power":8.7431694,
+  "defaultPaintName1":"Navy Blue"
+}

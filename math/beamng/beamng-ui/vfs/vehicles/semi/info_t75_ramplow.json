@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":14.4,
+  "0-100 mph":52.5,
+  "0-60 mph":13.5,
+  "100-0 km/h":54.7,
+  "60-0 mph":165.3,
+  "60-100 mph":39,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -1.35,
+      -5.93,
+      -0.625
+    ],
+    [
+      2.218,
+      4.87,
+      2.49
+    ]
+  ],
+  "Braking G":0.718,
+  "Config Type":"Custom",
+  "Configuration":"T75 Destroyer (A)",
+  "Description":"Equipped with a huge turbo, nitrous, a dump bed, and a massive plow, designed to ram and flip cars",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo + N2O",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":1,
+  "Power":1188,
+  "PowerPeakRPM":"1700 - 2150",
+  "Propulsion":"ICE",
+  "Top Speed":45.4695983,
+  "Torque":6695,
+  "TorquePeakRPM":1050,
+  "Transmission":"Automatic",
+  "Value":135000,
+  "Weight":10715,
+  "Weight/Power":9.01936027,
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Flame Orange"
+}

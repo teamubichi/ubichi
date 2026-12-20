@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":33.4,
+  "0-60 mph":29,
+  "100-0 km/h":51.4,
+  "60-0 mph":156.3,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.08,
+      2.449,
+      1.408
+    ]
+  ],
+  "Braking G":0.765,
+  "Config Type":"Service",
+  "Configuration":"Street Cleaner (M)",
+  "Description":"Shovels and rakes and implements of destruction",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":500,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":29.4235909,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":1500,
+  "Weight":645,
+  "Weight/Power":20.15625,
+  "defaultPaintName1":"Pearl White"
+}

@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.7,
+  "0-100 mph":21.1,
+  "0-200 km/h":48.6,
+  "0-60 mph":7.2,
+  "100-0 km/h":47,
+  "100-200 km/h":40.9,
+  "60-0 mph":142.9,
+  "60-100 mph":13.9,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.05,
+      1.44
+    ]
+  ],
+  "Braking G":0.836,
+  "Config Type":"Factory",
+  "Configuration":"4WD LXT (A) (Facelift)",
+  "Description":"Modernized, longer wheelbase, a high trim level and 4WD",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":5000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":58.2476735,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":17000,
+  "Weight":2410,
+  "Weight/Power":9.12878788,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Quicksilver",
+  "defaultPaintName2":"Chestnut"
+}

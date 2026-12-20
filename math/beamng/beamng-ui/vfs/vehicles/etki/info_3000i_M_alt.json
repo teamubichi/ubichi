@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.3,
+  "0-100 mph":18.8,
+  "0-120 mph":23.7,
+  "0-200 km/h":34.3,
+  "0-60 mph":7.9,
+  "100-0 km/h":38.2,
+  "100-200 km/h":26,
+  "60-0 mph":116.9,
+  "60-100 mph":10.9,
+  "60-120 mph":17.9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.029,
+  "Config Type":"Factory",
+  "Configuration":"3000i (M)",
+  "Description":"Mid-trim facelift model with anti-lock brakes, equipped with a 3.0 liter engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"5",
+  "Population":1500,
+  "Power":201,
+  "PowerPeakRPM":"5000 - 5850",
+  "Propulsion":"ICE",
+  "Top Speed":63.2872803,
+  "Torque":300,
+  "TorquePeakRPM":"3050 - 4650",
+  "Transmission":"Manual",
+  "Value":10300,
+  "Weight":1440,
+  "Weight/Power":7.1641791,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Pearl White"
+}

@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":5.8,
+  "0-100 mph":11.5,
+  "0-200 km/h":17.8,
+  "0-60 mph":5.6,
+  "100-0 km/h":35.2,
+  "100-200 km/h":12,
+  "60-0 mph":107.1,
+  "60-100 mph":5.9,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3149
+    ],
+    [
+      1.65,
+      3.58,
+      1.482
+    ]
+  ],
+  "Braking G":1.116,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"Equipped with a powerful supercharged V8 and custom 18 inch wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":36,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":506,
+  "PowerPeakRPM":"4100 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":73.0796432,
+  "Torque":905,
+  "TorquePeakRPM":"3100 - 3950",
+  "Transmission":"Manual",
+  "Value":27000,
+  "Weight":2240,
+  "Weight/Power":4.42687747,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Solar Yellow",
+  "defaultPaintName2":"Jet Black"
+}

@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.4,
+  "0-100 mph":15.8,
+  "0-120 mph":0,
+  "0-200 km/h":23.2,
+  "0-60 mph":9.2,
+  "100-0 km/h":43.7,
+  "100-200 km/h":13.7,
+  "60-0 mph":132.1,
+  "60-100 mph":6.6,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.9,
+  "Config Type":"Factory",
+  "Configuration":"423 V8 RoadSport 2-Door Hardtop (M)",
+  "Description":"Designed to dominate the highway and the dragstrip with a specially tuned big-block V8, sport tires and suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":150,
+  "Power":387,
+  "PowerPeakRPM":4850,
+  "Propulsion":"ICE",
+  "Top Speed":65.243274,
+  "Torque":590,
+  "TorquePeakRPM":"3300 - 4200",
+  "Transmission":"Manual",
+  "Value":54000,
+  "Weight":1750,
+  "Weight/Power":4.52196382,
+  "defaultPaintName1":"Straw Yellow",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Chrome"
+}

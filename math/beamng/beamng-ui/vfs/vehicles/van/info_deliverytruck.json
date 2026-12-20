@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":12.1,
+  "0-60 mph":11.3,
+  "100-0 km/h":53,
+  "60-0 mph":162.6,
+  "Body Style":"Box Truck",
+  "BoundingBox":[
+    [
+      -0.86,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.96,
+      5.56,
+      2.6
+    ]
+  ],
+  "Braking G":0.742,
+  "Config Type":"Service",
+  "Configuration":"H45 Cabster Cargo Box Upfit (A)",
+  "Description":"Heavy duty variant equipped with a cargo box upfit",
+  "Drivetrain":"Other",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"2",
+  "Population":25000,
+  "Power":258,
+  "PowerPeakRPM":"4250 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":42.9730811,
+  "Torque":465,
+  "TorquePeakRPM":"2000 - 3850",
+  "Transmission":"Automatic",
+  "Value":22000,
+  "Weight":3430,
+  "Weight/Power":13.2945736,
+  "Years":{
+    "max":2002,
+    "min":1993
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.9,
+  "0-100 mph":35.7,
+  "0-120 mph":0,
+  "0-60 mph":11.3,
+  "100-0 km/h":35.5,
+  "60-0 mph":108.2,
+  "60-100 mph":24.4,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.106,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 110 (M)",
+  "Description":"Base model with a 3-cylinder engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":20000,
+  "Power":109,
+  "PowerPeakRPM":"4600 - 5500",
+  "Propulsion":"ICE",
+  "Top Speed":49.7687391,
+  "Torque":185,
+  "TorquePeakRPM":"1450 - 3700",
+  "Transmission":"Manual",
+  "Value":18500,
+  "Weight":1395,
+  "Weight/Power":12.7981651,
+  "defaultPaintName1":"Gris Anthracite"
+}

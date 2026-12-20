@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":2.9,
+  "0-100 mph":5.3,
+  "0-200 km/h":7.6,
+  "0-60 mph":2.8,
+  "100-0 km/h":27,
+  "100-200 km/h":4.7,
+  "60-0 mph":80.2,
+  "60-100 mph":2.5,
+  "BoundingBox":[
+    [
+      -0.82,
+      -1.858,
+      -0.238
+    ],
+    [
+      1.14,
+      2.725,
+      1.197
+    ]
+  ],
+  "Braking G":1.458,
+  "Config Type":"Custom",
+  "Configuration":"Vivace Hillclimb (Sequential)",
+  "Description":"Equipped with a powerful 5-cylinder engine, all-wheel drive, and a full complement of race upgrades and accessories",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":3,
+  "Power":682,
+  "PowerPeakRPM":"6400 - 7250",
+  "Propulsion":"ICE",
+  "Top Speed":71.6156748,
+  "Torque":785,
+  "TorquePeakRPM":"4750 - 6000",
+  "Transmission":"Sequential",
+  "Value":89500,
+  "Weight":1415,
+  "Weight/Power":2.07478006,
+  "defaultPaintName1":"Blanc Lunaire"
+}

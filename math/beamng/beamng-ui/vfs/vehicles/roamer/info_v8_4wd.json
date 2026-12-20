@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10.4,
+  "0-100 mph":34,
+  "0-60 mph":9.8,
+  "100-0 km/h":41.2,
+  "60-0 mph":126.7,
+  "60-100 mph":24.2,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.55,
+      1.44
+    ]
+  ],
+  "Braking G":0.954,
+  "Config Type":"Factory",
+  "Configuration":"V8 4WD (A)",
+  "Description":"Equipped with 4-wheel drive and a powerful V8 engine",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":15000,
+  "Power":197,
+  "PowerPeakRPM":"3950 - 4600",
+  "Propulsion":"ICE",
+  "Top Speed":50.7469111,
+  "Torque":375,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Automatic",
+  "Value":8500,
+  "Weight":2185,
+  "Weight/Power":11.0913706,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Charcoal"
+}

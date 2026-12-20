@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.3,
+  "0-100 mph":18.6,
+  "0-120 mph":45.1,
+  "0-200 km/h":32.8,
+  "0-60 mph":8,
+  "100-0 km/h":40,
+  "100-200 km/h":24.4,
+  "60-0 mph":122.7,
+  "60-100 mph":10.6,
+  "60-120 mph":38,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":0.983,
+  "Config Type":"Factory",
+  "Configuration":"353 V8 (A)",
+  "Description":"Equipped with a 353 cubic inch 'Super-Thrust' big-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":245,
+  "PowerPeakRPM":"4200 - 5000",
+  "Propulsion":"ICE",
+  "Top Speed":60.1114734,
+  "Torque":465,
+  "TorquePeakRPM":"2100 - 3300",
+  "Transmission":"Automatic",
+  "Value":28000,
+  "Weight":1650,
+  "Weight/Power":6.73469388,
+  "defaultPaintName1":"Sunset",
+  "defaultPaintName3":"Chrome"
+}

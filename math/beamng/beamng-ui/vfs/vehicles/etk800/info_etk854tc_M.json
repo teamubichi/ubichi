@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":7.5,
+  "0-100 mph":19.4,
+  "0-120 mph":27.7,
+  "0-200 km/h":34.9,
+  "0-60 mph":7.1,
+  "100-0 km/h":34.3,
+  "100-200 km/h":27.3,
+  "60-0 mph":104.3,
+  "60-100 mph":12.3,
+  "60-120 mph":21.1,
+  "Body Style":"Wagon",
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.05,
+      -0.225
+    ],
+    [
+      1.35,
+      2.62,
+      1.165
+    ]
+  ],
+  "Braking G":1.145,
+  "Config Type":"Factory",
+  "Configuration":"854tc (M)",
+  "Description":"Comfort touring model with turbocharged 4-cylinder engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":33,
+  "Performance Class":"6",
+  "Population":4000,
+  "Power":183,
+  "PowerPeakRPM":"4700 - 5950",
+  "Propulsion":"ICE",
+  "Top Speed":64.2640528,
+  "Torque":300,
+  "TorquePeakRPM":"1350 - 4200",
+  "Transmission":"Manual",
+  "Value":42100,
+  "Weight":1545,
+  "Weight/Power":8.44262295,
+  "defaultPaintName1":"Charcoal"
+}

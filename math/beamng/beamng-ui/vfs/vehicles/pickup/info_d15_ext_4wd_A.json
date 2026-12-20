@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":28.3,
+  "0-60 mph":8.2,
+  "100-0 km/h":42.4,
+  "60-0 mph":130.8,
+  "60-100 mph":20.1,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.6,
+      -1.42,
+      -0.3099
+    ],
+    [
+      1.7,
+      4.153,
+      1.41
+    ]
+  ],
+  "Braking G":0.926,
+  "Config Type":"Factory",
+  "Configuration":"D15 4WD Extended Cab (A)",
+  "Description":"The addition of 4-wheel drive to this roomier version of the D15 make it well suited for dirt roads and light off-road driving",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"3",
+  "Population":15000,
+  "Power":233,
+  "PowerPeakRPM":"4100 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":51.4290997,
+  "Torque":425,
+  "TorquePeakRPM":"3000 - 3800",
+  "Transmission":"Automatic",
+  "Value":8950,
+  "Weight":2245,
+  "Weight/Power":9.63519313,
+  "Years":{
+    "max":2003,
+    "min":1998
+  },
+  "defaultPaintName1":"Clay Red"
+}

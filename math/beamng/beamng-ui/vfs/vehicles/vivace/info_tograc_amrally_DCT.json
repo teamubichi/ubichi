@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.6,
+  "0-100 mph":19.1,
+  "0-200 km/h":42.8,
+  "0-60 mph":7.3,
+  "100-0 km/h":32.9,
+  "100-200 km/h":35.2,
+  "60-0 mph":99.7,
+  "60-100 mph":11.9,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.798,
+      -0.269
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.194,
+  "Config Type":"Custom",
+  "Configuration":"Tograc Amateur Rally - Gravel (DCT)",
+  "Description":"A basic front wheel drive rally car using stock drivetrain, with upgraded brakes, tires, and suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"6",
+  "Population":15,
+  "Power":167,
+  "PowerPeakRPM":"5600 - 6300",
+  "Propulsion":"ICE",
+  "Top Speed":57.2760774,
+  "Torque":265,
+  "TorquePeakRPM":"1250 - 3850",
+  "Transmission":"DCT",
+  "Value":44500,
+  "Weight":1395,
+  "Weight/Power":8.35329341,
+  "defaultPaintName1":"Rouge Feu",
+  "defaultPaintName2":"Gris Argent",
+  "defaultPaintName3":"Blanc Lunaire"
+}

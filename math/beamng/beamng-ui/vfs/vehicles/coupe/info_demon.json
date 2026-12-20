@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":4.1,
+  "0-100 mph":7.9,
+  "0-120 mph":12.7,
+  "0-200 km/h":10.3,
+  "0-300 km/h":26.5,
+  "0-60 mph":4,
+  "100-0 km/h":30,
+  "100-200 km/h":6.2,
+  "60-0 mph":90.1,
+  "60-100 mph":3.9,
+  "60-120 mph":8.2,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.25,
+      -0.215
+    ],
+    [
+      1.28,
+      3.03,
+      1.12
+    ]
+  ],
+  "Braking G":1.311,
+  "Config Type":"Custom",
+  "Configuration":"Demon (M)",
+  "Description":"A hellish turbocharged beast with oversized racing slicks",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"10",
+  "Population":5,
+  "Power":548,
+  "PowerPeakRPM":"5950 - 6700",
+  "Propulsion":"ICE",
+  "Top Speed":88.8871904,
+  "Torque":655,
+  "TorquePeakRPM":"5400 - 6100",
+  "Transmission":"Manual",
+  "Value":34000,
+  "Weight":1245,
+  "Weight/Power":2.27189781,
+  "defaultPaintName1":"Scarlet Red"
+}

@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":26.1,
+  "0-60 mph":24,
+  "100-0 km/h":45.8,
+  "60-0 mph":138.8,
+  "Body Style":"Box Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      6.26,
+      2.865
+    ]
+  ],
+  "Braking G":0.859,
+  "Config Type":"Service",
+  "Configuration":"T65 Cargo Box Upfit (M)",
+  "Description":"2-axle heavy duty truck with a cargo box",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":500,
+  "Power":364,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":41.2443176,
+  "Torque":1725,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":45000,
+  "Weight":8005,
+  "Weight/Power":21.9917582,
+  "defaultPaintName1":"Pearl White"
+}

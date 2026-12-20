@@ -126,6 +126,20 @@ export async function openLesson(lesson, saved = false) {
   });
   await releasing;
   if (request !== launchId) return;
+  if (lesson.useFrameUrl) {
+    try {
+      const entry = new URL(lesson.url, location.href);
+      if (entry.origin !== location.origin || location.protocol === 'file:') {
+        throw Error("This build needs shared memory. Open Ubichi with its game files on localhost or HTTPS.");
+      }
+      const { prepareGame } = await import(new URL('prepare.js', entry).href);
+      if (await prepareGame(entry.href, lesson.id)) return;
+    } catch (error) {
+      if (request === launchId) loader.error(error.message, { skip: false });
+      return;
+    }
+    if (request !== launchId) return;
+  }
   if (lesson.jspi && jspiMissing()) {
     loader.error(
       "This game needs Chrome or Edge 137 or newer. Update your browser to play it.",

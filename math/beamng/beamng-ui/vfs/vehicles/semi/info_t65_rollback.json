@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":26,
+  "0-60 mph":23.8,
+  "100-0 km/h":43.6,
+  "60-0 mph":134.5,
+  "Body Style":"Flatbed",
+  "BoundingBox":[
+    [
+      -0.986,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.854,
+      7.38,
+      2.442
+    ]
+  ],
+  "Braking G":0.902,
+  "Config Type":"Service",
+  "Configuration":"T65 Car Hauler Upfit (M)",
+  "Description":"2-axle heavy duty truck with a rollback flatbed",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":3000,
+  "Power":364,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":42.4415632,
+  "Torque":1725,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":50000,
+  "Weight":8050,
+  "Weight/Power":22.1153846,
+  "defaultPaintName1":"Pearl White"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":10.3,
+  "0-100 mph":33,
+  "0-60 mph":9.7,
+  "100-0 km/h":36.6,
+  "60-0 mph":111.6,
+  "60-100 mph":23.2,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.31,
+      -0.278
+    ],
+    [
+      1.27,
+      2.44,
+      1.13
+    ]
+  ],
+  "Braking G":1.075,
+  "Config Type":"Custom",
+  "Configuration":"The Awful (M)",
+  "Description":"Unnecessary components are removed to make this into an excellent dirt racer",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"4",
+  "Population":20,
+  "Power":132,
+  "PowerPeakRPM":"3500 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":51.886266,
+  "Torque":295,
+  "TorquePeakRPM":"1450 - 2600",
+  "Transmission":"Manual",
+  "Value":8000,
+  "Weight":1430,
+  "Weight/Power":10.8333333,
+  "defaultPaintName1":"Fire Red",
+  "defaultPaintName3":"Carbon Gray"
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":6.6,
+  "0-100 mph":15.6,
+  "0-200 km/h":24.6,
+  "0-60 mph":6.3,
+  "100-0 km/h":38,
+  "100-200 km/h":18.1,
+  "60-0 mph":116.2,
+  "60-100 mph":9.3,
+  "BoundingBox":[
+    [
+      -0.73,
+      -1.42,
+      -0.155
+    ],
+    [
+      1.39,
+      3.03,
+      1.16
+    ]
+  ],
+  "Braking G":1.036,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"Fitted with a welded rear differential and high angle steering, tuned to get sideways",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":20,
+  "Performance Class":"0",
+  "Population":1,
+  "Power":250,
+  "PowerPeakRPM":6450,
+  "Propulsion":"ICE",
+  "Top Speed":69.0724822,
+  "Torque":320,
+  "TorquePeakRPM":"2400 - 4100",
+  "Transmission":"Manual",
+  "Value":112000,
+  "Weight":1465,
+  "Weight/Power":5.86,
+  "defaultPaintName1":"Scarlet Red"
+}

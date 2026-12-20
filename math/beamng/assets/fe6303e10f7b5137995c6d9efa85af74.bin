@@ -1,0 +1,175 @@
+local C = {}
+
+function C:init(sites, name, forceId)
+  self.sites = sites
+  self.id = forceId or sites:getNextUniqueIdentifier()
+  self.name = name or "Parking " .. self.id
+  self.color  = vec3(1,1,1)
+  self.pos = vec3()
+  self.rot = quat(0,0,0,1)
+  self.scl = vec3()
+
+  self._drawMode = 'faded'
+  self.sortOrder = 999999
+  self.customFields = require('/lua/ge/extensions/gameplay/sites/customFields')()
+end
+
+
+function C:onSerialize()
+  local ret = {
+    name = self.name,
+    pos = {self.pos.x,self.pos.y,self.pos.z},
+    rot = {self.rot.x,self.rot.y,self.rot.z,self.rot.w},
+    scl = {self.scl.x,self.scl.y,self.scl.z},
+    color = self.color:toTable(),
+    oldId = self.id,
+    customFields = self.customFields:onSerialize()
+  }
+  return ret
+end
+
+function C:onDeserialized(data)
+  self.name = data.name
+  self.color = vec3(data.color)
+  self.pos = vec3(data.pos)
+  self.rot = quat(data.rot)
+  self.scl = vec3(data.scl)
+  self.customFields:onDeserialized(data.customFields)
+end
+
+function C:set(pos, rot, scl)
+  if pos then self.pos = vec3(pos) end
+  if rot then self.rot = quat(rot) end
+  if scl then self.scl = vec3(scl) end
+end
+
+function C:drawDebug(drawMode, clr)
+  drawMode = drawMode or self._drawMode
+  if drawMode == 'none' then return end
+  clr = clr or self.color:toTable()
+  if drawMode == 'highlight' then clr = {1,1,1,1} end
+  local shapeAlpha = (drawMode == 'highlight') and 0.5 or 0.25
+  --debugDrawer:drawSphere((self.pos):toPoint3F(), 2, ColorF(clr[1],clr[2],clr[3],shapeAlpha))
+  local rot = self.rot
+  local x, y, z = rot * vec3(self.scl.x/2,0,0), rot * vec3(0,self.scl.y/2,0), rot * vec3(0,0,self.scl.z/2)
+  local clrI = ColorI(clr[1]*255,clr[2]*255,clr[3]*255,shapeAlpha*255)
+  -- one side
+  self:drawSide(self.pos+x+y, self.pos+x-y, z, clrI)
+  self:drawSide(self.pos+x-y, self.pos-x-y, z, clrI)
+  self:drawSide(self.pos-x-y, self.pos-x+y, z, clrI)
+  self:drawSide(self.pos-x+y, self.pos+x+y, z, clrI)
+  local clrI = ColorI(clr[1]*255,clr[2]*255,clr[3]*255,shapeAlpha*128)
+  debugDrawer:drawTriSolid(
+    vec3(self.pos+x+y):toPoint3F(),
+    vec3(self.pos+x-y):toPoint3F(),
+    vec3(self.pos-x-y):toPoint3F(),
+    clrI)
+  debugDrawer:drawTriSolid(
+    vec3(self.pos-x-y):toPoint3F(),
+    vec3(self.pos-x+y):toPoint3F(),
+    vec3(self.pos+x+y):toPoint3F(),
+    clrI)
+
+  debugDrawer:drawTriSolid(
+    vec3(self.pos-x-y+z/2):toPoint3F(),
+    vec3(self.pos  +y+z/2):toPoint3F(),
+    vec3(self.pos+x-y+z/2):toPoint3F(),
+    clrI)
+
+  if drawMode == 'highlight' then
+
+  end
+
+  local alpha = (drawMode == 'normal') and 0.5 or 1
+  if drawMode ~= 'faded' then
+    debugDrawer:drawTextAdvanced(self.pos:toPoint3F(),
+      String(self.name),
+      ColorF(1,1,1,alpha),true, false,
+      ColorI(0,0,0,alpha*255))
+  end
+end
+
+function C:drawSide(a,b,z, clrI)
+    debugDrawer:drawTriSolid(
+    vec3(a):toPoint3F(),
+    vec3(a+z):toPoint3F(),
+    vec3(b+z):toPoint3F(),
+    clrI)
+    debugDrawer:drawTriSolid(
+    vec3(b+z):toPoint3F(),
+    vec3(b):toPoint3F(),
+    vec3(a):toPoint3F(),
+    clrI)
+    debugDrawer:drawTriSolid(
+    vec3(a):toPoint3F(),
+    vec3(b+z):toPoint3F(),
+    vec3(a+z):toPoint3F(),
+    clrI)
+    debugDrawer:drawTriSolid(
+    vec3(b+z):toPoint3F(),
+    vec3(a):toPoint3F(),
+    vec3(b):toPoint3F(),
+    clrI)
+end
+--[[ TBD
+function C:moveResetVehicleTo(vehId, lowPrecision)
+  local veh = scenetree.findObjectById(vehId)
+  if not veh then return end
+
+  local fl  = vec3(veh:getSpawnWorldOOBB():getPoint(0))
+  local fr  = vec3(veh:getSpawnWorldOOBB():getPoint(3))
+  local bl  = vec3(veh:getSpawnWorldOOBB():getPoint(4))
+  local flU = vec3(veh:getSpawnWorldOOBB():getPoint(1))
+
+  local xVeh = (fr -fl):normalized()
+  local yVeh = (fl -bl):normalized()
+  local zVeh = (flU-fl):normalized()
+
+  local pos = vec3(veh:getPosition())
+  local posOffset = (pos - fl)
+  local localOffset = vec3(xVeh:dot(posOffset), yVeh:dot(posOffset), zVeh:dot(posOffset))
+
+  local xLine, yLine, zLine = self.rot * vec3(1,0,0), self.rot * vec3(0,1,0), self.rot * vec3(0,0,1)
+  local newFLPos = self.pos - xLine * (fl-fr):length() * 0.5
+
+  local newOffset = xLine * localOffset.x + yLine * localOffset.y + zLine * localOffset.z
+  local newPos = newFLPos + newOffset
+  local vehRot = quatFromEuler(0,0,math.pi) * self.rot
+
+  if lowPrecision then -- this must be used if the vehicle is loaded in the first frame, because the OOBB does not work correctly then.
+    newPos = self.pos + yLine*2 + zLine * 1 -- spawn the vehicle 2m behin and 1m above self.
+  end
+  veh:requestReset(RESET_PHYSICS)
+  veh:setPositionRotation(newPos.x, newPos.y, newPos.z, vehRot.x, vehRot.y, vehRot.z, vehRot.w)
+  print(newPos)
+  print(vehRot)
+end
+
+function C:setToVehicle(vehId)
+  local veh = scenetree.findObjectById(vehId)
+  if not veh then return end
+  local fl  = vec3(veh:getSpawnWorldOOBB():getPoint(0))
+  local fr  = vec3(veh:getSpawnWorldOOBB():getPoint(3))
+  local bl  = vec3(veh:getSpawnWorldOOBB():getPoint(4))
+  local flU = vec3(veh:getSpawnWorldOOBB():getPoint(1))
+
+  local center = fl/2 + fr/2
+  if scenetree.findClassObjects("TerrainBlock") then
+    center.z = core_terrain.getTerrainHeight(center:toPoint3F())
+    local normalTip = center + (bl-fl)
+    normalTip = vec3(normalTip.x, normalTip.y, core_terrain.getTerrainHeight(normalTip:toPoint3F()))
+    self.rot = quatFromDir((center - normalTip):normalized(), (flU-bl):normalized())
+  else
+    self.rot = quatFromDir((fl - bl):normalized(), (flU-bl):normalized())
+  end
+  self.pos = center
+
+end
+]]
+return function(...)
+  local o = {}
+  setmetatable(o, C)
+  C.__index = C
+  o:init(...)
+  return o
+end

@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10.8,
+  "0-100 mph":43.7,
+  "0-60 mph":10.2,
+  "100-0 km/h":40.1,
+  "60-0 mph":123,
+  "60-100 mph":33.6,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.58,
+      -1.41,
+      -0.3099
+    ],
+    [
+      1.68,
+      3.54,
+      1.41
+    ]
+  ],
+  "Braking G":0.981,
+  "Config Type":"Factory",
+  "Configuration":"D15 V8 4WD (M)",
+  "Description":"Equipped with 4-wheel drive and a powerful V8 engine",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":12000,
+  "Power":177,
+  "PowerPeakRPM":"3800 - 4400",
+  "Propulsion":"ICE",
+  "Top Speed":47.0759211,
+  "Torque":350,
+  "TorquePeakRPM":"2900 - 3500",
+  "Transmission":"Manual",
+  "Value":7250,
+  "Weight":2045,
+  "Weight/Power":11.5536723,
+  "Years":{
+    "max":1991,
+    "min":1986
+  },
+  "defaultPaintName1":"Chocolate Brown"
+}

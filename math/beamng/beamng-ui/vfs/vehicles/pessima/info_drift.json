@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":16,
+  "0-200 km/h":24.4,
+  "0-60 mph":8.4,
+  "100-0 km/h":35.9,
+  "100-200 km/h":15.7,
+  "60-0 mph":109.3,
+  "60-100 mph":7.6,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.93,
+      -0.215
+    ],
+    [
+      1.3,
+      2.6,
+      1.14
+    ]
+  ],
+  "Braking G":1.096,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"An answer to the age-old question of 'What do you get when you combine an AWD Pessima GTz with a reciprocating saw and a welder?'",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"0",
+  "Population":1,
+  "Power":260,
+  "PowerPeakRPM":"6250 - 6950",
+  "Propulsion":"ICE",
+  "Top Speed":66.088925,
+  "Torque":300,
+  "TorquePeakRPM":"5500 - 6300",
+  "Transmission":"Manual",
+  "Value":32000,
+  "Weight":1350,
+  "Weight/Power":5.19230769,
+  "defaultPaintName1":"Quicksilver",
+  "defaultPaintName2":"Pearl White",
+  "defaultPaintName3":"Carbon Gray"
+}

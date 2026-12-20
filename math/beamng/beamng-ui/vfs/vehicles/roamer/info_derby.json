@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":9.7,
+  "0-100 mph":31.8,
+  "0-60 mph":9.1,
+  "100-0 km/h":39.7,
+  "60-0 mph":121.7,
+  "60-100 mph":22.8,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.44,
+      -1.57,
+      -0.2879
+    ],
+    [
+      1.54,
+      3.55,
+      1.44
+    ]
+  ],
+  "Braking G":0.991,
+  "Config Type":"Factory",
+  "Configuration":"The Horrendous (A)",
+  "Description":"Stripped out and reinforced for full-contact racing",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"4",
+  "Population":100,
+  "Power":210,
+  "PowerPeakRPM":"4000 - 4750",
+  "Propulsion":"ICE",
+  "Top Speed":50.59321,
+  "Torque":390,
+  "TorquePeakRPM":"2950 - 3700",
+  "Transmission":"Automatic",
+  "Value":2000,
+  "Weight":2140,
+  "Weight/Power":10.1904762,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Deep Plum",
+  "defaultPaintName2":"Deep Plum",
+  "defaultPaintName3":"Charcoal"
+}

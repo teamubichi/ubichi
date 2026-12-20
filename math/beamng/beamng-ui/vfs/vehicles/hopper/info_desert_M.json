@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9.2,
+  "0-100 mph":33.4,
+  "0-60 mph":8.6,
+  "100-0 km/h":40.5,
+  "60-0 mph":124.4,
+  "60-100 mph":24.8,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.525
+    ],
+    [
+      1.475,
+      1.76,
+      1.27
+    ]
+  ],
+  "Braking G":0.971,
+  "Config Type":"Factory",
+  "Configuration":"Dune Edition (M)",
+  "Description":"Special edition with desert appearance and off-road tires",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":50,
+  "Performance Class":"4",
+  "Population":500,
+  "Power":164,
+  "PowerPeakRPM":"4350 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":47.9761524,
+  "Torque":300,
+  "TorquePeakRPM":"2050 - 3300",
+  "Transmission":"Manual",
+  "Value":8700,
+  "Weight":1545,
+  "Weight/Power":9.42073171,
+  "Years":{
+    "max":1996,
+    "min":1991
+  },
+  "defaultPaintName1":"Matte Dune"
+}

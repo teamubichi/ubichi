@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":9.8,
+  "0-100 mph":25.4,
+  "0-200 km/h":64.6,
+  "0-60 mph":9.3,
+  "100-0 km/h":38.8,
+  "100-200 km/h":54.8,
+  "60-0 mph":118.8,
+  "60-100 mph":16.1,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.19
+    ]
+  ],
+  "Braking G":1.014,
+  "Config Type":"Factory",
+  "Configuration":"1.8 (M)",
+  "Description":"Base FWD model with a 1.8 liter engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":5000,
+  "Power":137,
+  "PowerPeakRPM":"5850 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":58.0362547,
+  "Torque":175,
+  "TorquePeakRPM":"3550 - 5300",
+  "Transmission":"Manual",
+  "Value":11500,
+  "Weight":1315,
+  "Weight/Power":9.59854015,
+  "defaultPaintName1":"Pearl White"
+}

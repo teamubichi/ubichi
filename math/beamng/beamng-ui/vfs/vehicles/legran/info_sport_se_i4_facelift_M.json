@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.3,
+  "0-100 mph":23.6,
+  "0-200 km/h":71,
+  "0-60 mph":8.9,
+  "100-0 km/h":38.7,
+  "100-200 km/h":61.7,
+  "60-0 mph":115.7,
+  "60-100 mph":14.7,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.222
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":1.017,
+  "Config Type":"Factory",
+  "Configuration":"Sport SE (Facelift) (M)",
+  "Description":"Sport model with a supercharged 2.5 liter inline 4 engine, stiffer springs and shocks and a stealthy appearance",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":27,
+  "Performance Class":"5",
+  "Population":350,
+  "Power":160,
+  "PowerPeakRPM":"5000 - 5800",
+  "Propulsion":"ICE",
+  "Top Speed":56.1518855,
+  "Torque":270,
+  "TorquePeakRPM":"3100 - 3950",
+  "Transmission":"Manual",
+  "Value":6900,
+  "Weight":1435,
+  "Weight/Power":8.96875,
+  "Years":{
+    "max":1993,
+    "min":1989
+  },
+  "defaultPaintName1":"Bermuda Blue"
+}

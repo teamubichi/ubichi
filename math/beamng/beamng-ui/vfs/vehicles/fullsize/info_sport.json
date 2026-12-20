@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.9,
+  "0-100 mph":18.3,
+  "0-120 mph":31,
+  "0-200 km/h":34.2,
+  "0-60 mph":7.6,
+  "100-0 km/h":36.5,
+  "100-200 km/h":26.3,
+  "60-0 mph":111.3,
+  "60-100 mph":10.8,
+  "60-120 mph":24,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.25
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1.077,
+  "Config Type":"Factory",
+  "Configuration":"V8 Sport (A)",
+  "Description":"The Sport features stiffer, lower suspension, more power, and sporty 17 inch wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"5",
+  "Population":5000,
+  "Power":240,
+  "PowerPeakRPM":"4400 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":63.8486513,
+  "Torque":450,
+  "TorquePeakRPM":"2650 - 3400",
+  "Transmission":"Automatic",
+  "Value":10500,
+  "Weight":1835,
+  "Weight/Power":7.64583333,
+  "Years":{
+    "max":1995,
+    "min":1990
+  },
+  "defaultPaintName1":"Shadow Blue"
+}

@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.5,
+  "0-100 mph":19.3,
+  "0-120 mph":31.5,
+  "0-200 km/h":40.9,
+  "0-60 mph":7.1,
+  "100-0 km/h":38.2,
+  "100-200 km/h":33.3,
+  "60-0 mph":114,
+  "60-100 mph":12.2,
+  "60-120 mph":24.9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.03,
+  "Config Type":"Factory",
+  "Configuration":"3000ix (A)",
+  "Description":"All-wheel drive model with anti-lock brakes, equipped with a 3.0 liter engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":1200,
+  "Power":192,
+  "PowerPeakRPM":"4950 - 5750",
+  "Propulsion":"ICE",
+  "Top Speed":60.2121171,
+  "Torque":290,
+  "TorquePeakRPM":"2850 - 4550",
+  "Transmission":"Automatic",
+  "Value":11000,
+  "Weight":1470,
+  "Weight/Power":7.65625,
+  "Years":{
+    "max":1989,
+    "min":1987
+  },
+  "defaultPaintName1":"Jet Black"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":4.3,
+  "0-100 mph":9.2,
+  "0-200 km/h":15.4,
+  "0-60 mph":4.1,
+  "100-0 km/h":33.7,
+  "100-200 km/h":11.1,
+  "60-0 mph":102.2,
+  "60-100 mph":5.1,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.08,
+      -0.187
+    ],
+    [
+      1.33,
+      3.12,
+      1.07
+    ]
+  ],
+  "Braking G":1.167,
+  "Config Type":"Factory",
+  "Configuration":"eSBR 300",
+  "Description":"Base model single motor electric variant",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Battery",
+  "Off-Road Score":27,
+  "Performance Class":"12",
+  "Population":1000,
+  "Power":323,
+  "PowerPeakRPM":"5150 - 8150",
+  "Propulsion":"Electric",
+  "Top Speed":66.4767823,
+  "Torque":505,
+  "TorquePeakRPM":"0 - 4200",
+  "Transmission":"Other",
+  "Value":80000,
+  "Weight":1505,
+  "Weight/Power":4.65944272,
+  "defaultPaintName1":"Electric"
+}

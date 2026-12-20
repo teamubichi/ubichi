@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":6.5,
+  "0-100 mph":16.2,
+  "0-200 km/h":30.7,
+  "0-60 mph":6.2,
+  "100-0 km/h":39.6,
+  "100-200 km/h":24.2,
+  "60-0 mph":121.5,
+  "60-100 mph":10,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.61,
+      -0.3549
+    ],
+    [
+      1.65,
+      3.625,
+      1.92
+    ]
+  ],
+  "Braking G":0.993,
+  "Config Type":"Custom",
+  "Configuration":"Off-Road (M)",
+  "Description":"The Off-Road has lifted suspension, 33-inch off-road tires, fender flares, roof accessories, and custom bumpers",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":49,
+  "Performance Class":"6",
+  "Population":100,
+  "Power":445,
+  "PowerPeakRPM":"4250 - 5050",
+  "Propulsion":"ICE",
+  "Top Speed":62.7201267,
+  "Torque":800,
+  "TorquePeakRPM":"2950 - 3700",
+  "Transmission":"Manual",
+  "Value":32000,
+  "Weight":2690,
+  "Weight/Power":6.04494382,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Aquamarine"
+}

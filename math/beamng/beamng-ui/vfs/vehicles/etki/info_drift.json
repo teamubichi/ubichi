@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":13.1,
+  "0-200 km/h":17.6,
+  "0-60 mph":8.6,
+  "100-0 km/h":36.2,
+  "100-200 km/h":8.8,
+  "60-0 mph":110.4,
+  "60-100 mph":4.5,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.085,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"Slide into the DMs of your nearest tire wall",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"0",
+  "Population":0,
+  "Power":454,
+  "PowerPeakRPM":"5050 - 5850",
+  "Propulsion":"ICE",
+  "Top Speed":71.1306429,
+  "Torque":645,
+  "TorquePeakRPM":"3700 - 5000",
+  "Transmission":"Manual",
+  "Value":51000,
+  "Weight":1465,
+  "Weight/Power":3.22687225,
+  "defaultPaintName1":"Solar Yellow",
+  "defaultPaintName2":"Sea Blue",
+  "defaultPaintName3":"Fire Red"
+}

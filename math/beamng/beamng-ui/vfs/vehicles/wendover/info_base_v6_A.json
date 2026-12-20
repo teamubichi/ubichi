@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":11.4,
+  "0-100 mph":34.8,
+  "0-60 mph":10.7,
+  "100-0 km/h":41.3,
+  "60-0 mph":127,
+  "60-100 mph":24,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.228
+    ],
+    [
+      1.408,
+      2.77,
+      1.15
+    ]
+  ],
+  "Braking G":0.952,
+  "Config Type":"Factory",
+  "Configuration":"3300 (A)",
+  "Description":"Features a 3.3 liter V6, 3-speed automatic transmission, basic interior and steel wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Population":3000,
+  "Power":136,
+  "PowerPeakRPM":"4650 - 5450",
+  "Propulsion":"ICE",
+  "Top Speed":53.1076334,
+  "Torque":225,
+  "TorquePeakRPM":"2850 - 4100",
+  "Transmission":"Automatic",
+  "Value":3000,
+  "Weight":1635,
+  "Weight/Power":12.0220588,
+  "defaultPaintName1":"Steel Gray"
+}

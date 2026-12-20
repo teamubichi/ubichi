@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.8,
+  "0-100 mph":25.7,
+  "0-60 mph":9.3,
+  "100-0 km/h":66.2,
+  "60-0 mph":203,
+  "60-100 mph":16.4,
+  "Body Style":"Flatbed",
+  "BoundingBox":[
+    [
+      -0.86,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.96,
+      4.68,
+      1.74
+    ]
+  ],
+  "Braking G":0.594,
+  "Config Type":"Factory",
+  "Configuration":"H45 Cabster Chassis Cab (A)",
+  "Description":"Heavy duty variant, ready to install an upfit",
+  "Drivetrain":"Other",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"2",
+  "Population":15000,
+  "Power":258,
+  "PowerPeakRPM":"4250 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":53.0934397,
+  "Torque":465,
+  "TorquePeakRPM":"2000 - 3850",
+  "Transmission":"Automatic",
+  "Value":15500,
+  "Weight":2615,
+  "Weight/Power":10.1356589,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Pearl White"
+}

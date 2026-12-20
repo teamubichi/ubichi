@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":4.2,
+  "0-100 mph":7.9,
+  "0-200 km/h":11.6,
+  "0-300 km/h":34.6,
+  "0-60 mph":4,
+  "100-0 km/h":28.4,
+  "100-200 km/h":7.4,
+  "60-0 mph":87.5,
+  "60-100 mph":3.9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.385,
+  "Config Type":"Custom",
+  "Configuration":"Knallhart (M)",
+  "Description":"A unique custom variant with massive power and all-wheel drive",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"10",
+  "Population":3,
+  "Power":554,
+  "PowerPeakRPM":"5150 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":88.5997584,
+  "Torque":795,
+  "TorquePeakRPM":"4250 - 4850",
+  "Transmission":"Manual",
+  "Value":66000,
+  "Weight":1485,
+  "Weight/Power":2.68050542,
+  "Years":{
+    "max":1989,
+    "min":1985
+  },
+  "defaultPaintName1":"Jet Black"
+}

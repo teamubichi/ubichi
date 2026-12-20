@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":7.4,
+  "0-100 mph":22.4,
+  "0-60 mph":6.8,
+  "100-0 km/h":59.1,
+  "60-0 mph":182.3,
+  "60-100 mph":15.6,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.42,
+      -0.4103
+    ],
+    [
+      1.82,
+      4.06,
+      1.41
+    ]
+  ],
+  "Braking G":0.666,
+  "Config Type":"Factory",
+  "Configuration":"D25 V8 4WD Long Bed (A)",
+  "Description":"Featuring a driven solid front axle and medium-duty suspension, the D25 4WD is a good starting point for an off-road build",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"3",
+  "Population":2000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":53.8898899,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":11250,
+  "Weight":2155,
+  "Weight/Power":8.16287879,
+  "Years":{
+    "max":2003,
+    "min":1998
+  },
+  "defaultPaintName1":"Bermuda Blue"
+}

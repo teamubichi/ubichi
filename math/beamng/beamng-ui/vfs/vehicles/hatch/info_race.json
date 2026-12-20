@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":5.7,
+  "0-100 mph":10.9,
+  "0-120 mph":21.5,
+  "0-200 km/h":17.3,
+  "0-60 mph":5.5,
+  "100-0 km/h":29.1,
+  "100-200 km/h":11.6,
+  "60-0 mph":87.3,
+  "60-100 mph":5.4,
+  "60-120 mph":15.1,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.207
+    ],
+    [
+      1.23,
+      2.07,
+      1.26
+    ]
+  ],
+  "Braking G":1.35,
+  "Config Type":"Custom",
+  "Configuration":"Track (M)",
+  "Description":"Designed for track use, with race wheels, suspension, a turbocharger, a wing, and a roll cage",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"6",
+  "Population":40,
+  "Power":286,
+  "PowerPeakRPM":7300,
+  "Propulsion":"ICE",
+  "Top Speed":69.3114984,
+  "Torque":285,
+  "TorquePeakRPM":"5850 - 7300",
+  "Transmission":"Manual",
+  "Value":22000,
+  "Weight":980,
+  "Weight/Power":3.42657343,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Scarlet Red",
+  "defaultPaintName3":"Charcoal"
+}

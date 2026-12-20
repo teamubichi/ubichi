@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10.3,
+  "0-100 mph":31.5,
+  "0-60 mph":9.7,
+  "100-0 km/h":42.3,
+  "60-0 mph":127.6,
+  "60-100 mph":21.7,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.55,
+      1.44
+    ]
+  ],
+  "Braking G":0.929,
+  "Config Type":"Factory",
+  "Configuration":"V8 (M)",
+  "Description":"Equipped with a powerful V8 engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"4",
+  "Population":4000,
+  "Power":197,
+  "PowerPeakRPM":"3950 - 4600",
+  "Propulsion":"ICE",
+  "Top Speed":50.949547,
+  "Torque":375,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Manual",
+  "Value":7500,
+  "Weight":2100,
+  "Weight/Power":10.6598985,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Silver"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.5,
+  "0-100 mph":15.6,
+  "0-120 mph":16.3,
+  "0-200 km/h":26.8,
+  "0-60 mph":6.2,
+  "100-0 km/h":31.3,
+  "100-200 km/h":20.3,
+  "60-0 mph":94.3,
+  "60-100 mph":9.4,
+  "60-120 mph":11.5,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.19
+    ]
+  ],
+  "Braking G":1.256,
+  "Config Type":"Factory",
+  "Configuration":"2.0 Sport S AWD (M)",
+  "Description":"AWD, sport suspension, and sport wheels are accompanied by a turbocharged 2 liter engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":28,
+  "Performance Class":"6",
+  "Population":2000,
+  "Power":222,
+  "PowerPeakRPM":"5900 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":65.3719817,
+  "Torque":305,
+  "TorquePeakRPM":"3050 - 4400",
+  "Transmission":"Manual",
+  "Value":21000,
+  "Weight":1375,
+  "Weight/Power":6.19369369,
+  "defaultPaintName1":"Silver"
+}

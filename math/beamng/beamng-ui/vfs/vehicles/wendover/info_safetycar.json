@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":19.3,
+  "0-200 km/h":33.2,
+  "0-60 mph":8.1,
+  "100-0 km/h":38.1,
+  "100-200 km/h":24.6,
+  "60-0 mph":116.5,
+  "60-100 mph":11.1,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.22
+    ],
+    [
+      1.408,
+      2.77,
+      1.28
+    ]
+  ],
+  "Braking G":1.033,
+  "Config Type":"Factory",
+  "Configuration":"Safety Car (M)",
+  "Description":"Official Soliad safety car based on the Sport SE 3800",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":27,
+  "Population":5,
+  "Power":226,
+  "PowerPeakRPM":"4600 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":63.005257,
+  "Torque":365,
+  "TorquePeakRPM":"3400 - 4300",
+  "Transmission":"Manual",
+  "Value":11000,
+  "Weight":1655,
+  "Weight/Power":7.32300885,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Pearl White"
+}

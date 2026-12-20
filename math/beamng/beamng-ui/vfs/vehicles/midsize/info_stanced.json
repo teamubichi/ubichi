@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.9,
+  "0-100 mph":19.9,
+  "0-120 mph":54.7,
+  "0-200 km/h":42.1,
+  "0-60 mph":7.5,
+  "100-0 km/h":35.3,
+  "100-200 km/h":34.2,
+  "60-0 mph":107.3,
+  "60-100 mph":12.5,
+  "60-120 mph":46.3,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.06,
+      -0.195
+    ],
+    [
+      1.33,
+      2.76,
+      1.22
+    ]
+  ],
+  "Braking G":1.115,
+  "Config Type":"Custom",
+  "Configuration":"Stanced (A)",
+  "Description":"Completely useless and undrivable, this version is designed only for aesthetics",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":19,
+  "Performance Class":"1",
+  "Population":50,
+  "Power":175,
+  "PowerPeakRPM":"5700 - 6400",
+  "Propulsion":"ICE",
+  "Top Speed":61.4285154,
+  "Torque":245,
+  "TorquePeakRPM":"3250 - 4600",
+  "Transmission":"Automatic",
+  "Value":10000,
+  "Weight":1450,
+  "Weight/Power":8.28571429,
+  "defaultPaintName1":"Jet Black"
+}

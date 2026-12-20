@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":11.7,
+  "0-100 mph":35.2,
+  "0-60 mph":11,
+  "100-0 km/h":35.8,
+  "60-0 mph":109,
+  "60-100 mph":24.2,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.197
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.099,
+  "Config Type":"Custom",
+  "Configuration":"Student Driver (M)",
+  "Description":"Special student driver version",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":200,
+  "Power":98,
+  "PowerPeakRPM":"5550 - 6200",
+  "Propulsion":"ICE",
+  "Top Speed":49.4492567,
+  "Torque":135,
+  "TorquePeakRPM":"3650 - 4850",
+  "Transmission":"Manual",
+  "Value":3100,
+  "Weight":955,
+  "Weight/Power":9.74489796,
+  "defaultPaintName1":"Pearl White"
+}

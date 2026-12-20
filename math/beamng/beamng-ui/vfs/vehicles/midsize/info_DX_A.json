@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":10.3,
+  "0-100 mph":29.1,
+  "0-60 mph":9.7,
+  "100-0 km/h":36.5,
+  "60-0 mph":111.4,
+  "60-100 mph":19.3,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.06,
+      -0.195
+    ],
+    [
+      1.33,
+      2.76,
+      1.22
+    ]
+  ],
+  "Braking G":1.077,
+  "Config Type":"Factory",
+  "Configuration":"1.8 DX (A)",
+  "Description":"Base SOHC model with steel wheels and hubcaps",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":11000,
+  "Power":127,
+  "PowerPeakRPM":"5450 - 6050",
+  "Propulsion":"ICE",
+  "Top Speed":52.069748,
+  "Torque":175,
+  "TorquePeakRPM":"3450 - 4900",
+  "Transmission":"Automatic",
+  "Value":3800,
+  "Weight":1405,
+  "Weight/Power":11.0629921,
+  "defaultPaintName1":"Champagne"
+}

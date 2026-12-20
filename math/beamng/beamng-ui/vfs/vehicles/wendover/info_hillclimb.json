@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":2.7,
+  "0-100 mph":5.8,
+  "0-200 km/h":9.1,
+  "0-60 mph":2.6,
+  "100-0 km/h":28.2,
+  "100-200 km/h":6.4,
+  "60-0 mph":87,
+  "60-100 mph":3.2,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.53733,
+      -0.228
+    ],
+    [
+      1.408,
+      2.7,
+      1.31
+    ]
+  ],
+  "Braking G":1.394,
+  "Config Type":"Race",
+  "Configuration":"Hillclimb (Sequential)",
+  "Description":"You know what? Screw you. *Hillclimbs your Wendover*",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":21,
+  "Power":659,
+  "PowerPeakRPM":"5200 - 6050",
+  "Propulsion":"ICE",
+  "Top Speed":63.314136,
+  "Torque":950,
+  "TorquePeakRPM":"4000 - 4750",
+  "Transmission":"Sequential",
+  "Value":35000,
+  "Weight":1665,
+  "Weight/Power":2.52655539,
+  "defaultPaintName1":"Flame Orange"
+}

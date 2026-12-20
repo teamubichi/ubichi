@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.3,
+  "0-100 mph":15,
+  "0-120 mph":0,
+  "0-200 km/h":23.3,
+  "0-60 mph":8.1,
+  "100-0 km/h":37.8,
+  "100-200 km/h":14.9,
+  "60-0 mph":112.8,
+  "60-100 mph":6.9,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.235
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":1.04,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"Tailhappy customized drift version with an upgraded engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"8",
+  "Population":0,
+  "Power":333,
+  "PowerPeakRPM":"5000 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":67.8289733,
+  "Torque":500,
+  "TorquePeakRPM":"3300 - 4000",
+  "Transmission":"Manual",
+  "Value":68000,
+  "Weight":1670,
+  "Weight/Power":5.01501502,
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Carbon Gray",
+  "defaultPaintName3":"Charcoal"
+}

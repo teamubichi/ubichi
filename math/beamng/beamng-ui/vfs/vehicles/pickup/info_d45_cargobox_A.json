@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":13.4,
+  "0-60 mph":12.5,
+  "100-0 km/h":58.8,
+  "60-0 mph":181.6,
+  "Body Style":"Box Truck",
+  "BoundingBox":[
+    [
+      -0.843,
+      -1.41,
+      -0.3733
+    ],
+    [
+      1.943,
+      5.91,
+      2.65
+    ]
+  ],
+  "Braking G":0.669,
+  "Config Type":"Service",
+  "Configuration":"D45 Cargo Box Upfit (A)",
+  "Description":"Heavy duty variant equipped with a cargo box upfit",
+  "Drivetrain":"Other",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":26,
+  "Performance Class":"2",
+  "Population":25000,
+  "Power":235,
+  "PowerPeakRPM":"4050 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":41.8144631,
+  "Torque":445,
+  "TorquePeakRPM":"1800 - 3550",
+  "Transmission":"Automatic",
+  "Value":22000,
+  "Weight":3405,
+  "Weight/Power":14.4893617,
+  "Years":{
+    "max":1991,
+    "min":1986
+  },
+  "defaultPaintName1":"Pearl White"
+}

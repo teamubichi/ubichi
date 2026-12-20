@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.1,
+  "0-100 mph":16.5,
+  "0-120 mph":0,
+  "0-200 km/h":27.7,
+  "0-60 mph":7.9,
+  "100-0 km/h":44.2,
+  "100-200 km/h":19.6,
+  "60-0 mph":133.9,
+  "60-100 mph":8.6,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.889,
+  "Config Type":"Factory",
+  "Configuration":"423 V8 Sport 2-Door Hardtop (M)",
+  "Description":"Top trim, equipped with a 423 cubic inch 'Ultra-Thrust' big-block V8 and heavy duty suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":100,
+  "Power":299,
+  "PowerPeakRPM":"4200 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":61.7287707,
+  "Torque":550,
+  "TorquePeakRPM":"2700 - 3550",
+  "Transmission":"Manual",
+  "Value":34000,
+  "Weight":1745,
+  "Weight/Power":5.8361204,
+  "defaultPaintName1":"Aquamarine",
+  "defaultPaintName2":"Alpine White",
+  "defaultPaintName3":"Chrome"
+}

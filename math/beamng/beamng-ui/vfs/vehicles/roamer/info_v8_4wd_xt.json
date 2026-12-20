@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":27.9,
+  "0-60 mph":8.4,
+  "100-0 km/h":42.9,
+  "60-0 mph":132.4,
+  "60-100 mph":19.6,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3399
+    ],
+    [
+      1.65,
+      3.55,
+      1.44
+    ]
+  ],
+  "Braking G":0.915,
+  "Config Type":"Factory",
+  "Configuration":"V8 4WD XT (A)",
+  "Description":"High-end model with the most powerful V8",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":5000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":52.4980543,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":10500,
+  "Weight":2235,
+  "Weight/Power":10.0224215,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Cream",
+  "defaultPaintName2":"Light Brown"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":32.9,
+  "0-60 mph":8.1,
+  "100-0 km/h":46.4,
+  "60-0 mph":143.6,
+  "60-100 mph":24.8,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.508
+    ],
+    [
+      1.475,
+      1.76,
+      1.22
+    ]
+  ],
+  "Braking G":0.848,
+  "Config Type":"Factory",
+  "Configuration":"LXT-6 (A)",
+  "Description":"Mid-trim 6-cylinder model with a hardtop and anti-lock brakes",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":45,
+  "Performance Class":"4",
+  "Population":6500,
+  "Power":164,
+  "PowerPeakRPM":"4350 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":47.1848934,
+  "Torque":300,
+  "TorquePeakRPM":"2050 - 3300",
+  "Transmission":"Automatic",
+  "Value":5800,
+  "Weight":1550,
+  "Weight/Power":9.45121951,
+  "Years":{
+    "max":2001,
+    "min":1991
+  },
+  "defaultPaintName1":"Pleasant Blue"
+}

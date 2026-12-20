@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":23.3,
+  "0-60 mph":21.5,
+  "100-0 km/h":41.2,
+  "60-0 mph":123.9,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2033
+    ],
+    [
+      1.15,
+      1.469,
+      1.318
+    ]
+  ],
+  "Braking G":0.955,
+  "Config Type":"Factory",
+  "Configuration":"Sprint (M)",
+  "Description":"4-wheel variant providing improved handling",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":1200,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":32.484191,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":3000,
+  "Weight":565,
+  "Weight/Power":17.65625,
+  "defaultPaintName1":"Navy Blue",
+  "defaultPaintName2":"Pearl White"
+}

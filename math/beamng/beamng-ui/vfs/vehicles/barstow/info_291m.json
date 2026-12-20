@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":21.8,
+  "0-120 mph":42.5,
+  "0-200 km/h":44.4,
+  "0-60 mph":8.2,
+  "100-0 km/h":39.1,
+  "100-200 km/h":35.8,
+  "60-0 mph":119.8,
+  "60-100 mph":13.6,
+  "60-120 mph":36,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":1.006,
+  "Config Type":"Factory",
+  "Configuration":"291 V8 (M)",
+  "Description":"Equipped with a 291 cubic inch 'Fleet-Power' small-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":199,
+  "PowerPeakRPM":"3800 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":57.7622112,
+  "Torque":390,
+  "TorquePeakRPM":"2150 - 3500",
+  "Transmission":"Manual",
+  "Value":25000,
+  "Weight":1575,
+  "Weight/Power":7.91457286,
+  "defaultPaintName1":"Seaside Blue",
+  "defaultPaintName3":"Chrome"
+}

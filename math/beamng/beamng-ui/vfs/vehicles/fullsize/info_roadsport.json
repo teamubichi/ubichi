@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":7.2,
+  "0-100 mph":15.1,
+  "0-200 km/h":25.2,
+  "0-60 mph":6.9,
+  "100-0 km/h":36,
+  "100-200 km/h":17.9,
+  "60-0 mph":109.8,
+  "60-100 mph":8.1,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.25
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1.091,
+  "Config Type":"Factory",
+  "Configuration":"V8 RoadSport (A)",
+  "Description":"The RoadSport is Gavril's factory supercharged performance model",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":25,
+  "Performance Class":"6",
+  "Population":400,
+  "Power":302,
+  "PowerPeakRPM":"4150 - 4950",
+  "Propulsion":"ICE",
+  "Top Speed":69.1670927,
+  "Torque":570,
+  "TorquePeakRPM":"2800 - 3500",
+  "Transmission":"Automatic",
+  "Value":18500,
+  "Weight":1840,
+  "Weight/Power":6.09271523,
+  "Years":{
+    "max":1997,
+    "min":1995
+  },
+  "defaultPaintName1":"Jet Black"
+}

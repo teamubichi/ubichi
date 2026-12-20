@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":31,
+  "0-60 mph":28.2,
+  "100-0 km/h":75.1,
+  "60-0 mph":229.8,
+  "BoundingBox":[
+    [
+      -0.59,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.41,
+      2.012,
+      1.27
+    ]
+  ],
+  "Braking G":0.524,
+  "Config Type":"Custom",
+  "Configuration":"The Stabilizer (M)",
+  "Description":"While others forked out the extra cash for the Plus model, one enterprising person realized they could achieve similar results with some steel box section, trolley wheels and a welder",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":1,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":31.704885,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":1100,
+  "Weight":655,
+  "Weight/Power":20.46875,
+  "defaultPaintName1":"Flame Orange"
+}

@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.6,
+  "0-100 mph":20.3,
+  "0-200 km/h":44.4,
+  "0-60 mph":7.2,
+  "100-0 km/h":48.7,
+  "100-200 km/h":36.8,
+  "60-0 mph":148.5,
+  "60-100 mph":13.1,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.05,
+      1.44
+    ]
+  ],
+  "Braking G":0.807,
+  "Config Type":"Factory",
+  "Configuration":"LXT (A) (Facelift)",
+  "Description":"Extra long, top range model with refreshed styling",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"4",
+  "Population":10000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":58.9720335,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":15000,
+  "Weight":2325,
+  "Weight/Power":8.80681818,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Carbon Gray",
+  "defaultPaintName2":"Charcoal"
+}

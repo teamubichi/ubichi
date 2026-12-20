@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":11.3,
+  "0-100 mph":28.1,
+  "0-200 km/h":97.8,
+  "0-60 mph":10.8,
+  "100-0 km/h":37.6,
+  "100-200 km/h":86.4,
+  "60-0 mph":114.9,
+  "60-100 mph":17.4,
+  "BoundingBox":[
+    [
+      -0.53,
+      -1.93,
+      -0.215
+    ],
+    [
+      1.17,
+      2.6,
+      1.14
+    ]
+  ],
+  "Braking G":1.046,
+  "Config Type":"Factory",
+  "Configuration":"The Pessimistic (M)",
+  "Description":"What else could we have called it?",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":3000,
+  "Power":132,
+  "PowerPeakRPM":5550,
+  "Propulsion":"ICE",
+  "Top Speed":55.9359162,
+  "Torque":175,
+  "TorquePeakRPM":"4050 - 5500",
+  "Transmission":"Manual",
+  "Value":1600,
+  "Weight":1245,
+  "Weight/Power":9.43181818,
+  "defaultPaintName1":"Bermuda Blue",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Jet Black"
+}

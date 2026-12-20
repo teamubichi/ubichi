@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":10.1,
+  "0-100 mph":27.6,
+  "0-200 km/h":73.3,
+  "0-60 mph":9.5,
+  "100-0 km/h":45.1,
+  "100-200 km/h":63.2,
+  "60-0 mph":136.7,
+  "60-100 mph":18.1,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.2
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":0.872,
+  "Config Type":"Custom",
+  "Configuration":"Lowrider (A)",
+  "Description":"The cop who bop",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":10,
+  "Population":0,
+  "Power":199,
+  "PowerPeakRPM":"3950 - 4650",
+  "Propulsion":"ICE",
+  "Top Speed":56.9563782,
+  "Torque":375,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Automatic",
+  "Value":19500,
+  "Weight":1965,
+  "Weight/Power":9.87437186,
+  "defaultPaintName1":"Bermuda Blue",
+  "defaultPaintName2":"Pearl White"
+}

@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10,
+  "0-100 mph":19.2,
+  "0-120 mph":21.2,
+  "0-200 km/h":30.1,
+  "0-60 mph":9.3,
+  "100-0 km/h":42.3,
+  "100-200 km/h":20.2,
+  "60-0 mph":130.2,
+  "60-100 mph":9.9,
+  "60-120 mph":15.4,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":0.93,
+  "Config Type":"Factory",
+  "Configuration":"423 V8 RoadSport Package (M)",
+  "Description":"The RoadSport Package adds heavy-duty springs and shocks, 4-barrel carburetors, and hidden headlights",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":200,
+  "Power":269,
+  "PowerPeakRPM":"4300 - 5000",
+  "Propulsion":"ICE",
+  "Top Speed":56.7473226,
+  "Torque":535,
+  "TorquePeakRPM":"1750 - 2750",
+  "Transmission":"Manual",
+  "Value":44500,
+  "Weight":1685,
+  "Weight/Power":6.26394052,
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName3":"Chrome"
+}

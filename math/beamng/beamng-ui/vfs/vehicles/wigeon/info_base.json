@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":20.8,
+  "0-60 mph":19,
+  "100-0 km/h":63,
+  "60-0 mph":192.2,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2033
+    ],
+    [
+      1.15,
+      1.469,
+      1.318
+    ]
+  ],
+  "Braking G":0.624,
+  "Config Type":"Factory",
+  "Configuration":"Base (M)",
+  "Description":"3-wheeled sports coupe based on the Ibishu Pigeon chassis and drivetrain",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":2000,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":33.6347667,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":2500,
+  "Weight":530,
+  "Weight/Power":16.5625,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Jet Black"
+}

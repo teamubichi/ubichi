@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":19.9,
+  "0-120 mph":22.4,
+  "0-200 km/h":37.9,
+  "0-60 mph":8.2,
+  "100-0 km/h":39.8,
+  "100-200 km/h":29.2,
+  "60-0 mph":119.5,
+  "60-100 mph":11.7,
+  "60-120 mph":16.3,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":0.987,
+  "Config Type":"Factory",
+  "Configuration":"3000i (M)",
+  "Description":"Mid-trim model, equipped with a 3.0 liter engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"5",
+  "Population":2300,
+  "Power":192,
+  "PowerPeakRPM":"4950 - 5750",
+  "Propulsion":"ICE",
+  "Top Speed":62.1540504,
+  "Torque":290,
+  "TorquePeakRPM":"2850 - 4550",
+  "Transmission":"Manual",
+  "Value":9600,
+  "Weight":1440,
+  "Weight/Power":7.5,
+  "Years":{
+    "max":1989,
+    "min":1985
+  },
+  "defaultPaintName1":"Champagne"
+}

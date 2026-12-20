@@ -1,0 +1,50 @@
+{
+  "0-100 km/h":2.8,
+  "0-100 mph":6.4,
+  "0-120 mph":12.4,
+  "0-200 km/h":10.4,
+  "0-60 mph":2.7,
+  "100-0 km/h":37.3,
+  "100-200 km/h":7.6,
+  "60-0 mph":111.3,
+  "60-100 mph":3.7,
+  "60-120 mph":9.5,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3079
+    ],
+    [
+      1.65,
+      3.55186,
+      1.45274
+    ]
+  ],
+  "Braking G":1.053,
+  "Config Type":"Custom",
+  "Configuration":"Drag (A)",
+  "Description":"A supercharged V8 powers two huge drag slicks, suspended by a custom 4-link rear suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC + N2O",
+  "Off-Road Score":38,
+  "Performance Class":"5",
+  "Population":100,
+  "Power":1028,
+  "PowerPeakRPM":"4200 - 5050",
+  "Propulsion":"ICE",
+  "Top Speed":73.2601713,
+  "Torque":1870,
+  "TorquePeakRPM":"3000 - 3650",
+  "Transmission":"Automatic",
+  "Value":57000,
+  "Weight":2145,
+  "Weight/Power":2.08657588,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Flame Orange"
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.7,
+  "0-100 mph":42.5,
+  "0-60 mph":11.1,
+  "100-0 km/h":40.5,
+  "60-0 mph":124.4,
+  "60-100 mph":31.4,
+  "BoundingBox":[
+    [
+      -0.5,
+      -1.67,
+      -0.263
+    ],
+    [
+      1.14,
+      2.65,
+      1.19
+    ]
+  ],
+  "Braking G":0.971,
+  "Config Type":"Factory",
+  "Configuration":"Luxe (M)",
+  "Description":"Higher trim level with nicer wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":1000,
+  "Power":96,
+  "PowerPeakRPM":"4500 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":46.0025829,
+  "Torque":170,
+  "TorquePeakRPM":"2250 - 3300",
+  "Transmission":"Manual",
+  "Value":11000,
+  "Weight":1075,
+  "Weight/Power":11.1979167,
+  "defaultPaintName1":"Seafoam Green",
+  "defaultPaintName2":"Alabaster",
+  "defaultPaintName3":"Chrome"
+}

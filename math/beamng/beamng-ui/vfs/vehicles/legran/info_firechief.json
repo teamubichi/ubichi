@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":12,
+  "0-100 mph":47.2,
+  "0-60 mph":11.3,
+  "100-0 km/h":46.3,
+  "60-0 mph":140.3,
+  "60-100 mph":36,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.18,
+      -0.23
+    ],
+    [
+      1.315,
+      2.8,
+      2.04
+    ]
+  ],
+  "Braking G":0.849,
+  "Config Type":"Service",
+  "Configuration":"Fire Chief (Facelift) (A)",
+  "Description":"Off road model fitted with a light bar, bullbar and spotlights",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":45,
+  "Population":500,
+  "Power":136,
+  "PowerPeakRPM":"4650 - 5450",
+  "Propulsion":"ICE",
+  "Top Speed":48.0670118,
+  "Torque":225,
+  "TorquePeakRPM":"2850 - 4100",
+  "Transmission":"Automatic",
+  "Value":8450,
+  "Weight":1695,
+  "Weight/Power":12.4632353,
+  "Years":{
+    "max":1993,
+    "min":1989
+  },
+  "defaultPaintName1":"Pearl White"
+}

@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.3,
+  "0-100 mph":17.5,
+  "0-120 mph":30.7,
+  "0-200 km/h":29.2,
+  "0-60 mph":7.9,
+  "100-0 km/h":40.3,
+  "100-200 km/h":21,
+  "60-0 mph":120.9,
+  "60-100 mph":9.6,
+  "60-120 mph":24,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":0.976,
+  "Config Type":"Factory",
+  "Configuration":"423 V8 (A)",
+  "Description":"Equipped with a 423 cubic inch 'Ultra-Thrust' big-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":500,
+  "Power":269,
+  "PowerPeakRPM":"4300 - 5000",
+  "Propulsion":"ICE",
+  "Top Speed":60.395226,
+  "Torque":535,
+  "TorquePeakRPM":"1750 - 2750",
+  "Transmission":"Automatic",
+  "Value":31000,
+  "Weight":1670,
+  "Weight/Power":6.20817844,
+  "defaultPaintName1":"Seafoam Green",
+  "defaultPaintName3":"Chrome"
+}

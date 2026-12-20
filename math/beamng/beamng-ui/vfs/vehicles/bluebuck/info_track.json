@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":7.2,
+  "0-100 mph":12,
+  "0-120 mph":0,
+  "0-200 km/h":16.3,
+  "0-60 mph":6.9,
+  "100-0 km/h":32.5,
+  "100-200 km/h":9.1,
+  "60-0 mph":101.1,
+  "60-100 mph":5.1,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":1.21,
+  "Config Type":"Custom",
+  "Configuration":"Stock Car (M)",
+  "Description":"Configured for 1960s stock car racing, with a specially tuned big-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"6",
+  "Population":10,
+  "Power":501,
+  "PowerPeakRPM":"5250 - 5700",
+  "Propulsion":"ICE",
+  "Top Speed":77.6988861,
+  "Torque":675,
+  "TorquePeakRPM":"4800 - 5450",
+  "Transmission":"Manual",
+  "Value":88000,
+  "Weight":1700,
+  "Weight/Power":3.39321357,
+  "defaultPaintName1":"Charcoal",
+  "defaultPaintName2":"Straw Yellow",
+  "defaultPaintName3":"Brilliant Burgundy"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":12.6,
+  "0-120 mph":0,
+  "0-60 mph":11.7,
+  "100-0 km/h":43.9,
+  "60-0 mph":132.7,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.896,
+  "Config Type":"Factory",
+  "Configuration":"232 I6 4-Door Sedan (M)",
+  "Description":"Base model, equipped with a 232 cubic inch 'Super-Thrift' inline six",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":121,
+  "PowerPeakRPM":"3450 - 4000",
+  "Propulsion":"ICE",
+  "Top Speed":44.6324502,
+  "Torque":285,
+  "TorquePeakRPM":"1400 - 2300",
+  "Transmission":"Manual",
+  "Value":14000,
+  "Weight":1640,
+  "Weight/Power":13.553719,
+  "defaultPaintName1":"Sandalwood",
+  "defaultPaintName3":"Chrome"
+}

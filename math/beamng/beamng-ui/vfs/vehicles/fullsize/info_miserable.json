@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":19.8,
+  "0-200 km/h":34.5,
+  "0-60 mph":8.4,
+  "100-0 km/h":37.8,
+  "100-200 km/h":25.8,
+  "60-0 mph":115.7,
+  "60-100 mph":11.4,
+  "BoundingBox":[
+    [
+      -0.175,
+      -2.01,
+      -0.258
+    ],
+    [
+      1.815,
+      3.2,
+      1.225
+    ]
+  ],
+  "Braking G":1.039,
+  "Config Type":"Custom",
+  "Configuration":"The Miserable (A)",
+  "Description":"It's bad, folks",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":38,
+  "Population":40,
+  "Power":210,
+  "PowerPeakRPM":"4000 - 4750",
+  "Propulsion":"ICE",
+  "Top Speed":63.5043053,
+  "Torque":390,
+  "TorquePeakRPM":"2950 - 3700",
+  "Transmission":"Automatic",
+  "Value":4500,
+  "Weight":1640,
+  "Weight/Power":7.80952381,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName3":"Gray"
+}

@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":8.1,
+  "0-100 mph":13.8,
+  "0-200 km/h":20.3,
+  "0-60 mph":7.9,
+  "100-0 km/h":39.9,
+  "100-200 km/h":12.1,
+  "60-0 mph":119.6,
+  "60-100 mph":5.9,
+  "BoundingBox":[
+    [
+      -0.28,
+      -2.03,
+      -0.243
+    ],
+    [
+      1.82,
+      3.3,
+      1.16
+    ]
+  ],
+  "Braking G":0.985,
+  "Config Type":"Custom",
+  "Configuration":"Elite Custom (M)",
+  "Description":"Custom supercharged variant with body-colored trim and bumpers, heavy-duty suspension, and special wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":34,
+  "Performance Class":"7",
+  "Population":10,
+  "Power":411,
+  "PowerPeakRPM":"3950 - 4650",
+  "Propulsion":"ICE",
+  "Top Speed":71.5117166,
+  "Torque":785,
+  "TorquePeakRPM":"2650 - 3550",
+  "Transmission":"Manual",
+  "Value":38500,
+  "Weight":1740,
+  "Weight/Power":4.23357664,
+  "Years":{
+    "max":1975,
+    "min":1973
+  },
+  "defaultPaintName1":"Elite Gray",
+  "defaultPaintName3":"Elite Gray"
+}

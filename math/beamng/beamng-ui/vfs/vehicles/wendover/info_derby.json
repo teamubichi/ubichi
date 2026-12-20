@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":10.5,
+  "0-100 mph":27.6,
+  "0-200 km/h":115.2,
+  "0-60 mph":9.9,
+  "100-0 km/h":41.6,
+  "100-200 km/h":104.7,
+  "60-0 mph":128.2,
+  "60-100 mph":17.6,
+  "BoundingBox":[
+    [
+      -0.587,
+      -2.34,
+      -0.23
+    ],
+    [
+      1.313,
+      2.74,
+      1.21
+    ]
+  ],
+  "Braking G":0.944,
+  "Config Type":"Custom",
+  "Configuration":"The Unpunctual (M)",
+  "Description":"Better late than never? The tortoise usually beats the hare",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Population":200,
+  "Power":143,
+  "PowerPeakRPM":"4700 - 5550",
+  "Propulsion":"ICE",
+  "Top Speed":55.6301331,
+  "Torque":230,
+  "TorquePeakRPM":"3050 - 4200",
+  "Transmission":"Manual",
+  "Value":1200,
+  "Weight":1530,
+  "Weight/Power":10.6993007,
+  "defaultPaintName1":"Straw Yellow",
+  "defaultPaintName2":"Limoncello",
+  "defaultPaintName3":"Royal Blue"
+}

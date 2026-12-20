@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.3,
+  "0-100 mph":18.2,
+  "0-120 mph":22.8,
+  "0-200 km/h":35.2,
+  "0-60 mph":6.9,
+  "100-0 km/h":37.5,
+  "100-200 km/h":27.9,
+  "60-0 mph":114.8,
+  "60-100 mph":11.3,
+  "60-120 mph":17.3,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.047,
+  "Config Type":"Factory",
+  "Configuration":"3000ix (M)",
+  "Description":"All-wheel drive facelift model with anti-lock brakes and sport wheels, equipped with a 3.0 liter engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Performance Class":"5",
+  "Population":300,
+  "Power":201,
+  "PowerPeakRPM":"5000 - 5850",
+  "Propulsion":"ICE",
+  "Top Speed":62.5637298,
+  "Torque":300,
+  "TorquePeakRPM":"3050 - 4650",
+  "Transmission":"Manual",
+  "Value":12500,
+  "Weight":1465,
+  "Weight/Power":7.28855721,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Aquamarine"
+}

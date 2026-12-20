@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":11.3,
+  "0-100 mph":39.9,
+  "0-60 mph":10.6,
+  "100-0 km/h":41.1,
+  "60-0 mph":126.4,
+  "60-100 mph":29.3,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.32
+    ],
+    [
+      1.78,
+      4.16,
+      1.73
+    ]
+  ],
+  "Braking G":0.956,
+  "Config Type":"Factory",
+  "Configuration":"H15 Vanster (A)",
+  "Description":"Medium duty V8-powered commercial van",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":20000,
+  "Power":197,
+  "PowerPeakRPM":"3950 - 4600",
+  "Propulsion":"ICE",
+  "Top Speed":48.5112445,
+  "Torque":375,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Automatic",
+  "Value":8000,
+  "Weight":2330,
+  "Weight/Power":11.8274112,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Pearl White"
+}

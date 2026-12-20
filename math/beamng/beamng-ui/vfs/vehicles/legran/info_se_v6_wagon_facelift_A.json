@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":10,
+  "0-100 mph":29,
+  "0-60 mph":9.4,
+  "100-0 km/h":42,
+  "60-0 mph":129.3,
+  "60-100 mph":19.6,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.223
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":0.935,
+  "Config Type":"Factory",
+  "Configuration":"SE V6 Wagon (Facelift) (A)",
+  "Description":"High end model, equipped with a 3.8 liter V6 and anti-lock brakes",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":1500,
+  "Power":152,
+  "PowerPeakRPM":"4600 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":54.1394164,
+  "Torque":255,
+  "TorquePeakRPM":"3100 - 4000",
+  "Transmission":"Automatic",
+  "Value":3700,
+  "Weight":1545,
+  "Weight/Power":10.1644737,
+  "Years":{
+    "max":1993,
+    "min":1989
+  },
+  "defaultPaintName1":"Opal Green"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8,
+  "0-100 mph":22.1,
+  "0-120 mph":0,
+  "0-200 km/h":55.7,
+  "0-60 mph":7.5,
+  "100-0 km/h":32.5,
+  "100-200 km/h":47.7,
+  "60-0 mph":98.3,
+  "60-100 mph":14.5,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.21,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 150d (DCT)",
+  "Description":"Base model with a larger 4-cylinder diesel engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":12000,
+  "Power":150,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":57.3376986,
+  "Torque":315,
+  "TorquePeakRPM":"1700 - 3250",
+  "Transmission":"DCT",
+  "Value":25500,
+  "Weight":1510,
+  "Weight/Power":10.0666667,
+  "defaultPaintName1":"Gris Fer"
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":5.8,
+  "0-100 mph":12,
+  "0-200 km/h":19.2,
+  "0-60 mph":5.5,
+  "100-0 km/h":35.7,
+  "100-200 km/h":13.4,
+  "60-0 mph":108.8,
+  "60-100 mph":6.5,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.135
+    ],
+    [
+      1.365,
+      2.33,
+      0.98
+    ]
+  ],
+  "Braking G":1.1,
+  "Config Type":"Factory",
+  "Configuration":"350 GT (M)",
+  "Description":"The 350 GT has a powerful 3.5 liter V8, sport suspension, and wider wheels and tires",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"7",
+  "Population":50,
+  "Power":288,
+  "PowerPeakRPM":"7050 - 7900",
+  "Propulsion":"ICE",
+  "Top Speed":74.1170026,
+  "Torque":310,
+  "TorquePeakRPM":"3950 - 6400",
+  "Transmission":"Manual",
+  "Value":95000,
+  "Weight":1345,
+  "Weight/Power":4.67013889,
+  "defaultPaintName1":"Nero Puro"
+}

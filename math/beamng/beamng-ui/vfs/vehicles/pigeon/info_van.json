@@ -1,0 +1,36 @@
+{
+  "0-100 km/h":35.7,
+  "0-60 mph":30.8,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.19,
+      2.012,
+      1.302
+    ]
+  ],
+  "Config Type":"Factory",
+  "Configuration":"Van (M)",
+  "Description":"Base model fitted with an enclosed bed topper to create a miniature van",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":1000,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":29.2338997,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":1600,
+  "Weight":640,
+  "Weight/Power":20,
+  "default_color":"Solar Yellow"
+}

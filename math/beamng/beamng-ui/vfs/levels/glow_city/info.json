@@ -1,0 +1,15 @@
+{
+    "title": "levels.glow_city.info.title",
+    "description": "levels.glow_city.info.description",
+    "previews": ["glow_city_preview.jpg", "glow_city_preview_2.jpg", "glow_city_preview_3.jpg", "glow_city_preview_4.jpg"],
+    "size": [1024,1024],
+    "biome": "levels.glow_city.info.biome",
+    "roads": "levels.glow_city.info.roads",
+    "authors": "BeamNG",
+    "defaultSpawnPointName":"spawn_default",
+    "suitablefor": "levels.glow_city.info.suitablefor",
+    "features": "levels.glow_city.info.features",
+    "disableQuickraceTimeOfDay":true,
+    "hidden": true
+
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":3.4,
+  "0-100 mph":5.8,
+  "0-200 km/h":7.5,
+  "0-200 mph":13.9,
+  "0-300 km/h":12.6,
+  "0-60 mph":3.3,
+  "100-0 km/h":48.8,
+  "100-200 km/h":4.1,
+  "60-0 mph":148.6,
+  "60-100 mph":2.5,
+  "BoundingBox":[
+    [
+      -1.294,
+      -4.27,
+      -0.319
+    ],
+    [
+      2.274,
+      11.42,
+      2.675
+    ]
+  ],
+  "Braking G":0.806,
+  "Config Type":"Custom",
+  "Configuration":"Ram Bus",
+  "Description":"Rocket engines and a ram plow make this a weapon of mass vehicular destruction",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":23,
+  "Population":1,
+  "Power":350,
+  "PowerPeakRPM":1900,
+  "Propulsion":"ICE",
+  "Top Speed":97.3627011,
+  "Torque":1475,
+  "TorquePeakRPM":1200,
+  "Transmission":"Automatic",
+  "Value":225000,
+  "Weight":12570,
+  "Weight/Power":35.9142857,
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Flame Orange"
+}

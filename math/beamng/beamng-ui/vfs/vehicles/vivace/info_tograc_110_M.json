@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":12.6,
+  "0-100 mph":39.9,
+  "0-120 mph":0,
+  "0-60 mph":11.8,
+  "100-0 km/h":35.7,
+  "60-0 mph":108.5,
+  "60-100 mph":28,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.798,
+      -0.273
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.102,
+  "Config Type":"Factory",
+  "Configuration":"Tograc 110 (M)",
+  "Description":"Crossover variant with a 3-cylinder engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"0",
+  "Population":6000,
+  "Power":109,
+  "PowerPeakRPM":"4600 - 5500",
+  "Propulsion":"ICE",
+  "Top Speed":49.2976671,
+  "Torque":185,
+  "TorquePeakRPM":"1450 - 3700",
+  "Transmission":"Manual",
+  "Value":19900,
+  "Weight":1480,
+  "Weight/Power":13.5779817,
+  "defaultPaintName1":"Gris Argent"
+}

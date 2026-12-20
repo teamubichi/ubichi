@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.3,
+  "0-100 mph":29.3,
+  "0-60 mph":8.8,
+  "100-0 km/h":44.9,
+  "60-0 mph":135.9,
+  "60-100 mph":20.6,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.02,
+      1.44
+    ]
+  ],
+  "Braking G":0.877,
+  "Config Type":"Factory",
+  "Configuration":"V8 LXT (M)",
+  "Description":"Top of the range extended wheelbase model; the ultimate school-run behemoth",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":38,
+  "Performance Class":"4",
+  "Population":3000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":52.7935288,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Manual",
+  "Value":12500,
+  "Weight":2325,
+  "Weight/Power":10.426009,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Burgundy",
+  "defaultPaintName2":"Butterscotch"
+}

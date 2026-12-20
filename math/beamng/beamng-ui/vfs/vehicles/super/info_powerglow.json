@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":4,
+  "0-100 mph":8.4,
+  "0-200 km/h":12.9,
+  "0-60 mph":3.8,
+  "100-0 km/h":29.7,
+  "100-200 km/h":8.9,
+  "60-0 mph":91.9,
+  "60-100 mph":4.6,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.142
+    ],
+    [
+      1.365,
+      2.38,
+      0.98
+    ]
+  ],
+  "Braking G":1.324,
+  "Config Type":"Powerglow",
+  "Configuration":"Powerglow",
+  "Description":"N/A",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":0,
+  "Power":425,
+  "PowerPeakRPM":"8250 - 9200",
+  "Propulsion":"ICE",
+  "Top Speed":79.4041948,
+  "Torque":365,
+  "TorquePeakRPM":"6100 - 8500",
+  "Transmission":"Manual",
+  "Value":170000,
+  "Weight":1380,
+  "Weight/Power":3.24705882,
+  "defaultPaintName1":"Carbone",
+  "defaultPaintName2":"Verde Speciale"
+}

@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10.9,
+  "0-100 mph":39.5,
+  "0-60 mph":10.2,
+  "100-0 km/h":42.4,
+  "60-0 mph":128,
+  "60-100 mph":29.4,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.49,
+      -0.32
+    ],
+    [
+      1.78,
+      4.16,
+      1.872
+    ]
+  ],
+  "Braking G":0.926,
+  "Config Type":"Police",
+  "Configuration":"H15 Vanster Police Package (A)",
+  "Description":"Medium duty V8-powered commercial van with police extras",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":1000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":48.7067201,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":11500,
+  "Weight":2445,
+  "Weight/Power":10.9641256,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Pearl White"
+}

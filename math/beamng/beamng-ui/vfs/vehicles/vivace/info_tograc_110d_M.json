@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":12.3,
+  "0-100 mph":40.4,
+  "0-120 mph":0,
+  "0-60 mph":11.6,
+  "100-0 km/h":35.4,
+  "60-0 mph":107.9,
+  "60-100 mph":28.7,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.798,
+      -0.273
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.109,
+  "Config Type":"Factory",
+  "Configuration":"Tograc 110d (M)",
+  "Description":"Crossover variant with a 4-cylinder diesel engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"0",
+  "Population":7000,
+  "Power":110,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":49.2433675,
+  "Torque":255,
+  "TorquePeakRPM":"1500 - 2550",
+  "Transmission":"Manual",
+  "Value":21000,
+  "Weight":1535,
+  "Weight/Power":13.9545455,
+  "defaultPaintName1":"Vert Cactus"
+}

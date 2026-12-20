@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":37,
+  "0-60 mph":32.1,
+  "100-0 km/h":35.9,
+  "60-0 mph":105.9,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.19,
+      2.012,
+      1.302
+    ]
+  ],
+  "Braking G":1.095,
+  "Config Type":"Factory",
+  "Configuration":"Van Plus (M)",
+  "Description":"Plus model fitted with an enclosed bed topper to create a miniature van",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":1000,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":29.34101,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":2000,
+  "Weight":685,
+  "Weight/Power":21.40625,
+  "defaultPaintName1":"Scarlet Red"
+}

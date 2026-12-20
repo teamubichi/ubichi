@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":7.6,
+  "0-100 mph":18.3,
+  "0-200 km/h":34.5,
+  "0-60 mph":7.2,
+  "100-0 km/h":35.6,
+  "100-200 km/h":26.9,
+  "60-0 mph":108.5,
+  "60-100 mph":11.1,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.22
+    ],
+    [
+      1.408,
+      2.74,
+      1.15
+    ]
+  ],
+  "Braking G":1.103,
+  "Config Type":"Factory",
+  "Configuration":"Sport SE 3800 (Facelift) (A)",
+  "Description":"Top of the line sport model with sport suspension, body kit and a supercharged 3.8 liter V6 engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":27,
+  "Population":500,
+  "Power":222,
+  "PowerPeakRPM":"4550 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":63.2017554,
+  "Torque":360,
+  "TorquePeakRPM":"3400 - 4250",
+  "Transmission":"Automatic",
+  "Value":7400,
+  "Weight":1655,
+  "Weight/Power":7.45495495,
+  "Years":{
+    "max":1995,
+    "min":1992
+  },
+  "defaultPaintName1":"Jet Black"
+}

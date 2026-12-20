@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.5,
+  "0-100 mph":35.1,
+  "0-60 mph":8.9,
+  "100-0 km/h":56.7,
+  "60-0 mph":171.8,
+  "60-100 mph":26.2,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.42,
+      -0.4103
+    ],
+    [
+      1.82,
+      4.673,
+      1.41
+    ]
+  ],
+  "Braking G":0.694,
+  "Config Type":"Factory",
+  "Configuration":"D25 V8 4WD Extended Cab Long Bed (A)",
+  "Description":"This D25 features the extra cabin space of the extended cab as well as 4WD for comfortable, practical light off-road driving",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"3",
+  "Population":1500,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":49.3026806,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":12520,
+  "Weight":2315,
+  "Weight/Power":10.3811659,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Oxide Red",
+  "defaultPaintName2":"Deep Plum"
+}

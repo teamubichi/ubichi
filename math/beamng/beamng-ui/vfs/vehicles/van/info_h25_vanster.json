@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.1,
+  "0-100 mph":29.2,
+  "0-60 mph":8.6,
+  "100-0 km/h":52.2,
+  "60-0 mph":160.1,
+  "60-100 mph":20.7,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.78,
+      4.175,
+      1.73
+    ]
+  ],
+  "Braking G":0.753,
+  "Config Type":"Factory",
+  "Configuration":"H25 Vanster (A)",
+  "Description":"Upgraded suspension and drivetrain for better carrying and towing capability",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"3",
+  "Population":10000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":50.6004108,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":12000,
+  "Weight":2365,
+  "Weight/Power":10.6053812,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Navy Blue"
+}

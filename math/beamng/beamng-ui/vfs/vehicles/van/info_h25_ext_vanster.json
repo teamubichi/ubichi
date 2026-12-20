@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.8,
+  "0-100 mph":32.2,
+  "0-60 mph":9.2,
+  "100-0 km/h":52.8,
+  "60-0 mph":159.1,
+  "60-100 mph":23,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.78,
+      4.683,
+      1.73
+    ]
+  ],
+  "Braking G":0.745,
+  "Config Type":"Factory",
+  "Configuration":"H25 Vanster Long Wheelbase (A)",
+  "Description":"A beam axle, stiffer springs and shocks plus an extended wheelbase give better carrying and towing ability",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":7000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":50.6075687,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":13000,
+  "Weight":2540,
+  "Weight/Power":11.3901345,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Bermuda Blue"
+}

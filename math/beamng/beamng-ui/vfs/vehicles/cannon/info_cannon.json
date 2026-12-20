@@ -1,0 +1,26 @@
+{
+  "BoundingBox":[
+    [
+      -0.245,
+      -1.6553,
+      -0.1749
+    ],
+    [
+      1.7516,
+      3.56,
+      2.0028
+    ]
+  ],
+  "Drivetrain":"FWD",
+  "Fuel Type":"Other",
+  "Off-Road Score":34,
+  "Power":127,
+  "PowerPeakRPM":"3700 - 4800",
+  "Propulsion":"Electric",
+  "Top Speed":5.87646867,
+  "Torque":380,
+  "TorquePeakRPM":"0 - 1100",
+  "Transmission":"Other",
+  "Weight":5705,
+  "Weight/Power":44.9212598
+}

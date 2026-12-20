@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":18.4,
+  "0-60 mph":8.6,
+  "100-0 km/h":51.2,
+  "60-0 mph":156.6,
+  "60-100 mph":9.8,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.26
+    ],
+    [
+      1.66,
+      3.04,
+      1.26
+    ]
+  ],
+  "Braking G":0.768,
+  "Config Type":"Custom",
+  "Configuration":"Lead Sled (M)",
+  "Description":"The Lead Sled has a chopped top and a body that tucks 5cm lower on the frame",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"3",
+  "Population":20,
+  "Power":276,
+  "PowerPeakRPM":"4250 - 5000",
+  "Propulsion":"ICE",
+  "Top Speed":53.1434355,
+  "Torque":545,
+  "TorquePeakRPM":"1800 - 2850",
+  "Transmission":"Manual",
+  "Value":36000,
+  "Weight":1780,
+  "Weight/Power":6.44927536,
+  "defaultPaintName1":"Jet Black"
+}

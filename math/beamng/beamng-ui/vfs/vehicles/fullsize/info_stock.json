@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":22.6,
+  "0-120 mph":42,
+  "0-200 km/h":50.7,
+  "0-60 mph":8.3,
+  "100-0 km/h":39.6,
+  "100-200 km/h":41.9,
+  "60-0 mph":118.8,
+  "60-100 mph":14.3,
+  "60-120 mph":34.1,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":0.992,
+  "Config Type":"Factory",
+  "Configuration":"V8 (A)",
+  "Description":"Standard trim with alloy wheels, sold to the general public",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"4",
+  "Population":25000,
+  "Power":197,
+  "PowerPeakRPM":"3950 - 4600",
+  "Propulsion":"ICE",
+  "Top Speed":58.7347369,
+  "Torque":375,
+  "TorquePeakRPM":"2950 - 3650",
+  "Transmission":"Automatic",
+  "Value":5000,
+  "Weight":1795,
+  "Weight/Power":9.11167513,
+  "Years":{
+    "max":1994,
+    "min":1990
+  },
+  "defaultPaintName1":"Charcoal"
+}

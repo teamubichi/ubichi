@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.3,
+  "0-100 mph":20.3,
+  "0-120 mph":43.2,
+  "0-200 km/h":37,
+  "0-60 mph":7.9,
+  "100-0 km/h":39.3,
+  "100-200 km/h":28.7,
+  "60-0 mph":120.5,
+  "60-100 mph":12.4,
+  "60-120 mph":35.2,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1,
+  "Config Type":"Factory",
+  "Configuration":"V8 Luxe (A)",
+  "Description":"Classier appearance with chrome trim and whitewall tires",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"4",
+  "Population":15000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":60.3816991,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":5500,
+  "Weight":1815,
+  "Weight/Power":8.13901345,
+  "Years":{
+    "max":1995,
+    "min":1990
+  },
+  "defaultPaintName1":"Deep Plum"
+}

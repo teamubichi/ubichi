@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":9.5,
+  "0-100 mph":23.5,
+  "0-200 km/h":43,
+  "0-60 mph":8.9,
+  "100-0 km/h":39.4,
+  "100-200 km/h":33.5,
+  "60-0 mph":120.8,
+  "60-100 mph":14.6,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.05,
+      -0.205
+    ],
+    [
+      1.35,
+      2.62,
+      1.165
+    ]
+  ],
+  "Braking G":0.998,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"The diesel wagon drift scene is a strange one, but this oddball vehicle can compete with any gasoline powered drifter",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"0",
+  "Population":1,
+  "Power":161,
+  "PowerPeakRPM":"3400 - 4350",
+  "Propulsion":"ICE",
+  "Top Speed":60.4279063,
+  "Torque":350,
+  "TorquePeakRPM":"1350 - 3200",
+  "Transmission":"Manual",
+  "Value":55000,
+  "Weight":1560,
+  "Weight/Power":9.68944099,
+  "defaultPaintName1":"Cactus"
+}

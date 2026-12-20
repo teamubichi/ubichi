@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":4.3,
+  "0-100 mph":9.5,
+  "0-200 km/h":14.9,
+  "0-60 mph":4.1,
+  "100-0 km/h":38.7,
+  "100-200 km/h":10.5,
+  "60-0 mph":118.5,
+  "60-100 mph":5.4,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.81,
+      -0.244
+    ],
+    [
+      1.28,
+      2.495,
+      1.19
+    ]
+  ],
+  "Braking G":1.015,
+  "Config Type":"Custom",
+  "Configuration":"Off-Road (DCT)",
+  "Description":"A homebrew off-road monster",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":46,
+  "Performance Class":"8",
+  "Population":10,
+  "Power":307,
+  "PowerPeakRPM":"6250 - 7000",
+  "Propulsion":"ICE",
+  "Top Speed":70.3040698,
+  "Torque":375,
+  "TorquePeakRPM":"3550 - 5450",
+  "Transmission":"DCT",
+  "Value":45000,
+  "Weight":1390,
+  "Weight/Power":4.5276873,
+  "defaultPaintName1":"Solar Yellow"
+}

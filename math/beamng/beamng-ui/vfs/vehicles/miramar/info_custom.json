@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":19.6,
+  "0-60 mph":8.3,
+  "100-0 km/h":43.3,
+  "60-0 mph":130.7,
+  "60-100 mph":11.3,
+  "BoundingBox":[
+    [
+      -0.56,
+      -1.67,
+      -0.25
+    ],
+    [
+      1.2,
+      2.65,
+      1.19
+    ]
+  ],
+  "Braking G":0.908,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"Customized with race parts and JDM wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Performance Class":"6",
+  "Population":20,
+  "Power":172,
+  "PowerPeakRPM":"7050 - 7750",
+  "Propulsion":"ICE",
+  "Top Speed":54.206562,
+  "Torque":175,
+  "TorquePeakRPM":"5700 - 6950",
+  "Transmission":"Manual",
+  "Value":42000,
+  "Weight":1110,
+  "Weight/Power":6.45348837,
+  "defaultPaintName1":"Navy Blue",
+  "defaultPaintName2":"Steel Blue",
+  "defaultPaintName3":"Matte Black"
+}

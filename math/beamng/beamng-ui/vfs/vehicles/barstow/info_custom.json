@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":11.1,
+  "0-100 mph":16.4,
+  "0-120 mph":10.8,
+  "0-200 km/h":20.5,
+  "0-60 mph":10.9,
+  "100-0 km/h":38.4,
+  "100-200 km/h":9.4,
+  "60-0 mph":114.8,
+  "60-100 mph":5.5,
+  "60-120 mph":6.2,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.26
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":1.023,
+  "Config Type":"Custom",
+  "Configuration":"Nightsnake (M)",
+  "Description":"A modified Kingsnake with a more powerful supercharger and special wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":33,
+  "Performance Class":"9",
+  "Population":20,
+  "Power":507,
+  "PowerPeakRPM":"4750 - 5250",
+  "Propulsion":"ICE",
+  "Top Speed":76.4172721,
+  "Torque":840,
+  "TorquePeakRPM":"3200 - 3950",
+  "Transmission":"Manual",
+  "Value":75000,
+  "Weight":1705,
+  "Weight/Power":3.36291913,
+  "defaultPaintName1":"Midnight Blue",
+  "defaultPaintName2":"Matte Black",
+  "defaultPaintName3":"Matte Black"
+}

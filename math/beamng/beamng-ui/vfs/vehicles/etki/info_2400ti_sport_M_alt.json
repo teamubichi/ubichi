@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8,
+  "0-100 mph":18.5,
+  "0-120 mph":21.2,
+  "0-200 km/h":33.7,
+  "0-60 mph":7.6,
+  "100-0 km/h":36.2,
+  "100-200 km/h":25.7,
+  "60-0 mph":110.2,
+  "60-100 mph":10.9,
+  "60-120 mph":15.9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.087,
+  "Config Type":"Factory",
+  "Configuration":"2400ti TTSport (M)",
+  "Description":"Facelifted sport model, with anti-lock brakes, a turbo, sport suspension, wheels, and a spoiler",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":28,
+  "Performance Class":"6",
+  "Population":600,
+  "Power":206,
+  "PowerPeakRPM":"5300 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":64.2618311,
+  "Torque":295,
+  "TorquePeakRPM":"3300 - 4800",
+  "Transmission":"Manual",
+  "Value":26000,
+  "Weight":1445,
+  "Weight/Power":7.01456311,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Midnight Pearl"
+}

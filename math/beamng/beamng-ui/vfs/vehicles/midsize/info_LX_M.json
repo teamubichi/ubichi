@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":10.5,
+  "0-100 mph":26.3,
+  "0-120 mph":53.3,
+  "0-200 km/h":78.9,
+  "0-60 mph":9.6,
+  "100-0 km/h":37.9,
+  "100-200 km/h":68.4,
+  "60-0 mph":113.2,
+  "60-100 mph":16.7,
+  "60-120 mph":45.1,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.06,
+      -0.195
+    ],
+    [
+      1.33,
+      2.76,
+      1.22
+    ]
+  ],
+  "Braking G":1.037,
+  "Config Type":"Factory",
+  "Configuration":"2.0 LX (M)",
+  "Description":"Mid-trim model with a more powerful DOHC engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":6000,
+  "Power":145,
+  "PowerPeakRPM":"5500 - 6300",
+  "Propulsion":"ICE",
+  "Top Speed":56.6730115,
+  "Torque":190,
+  "TorquePeakRPM":"3800 - 5500",
+  "Transmission":"Manual",
+  "Value":5500,
+  "Weight":1405,
+  "Weight/Power":9.68965517,
+  "defaultPaintName1":"Silver"
+}

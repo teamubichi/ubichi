@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":8.9,
+  "0-100 mph":15.3,
+  "0-200 km/h":22.6,
+  "0-60 mph":8.7,
+  "100-0 km/h":37.3,
+  "100-200 km/h":13.7,
+  "60-0 mph":111,
+  "60-100 mph":6.6,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.142
+    ],
+    [
+      1.365,
+      2.33,
+      0.98
+    ]
+  ],
+  "Braking G":1.055,
+  "Config Type":"Factory",
+  "Configuration":"350 (M)",
+  "Description":"The 350 has a powerful 3.5 liter V8 and alloy wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"7",
+  "Population":100,
+  "Power":288,
+  "PowerPeakRPM":"7050 - 7900",
+  "Propulsion":"ICE",
+  "Top Speed":73.935972,
+  "Torque":310,
+  "TorquePeakRPM":"3950 - 6400",
+  "Transmission":"Manual",
+  "Value":80000,
+  "Weight":1355,
+  "Weight/Power":4.70486111,
+  "defaultPaintName1":"Rosso Scarlatto"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.6,
+  "0-100 mph":16.3,
+  "0-120 mph":0,
+  "0-200 km/h":30.5,
+  "0-60 mph":6.3,
+  "100-0 km/h":32.8,
+  "100-200 km/h":23.8,
+  "60-0 mph":99.1,
+  "60-100 mph":10,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.233
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.2,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 190Sd (DCT)",
+  "Description":"Sport model with a 4-cylinder diesel engine and sport suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":11000,
+  "Power":194,
+  "PowerPeakRPM":"3500 - 4000",
+  "Propulsion":"ICE",
+  "Top Speed":62.697339,
+  "Torque":405,
+  "TorquePeakRPM":"1700 - 3350",
+  "Transmission":"DCT",
+  "Value":28900,
+  "Weight":1515,
+  "Weight/Power":7.80927835,
+  "defaultPaintName1":"Noir Profond"
+}

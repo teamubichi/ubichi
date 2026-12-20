@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":6.9,
+  "0-100 mph":12.4,
+  "0-120 mph":18.3,
+  "0-60 mph":6.6,
+  "100-0 km/h":35.4,
+  "60-0 mph":107.6,
+  "60-100 mph":5.8,
+  "60-120 mph":12.2,
+  "BoundingBox":[
+    [
+      -0.175,
+      -2.01,
+      -0.24
+    ],
+    [
+      1.95,
+      3.2,
+      1.225
+    ]
+  ],
+  "Braking G":1.111,
+  "Config Type":"Custom",
+  "Configuration":"Drift Missile (M)",
+  "Description":"Stripped down, powered by a big block v8, ready to get sideways",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"6",
+  "Population":40,
+  "Power":522,
+  "PowerPeakRPM":4700,
+  "Propulsion":"ICE",
+  "Top Speed":54.5732386,
+  "Torque":785,
+  "TorquePeakRPM":4000,
+  "Transmission":"Manual",
+  "Value":16000,
+  "Weight":1770,
+  "Weight/Power":3.3908046,
+  "defaultPaintName1":"Flame Orange",
+  "defaultPaintName3":"Bone White"
+}

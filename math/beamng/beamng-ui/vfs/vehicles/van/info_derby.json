@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":10.4,
+  "0-100 mph":38.9,
+  "0-60 mph":9.8,
+  "100-0 km/h":38.3,
+  "60-0 mph":117.4,
+  "60-100 mph":29.2,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.5,
+      -1.35,
+      -0.308
+    ],
+    [
+      1.61,
+      4.16,
+      1.73
+    ]
+  ],
+  "Braking G":1.026,
+  "Config Type":"Factory",
+  "Configuration":"The Disastrous (A)",
+  "Description":"Suitable replacement for track-side haybales",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":100,
+  "Power":210,
+  "PowerPeakRPM":"4000 - 4750",
+  "Propulsion":"ICE",
+  "Top Speed":48.193656,
+  "Torque":390,
+  "TorquePeakRPM":"2950 - 3700",
+  "Transmission":"Automatic",
+  "Value":2000,
+  "Weight":2260,
+  "Weight/Power":10.7619048,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Cream",
+  "defaultPaintName2":"Cream",
+  "defaultPaintName3":"Charcoal"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":3.4,
+  "0-100 mph":5.2,
+  "0-200 km/h":6.6,
+  "0-300 km/h":13.9,
+  "0-60 mph":3.3,
+  "100-0 km/h":32.8,
+  "100-200 km/h":3.2,
+  "60-0 mph":99.4,
+  "60-100 mph":1.8,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.246
+    ],
+    [
+      1.66,
+      3.04,
+      1.41
+    ]
+  ],
+  "Braking G":1.197,
+  "Config Type":"Custom",
+  "Configuration":"Drag (A)",
+  "Description":"The Drag version has a supercharged V8 and drag slicks, but the leaf spring suspension requires a careful launch",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":10,
+  "Power":1373,
+  "PowerPeakRPM":"5400 - 6250",
+  "Propulsion":"ICE",
+  "Top Speed":87.8200193,
+  "Torque":1805,
+  "TorquePeakRPM":"4850 - 5500",
+  "Transmission":"Automatic",
+  "Value":48000,
+  "Weight":1795,
+  "Weight/Power":1.30735615,
+  "defaultPaintName1":"Citrus Orange",
+  "defaultPaintName2":"Chrome"
+}

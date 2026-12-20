@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":22.3,
+  "0-100 mph":59.5,
+  "0-60 mph":21.3,
+  "100-0 km/h":46.9,
+  "60-0 mph":142.4,
+  "60-100 mph":38.3,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      4.46,
+      2.35
+    ]
+  ],
+  "Braking G":0.839,
+  "Config Type":"Factory",
+  "Configuration":"T65 Fifth Wheel Upfit (M)",
+  "Description":"2-axle heavy duty truck with a fifth wheel and a day cab",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":26,
+  "Performance Class":"1",
+  "Population":10000,
+  "Power":313,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":49.6958363,
+  "Torque":1475,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":25000,
+  "Weight":6725,
+  "Weight/Power":21.485623,
+  "defaultPaintName1":"Verdant Green"
+}

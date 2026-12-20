@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":10.7,
+  "0-100 mph":36.9,
+  "0-60 mph":10.1,
+  "100-0 km/h":40.1,
+  "60-0 mph":120.5,
+  "60-100 mph":26.8,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.18,
+      -0.225
+    ],
+    [
+      1.315,
+      2.735,
+      1.61
+    ]
+  ],
+  "Braking G":0.979,
+  "Config Type":"Police",
+  "Configuration":"Police Package (A)",
+  "Description":"Basic model fitted with police equipment and a 3.3L V6 engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":2000,
+  "Power":136,
+  "PowerPeakRPM":"4650 - 5450",
+  "Propulsion":"ICE",
+  "Top Speed":49.8200102,
+  "Torque":225,
+  "TorquePeakRPM":"2850 - 4100",
+  "Transmission":"Automatic",
+  "Value":3000,
+  "Weight":1505,
+  "Weight/Power":11.0661765,
+  "defaultPaintName1":"Pearl White"
+}

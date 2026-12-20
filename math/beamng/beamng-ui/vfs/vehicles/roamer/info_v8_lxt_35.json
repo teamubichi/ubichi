@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":11.9,
+  "0-100 mph":44.5,
+  "0-60 mph":11.1,
+  "100-0 km/h":40,
+  "60-0 mph":122.7,
+  "60-100 mph":33.3,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.095,
+      1.44
+    ]
+  ],
+  "Braking G":0.983,
+  "Config Type":"Factory",
+  "Configuration":"Diesel V8 LXT35 (A)",
+  "Description":"The LXT35 brings heavy duty D-Series parts to the Roamer line, resulting in a comfortable yet powerful towing machine",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":46,
+  "Performance Class":"5",
+  "Population":1100,
+  "Power":181,
+  "PowerPeakRPM":"2950 - 3500",
+  "Propulsion":"ICE",
+  "Top Speed":47.4604321,
+  "Torque":515,
+  "TorquePeakRPM":"1400 - 2200",
+  "Transmission":"Automatic",
+  "Value":19000,
+  "Weight":2680,
+  "Weight/Power":14.8066298,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Gray",
+  "defaultPaintName2":"Carbon Gray"
+}

@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":10.2,
+  "0-100 mph":29.4,
+  "0-60 mph":9.6,
+  "100-0 km/h":41.3,
+  "60-0 mph":127,
+  "60-100 mph":19.8,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.228
+    ],
+    [
+      1.408,
+      2.77,
+      1.15
+    ]
+  ],
+  "Braking G":0.952,
+  "Config Type":"Factory",
+  "Configuration":"S 3800 (A)",
+  "Description":"Features a 3.8 liter V6, 4-speed automatic transmission, improved interior and alloy wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Population":2500,
+  "Power":152,
+  "PowerPeakRPM":"4600 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":55.0450842,
+  "Torque":255,
+  "TorquePeakRPM":"3100 - 4000",
+  "Transmission":"Automatic",
+  "Value":3600,
+  "Weight":1625,
+  "Weight/Power":10.6907895,
+  "defaultPaintName1":"Shale Green"
+}

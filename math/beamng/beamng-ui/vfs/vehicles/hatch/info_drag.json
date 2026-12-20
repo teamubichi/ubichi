@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":3.5,
+  "0-100 mph":6.3,
+  "0-120 mph":21.5,
+  "0-200 km/h":8.8,
+  "0-60 mph":3.4,
+  "100-0 km/h":42.1,
+  "100-200 km/h":5.3,
+  "60-0 mph":129.5,
+  "60-100 mph":2.9,
+  "60-120 mph":15.1,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.223
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":0.935,
+  "Config Type":"Custom",
+  "Configuration":"Drag (Sequential)",
+  "Description":"Tuned for drag racing with a 2.0L engine and sequential transmission",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo + N2O",
+  "Off-Road Score":21,
+  "Performance Class":"6",
+  "Population":40,
+  "Power":1143,
+  "PowerPeakRPM":"5800 - 7200",
+  "Propulsion":"ICE",
+  "Top Speed":79.397119,
+  "Torque":2180,
+  "TorquePeakRPM":2550,
+  "Transmission":"Sequential",
+  "Value":32000,
+  "Weight":1030,
+  "Weight/Power":0.901137358,
+  "defaultPaintName1":"Carbon Gray",
+  "defaultPaintName2":"Charcoal",
+  "defaultPaintName3":"Charcoal"
+}

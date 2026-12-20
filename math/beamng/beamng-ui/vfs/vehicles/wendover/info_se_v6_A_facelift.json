@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.9,
+  "0-100 mph":28.1,
+  "0-200 km/h":95.6,
+  "0-60 mph":9.4,
+  "100-0 km/h":41.5,
+  "100-200 km/h":85.7,
+  "60-0 mph":127.6,
+  "60-100 mph":18.8,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.228
+    ],
+    [
+      1.408,
+      2.74,
+      1.15
+    ]
+  ],
+  "Braking G":0.948,
+  "Config Type":"Factory",
+  "Configuration":"SE 3800 (Facelift) (A)",
+  "Description":"Features a 3.8 liter V6, 4-speed automatic transmission, improved interior and chrome alloy wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Population":2500,
+  "Power":155,
+  "PowerPeakRPM":"4600 - 5250",
+  "Propulsion":"ICE",
+  "Top Speed":55.7725761,
+  "Torque":255,
+  "TorquePeakRPM":"3100 - 4000",
+  "Transmission":"Automatic",
+  "Value":4100,
+  "Weight":1620,
+  "Weight/Power":10.4516129,
+  "Years":{
+    "max":1995,
+    "min":1992
+  },
+  "defaultPaintName1":"Deep Plum"
+}

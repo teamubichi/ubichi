@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.1,
+  "0-100 mph":26.3,
+  "0-60 mph":7.6,
+  "100-0 km/h":46.4,
+  "60-0 mph":140.8,
+  "60-100 mph":18.7,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.54,
+      -0.4233
+    ],
+    [
+      1.82,
+      4.5237,
+      1.614
+    ]
+  ],
+  "Braking G":0.848,
+  "Config Type":"Custom",
+  "Configuration":"D35 'Beast' (A)",
+  "Description":"A 3-ton behemoth loaded with accessories, the Beast represents the practice of shortening a crew-cab frame to accept a short bed, a configuration not offered from the factory by most truck manufacturers of the period",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":50,
+  "Power":328,
+  "PowerPeakRPM":"3800 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":48.9850836,
+  "Torque":630,
+  "TorquePeakRPM":"2650 - 3700",
+  "Transmission":"Automatic",
+  "Value":25500,
+  "Weight":2915,
+  "Weight/Power":8.88719512,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Scarlet Red",
+  "defaultPaintName2":"Jet Black"
+}

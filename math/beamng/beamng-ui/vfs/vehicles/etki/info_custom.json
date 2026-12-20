@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.2,
+  "0-100 mph":14,
+  "0-120 mph":14.4,
+  "0-200 km/h":19.1,
+  "0-60 mph":7.4,
+  "100-0 km/h":37.3,
+  "100-200 km/h":10.9,
+  "60-0 mph":113.9,
+  "60-100 mph":6.5,
+  "60-120 mph":9.2,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.055,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"Equipped with race suspension, an upgraded turbo, aftermarket wheels and subtle body mods",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"7",
+  "Population":15,
+  "Power":351,
+  "PowerPeakRPM":"5050 - 5850",
+  "Propulsion":"ICE",
+  "Top Speed":73.0511875,
+  "Torque":515,
+  "TorquePeakRPM":"3750 - 4750",
+  "Transmission":"Manual",
+  "Value":42000,
+  "Weight":1470,
+  "Weight/Power":4.18803419,
+  "Years":{
+    "max":1989,
+    "min":1985
+  },
+  "defaultPaintName1":"Pearl White"
+}

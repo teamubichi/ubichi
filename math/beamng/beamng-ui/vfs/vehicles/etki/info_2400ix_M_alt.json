@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":10.8,
+  "0-100 mph":31.8,
+  "0-120 mph":47.2,
+  "0-60 mph":10,
+  "100-0 km/h":38.1,
+  "60-0 mph":116.7,
+  "60-100 mph":21.8,
+  "60-120 mph":39.1,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.031,
+  "Config Type":"Factory",
+  "Configuration":"2400ix (M)",
+  "Description":"All-wheel drive facelift model with anti-lock brakes and sport wheels, equipped with a 2.4 liter engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":500,
+  "Power":142,
+  "PowerPeakRPM":"5450 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":53.7945834,
+  "Torque":195,
+  "TorquePeakRPM":"3350 - 5150",
+  "Transmission":"Manual",
+  "Value":9000,
+  "Weight":1445,
+  "Weight/Power":10.1760563,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Navy Blue"
+}

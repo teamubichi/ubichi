@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":6.3,
+  "0-100 mph":15.7,
+  "0-200 km/h":29.5,
+  "0-60 mph":6,
+  "100-0 km/h":40,
+  "100-200 km/h":23.2,
+  "60-0 mph":122.9,
+  "60-100 mph":9.6,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.43,
+      -0.375
+    ],
+    [
+      1.78,
+      4.175,
+      1.73
+    ]
+  ],
+  "Braking G":0.982,
+  "Config Type":"Custom",
+  "Configuration":"H15 Vanster Off-Road (M)",
+  "Description":"The Off-Road H15 has lifted off-road suspension, 33 inch off-road tires, custom bumpers, and a snorkel",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":45,
+  "Performance Class":"6",
+  "Population":50,
+  "Power":445,
+  "PowerPeakRPM":"4250 - 5050",
+  "Propulsion":"ICE",
+  "Top Speed":63.1250229,
+  "Torque":800,
+  "TorquePeakRPM":"2950 - 3700",
+  "Transmission":"Manual",
+  "Value":30000,
+  "Weight":2685,
+  "Weight/Power":6.03370787,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Jet Black"
+}

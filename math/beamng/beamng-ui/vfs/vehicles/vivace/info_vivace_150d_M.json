@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9.6,
+  "0-100 mph":25,
+  "0-120 mph":0,
+  "0-200 km/h":71.4,
+  "0-60 mph":9.1,
+  "100-0 km/h":31.9,
+  "100-200 km/h":61.9,
+  "60-0 mph":99,
+  "60-100 mph":15.9,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.228
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.234,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 150d (M)",
+  "Description":"Base model with a larger 4-cylinder diesel engine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":5000,
+  "Power":150,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":55.6648811,
+  "Torque":315,
+  "TorquePeakRPM":"1700 - 3250",
+  "Transmission":"Manual",
+  "Value":24500,
+  "Weight":1500,
+  "Weight/Power":10,
+  "defaultPaintName1":"Gris Fer"
+}

@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":45.4,
+  "0-60 mph":40.4,
+  "100-0 km/h":44.8,
+  "60-0 mph":137.1,
+  "BoundingBox":[
+    [
+      -1,
+      -1.54,
+      -0.319
+    ],
+    [
+      2.11,
+      11.09,
+      2.675
+    ]
+  ],
+  "Braking G":0.877,
+  "Brand":"Wentward",
+  "Config Type":"Service",
+  "Configuration":"Base",
+  "Description":"Equipped with 4 speed automatic, smaller turbocharger, and no accessories",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Name":"DT40L",
+  "Off-Road Score":23,
+  "Population":10000,
+  "Power":279,
+  "PowerPeakRPM":1900,
+  "Propulsion":"ICE",
+  "Top Speed":28.6326618,
+  "Torque":1225,
+  "TorquePeakRPM":1200,
+  "Transmission":"Automatic",
+  "Value":30000,
+  "Weight":12245,
+  "Weight/Power":43.8888889,
+  "defaultPaintName1":"Pearl White"
+}

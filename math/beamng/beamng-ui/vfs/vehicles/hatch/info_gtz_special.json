@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":20,
+  "0-120 mph":70.2,
+  "0-60 mph":8.6,
+  "100-0 km/h":34,
+  "60-0 mph":103.3,
+  "60-100 mph":11.5,
+  "60-120 mph":62.6,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.202
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.155,
+  "Config Type":"Factory",
+  "Configuration":"2.0 GTz Special Edition (M)",
+  "Description":"Sport model with stiffer suspension, special larger engine, alloy wheels, dedicated visuals and special factory graphics",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":500,
+  "Power":147,
+  "PowerPeakRPM":"5750 - 6800",
+  "Propulsion":"ICE",
+  "Top Speed":55.3506377,
+  "Torque":190,
+  "TorquePeakRPM":"4150 - 5350",
+  "Transmission":"Manual",
+  "Value":12000,
+  "Weight":1000,
+  "Weight/Power":6.80272109,
+  "defaultPaintName1":"Silver",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Carbon Gray"
+}

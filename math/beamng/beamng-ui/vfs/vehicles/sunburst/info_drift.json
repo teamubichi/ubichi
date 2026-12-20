@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.3,
+  "0-100 mph":11.4,
+  "0-120 mph":25.4,
+  "0-200 km/h":16.1,
+  "0-60 mph":6.2,
+  "100-0 km/h":35.4,
+  "100-200 km/h":9.8,
+  "60-0 mph":107.7,
+  "60-100 mph":5.3,
+  "60-120 mph":19.9,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.81,
+      -0.2
+    ],
+    [
+      1.28,
+      2.495,
+      1.19
+    ]
+  ],
+  "Braking G":1.109,
+  "Config Type":"Custom",
+  "Configuration":"Drift Missile (M)",
+  "Description":"Stripped down, with a welded rear diff and drift steering for a slightly unconventional drift car",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":28,
+  "Performance Class":"8",
+  "Population":10,
+  "Power":353,
+  "PowerPeakRPM":"6400 - 7500",
+  "Propulsion":"ICE",
+  "Top Speed":69.5151771,
+  "Torque":395,
+  "TorquePeakRPM":"5300 - 6500",
+  "Transmission":"Manual",
+  "Value":33000,
+  "Weight":1320,
+  "Weight/Power":3.73937677,
+  "defaultPaintName1":"Earth"
+}

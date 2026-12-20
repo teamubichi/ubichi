@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":20.6,
+  "0-60 mph":19,
+  "100-0 km/h":62.8,
+  "60-0 mph":191.6,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2033
+    ],
+    [
+      1.15,
+      1.542,
+      1.318
+    ]
+  ],
+  "Braking G":0.626,
+  "Config Type":"Factory",
+  "Configuration":"LX (M)",
+  "Description":"The LX model features nicer wheels, sport exhaust, mudflaps and an extra mirror",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":2000,
+  "Power":34,
+  "PowerPeakRPM":"5450 - 6050",
+  "Propulsion":"ICE",
+  "Top Speed":34.0581403,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4950",
+  "Transmission":"Manual",
+  "Value":3500,
+  "Weight":530,
+  "Weight/Power":15.5882353,
+  "defaultPaintName1":"Scarlet Red",
+  "defaultPaintName2":"Jet Black"
+}

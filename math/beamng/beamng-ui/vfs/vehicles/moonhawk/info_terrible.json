@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":11,
+  "0-100 mph":34.1,
+  "0-60 mph":10.3,
+  "100-0 km/h":36.8,
+  "60-0 mph":112.1,
+  "60-100 mph":23.8,
+  "BoundingBox":[
+    [
+      -0.25,
+      -1.96,
+      -0.248
+    ],
+    [
+      1.79,
+      3.3,
+      1.16
+    ]
+  ],
+  "Braking G":1.069,
+  "Config Type":"Custom",
+  "Configuration":"The Terrible (M)",
+  "Description":"Unnecessary components are removed to make this into an excellent dirt racer",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"4",
+  "Population":100,
+  "Power":151,
+  "PowerPeakRPM":4500,
+  "Propulsion":"ICE",
+  "Top Speed":51.0760194,
+  "Torque":320,
+  "TorquePeakRPM":1900,
+  "Transmission":"Manual",
+  "Value":5500,
+  "Weight":1555,
+  "Weight/Power":10.2980132,
+  "Years":{
+    "max":1978,
+    "min":1973
+  },
+  "defaultPaintName1":"Aquamarine",
+  "defaultPaintName3":"Carbon Gray"
+}

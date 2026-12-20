@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9.1,
+  "0-100 mph":21.6,
+  "0-120 mph":40.8,
+  "0-200 km/h":44.7,
+  "0-60 mph":8.7,
+  "100-0 km/h":39.9,
+  "100-200 km/h":35.6,
+  "60-0 mph":119.7,
+  "60-100 mph":12.9,
+  "60-120 mph":32.8,
+  "BoundingBox":[
+    [
+      -0.545,
+      -1.25,
+      -0.21
+    ],
+    [
+      1.165,
+      3.05,
+      1.09
+    ]
+  ],
+  "Braking G":0.985,
+  "Config Type":"Factory",
+  "Configuration":"The Malodorous (M)",
+  "Description":"Overpower the competion like the smell of damp, moldy interior overpowers your sense of smell with this agile-but-fragile derby racer",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":32,
+  "Performance Class":"4",
+  "Population":10,
+  "Power":149,
+  "PowerPeakRPM":"5750 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":59.7259242,
+  "Torque":195,
+  "TorquePeakRPM":"3800 - 5200",
+  "Transmission":"Manual",
+  "Value":700,
+  "Weight":1155,
+  "Weight/Power":7.75167785,
+  "defaultPaintName1":"Verdant Green"
+}

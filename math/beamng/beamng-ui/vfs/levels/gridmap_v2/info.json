@@ -1,0 +1,74 @@
+{
+	"title": "levels.gridmap.info.title",
+"description": "levels.gridmap.info.description",
+	"previews": ["gridmap_preview.jpg"],
+	"size": [2048, 2048],
+	"biome": "levels.gridmap.info.biome",
+	"roads": "levels.gridmap.info.roads",
+	"suitablefor": "levels.gridmap.info.suitablefor",
+	"features": "levels.gridmap.info.features",
+	"authors": "BeamNG",
+"defaultSpawnPointName":"spawn_middle",
+"spawnPoints":[
+  {
+    "translationId":"levels.gridmap.spawnpoints.middle",
+    "objectname":"spawn_middle",
+    "preview":"gridmap_preview_middle.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.ai_city",
+    "objectname":"spawn_ai_city",
+    "preview":"gridmap_preview_ai_city.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.collisions",
+    "objectname":"spawn_collisions",
+    "preview":"gridmap_preview_collisions.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.drag",
+    "objectname":"spawn_drag",
+    "preview":"gridmap_preview_drag.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.groundmodels",
+    "objectname":"spawn_groundmodels",
+    "preview":"gridmap_preview_groundmodels.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.halfpipes",
+    "objectname":"spawn_halfpipes",
+    "preview":"gridmap_preview_halfpipes.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.handling",
+    "objectname":"spawn_handling",
+    "preview":"gridmap_preview_handling.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.offroad",
+    "objectname":"spawn_offroad",
+    "preview":"gridmap_preview_offroad.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.rivers",
+    "objectname":"spawn_rivers",
+    "preview":"gridmap_preview_rivers.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.skycurves",
+    "objectname":"spawn_skycurves",
+    "preview":"gridmap_preview_skycurves.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.spherical_pits",
+    "objectname":"spawn_spherical_pits",
+    "preview":"gridmap_preview_spherical_pits.jpg"
+  },
+  {
+    "translationId":"levels.gridmap.spawnpoints.suspension",
+    "objectname":"spawn_suspension",
+    "preview":"gridmap_preview_suspension.jpg"
+  }
+]
+}

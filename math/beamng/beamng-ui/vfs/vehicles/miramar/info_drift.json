@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":8.3,
+  "0-100 mph":16.7,
+  "0-60 mph":7.9,
+  "100-0 km/h":45.6,
+  "60-0 mph":141,
+  "60-100 mph":8.8,
+  "BoundingBox":[
+    [
+      -0.51,
+      -1.62,
+      -0.25
+    ],
+    [
+      1.15,
+      2.59,
+      1.19
+    ]
+  ],
+  "Braking G":0.863,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"A powerful twin cam engine and a welded differential ensure this Miramar gets sideways in style",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":10,
+  "Power":203,
+  "PowerPeakRPM":"7200 - 8000",
+  "Propulsion":"ICE",
+  "Top Speed":52.8283189,
+  "Torque":200,
+  "TorquePeakRPM":"5850 - 7450",
+  "Transmission":"Manual",
+  "Value":57000,
+  "Weight":1095,
+  "Weight/Power":5.39408867,
+  "defaultPaintName1":"Clementine",
+  "defaultPaintName2":"Clementine",
+  "defaultPaintName3":"Chrome"
+}

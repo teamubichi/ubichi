@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8,
+  "0-100 mph":17.5,
+  "0-120 mph":0,
+  "0-200 km/h":28.4,
+  "0-60 mph":7.7,
+  "100-0 km/h":44.3,
+  "100-200 km/h":20.4,
+  "60-0 mph":136.8,
+  "60-100 mph":9.8,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.888,
+  "Config Type":"Factory",
+  "Configuration":"423 V8 Marshal 4-Door Hardtop (M)",
+  "Description":"Luxury trim 4-door hardtop equipped with a 423 cubic inch 'Ultra-Thrust' big-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":100,
+  "Power":299,
+  "PowerPeakRPM":"4200 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":61.4946613,
+  "Torque":550,
+  "TorquePeakRPM":"2700 - 3550",
+  "Transmission":"Manual",
+  "Value":32000,
+  "Weight":1780,
+  "Weight/Power":5.95317726,
+  "defaultPaintName1":"Brilliant Burgundy",
+  "defaultPaintName2":"Alpine White",
+  "defaultPaintName3":"Chrome"
+}

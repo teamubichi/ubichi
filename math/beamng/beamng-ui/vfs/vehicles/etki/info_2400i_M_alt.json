@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":10.5,
+  "0-100 mph":29.8,
+  "0-120 mph":44.8,
+  "0-60 mph":9.8,
+  "100-0 km/h":38.6,
+  "60-0 mph":118.4,
+  "60-100 mph":20,
+  "60-120 mph":36.9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.017,
+  "Config Type":"Factory",
+  "Configuration":"2400i (M)",
+  "Description":"Mid-trim facelift model with anti-lock brakes, equipped with a 2.4 liter engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":3500,
+  "Power":142,
+  "PowerPeakRPM":"5450 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":53.7344238,
+  "Torque":195,
+  "TorquePeakRPM":"3350 - 5150",
+  "Transmission":"Manual",
+  "Value":8000,
+  "Weight":1420,
+  "Weight/Power":10,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Silver"
+}

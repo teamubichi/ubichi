@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":4.9,
+  "0-100 mph":9.6,
+  "0-120 mph":13.6,
+  "0-200 km/h":14.4,
+  "0-60 mph":4.7,
+  "100-0 km/h":31,
+  "100-200 km/h":9.5,
+  "60-0 mph":96.1,
+  "60-100 mph":4.8,
+  "60-120 mph":9,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.207
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.269,
+  "Config Type":"Custom",
+  "Configuration":"Track (M)",
+  "Description":"A track ready version derived from the TTSport Evolution",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"8",
+  "Population":5,
+  "Power":418,
+  "PowerPeakRPM":"5900 - 6700",
+  "Propulsion":"ICE",
+  "Top Speed":79.5557459,
+  "Torque":515,
+  "TorquePeakRPM":"4800 - 5750",
+  "Transmission":"Manual",
+  "Value":88000,
+  "Weight":1470,
+  "Weight/Power":3.51674641,
+  "Years":{
+    "max":1989,
+    "min":1987
+  },
+  "defaultPaintName1":"Pearl White"
+}

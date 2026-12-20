@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":20.7,
+  "0-100 mph":54.5,
+  "0-60 mph":19.8,
+  "100-0 km/h":45.9,
+  "60-0 mph":139.4,
+  "60-100 mph":34.6,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      4.46,
+      2.75
+    ]
+  ],
+  "Braking G":0.856,
+  "Config Type":"Custom",
+  "Configuration":"T75 Patriot Special (M)",
+  "Description":"3-axle heavy duty truck with a fifth wheel, a sleeper cab, custom exhaust pipes, special accessories, and a unique patriotic livery",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":50,
+  "Power":412,
+  "PowerPeakRPM":1550,
+  "Propulsion":"ICE",
+  "Top Speed":48.8177113,
+  "Torque":2020,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":75000,
+  "Weight":7710,
+  "Weight/Power":18.7135922,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Pearl White"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":18,
+  "0-60 mph":16.7,
+  "100-0 km/h":66.6,
+  "60-0 mph":206.9,
+  "Body Style":"Flatbed",
+  "BoundingBox":[
+    [
+      -0.86,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.96,
+      6.212,
+      1.91111
+    ]
+  ],
+  "Braking G":0.591,
+  "Config Type":"Service",
+  "Configuration":"H45 Diesel Cabster Rollback Upfit (A)",
+  "Description":"Heavy duty variant equipped with a rollback upfit",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":33,
+  "Performance Class":"2",
+  "Population":10000,
+  "Power":182,
+  "PowerPeakRPM":"3000 - 3500",
+  "Propulsion":"ICE",
+  "Top Speed":41.149202,
+  "Torque":515,
+  "TorquePeakRPM":"1350 - 2200",
+  "Transmission":"Automatic",
+  "Value":17000,
+  "Weight":3875,
+  "Weight/Power":21.2912088,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Flame Orange",
+  "defaultPaintName2":"Gray"
+}

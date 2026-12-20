@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":12.2,
+  "0-100 mph":78.1,
+  "0-60 mph":11.3,
+  "100-0 km/h":48.2,
+  "60-0 mph":146.7,
+  "60-100 mph":66.8,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.26
+    ],
+    [
+      1.66,
+      3.04,
+      1.41
+    ]
+  ],
+  "Braking G":0.816,
+  "Config Type":"Factory",
+  "Configuration":"V8 Dual-Matic (A)",
+  "Description":"Equipped with a 2-speed automatic",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"2",
+  "Population":700,
+  "Power":155,
+  "PowerPeakRPM":"3500 - 4050",
+  "Propulsion":"ICE",
+  "Top Speed":44.9350724,
+  "Torque":355,
+  "TorquePeakRPM":"1550 - 2350",
+  "Transmission":"Automatic",
+  "Value":24000,
+  "Weight":1820,
+  "Weight/Power":11.7419355,
+  "defaultPaintName1":"Mint",
+  "defaultPaintName2":"Forest Green"
+}

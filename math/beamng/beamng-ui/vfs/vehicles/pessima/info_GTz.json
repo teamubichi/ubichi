@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":6.7,
+  "0-100 mph":15.9,
+  "0-200 km/h":25.9,
+  "0-60 mph":6.1,
+  "100-0 km/h":35.8,
+  "100-200 km/h":19.3,
+  "60-0 mph":109.2,
+  "60-100 mph":9.8,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.93,
+      -0.215
+    ],
+    [
+      1.3,
+      2.6,
+      1.14
+    ]
+  ],
+  "Braking G":1.098,
+  "Config Type":"Factory",
+  "Configuration":"2.0 GTz (M)",
+  "Description":"Equipped with a turbo and all-wheel drive, the GTz is the ultimate Pessima",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"6",
+  "Population":1500,
+  "Power":224,
+  "PowerPeakRPM":"6050 - 6800",
+  "Propulsion":"ICE",
+  "Top Speed":66.5283135,
+  "Torque":275,
+  "TorquePeakRPM":"4300 - 5600",
+  "Transmission":"Manual",
+  "Value":12000,
+  "Weight":1370,
+  "Weight/Power":6.11607143,
+  "defaultPaintName1":"Jet Black"
+}

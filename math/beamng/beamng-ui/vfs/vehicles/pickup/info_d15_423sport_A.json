@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":22.7,
+  "0-60 mph":8.6,
+  "100-0 km/h":40,
+  "60-0 mph":122.8,
+  "60-100 mph":14.1,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.58,
+      -1.41,
+      -0.3099
+    ],
+    [
+      1.68,
+      3.54,
+      1.41
+    ]
+  ],
+  "Braking G":0.982,
+  "Config Type":"Factory",
+  "Configuration":"D15 423 Sport (A)",
+  "Description":"Gavril's first entry into the performance truck market, featuring a huge 6.9 liter V8 engine, sport suspension and a special livery",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"5",
+  "Population":300,
+  "Power":273,
+  "PowerPeakRPM":"4200 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":54.0436456,
+  "Torque":500,
+  "TorquePeakRPM":"2300 - 3700",
+  "Transmission":"Automatic",
+  "Value":16000,
+  "Weight":2055,
+  "Weight/Power":7.52747253,
+  "Years":{
+    "max":1991,
+    "min":1986
+  },
+  "defaultPaintName1":"Vibrant Red",
+  "defaultPaintName2":"Charcoal",
+  "defaultPaintName3":"Jet Black"
+}

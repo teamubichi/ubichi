@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.8,
+  "0-100 mph":25.3,
+  "0-60 mph":9.3,
+  "100-0 km/h":40.1,
+  "60-0 mph":123,
+  "60-100 mph":16,
+  "BoundingBox":[
+    [
+      -0.28,
+      -2.03,
+      -0.245
+    ],
+    [
+      1.82,
+      3.3,
+      1.35
+    ]
+  ],
+  "Braking G":0.981,
+  "Config Type":"Police",
+  "Configuration":"Detective Special (A)",
+  "Description":"The Detective Special is equipped with heavy-duty suspension, a limited-slip differential, 4-barrel carburetors, dog dish hubcaps, a widened track, and a red beacon light",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"5",
+  "Population":100,
+  "Power":208,
+  "PowerPeakRPM":4350,
+  "Propulsion":"ICE",
+  "Top Speed":54.5313653,
+  "Torque":395,
+  "TorquePeakRPM":"2100 - 3100",
+  "Transmission":"Automatic",
+  "Value":16500,
+  "Weight":1720,
+  "Weight/Power":8.26923077,
+  "Years":{
+    "max":1978,
+    "min":1976
+  },
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName3":"Chrome"
+}

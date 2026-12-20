@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":5.8,
+  "0-100 mph":11.9,
+  "0-200 km/h":17.4,
+  "0-60 mph":5.3,
+  "100-0 km/h":31,
+  "100-200 km/h":11.7,
+  "60-0 mph":93.3,
+  "60-100 mph":6.6,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.93,
+      -0.215
+    ],
+    [
+      1.3,
+      2.6,
+      1.14
+    ]
+  ],
+  "Braking G":1.27,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"A GTz with a more powerful turbo and race suspension",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"9",
+  "Population":8,
+  "Power":315,
+  "PowerPeakRPM":"5850 - 6750",
+  "Propulsion":"ICE",
+  "Top Speed":72.4284498,
+  "Torque":395,
+  "TorquePeakRPM":"4350 - 5650",
+  "Transmission":"Manual",
+  "Value":18000,
+  "Weight":1360,
+  "Weight/Power":4.31746032,
+  "defaultPaintName1":"Steel Gray"
+}

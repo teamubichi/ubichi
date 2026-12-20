@@ -1,0 +1,160 @@
+
+skeleton.png
+size: 4096,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2, 54
+  size: 729, 866
+  orig: 729, 866
+  offset: 0, 0
+  index: -1
+camera
+  rotate: false
+  xy: 2004, 922
+  size: 1920, 1080
+  orig: 1920, 1080
+  offset: 0, 0
+  index: -1
+eyebrows
+  rotate: false
+  xy: 2, 2
+  size: 134, 50
+  orig: 134, 50
+  offset: 0, 0
+  index: -1
+eyes
+  rotate: false
+  xy: 2721, 552
+  size: 116, 53
+  orig: 116, 53
+  offset: 0, 0
+  index: -1
+fade
+  rotate: false
+  xy: 2, 922
+  size: 2000, 1080
+  orig: 2000, 1080
+  offset: 0, 0
+  index: -1
+finger
+  rotate: true
+  xy: 2250, 203
+  size: 111, 149
+  orig: 111, 149
+  offset: 0, 0
+  index: -1
+fringe1
+  rotate: false
+  xy: 3282, 729
+  size: 108, 191
+  orig: 108, 191
+  offset: 0, 0
+  index: -1
+fringe2
+  rotate: false
+  xy: 2462, 350
+  size: 157, 190
+  orig: 157, 190
+  offset: 0, 0
+  index: -1
+line1
+  rotate: true
+  xy: 3926, 1429
+  size: 573, 160
+  orig: 573, 160
+  offset: 0, 0
+  index: -1
+line2
+  rotate: false
+  xy: 1464, 619
+  size: 497, 301
+  orig: 497, 301
+  offset: 0, 0
+  index: -1
+line3
+  rotate: false
+  xy: 1464, 316
+  size: 497, 301
+  orig: 497, 301
+  offset: 0, 0
+  index: -1
+line5
+  rotate: true
+  xy: 3926, 1035
+  size: 392, 95
+  orig: 392, 95
+  offset: 0, 0
+  index: -1
+mouth
+  rotate: false
+  xy: 1858, 88
+  size: 116, 64
+  orig: 116, 64
+  offset: 0, 0
+  index: -1
+p1
+  rotate: false
+  xy: 1464, 154
+  size: 573, 160
+  orig: 573, 160
+  offset: 0, 0
+  index: -1
+p2
+  rotate: false
+  xy: 1963, 619
+  size: 497, 301
+  orig: 497, 301
+  offset: 0, 0
+  index: -1
+p3
+  rotate: false
+  xy: 1464, 57
+  size: 392, 95
+  orig: 392, 95
+  offset: 0, 0
+  index: -1
+panel4
+  rotate: false
+  xy: 1963, 316
+  size: 497, 301
+  orig: 497, 301
+  offset: 0, 0
+  index: -1
+ricky
+  rotate: false
+  xy: 733, 54
+  size: 729, 866
+  orig: 729, 866
+  offset: 0, 0
+  index: -1
+rickyhand
+  rotate: true
+  xy: 2039, 169
+  size: 145, 209
+  orig: 145, 209
+  offset: 0, 0
+  index: -1
+rickyhead
+  rotate: false
+  xy: 2721, 607
+  size: 295, 313
+  orig: 295, 313
+  offset: 0, 0
+  index: -1
+rickylowerarm
+  rotate: false
+  xy: 3018, 709
+  size: 262, 211
+  orig: 262, 211
+  offset: 0, 0
+  index: -1
+rickyupperarm
+  rotate: false
+  xy: 2462, 542
+  size: 257, 378
+  orig: 257, 378
+  offset: 0, 0
+  index: -1

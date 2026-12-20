@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.1,
+  "0-100 mph":25.8,
+  "0-60 mph":7.7,
+  "100-0 km/h":29.5,
+  "60-0 mph":91.2,
+  "60-100 mph":18.1,
+  "BoundingBox":[
+    [
+      -0.65,
+      -1.535,
+      -0.21524
+    ],
+    [
+      0.95,
+      1.91,
+      1.215
+    ]
+  ],
+  "Braking G":1.333,
+  "Config Type":"Factory",
+  "Configuration":"150 Corse (M)",
+  "Description":"Special factory build sold to private race teams",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":100,
+  "Power":91,
+  "PowerPeakRPM":"4650 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":48.1597508,
+  "Torque":145,
+  "TorquePeakRPM":"3850 - 4600",
+  "Transmission":"Manual",
+  "Value":28000,
+  "Weight":730,
+  "Weight/Power":8.02197802,
+  "Years":{
+    "max":1973,
+    "min":1967
+  },
+  "defaultPaintName1":"Rosso Scarlatto",
+  "defaultPaintName2":"Carbone"
+}

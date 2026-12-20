@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":11.5,
+  "0-100 mph":35.2,
+  "0-120 mph":47.2,
+  "0-60 mph":10.7,
+  "100-0 km/h":38,
+  "60-0 mph":116.2,
+  "60-100 mph":24.5,
+  "60-120 mph":39.1,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.035,
+  "Config Type":"Factory",
+  "Configuration":"2400ix (M)",
+  "Description":"All-wheel drive model with anti-lock brakes, equipped with a 2.4 liter engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":200,
+  "Power":131,
+  "PowerPeakRPM":"5300 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":53.193491,
+  "Torque":185,
+  "TorquePeakRPM":"2950 - 5050",
+  "Transmission":"Manual",
+  "Value":8500,
+  "Weight":1450,
+  "Weight/Power":11.0687023,
+  "Years":{
+    "max":1989,
+    "min":1987
+  },
+  "defaultPaintName1":"Carbon Gray"
+}

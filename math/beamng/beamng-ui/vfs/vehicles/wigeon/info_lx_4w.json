@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":22.2,
+  "0-60 mph":20.5,
+  "100-0 km/h":42.3,
+  "60-0 mph":127.5,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2033
+    ],
+    [
+      1.15,
+      1.542,
+      1.318
+    ]
+  ],
+  "Braking G":0.929,
+  "Config Type":"Factory",
+  "Configuration":"LX Sprint (M)",
+  "Description":"4-wheel variant with sport exhaust, fancy wheels and a special livery",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":1200,
+  "Power":34,
+  "PowerPeakRPM":"5450 - 6050",
+  "Propulsion":"ICE",
+  "Top Speed":32.4502292,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4950",
+  "Transmission":"Manual",
+  "Value":4000,
+  "Weight":565,
+  "Weight/Power":16.6176471,
+  "defaultPaintName1":"Flame Orange",
+  "defaultPaintName2":"Jet Black"
+}

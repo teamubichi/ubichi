@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":11,
+  "0-100 mph":30.3,
+  "0-120 mph":46.4,
+  "0-60 mph":10.3,
+  "100-0 km/h":39.9,
+  "60-0 mph":119.6,
+  "60-100 mph":19.9,
+  "60-120 mph":37.4,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":0.986,
+  "Config Type":"Factory",
+  "Configuration":"2400 (M)",
+  "Description":"Facelifted base model with anti-lock brakes, equipped with a 2.4 liter engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":3000,
+  "Power":142,
+  "PowerPeakRPM":"5450 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":53.6917693,
+  "Torque":195,
+  "TorquePeakRPM":"3350 - 5150",
+  "Transmission":"Manual",
+  "Value":6800,
+  "Weight":1415,
+  "Weight/Power":9.96478873,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Seafoam Green"
+}

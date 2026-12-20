@@ -1,0 +1,39 @@
+{
+  "100-0 km/h":36.9,
+  "60-0 mph":112.6,
+  "BoundingBox":[
+    [
+      -0.57,
+      -1.885,
+      -0.197
+    ],
+    [
+      1.13,
+      1.99,
+      1.13
+    ]
+  ],
+  "Braking G":1.065,
+  "Config Type":"Custom",
+  "Configuration":"The Skidplate (M)",
+  "Description":"Replacing the rear tires with flat metal plates turns a sub-par derby racer into a hilarious parking lot drift machine",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Performance Class":"1",
+  "Population":0,
+  "Power":87,
+  "PowerPeakRPM":"5350 - 6050",
+  "Propulsion":"ICE",
+  "Top Speed":16.9816484,
+  "Torque":125,
+  "TorquePeakRPM":"3350 - 4750",
+  "Transmission":"Manual",
+  "Value":1300,
+  "Weight":905,
+  "Weight/Power":10.4022989,
+  "defaultPaintName1":"Autumn Yellow",
+  "defaultPaintName2":"Carbon Gray",
+  "defaultPaintName3":"Carbon Gray"
+}

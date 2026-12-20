@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.5,
+  "0-100 mph":27.2,
+  "0-60 mph":9,
+  "100-0 km/h":40.6,
+  "60-0 mph":124.8,
+  "60-100 mph":18.1,
+  "BoundingBox":[
+    [
+      -0.28,
+      -2.03,
+      -0.245
+    ],
+    [
+      1.82,
+      3.3,
+      1.16
+    ]
+  ],
+  "Braking G":0.968,
+  "Config Type":"Factory",
+  "Configuration":"V8 (M)",
+  "Description":"Big-block V8 model from 1976-1978",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"4",
+  "Population":3500,
+  "Power":184,
+  "PowerPeakRPM":"4000 - 4700",
+  "Propulsion":"ICE",
+  "Top Speed":53.5616086,
+  "Torque":385,
+  "TorquePeakRPM":"2050 - 2950",
+  "Transmission":"Manual",
+  "Value":11500,
+  "Weight":1720,
+  "Weight/Power":9.34782609,
+  "Years":{
+    "max":1978,
+    "min":1976
+  },
+  "defaultPaintName1":"Sonoran Brown",
+  "defaultPaintName3":"Chrome"
+}

@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":13.3,
+  "0-100 mph":64.1,
+  "0-60 mph":12.4,
+  "100-0 km/h":40.9,
+  "60-0 mph":125.7,
+  "60-100 mph":51.7,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.225
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":0.961,
+  "Config Type":"Factory",
+  "Configuration":"S Wagon (A)",
+  "Description":"Mid-trim model, equipped with a 2.5 liter I4",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":4000,
+  "Power":102,
+  "PowerPeakRPM":"4150 - 5700",
+  "Propulsion":"ICE",
+  "Top Speed":46.054709,
+  "Torque":190,
+  "TorquePeakRPM":"2750 - 3650",
+  "Transmission":"Automatic",
+  "Value":2700,
+  "Weight":1505,
+  "Weight/Power":14.754902,
+  "defaultPaintName1":"Navy Blue"
+}

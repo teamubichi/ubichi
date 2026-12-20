@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":3.2,
+  "0-100 mph":6.7,
+  "0-200 km/h":10.3,
+  "0-300 km/h":35.6,
+  "0-60 mph":3,
+  "100-0 km/h":27.6,
+  "100-200 km/h":7.1,
+  "60-0 mph":82.3,
+  "60-100 mph":3.7,
+  "BoundingBox":[
+    [
+      -0.73,
+      -1.42,
+      -0.18
+    ],
+    [
+      1.39,
+      3.03,
+      1.2
+    ]
+  ],
+  "Braking G":1.425,
+  "Config Type":"Custom",
+  "Configuration":"Trackday (A)",
+  "Description":"Equipped with an upgraded turbocharged 6-cylinder engine, 19 inch wheels, race tires, race suspension, and all-wheel drive",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"9",
+  "Population":20,
+  "Power":456,
+  "PowerPeakRPM":"5700 - 6550",
+  "Propulsion":"ICE",
+  "Top Speed":87.2908075,
+  "Torque":620,
+  "TorquePeakRPM":"2200 - 4300",
+  "Transmission":"Automatic",
+  "Value":120000,
+  "Weight":1545,
+  "Weight/Power":3.38815789,
+  "defaultPaintName1":"Zinc",
+  "defaultPaintName2":"Scarlet Red",
+  "defaultPaintName3":"Pearl White"
+}

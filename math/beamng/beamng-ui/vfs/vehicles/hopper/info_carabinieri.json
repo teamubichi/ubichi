@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.9,
+  "0-60 mph":11.1,
+  "100-0 km/h":48.4,
+  "60-0 mph":147.5,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.51
+    ],
+    [
+      1.475,
+      1.76,
+      1.35
+    ]
+  ],
+  "Braking G":0.812,
+  "Config Type":"Police",
+  "Configuration":"Carabinieri (M)",
+  "Description":"Variant used by Italy's national gendarmerie",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":40,
+  "Performance Class":"4",
+  "Population":2500,
+  "Power":123,
+  "PowerPeakRPM":"4450 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":43.3154885,
+  "Torque":220,
+  "TorquePeakRPM":"2000 - 3400",
+  "Transmission":"Manual",
+  "Value":5300,
+  "Weight":1510,
+  "Weight/Power":12.2764228,
+  "Years":{
+    "max":2001,
+    "min":1991
+  },
+  "defaultPaintName1":"Army Green"
+}

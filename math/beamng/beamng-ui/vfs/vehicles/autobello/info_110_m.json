@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":23.7,
+  "0-60 mph":21.5,
+  "100-0 km/h":36.4,
+  "60-0 mph":108,
+  "BoundingBox":[
+    [
+      -0.595,
+      -1.51,
+      -0.22824
+    ],
+    [
+      0.905,
+      1.98,
+      1.215
+    ]
+  ],
+  "Braking G":1.08,
+  "Config Type":"Factory",
+  "Configuration":"110 (M)",
+  "Description":"Base model with 1100cc engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"2",
+  "Population":1000,
+  "Power":34,
+  "PowerPeakRPM":"2850 - 3450",
+  "Propulsion":"ICE",
+  "Top Speed":31.9825221,
+  "Torque":95,
+  "TorquePeakRPM":"1700 - 2500",
+  "Transmission":"Manual",
+  "Value":7000,
+  "Weight":735,
+  "Weight/Power":21.6176471,
+  "Years":{
+    "max":1963,
+    "min":1957
+  },
+  "defaultPaintName1":"Rosso Corallo"
+}

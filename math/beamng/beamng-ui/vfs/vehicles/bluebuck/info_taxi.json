@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":12.8,
+  "0-120 mph":0,
+  "0-60 mph":11.9,
+  "100-0 km/h":43,
+  "60-0 mph":129.7,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.33074
+    ]
+  ],
+  "Braking G":0.915,
+  "Config Type":"Service",
+  "Configuration":"Taxi (A)",
+  "Description":"Taxi version",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":200,
+  "Power":121,
+  "PowerPeakRPM":"3450 - 4000",
+  "Propulsion":"ICE",
+  "Top Speed":43.1987968,
+  "Torque":285,
+  "TorquePeakRPM":"1400 - 2300",
+  "Transmission":"Automatic",
+  "Value":16000,
+  "Weight":1645,
+  "Weight/Power":13.5950413,
+  "defaultPaintName1":"Verdant Green",
+  "defaultPaintName2":"Straw Yellow",
+  "defaultPaintName3":"Butterscotch"
+}

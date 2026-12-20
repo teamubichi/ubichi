@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":7.1,
+  "0-100 mph":16,
+  "0-200 km/h":28,
+  "0-60 mph":6.7,
+  "100-0 km/h":36.8,
+  "100-200 km/h":20.9,
+  "60-0 mph":112.2,
+  "60-100 mph":9.2,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.22
+    ],
+    [
+      1.408,
+      2.74,
+      1.15
+    ]
+  ],
+  "Braking G":1.069,
+  "Config Type":"Factory",
+  "Configuration":"Sport SE 4400 V8 (Facelift) (A)",
+  "Description":"Front-wheel drive, supercharged V8 power, 'sport' suspension and not much else. Seat-of-your-pants stuff, this",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":27,
+  "Population":500,
+  "Power":255,
+  "PowerPeakRPM":"3950 - 4450",
+  "Propulsion":"ICE",
+  "Top Speed":64.7951608,
+  "Torque":470,
+  "TorquePeakRPM":"3100 - 3850",
+  "Transmission":"Automatic",
+  "Value":7900,
+  "Weight":1675,
+  "Weight/Power":6.56862745,
+  "Years":{
+    "max":1995,
+    "min":1992
+  },
+  "defaultPaintName1":"Burgundy"
+}

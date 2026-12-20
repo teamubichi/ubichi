@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.5,
+  "0-100 mph":24.6,
+  "0-60 mph":7.8,
+  "100-0 km/h":43.4,
+  "60-0 mph":131,
+  "60-100 mph":16.8,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.58,
+      1.44
+    ]
+  ],
+  "Braking G":0.907,
+  "Config Type":"Factory",
+  "Configuration":"4WD Base (A) (Facelift)",
+  "Description":"Facelifted model with 4WD",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":15000,
+  "Power":233,
+  "PowerPeakRPM":"4100 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":55.3404017,
+  "Torque":425,
+  "TorquePeakRPM":"3000 - 3800",
+  "Transmission":"Automatic",
+  "Value":12000,
+  "Weight":2180,
+  "Weight/Power":9.35622318,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Bermuda Blue"
+}

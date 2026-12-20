@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":22.1,
+  "0-120 mph":74.9,
+  "0-200 km/h":50.7,
+  "0-60 mph":8.5,
+  "100-0 km/h":37.8,
+  "100-200 km/h":41.8,
+  "60-0 mph":115.5,
+  "60-100 mph":13.6,
+  "60-120 mph":65.2,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.19
+    ]
+  ],
+  "Braking G":1.041,
+  "Config Type":"Factory",
+  "Configuration":"1.8 (CVT)",
+  "Description":"Base FWD model with a 1.8 liter engine and a continuously variable transmission",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":25000,
+  "Power":137,
+  "PowerPeakRPM":"5850 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":58.0907458,
+  "Torque":175,
+  "TorquePeakRPM":"3550 - 5300",
+  "Transmission":"CVT",
+  "Value":12000,
+  "Weight":1325,
+  "Weight/Power":9.67153285,
+  "defaultPaintName1":"Pearl White"
+}

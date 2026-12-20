@@ -1,0 +1,19 @@
+// Please refer to modding/input/ documentation for information about input actions
+// DOT NOT EDIT THIS FILE.
+
+{
+// debug (general)
+"cycle_metrics_fwd"       :{"cat":"debug", "order":  1, "ctx": "ts",   "onDown"  :"cycleMetrics(true)", "title": "ui.inputActions.debug.cycle_metrics_fwd.title", "desc": "ui.inputActions.debug.cycle_metrics_fwd.description"},
+"cycle_metrics_back"      :{"cat":"debug", "order":  2, "ctx": "ts",   "onDown"  :"cycleMetrics(false)", "title": "ui.inputActions.debug.cycle_metrics_back.title", "desc": "ui.inputActions.debug.cycle_metrics_back.description"},
+"toggleConsole"           :{"cat":"debug", "order": 11, "ctx": "ts",   "onDown"  :"ToggleConsole()", "actionMap": "Global", "title": "ui.inputActions.debug.toggleConsole.title", "desc": "ui.inputActions.debug.toggleConsole.description" },
+"clear_console"           :{"cat":"debug", "order": 12, "ctx": "ts",   "onDown"  :"cls()", "actionMap": "Global", "title": "ui.inputActions.debug.clear_console.title", "desc": "ui.inputActions.debug.clear_console.description" },
+"toggleTrackBuilder"      :{"cat":"debug", "order": 15, "ctx": "tlua", "onDown"  :"toggleTrackBuilder()", "actionMap": "Global", "title": "ui.inputActions.debug.toggleTrackBuilder.title", "desc": "ui.inputActions.debug.toggleTrackBuilder.description" },
+"toggleConsoleNG"         :{"cat":"debug", "order": 16, "ctx": "tlua", "onDown"  :"extensions.ui_console.toggle()", "actionMap": "Global", "title": "ui.inputActions.debug.toggleConsoleNG.title", "desc": "ui.inputActions.debug.toggleConsoleNG.description" },
+
+"lua_reload"              :{"cat":"debug", "order": 20, "ctx": "tlua", "onDown"  :"Lua:requestReload(); ui_message('engine.lua.reloaded', 2, 'lua', 'refresh')", "actionMap": "Global", "title": "ui.inputActions.debug.lua_reload.title", "desc": "ui.inputActions.debug.lua_reload.description" },
+"cefdev_console_toggle"   :{"cat":"debug", "order": 22, "ctx": "ts",   "onDown"  :"toggleCEFDevConsole()", "actionMap": "Global", "title": "ui.inputActions.debug.cefdev_console_toggle.title", "desc": "ui.inputActions.debug.cefdev_console_toggle.description" },
+"cefdev_reload_ui"        :{"cat":"debug", "order": 22, "ctx": "ts",   "onDown"  :"reloadUI()", "actionMap": "Global", "title": "ui.inputActions.debug.cefdev_reload_ui.title", "desc": "ui.inputActions.debug.cefdev_reload_ui.description" },
+"flexmeshDebugSelectionToggle" :{"cat":"debug", "order": 22, "ctx": "tlua",   "onChange"  :"be:setFlexMeshDebugSelection(PLAYER, VALUE ~= 0)", "actionMap": "FlexmeshDebug", "title": "ui.inputActions.debug.flexmeshDebugSelectionToggle.title", "desc": "ui.inputActions.debug.flexmeshDebugSelectionToggle.description" },
+"debugmode_meshvis_incr"  :{"cat":"debug", "order": 16, "ctx": "tlua", "onDown"  :"core_vehicles.changeMeshVisibility(0.1)","title": "ui.inputActions.debug.debugmode_meshvis_incr.title", "desc": "ui.inputActions.debug.debugmode_meshvis_incr.description" },
+"debugmode_meshvis_decr"  :{"cat":"debug", "order": 17, "ctx": "tlua", "onDown"  :"core_vehicles.changeMeshVisibility(-0.1)","title": "ui.inputActions.debug.debugmode_meshvis_decr.title", "desc": "ui.inputActions.debug.debugmode_meshvis_decr.description" }
+}

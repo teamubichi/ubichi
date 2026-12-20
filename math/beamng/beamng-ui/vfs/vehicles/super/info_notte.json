@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":5.1,
+  "0-100 mph":10.4,
+  "0-200 km/h":15.5,
+  "0-60 mph":5,
+  "100-0 km/h":32.5,
+  "100-200 km/h":10.3,
+  "60-0 mph":101.1,
+  "60-100 mph":5.5,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.142
+    ],
+    [
+      1.365,
+      2.33,
+      0.98
+    ]
+  ],
+  "Braking G":1.209,
+  "Config Type":"Custom",
+  "Configuration":"Notte (M)",
+  "Description":"Custom configuration which includes race suspension, rear diffuser, custom exhaust and a triple black color scheme",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":3,
+  "Power":423,
+  "PowerPeakRPM":8200,
+  "Propulsion":"ICE",
+  "Top Speed":81.9851025,
+  "Torque":365,
+  "TorquePeakRPM":"6100 - 8500",
+  "Transmission":"Manual",
+  "Value":190000,
+  "Weight":1375,
+  "Weight/Power":3.25059102,
+  "defaultPaintName1":"Antracite"
+}

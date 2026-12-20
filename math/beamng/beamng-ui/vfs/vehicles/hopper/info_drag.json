@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":4.5,
+  "0-100 mph":8.4,
+  "0-200 km/h":10.9,
+  "0-60 mph":4.4,
+  "100-0 km/h":39.5,
+  "100-200 km/h":6.5,
+  "60-0 mph":121.3,
+  "60-100 mph":4,
+  "BoundingBox":[
+    [
+      -0.4125,
+      -2.05,
+      -0.565
+    ],
+    [
+      1.5125,
+      1.6,
+      1.22
+    ]
+  ],
+  "Braking G":0.995,
+  "Config Type":"Custom",
+  "Configuration":"Drag (A)",
+  "Description":"Wheelies galore",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC + N2O",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":200,
+  "Power":859,
+  "PowerPeakRPM":"4300 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":73.5130693,
+  "Torque":1470,
+  "TorquePeakRPM":"3250 - 4050",
+  "Transmission":"Automatic",
+  "Value":18000,
+  "Weight":1495,
+  "Weight/Power":1.74039581,
+  "Years":{
+    "max":2001,
+    "min":1989
+  },
+  "defaultPaintName1":"Uncomfortable Pink",
+  "defaultPaintName2":"Pearl White"
+}

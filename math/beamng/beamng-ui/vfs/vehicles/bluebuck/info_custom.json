@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":14.9,
+  "0-120 mph":0,
+  "0-200 km/h":21.4,
+  "0-60 mph":8.3,
+  "100-0 km/h":40.5,
+  "100-200 km/h":12.8,
+  "60-0 mph":121.7,
+  "60-100 mph":6.7,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.212
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.97,
+  "Config Type":"Custom",
+  "Configuration":"Custom (M)",
+  "Description":"Customized, street tuned version",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":40,
+  "Power":389,
+  "PowerPeakRPM":"4900 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":69.08371,
+  "Torque":575,
+  "TorquePeakRPM":"3250 - 4400",
+  "Transmission":"Manual",
+  "Value":65000,
+  "Weight":1740,
+  "Weight/Power":4.47300771,
+  "defaultPaintName1":"Flare Orange",
+  "defaultPaintName2":"Alpine White",
+  "defaultPaintName3":"Chrome"
+}

@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.2,
+  "0-100 mph":9.8,
+  "0-120 mph":11.3,
+  "0-200 km/h":14.6,
+  "0-60 mph":4.6,
+  "100-0 km/h":29,
+  "100-200 km/h":9.3,
+  "60-0 mph":86.8,
+  "60-100 mph":5.3,
+  "60-120 mph":7.2,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.31,
+      -0.2
+    ],
+    [
+      1.28,
+      3.095,
+      1.12
+    ]
+  ],
+  "Braking G":1.357,
+  "Config Type":"Powerglow",
+  "Configuration":"Powerglow",
+  "Description":"N/A",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":1,
+  "Power":411,
+  "PowerPeakRPM":7150,
+  "Propulsion":"ICE",
+  "Top Speed":77.7747599,
+  "Torque":430,
+  "TorquePeakRPM":"5300 - 6800",
+  "Transmission":"Manual",
+  "Value":90000,
+  "Weight":1240,
+  "Weight/Power":3.01703163,
+  "defaultPaintName1":"Charcoal",
+  "defaultPaintName2":"Aquamarine"
+}

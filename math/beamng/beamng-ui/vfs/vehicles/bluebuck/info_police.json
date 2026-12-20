@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.9,
+  "0-100 mph":23.2,
+  "0-200 km/h":62.6,
+  "0-60 mph":8.3,
+  "100-0 km/h":44.9,
+  "100-200 km/h":53.7,
+  "60-0 mph":136.1,
+  "60-100 mph":15,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.59546
+    ]
+  ],
+  "Braking G":0.876,
+  "Config Type":"Police",
+  "Configuration":"Police Package (A)",
+  "Description":"Equipped with heavy duty suspension and police extras",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":50,
+  "Power":217,
+  "PowerPeakRPM":"3800 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":56.4360143,
+  "Torque":455,
+  "TorquePeakRPM":"2000 - 3000",
+  "Transmission":"Automatic",
+  "Value":31500,
+  "Weight":1780,
+  "Weight/Power":8.20276498,
+  "defaultPaintName1":"Steel Blue",
+  "defaultPaintName2":"Pearl White",
+  "defaultPaintName3":"Chrome"
+}

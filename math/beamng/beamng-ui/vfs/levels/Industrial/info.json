@@ -1,0 +1,60 @@
+{
+    "title": "levels.industrial.info.title",
+	"defaultSpawnPointName":"spawn_rallycross",
+    "description": "levels.industrial.info.description",
+    "previews": ["Industrial_preview.jpg", "Industrial_preview2.jpg", "Industrial_preview3.jpg"],
+    "size": [1024,1024],
+	"country": "levels.common.country.usa",
+    "biome": "levels.industrial.info.biome",
+    "roads": "levels.industrial.info.roads",
+    "suitablefor": "levels.industrial.info.suitablefor",
+    "features": "levels.industrial.info.features",
+	"spawnPoints":[
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_industrial1",
+    "objectname":"spawn_industrial1",
+    "preview":"spawn_industrial1_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_industrial2",
+    "objectname":"spawn_industrial2",
+    "preview":"spawn_industrial2_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_drift",
+    "objectname":"spawn_drift",
+    "preview":"spawn_drift_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_rallycross",
+    "objectname":"spawn_rallycross",
+    "preview":"spawn_rallycross_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_tankfarm",
+    "objectname":"spawn_tankfarm",
+    "preview":"spawn_tankfarm_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_port",
+    "objectname":"spawn_port",
+    "preview":"spawn_port_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_docks",
+    "objectname":"spawn_docks",
+    "preview":"spawn_docks_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_racetrack",
+    "objectname":"spawn_racetrack",
+    "preview":"spawn_racetrack_preview.jpg"
+  },
+  {
+    "translationId":"levels.industrial.spawnpoints.spawn_containerland",
+    "objectname":"spawn_containerland",
+    "preview":"spawn_containerland_preview.jpg"
+  }
+],
+    "authors": "BeamNG"
+}

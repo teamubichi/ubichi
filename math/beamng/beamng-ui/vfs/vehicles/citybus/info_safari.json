@@ -1,0 +1,35 @@
+{
+  "BoundingBox":[
+    [
+      -1,
+      -1.54,
+      -0.319
+    ],
+    [
+      2.11,
+      11.09,
+      2.675
+    ]
+  ],
+  "Config Type":"Custom",
+  "Configuration":"Safari",
+  "Description":"Base model equipped with Beam Safari paint",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":23,
+  "Population":10,
+  "Power":279,
+  "PowerPeakRPM":1900,
+  "Propulsion":"ICE",
+  "Top Speed":25.4771453,
+  "Torque":1225,
+  "TorquePeakRPM":1200,
+  "Transmission":"Automatic",
+  "Value":40000,
+  "Weight":12240,
+  "Weight/Power":43.8709677,
+  "defaultPaintName1":"Olive Drab",
+  "defaultPaintName2":"Matte White",
+  "defaultPaintName3":"Jet Black"
+}

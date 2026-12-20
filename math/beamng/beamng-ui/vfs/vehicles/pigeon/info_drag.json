@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":5.1,
+  "0-100 mph":12.4,
+  "0-200 km/h":25,
+  "0-60 mph":4.8,
+  "100-0 km/h":56.1,
+  "100-200 km/h":19.9,
+  "60-0 mph":169.6,
+  "60-100 mph":7.6,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.08,
+      2.019,
+      1.27
+    ]
+  ],
+  "Braking G":0.701,
+  "Config Type":"Custom",
+  "Configuration":"Drag (M)",
+  "Description":"The fastest flightless bird on the planet",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"1",
+  "Population":2000,
+  "Power":207,
+  "PowerPeakRPM":"7400 - 8450",
+  "Propulsion":"ICE",
+  "Top Speed":59.762885,
+  "Torque":205,
+  "TorquePeakRPM":"5100 - 6700",
+  "Transmission":"Manual",
+  "Value":7000,
+  "Weight":645,
+  "Weight/Power":3.11594203,
+  "default_color":"Sunset Purple",
+  "default_color_2":"Midnight Pearl"
+}

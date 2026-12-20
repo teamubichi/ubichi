@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":7.7,
+  "0-100 mph":20.5,
+  "0-200 km/h":44,
+  "0-60 mph":7.2,
+  "100-0 km/h":42.4,
+  "100-200 km/h":36.3,
+  "60-0 mph":130.7,
+  "60-100 mph":13.3,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.58,
+      1.482
+    ]
+  ],
+  "Braking G":0.927,
+  "Config Type":"Factory",
+  "Configuration":"XT (A) (Facelift)",
+  "Description":"More modern bodywork, creature comforts and a higher displacement engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"4",
+  "Population":10000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":59.2726691,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":13000,
+  "Weight":2150,
+  "Weight/Power":8.14393939,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Dusted Mica"
+}

@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":11.4,
+  "0-100 mph":56.1,
+  "0-60 mph":10.8,
+  "100-0 km/h":35.9,
+  "60-0 mph":109.3,
+  "60-100 mph":45.3,
+  "BoundingBox":[
+    [
+      -0.57,
+      -1.85,
+      -0.197
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.095,
+  "Config Type":"Factory",
+  "Configuration":"1.5 DX (M)",
+  "Description":"Carbureted 1.5 liter base model with steel wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"2",
+  "Population":80000,
+  "Power":80,
+  "PowerPeakRPM":"5200 - 5950",
+  "Propulsion":"ICE",
+  "Top Speed":44.9807771,
+  "Torque":120,
+  "TorquePeakRPM":"3150 - 4550",
+  "Transmission":"Manual",
+  "Value":2500,
+  "Weight":955,
+  "Weight/Power":11.9375,
+  "defaultPaintName1":"Pearl White"
+}

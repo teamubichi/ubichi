@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":8.7,
+  "0-100 mph":21.8,
+  "0-200 km/h":50.3,
+  "0-60 mph":8.3,
+  "100-0 km/h":40.4,
+  "100-200 km/h":41.6,
+  "60-0 mph":121.4,
+  "60-100 mph":13.6,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.303
+    ],
+    [
+      1.78,
+      4.16,
+      1.73
+    ]
+  ],
+  "Braking G":0.972,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"A big tuned V8, LSD and suspension tweaks in a van - the perfect sleeper",
+  "Drivetrain":"Other",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":5,
+  "Power":336,
+  "PowerPeakRPM":5100,
+  "Propulsion":"ICE",
+  "Top Speed":58.0106355,
+  "Torque":515,
+  "TorquePeakRPM":"3550 - 4400",
+  "Transmission":"Manual",
+  "Value":18000,
+  "Weight":2485,
+  "Weight/Power":7.39583333,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Solar Yellow"
+}

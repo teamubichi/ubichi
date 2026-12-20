@@ -1,0 +1,50 @@
+{
+  "0-100 km/h":5.8,
+  "0-100 mph":13.6,
+  "0-200 km/h":23.7,
+  "0-60 mph":5.5,
+  "100-0 km/h":47.3,
+  "100-200 km/h":17.9,
+  "60-0 mph":143.6,
+  "60-100 mph":8.1,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.62459,
+      -1.57,
+      -0.61494
+    ],
+    [
+      1.72459,
+      3.4,
+      1.671
+    ]
+  ],
+  "Braking G":0.832,
+  "Config Type":"Custom",
+  "Configuration":"D15 Pre-Runner (A)",
+  "Description":"Powerful RWD desert truck designed originally for scouting race courses, but has evolved into a competition vehicle of its own",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":55,
+  "Performance Class":"6",
+  "Population":100,
+  "Power":715,
+  "PowerPeakRPM":5600,
+  "Propulsion":"ICE",
+  "Top Speed":60.6521773,
+  "Torque":910,
+  "TorquePeakRPM":"4950 - 5700",
+  "Transmission":"Automatic",
+  "Value":74000,
+  "Weight":3090,
+  "Weight/Power":4.32167832,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Silver",
+  "defaultPaintName2":"Charcoal",
+  "defaultPaintName3":"Arsenic Green"
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.6,
+  "0-60 mph":10.9,
+  "100-0 km/h":45,
+  "60-0 mph":139.2,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.508
+    ],
+    [
+      1.475,
+      1.76,
+      1.27
+    ]
+  ],
+  "Braking G":0.873,
+  "Config Type":"Factory",
+  "Configuration":"XT-4 (A)",
+  "Description":"Base 4-cylinder model",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"4",
+  "Population":4000,
+  "Power":123,
+  "PowerPeakRPM":"4450 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":42.7290666,
+  "Torque":220,
+  "TorquePeakRPM":"2000 - 3400",
+  "Transmission":"Automatic",
+  "Value":4500,
+  "Weight":1465,
+  "Weight/Power":11.9105691,
+  "Years":{
+    "max":1996,
+    "min":1989
+  },
+  "defaultPaintName1":"Cream"
+}

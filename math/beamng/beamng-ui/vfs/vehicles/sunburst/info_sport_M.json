@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":21.9,
+  "0-120 mph":34.9,
+  "0-200 km/h":43.2,
+  "0-60 mph":8.5,
+  "100-0 km/h":35.4,
+  "100-200 km/h":34.2,
+  "60-0 mph":107.6,
+  "60-100 mph":13.3,
+  "60-120 mph":27.5,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.835,
+      -0.21
+    ],
+    [
+      1.28,
+      2.54,
+      1.19
+    ]
+  ],
+  "Braking G":1.112,
+  "Config Type":"Factory",
+  "Configuration":"2.0 Sport (M)",
+  "Description":"The Sport is equipped with a more powerful 2 liter engine, sport wheels and suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"5",
+  "Population":3000,
+  "Power":158,
+  "PowerPeakRPM":"6000 - 6500",
+  "Propulsion":"ICE",
+  "Top Speed":61.2388368,
+  "Torque":205,
+  "TorquePeakRPM":"3300 - 5100",
+  "Transmission":"Manual",
+  "Value":15000,
+  "Weight":1325,
+  "Weight/Power":8.38607595,
+  "defaultPaintName1":"Solar Yellow"
+}

@@ -65,8 +65,9 @@ function send(target, name, type, shift, buttons) {
   target.dispatchEvent(event);
 }
 export function setupTouchPlayer(player, stage, frame, restoreSaves) {
-  const portrait = matchMedia('(pointer: coarse) and (orientation: portrait)');
-  const touch = matchMedia('(pointer: coarse)');
+  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const portrait = matchMedia(mobile ? '(orientation: portrait)' : 'not all');
   const gate = document.createElement('div');
   gate.className = 'turn-phone';
   gate.setAttribute('role','status');
@@ -75,6 +76,12 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
   pad.className = 'touch-pad';
   pad.innerHTML = '<button type="button" class="pad-toggle" aria-label="Toggle touch controls"><svg aria-hidden="true"><use href="assets/symbols.svg#sports_esports"></use></svg></button><button type="button" class="pad-layout"></button><div class="pad-move"></div><div class="pad-actions"></div>';
   const [toggle, picker, move, actions] = pad.children;
+  const toolbar = player.querySelector('.player-actions');
+  for (const button of [toggle,picker]) {
+    button.classList.add('icon-button');
+    button.hidden = true;
+  }
+  toolbar.prepend(toggle,picker);
   const stick = document.createElement('section');
   stick.className = 'pad-stick';
   stick.hidden = true;
@@ -112,7 +119,7 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
   const fields = Object.fromEntries([...panel.querySelectorAll('[name]')].map(el=>[el.name,el]));
   const notice = panel.querySelector('small[role=status]');
   picker.innerHTML = icon('tune');
-  picker.setAttribute('aria-label','Game controls');
+  picker.setAttribute('aria-label','Player settings');
   picker.setAttribute('aria-controls',panel.id);
   picker.setAttribute('aria-expanded','false');
   const held = new Map();
@@ -127,6 +134,7 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
     frame()?.focus();
   });
   panel.querySelector('[data-edit]').onclick = () => {
+    if (!mobile) return;
     settings(false);
     bar.busy(true);
     config.visible = true;
@@ -151,6 +159,7 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
   },panel.querySelector('[data-controller]'));
   function tools() {
     for (const option of options) option.checked = config[option.dataset.option];
+    fields.layout.parentElement.hidden = !mobile && !config.controller;
     controller(config.controller);
     bar.update(config);
   }
@@ -199,7 +208,7 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
     }
     if (field.tagName === 'SELECT') {
       config[field.name] = field.value;
-      if (touch.matches) config.visible = true;
+      if (mobile) config.visible = true;
       apply();
     }
     save();
@@ -287,14 +296,15 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
   }
   function show(visible) {
     reset();
+    visible = mobile && visible;
     toggle.setAttribute('aria-pressed',String(visible));
     stopStick();
     const compatible = move.childElementCount === 4 || layout === 'Drive';
     const useStick = compatible && config.movement === 'stick';
     fields.movement.disabled = !compatible;
     fields.movement.value = useStick ? 'stick' : 'buttons';
-    fields.dead.parentElement.hidden = !touch.matches || !useStick;
-    notice.hidden = !touch.matches || compatible;
+    fields.dead.parentElement.hidden = !mobile || !useStick;
+    notice.hidden = !mobile || compatible;
     notice.textContent = compatible ? '' : 'No joystick for this layout.';
     move.hidden = !visible || useStick;
     actions.hidden = !visible || (useStick && layout === 'Drive');
@@ -328,6 +338,8 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
     actions.classList.toggle('wide',actions.childElementCount>4);
   }
   toggle.onclick = () => {
+    if (!mobile) return;
+    settings(false);
     config.visible = !config.visible;
     show(config.visible);
     save();
@@ -375,6 +387,8 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
     player.classList.toggle('portrait-game',portrait.matches);
     gate.hidden = !portrait.matches;
     pad.hidden = portrait.matches;
+    picker.hidden = portrait.matches || !stage.classList.contains('is-ready');
+    toggle.hidden = !mobile || picker.hidden;
     if (portrait.matches) {
       editor.close();
       settings(false);
@@ -395,6 +409,8 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
   return {
     ready() {
       if (active) {
+        picker.hidden = portrait.matches;
+        toggle.hidden = !mobile || portrait.matches;
         editor.restore();
         if (!stick.hidden) show(config.visible);
         bar.reveal();
@@ -402,9 +418,8 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
     },
     open(lesson) {
       if (lesson.local) return;
-      toggle.hidden = !touch.matches;
-      panel.querySelector('[data-edit]').hidden = !touch.matches;
-      for (const field of [fields.movement,fields.size,fields.opacity]) field.parentElement.hidden = !touch.matches;
+      panel.querySelector('[data-edit]').hidden = !mobile;
+      for (const field of [fields.movement,fields.size,fields.opacity]) field.parentElement.hidden = !mobile;
       for (const section of panel.querySelectorAll('details')) section.open = false;
       panel.querySelector('[data-result]').textContent = '';
       active = true;
@@ -412,14 +427,14 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
       stage.append(pad);
       const preferred = lesson.id.startsWith('geometry-dash') ? 'Jump' : profiles[lesson.id];
       storageKey = 'ubichi:controls:'+lesson.id;
-      defaults = {layout:preferred || 'Arrows',movement:'buttons',autoHide:true,performance:false,controller:false,visible:touch.matches && !!preferred && !nativeTouch.has(lesson.id),size:100,opacity:95,dead:25};
+      defaults = {layout:preferred || 'Arrows',movement:'buttons',autoHide:true,performance:false,controller:false,visible:mobile && !!preferred && !nativeTouch.has(lesson.id),size:100,opacity:95,dead:25};
       config = {...defaults, edits:{}};
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey));
         if (saved && Object.hasOwn(layouts,saved.layout)) {
           config.layout = saved.layout;
           if (saved.movement === 'stick') config.movement = 'stick';
-          if (typeof saved.visible === 'boolean') config.visible = touch.matches && saved.visible;
+          if (typeof saved.visible === 'boolean') config.visible = mobile && saved.visible;
           for (const key of ['controller','performance','autoHide']) if (typeof saved[key] === 'boolean') config[key]=saved[key];
           if (saved.edits && typeof saved.edits==='object' && !Array.isArray(saved.edits)) config.edits = saved.edits;
           for (const key of ['size','opacity','dead']) {
@@ -437,6 +452,7 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
     },
     close() {
       active = false;
+      toggle.hidden = picker.hidden = true;
       editor.close();
       controller(false);
       bar.update(null);

@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":6.9,
+  "0-100 mph":18.7,
+  "0-200 km/h":47.9,
+  "0-60 mph":6.5,
+  "100-0 km/h":37.3,
+  "100-200 km/h":41,
+  "60-0 mph":114.1,
+  "60-100 mph":12.3,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3099
+    ],
+    [
+      1.65,
+      4.02,
+      1.482
+    ]
+  ],
+  "Braking G":1.053,
+  "Config Type":"Custom",
+  "Configuration":"V8 RoadSport LXT (A)",
+  "Description":"When some aftermarket companies began offering RoadSport-style fiberglass body kits to fit the Roamer LXT, it was only a matter of time until some genius would build the sportiest megalith the world had ever seen",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":200,
+  "Power":293,
+  "PowerPeakRPM":"4100 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":57.8212337,
+  "Torque":560,
+  "TorquePeakRPM":"2750 - 3500",
+  "Transmission":"Automatic",
+  "Value":24000,
+  "Weight":2415,
+  "Weight/Power":8.24232082,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Jet Black"
+}

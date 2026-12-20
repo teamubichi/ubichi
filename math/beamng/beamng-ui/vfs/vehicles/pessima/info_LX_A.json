@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":10.2,
+  "0-100 mph":26.4,
+  "0-60 mph":9.6,
+  "100-0 km/h":38.2,
+  "60-0 mph":114,
+  "60-100 mph":16.8,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.93,
+      -0.215
+    ],
+    [
+      1.3,
+      2.6,
+      1.14
+    ]
+  ],
+  "Braking G":1.03,
+  "Config Type":"Factory",
+  "Configuration":"2.0 LX (A)",
+  "Description":"Mid-trim model with a more powerful DOHC engine and nicer hubcaps",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":7000,
+  "Power":134,
+  "PowerPeakRPM":"5600 - 6300",
+  "Propulsion":"ICE",
+  "Top Speed":53.6978373,
+  "Torque":180,
+  "TorquePeakRPM":"4000 - 5300",
+  "Transmission":"Automatic",
+  "Value":3500,
+  "Weight":1310,
+  "Weight/Power":9.7761194,
+  "defaultPaintName1":"Pleasant Blue"
+}

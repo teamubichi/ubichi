@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":33.8,
+  "0-60 mph":8.1,
+  "100-0 km/h":47,
+  "60-0 mph":142.6,
+  "60-100 mph":25.7,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.508
+    ],
+    [
+      1.475,
+      1.76,
+      1.27
+    ]
+  ],
+  "Braking G":0.837,
+  "Config Type":"Factory",
+  "Configuration":"XT-6 (A)",
+  "Description":"Base 6-cylinder model",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"4",
+  "Population":4000,
+  "Power":164,
+  "PowerPeakRPM":"4350 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":46.909601,
+  "Torque":300,
+  "TorquePeakRPM":"2050 - 3300",
+  "Transmission":"Automatic",
+  "Value":4950,
+  "Weight":1525,
+  "Weight/Power":9.29878049,
+  "Years":{
+    "max":1996,
+    "min":1991
+  },
+  "defaultPaintName1":"Shale Green"
+}

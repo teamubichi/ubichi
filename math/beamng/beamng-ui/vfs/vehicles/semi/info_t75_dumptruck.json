@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":29.9,
+  "0-60 mph":28.3,
+  "100-0 km/h":50.3,
+  "60-0 mph":153.6,
+  "Body Style":"Dump Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.28,
+      -0.625
+    ],
+    [
+      1.784,
+      4.87,
+      2.49
+    ]
+  ],
+  "Braking G":0.782,
+  "Config Type":"Service",
+  "Configuration":"T75 Dump Bed Upfit (M)",
+  "Description":"3-axle heavy duty truck with a dump bed",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":33,
+  "Performance Class":"1",
+  "Population":1500,
+  "Power":364,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":41.3235496,
+  "Torque":1725,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":55000,
+  "Weight":10060,
+  "Weight/Power":27.6373626,
+  "defaultPaintName1":"Charcoal",
+  "defaultPaintName2":"Scarlet Red"
+}

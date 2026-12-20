@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.3,
+  "0-100 mph":34.5,
+  "0-60 mph":8.7,
+  "100-0 km/h":37.4,
+  "60-0 mph":111.4,
+  "60-100 mph":25.8,
+  "BoundingBox":[
+    [
+      -0.7025,
+      -1.627,
+      -0.373139
+    ],
+    [
+      1.0025,
+      2.04,
+      1.45814
+    ]
+  ],
+  "Braking G":1.052,
+  "Config Type":"Custom",
+  "Configuration":"Baja (M)",
+  "Description":"Extensively modified for off-road use, with a dual carb 1500cc engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"5",
+  "Population":10,
+  "Power":91,
+  "PowerPeakRPM":"4650 - 5200",
+  "Propulsion":"ICE",
+  "Top Speed":45.5274495,
+  "Torque":145,
+  "TorquePeakRPM":"3850 - 4600",
+  "Transmission":"Manual",
+  "Value":29000,
+  "Weight":865,
+  "Weight/Power":9.50549451,
+  "Years":{
+    "max":1973,
+    "min":1968
+  },
+  "defaultPaintName1":"Arancione",
+  "defaultPaintName2":"Rosso Scarlatto",
+  "defaultPaintName3":"Giallo Savana"
+}

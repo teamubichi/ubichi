@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":7.1,
+  "0-100 mph":17.7,
+  "0-200 km/h":32.1,
+  "0-60 mph":6.7,
+  "100-0 km/h":37,
+  "100-200 km/h":25.1,
+  "60-0 mph":112.9,
+  "60-100 mph":11,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.142
+    ],
+    [
+      1.365,
+      2.33,
+      0.98
+    ]
+  ],
+  "Braking G":1.063,
+  "Config Type":"Factory",
+  "Configuration":"320 (M)",
+  "Description":"An introductory model, with a 3.2 liter V8 and wide steel wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":23,
+  "Performance Class":"5",
+  "Population":100,
+  "Power":201,
+  "PowerPeakRPM":"7050 - 8000",
+  "Propulsion":"ICE",
+  "Top Speed":64.6832983,
+  "Torque":215,
+  "TorquePeakRPM":"4250 - 6250",
+  "Transmission":"Manual",
+  "Value":60000,
+  "Weight":1365,
+  "Weight/Power":6.79104478,
+  "defaultPaintName1":"Blu Mare"
+}

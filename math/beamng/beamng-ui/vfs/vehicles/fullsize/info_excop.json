@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":9.1,
+  "0-100 mph":20.9,
+  "0-120 mph":33.5,
+  "0-200 km/h":41.4,
+  "0-60 mph":8.7,
+  "100-0 km/h":38.8,
+  "100-200 km/h":32.2,
+  "60-0 mph":119,
+  "60-100 mph":12.2,
+  "60-120 mph":26,
+  "BoundingBox":[
+    [
+      -0.31,
+      -2.03,
+      -0.248
+    ],
+    [
+      1.95,
+      3.32,
+      1.225
+    ]
+  ],
+  "Braking G":1.013,
+  "Config Type":"Factory",
+  "Configuration":"Police Package (Retired) (A)",
+  "Description":"They took the pushbar! How am I going to perform a PIT maneuver now?",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":25,
+  "Performance Class":"5",
+  "Population":15000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":61.7468487,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":7200,
+  "Weight":1835,
+  "Weight/Power":8.22869955,
+  "Years":{
+    "max":1994,
+    "min":1990
+  },
+  "defaultPaintName1":"Bone White"
+}

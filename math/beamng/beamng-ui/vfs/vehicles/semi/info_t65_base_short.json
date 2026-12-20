@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":20.6,
+  "0-100 mph":52.4,
+  "0-60 mph":19.7,
+  "100-0 km/h":47.4,
+  "60-0 mph":144.2,
+  "60-100 mph":32.8,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      3.14,
+      2.35
+    ]
+  ],
+  "Braking G":0.83,
+  "Config Type":"Factory",
+  "Configuration":"T65 Base (Short) (M)",
+  "Description":"2-axle short-frame heavy duty truck with a day cab, ready to install an upfit",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"1",
+  "Population":5000,
+  "Power":313,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":50.13365,
+  "Torque":1475,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":15000,
+  "Weight":5920,
+  "Weight/Power":18.913738,
+  "defaultPaintName1":"Pearl White"
+}

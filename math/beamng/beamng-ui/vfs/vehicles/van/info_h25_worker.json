@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.5,
+  "0-100 mph":34.2,
+  "0-60 mph":8.9,
+  "100-0 km/h":50.9,
+  "60-0 mph":155.6,
+  "60-100 mph":25.3,
+  "Body Style":"Van",
+  "BoundingBox":[
+    [
+      -0.68,
+      -1.38,
+      -0.4103
+    ],
+    [
+      1.78,
+      4.175,
+      2.003
+    ]
+  ],
+  "Braking G":0.773,
+  "Config Type":"Service",
+  "Configuration":"H25 Vanster Work Package (A)",
+  "Description":"Medium duty V8-powered commercial van with roof equipment",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"2",
+  "Population":5000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":48.5356567,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":12500,
+  "Weight":2455,
+  "Weight/Power":11.0089686,
+  "Years":{
+    "max":2002,
+    "min":1993
+  },
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Fire Red"
+}

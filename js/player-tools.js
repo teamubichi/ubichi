@@ -76,7 +76,6 @@ export function playerBar(player, stage, pad) {
   bar.addEventListener('pointerdown',reveal);
   bar.addEventListener('focusin',reveal);
   bar.addEventListener('focusout',reveal);
-  pad.addEventListener('pointerdown',e=>{ if (e.target.closest('.pad-layout')) reveal(); });
   return {
     update(config) {
       auto = !!config?.autoHide;

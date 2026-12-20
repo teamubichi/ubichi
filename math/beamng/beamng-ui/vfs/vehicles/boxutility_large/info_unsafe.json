@@ -1,0 +1,5 @@
+{
+"Description":"Improperly loaded with 1000kg of cargo, placing the trailer's center of gravity rearward of the center point of its contact with the ground. This results negative tongue weight and in an unstable trailer that is prone to ocsilation",
+"Configuration":"Dangerous",
+"Value":5300,
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":13.2,
+  "0-60 mph":12.1,
+  "100-0 km/h":47.3,
+  "60-0 mph":143.7,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.112,
+      -0.57
+    ],
+    [
+      1.475,
+      1.76,
+      1.36306
+    ]
+  ],
+  "Braking G":0.832,
+  "Config Type":"Police",
+  "Configuration":"Park Ranger (M)",
+  "Description":"Well suited to cruising national parks wrangling wayward tourists",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":63,
+  "Performance Class":"4",
+  "Population":3000,
+  "Power":123,
+  "PowerPeakRPM":"4450 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":41.4064138,
+  "Torque":220,
+  "TorquePeakRPM":"2000 - 3400",
+  "Transmission":"Manual",
+  "Value":6650,
+  "Weight":1575,
+  "Weight/Power":12.804878,
+  "Years":{
+    "max":2001,
+    "min":1989
+  },
+  "defaultPaintName1":"Pearl White"
+}

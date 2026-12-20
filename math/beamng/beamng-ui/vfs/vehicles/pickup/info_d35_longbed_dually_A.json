@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":8.2,
+  "0-100 mph":22,
+  "0-200 km/h":73.7,
+  "0-60 mph":7.7,
+  "100-0 km/h":54.5,
+  "100-200 km/h":65.5,
+  "60-0 mph":167.5,
+  "60-100 mph":14.4,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.42,
+      -0.4103
+    ],
+    [
+      1.82,
+      4.095,
+      1.41
+    ]
+  ],
+  "Braking G":0.721,
+  "Config Type":"Factory",
+  "Configuration":"D35 Fleet V8 Dually (A)",
+  "Description":"Barebones heavy duty work truck popular with construction, utility and logging companies. Featuring a heavy duty frame, dually rear axle and extra-stiff springs for improved carrying and towing ability",
+  "Drivetrain":"Other",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"3",
+  "Population":2000,
+  "Power":298,
+  "PowerPeakRPM":4400,
+  "Propulsion":"ICE",
+  "Top Speed":55.9673296,
+  "Torque":515,
+  "TorquePeakRPM":"2350 - 3950",
+  "Transmission":"Automatic",
+  "Value":15050,
+  "Weight":2465,
+  "Weight/Power":8.27181208,
+  "Years":{
+    "max":2003,
+    "min":1998
+  },
+  "defaultPaintName1":"Pearl White"
+}

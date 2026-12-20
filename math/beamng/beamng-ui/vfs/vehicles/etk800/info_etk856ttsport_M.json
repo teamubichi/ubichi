@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.4,
+  "0-100 mph":11.4,
+  "0-120 mph":15.1,
+  "0-200 km/h":17.6,
+  "0-60 mph":4.8,
+  "100-0 km/h":34.5,
+  "100-200 km/h":12.1,
+  "60-0 mph":104.9,
+  "60-100 mph":6.6,
+  "60-120 mph":10.4,
+  "Body Style":"Wagon",
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.05,
+      -0.23
+    ],
+    [
+      1.35,
+      2.62,
+      1.165
+    ]
+  ],
+  "Braking G":1.138,
+  "Config Type":"Factory",
+  "Configuration":"856 ttSport (M)",
+  "Description":"Sport touring model with turbocharged 6-cylinder engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":33,
+  "Performance Class":"8",
+  "Population":2000,
+  "Power":338,
+  "PowerPeakRPM":"5150 - 6400",
+  "Propulsion":"ICE",
+  "Top Speed":69.8732444,
+  "Torque":480,
+  "TorquePeakRPM":"1700 - 5000",
+  "Transmission":"Manual",
+  "Value":57000,
+  "Weight":1600,
+  "Weight/Power":4.73372781,
+  "defaultPaintName1":"Electric Blue"
+}

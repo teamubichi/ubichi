@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":23.5,
+  "0-100 mph":62.5,
+  "0-60 mph":22.4,
+  "100-0 km/h":47,
+  "60-0 mph":143,
+  "60-100 mph":40.1,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      4.46,
+      2.35
+    ]
+  ],
+  "Braking G":0.836,
+  "Config Type":"Factory",
+  "Configuration":"T75 Base (M)",
+  "Description":"3-axle heavy duty truck with a day cab, ready to install an upfit",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":10000,
+  "Power":313,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":49.9297456,
+  "Torque":1475,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":25000,
+  "Weight":7265,
+  "Weight/Power":23.2108626,
+  "defaultPaintName1":"Pearl White"
+}

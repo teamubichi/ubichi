@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.9,
+  "0-100 mph":28.8,
+  "0-60 mph":8.4,
+  "100-0 km/h":48,
+  "60-0 mph":146.2,
+  "60-100 mph":20.4,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.42,
+      -0.4233
+    ],
+    [
+      1.82,
+      4.095,
+      1.41
+    ]
+  ],
+  "Braking G":0.819,
+  "Config Type":"Factory",
+  "Configuration":"D35 4WD Long Bed V8 (A)",
+  "Description":"Barebones heavy duty work truck popular with construction, utility and logging companies. Featuring a heavy duty frame and extra-stiff springs for improved carrying and towing ability",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"3",
+  "Population":2000,
+  "Power":258,
+  "PowerPeakRPM":"4250 - 4800",
+  "Propulsion":"ICE",
+  "Top Speed":52.5583748,
+  "Torque":465,
+  "TorquePeakRPM":"2000 - 3850",
+  "Transmission":"Automatic",
+  "Value":16020,
+  "Weight":2440,
+  "Weight/Power":9.45736434,
+  "Years":{
+    "max":1997,
+    "min":1992
+  },
+  "defaultPaintName1":"Chocolate Brown"
+}

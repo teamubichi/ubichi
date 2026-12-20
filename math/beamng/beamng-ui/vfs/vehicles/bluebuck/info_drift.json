@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.6,
+  "0-100 mph":17,
+  "0-120 mph":0,
+  "0-60 mph":7.3,
+  "100-0 km/h":36.3,
+  "60-0 mph":110.7,
+  "60-100 mph":9.6,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.192
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":1.083,
+  "Config Type":"Custom",
+  "Configuration":"Drift (M)",
+  "Description":"Heresy on wheels",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"0",
+  "Population":0,
+  "Power":271,
+  "PowerPeakRPM":"4700 - 5250",
+  "Propulsion":"ICE",
+  "Top Speed":50.6807227,
+  "Torque":455,
+  "TorquePeakRPM":"2900 - 3800",
+  "Transmission":"Manual",
+  "Value":60000,
+  "Weight":1720,
+  "Weight/Power":6.34686347,
+  "defaultPaintName1":"Quicksilver",
+  "defaultPaintName2":"Charcoal",
+  "defaultPaintName3":"Matte Black"
+}

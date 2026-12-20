@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":2.5,
+  "0-100 mph":4.5,
+  "0-200 km/h":6.6,
+  "0-60 mph":2.4,
+  "100-0 km/h":32.6,
+  "100-200 km/h":4.1,
+  "60-0 mph":98.6,
+  "60-100 mph":2.1,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.08,
+      -0.187
+    ],
+    [
+      1.33,
+      3.12,
+      1.07
+    ]
+  ],
+  "Braking G":1.206,
+  "Config Type":"Factory",
+  "Configuration":"eSBR 800",
+  "Description":"High performance dual motor electric variant",
+  "Drivetrain":"Other",
+  "Fuel Type":"Battery",
+  "Off-Road Score":27,
+  "Performance Class":"12",
+  "Population":200,
+  "Power":807,
+  "PowerPeakRPM":"6800 - 9700",
+  "Propulsion":"Electric",
+  "Top Speed":71.4777647,
+  "Torque":950,
+  "TorquePeakRPM":"0 - 5600",
+  "Transmission":"Other",
+  "Value":125000,
+  "Weight":1635,
+  "Weight/Power":2.0260223,
+  "defaultPaintName1":"Lime"
+}

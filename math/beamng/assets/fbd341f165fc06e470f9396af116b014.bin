@@ -1,0 +1,161 @@
+-- This Source Code Form is subject to the terms of the bCDDL, v. 1.1.
+-- If a copy of the bCDDL was not distributed with this
+-- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
+
+local M = {}
+
+local function applyOptions_Audio()
+    --log( 'D', 'settings.audio', 'applyOptions_Audio' )
+    -- validate options
+    local devices = Engine.Audio.getInfo()
+    local providerOK = false
+
+    local audioProviderName = TorqueScript.getVar( '$pref::SFX::providerName' )
+    for n, p in pairs(devices) do
+        if n == audioProviderName then
+            providerOK = true
+        end
+    end
+
+    if not providerOK then
+        log( 'E', 'settings.audio', 'incorrect audio provider: "' .. tostring(audioProviderName) .. '": ' .. dumps(devices) )
+
+        local firstProviderName = ''
+        for n, d in pairs(devices) do
+            if n ~= 'Null' then
+                firstProviderName = n
+                break
+            end
+        end
+
+        audioProviderName = firstProviderName
+        if devices[firstProviderName] then
+            TorqueScript.setVar( '$pref::SFX::providerName', audioProviderName )
+            log( 'W', 'settings.audio', 'set provider to ' .. tostring(audioProviderName))
+        end
+    end
+
+    if TorqueScript.eval( 'sfxCreateDevice($pref::SFX::providerName, $pref::SFX::useHardware, -1);' ) == '0' then
+        local useHardware = TorqueScript.getVar( '$pref::SFX::useHardware' )
+        audioProviderName = TorqueScript.getVar( '$pref::SFX::providerName' )
+        log( 'E', 'applyOptions_Audio', 'Unable to create SFX device: '..audioProviderName..' '..useHardware );
+    end
+end
+
+local function buildOptionHelpers()
+
+    local o = {}
+
+    -- SettingsAudioProvider
+    o.AudioProvider = {
+        get = function() return TorqueScript.getVar('$pref::SFX::providerName') end,
+        set = function ( value )
+            TorqueScript.setVar( '$pref::SFX::providerName', value )
+            applyOptions_Audio()
+        end,
+        getModes = function()
+            local keys = {}
+            local values = {}
+            local added = {}
+
+            local deviceList = be:sfxGetAvailableDevices()
+            local entries = string.match( deviceList, '(.*)\n')
+            entries = split( entries, '\n' )
+            for k, v in ipairs(entries) do
+                local record = split( v, '\t')
+                --dump(record)
+                local provider = record[1]
+                if provider ~= '' and not provider:upper():find('NULL') and not added[provider] then
+                    table.insert(keys, provider)
+                    table.insert(values, provider)
+                    added[provider] = true
+                end
+            end
+            return {keys=keys, values=values}
+        end
+    }
+
+    -- SettingsAudioMasterVol
+    o.AudioMasterVol = {
+        get = function()
+            return tonumber(TorqueScript.getVar('$pref::SFX::AudioChannelMaster'))
+        end,
+        set = function(value)
+            Engine.Audio.setChannelVolume('AudioChannelMaster', value)
+            Engine.Audio.playOnce('AudioGui','core/art/sound/volumeTest.wav')
+        end
+    }
+
+    -- SettingsAudioInterfaceVol
+    o.AudioInterfaceVol = {
+        get = function()
+            return tonumber(TorqueScript.getVar('$pref::SFX::AudioChannelGui'))
+        end,
+        set = function ( value )
+            Engine.Audio.setChannelVolume('AudioChannelGui', value)
+        end
+    }
+
+    -- SettingsAudioEffectsVol
+    o.AudioEffectsVol = {
+        get = function ()
+            return tonumber(TorqueScript.getVar('$pref::SFX::AudioChannelEffects'))
+        end,
+        set = function ( value )
+            Engine.Audio.setChannelVolume('AudioChannelEffects', value)
+        end
+    }
+
+    -- AudioAmbienceVol
+    o.AudioAmbienceVol = {
+    get = function ()
+            return tonumber(TorqueScript.getVar('$pref::SFX::AudioChannelAmbience'))
+        end,
+        set = function ( value )
+            Engine.Audio.setChannelVolume('AudioChannelAmbience', value)
+        end
+    }
+
+  -- AudioMusicVol
+    o.AudioMusicVol = {
+        get = function ()
+            return tonumber(TorqueScript.getVar('$pref::SFX::AudioChannelMusic'))
+        end,
+        set = function ( value )
+            Engine.Audio.setChannelVolume('AudioChannelMusic', value)
+        end
+    }
+
+    -- AudioMaximumVoices
+    o.AudioMaximumVoices = {
+        get = function ()
+            return TorqueScript.getVar( '$pref::SFX::FMOD::maximumVoices' )
+        end,
+        set = function ( value )
+            TorqueScript.setVar( '$pref::SFX::FMOD::maximumVoices', value )
+        end,
+        getModes = function()
+            return {keys={'512', '384', '256', '128'}, values={'ui.options.audio.Ultra', 'ui.options.audio.High', 'ui.options.audio.Normal', 'ui.options.audio.Low'}}
+        end
+    }
+
+    -- useFmodLiveUpdate
+    o.useFmodLiveUpdate = {
+        get = function ()
+            return TorqueScript.getVar( '$pref::SFX::useFmodLiveUpdate' )
+        end,
+        set = function ( value )
+            -- this setting should not be changed without the user doing it in the settings file.
+        end,
+    }
+
+    return o
+end
+
+local function onFirstUpdateSettings(data)
+    applyOptions_Audio()
+end
+
+M.buildOptionHelpers = buildOptionHelpers
+M.onFirstUpdateSettings = onFirstUpdateSettings
+return M

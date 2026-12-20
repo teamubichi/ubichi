@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":7.7,
+  "0-100 mph":15.2,
+  "0-200 km/h":27.6,
+  "0-60 mph":7,
+  "100-0 km/h":41.5,
+  "100-200 km/h":19.9,
+  "60-0 mph":127.8,
+  "60-100 mph":8.2,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.233
+    ],
+    [
+      1.66,
+      3.04,
+      1.41
+    ]
+  ],
+  "Braking G":0.947,
+  "Config Type":"Custom",
+  "Configuration":"Custom (M)",
+  "Description":"Thoroughly customized, with a supercharger and race suspension",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":25,
+  "Performance Class":"4",
+  "Population":20,
+  "Power":344,
+  "PowerPeakRPM":"3750 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":55.9711578,
+  "Torque":710,
+  "TorquePeakRPM":"2150 - 3150",
+  "Transmission":"Manual",
+  "Value":45000,
+  "Weight":1785,
+  "Weight/Power":5.18895349,
+  "defaultPaintName1":"Brilliant Burgundy",
+  "defaultPaintName2":"Jet Black"
+}

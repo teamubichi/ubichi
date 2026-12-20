@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":10.5,
+  "0-100 mph":33.2,
+  "0-60 mph":9.8,
+  "100-0 km/h":40.2,
+  "60-0 mph":120.6,
+  "60-100 mph":23.3,
+  "BoundingBox":[
+    [
+      -0.655,
+      -2.07,
+      -0.225
+    ],
+    [
+      1.315,
+      2.735,
+      1.15
+    ]
+  ],
+  "Braking G":0.978,
+  "Config Type":"Factory",
+  "Configuration":"S V6 (A)",
+  "Description":"Mid-trim model, equipped with a 3.3 liter V6",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":2000,
+  "Power":136,
+  "PowerPeakRPM":"4650 - 5450",
+  "Propulsion":"ICE",
+  "Top Speed":51.9838061,
+  "Torque":225,
+  "TorquePeakRPM":"2850 - 4100",
+  "Transmission":"Automatic",
+  "Value":3200,
+  "Weight":1465,
+  "Weight/Power":10.7720588,
+  "defaultPaintName1":"Champagne"
+}

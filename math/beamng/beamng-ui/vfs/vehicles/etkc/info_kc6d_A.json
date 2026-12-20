@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":5.4,
+  "0-100 mph":12.3,
+  "0-120 mph":18.6,
+  "0-200 km/h":20,
+  "0-60 mph":5.1,
+  "100-0 km/h":33.9,
+  "100-200 km/h":14.6,
+  "60-0 mph":102.8,
+  "60-100 mph":7.2,
+  "60-120 mph":14.7,
+  "Body Style":"Coupe",
+  "BoundingBox":[
+    [
+      -0.73,
+      -1.42,
+      -0.175
+    ],
+    [
+      1.39,
+      3.03,
+      1.16
+    ]
+  ],
+  "Braking G":1.16,
+  "Config Type":"Factory",
+  "Configuration":"Kc6d (A)",
+  "Description":"Equipped with a turbocharged 6-cylinder diesel engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"7",
+  "Population":2700,
+  "Power":260,
+  "PowerPeakRPM":"3450 - 4300",
+  "Propulsion":"ICE",
+  "Top Speed":69.6095001,
+  "Torque":580,
+  "TorquePeakRPM":"1650 - 3000",
+  "Transmission":"Automatic",
+  "Value":79200,
+  "Weight":1540,
+  "Weight/Power":5.92307692,
+  "defaultPaintName1":"Earth"
+}

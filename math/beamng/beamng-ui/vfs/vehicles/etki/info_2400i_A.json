@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":11.3,
+  "0-100 mph":34.5,
+  "0-120 mph":50.9,
+  "0-60 mph":10.6,
+  "100-0 km/h":39.3,
+  "60-0 mph":120.5,
+  "60-100 mph":23.8,
+  "60-120 mph":41.6,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1,
+  "Config Type":"Factory",
+  "Configuration":"2400i (A)",
+  "Description":"Mid-trim model, equipped with a 2.4 liter engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":1800,
+  "Power":131,
+  "PowerPeakRPM":"5300 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":53.7228457,
+  "Torque":185,
+  "TorquePeakRPM":"2950 - 5050",
+  "Transmission":"Automatic",
+  "Value":6900,
+  "Weight":1420,
+  "Weight/Power":10.8396947,
+  "Years":{
+    "max":1989,
+    "min":1985
+  },
+  "defaultPaintName1":"Royal Blue"
+}

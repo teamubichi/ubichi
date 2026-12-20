@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":11.2,
+  "0-100 mph":29.5,
+  "0-60 mph":10.6,
+  "100-0 km/h":49.9,
+  "60-0 mph":152.3,
+  "60-100 mph":18.9,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -1.35,
+      -5.93,
+      -0.625
+    ],
+    [
+      2.218,
+      3.14,
+      2.82
+    ]
+  ],
+  "Braking G":0.788,
+  "Config Type":"Custom",
+  "Configuration":"T65 Ram Plow (A)",
+  "Description":"Equipped with a huge turbo, nitrous, and a massive plow, designed to ram and flip cars",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo + N2O",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":1,
+  "Power":1188,
+  "PowerPeakRPM":"1700 - 2150",
+  "Propulsion":"ICE",
+  "Top Speed":45.7419581,
+  "Torque":6695,
+  "TorquePeakRPM":1050,
+  "Transmission":"Automatic",
+  "Value":105000,
+  "Weight":7280,
+  "Weight/Power":6.12794613,
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Flame Orange"
+}

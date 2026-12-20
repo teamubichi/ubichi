@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.8,
+  "0-100 mph":14.2,
+  "0-200 km/h":23.5,
+  "0-60 mph":7.5,
+  "100-0 km/h":44.5,
+  "100-200 km/h":15.8,
+  "60-0 mph":134.7,
+  "60-100 mph":6.8,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.59546
+    ]
+  ],
+  "Braking G":0.884,
+  "Config Type":"Police",
+  "Configuration":"Police Interceptor (A)",
+  "Description":"Sport suspension and big-block power make for a pursuit weapon",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":50,
+  "Power":387,
+  "PowerPeakRPM":4850,
+  "Propulsion":"ICE",
+  "Top Speed":67.8731873,
+  "Torque":590,
+  "TorquePeakRPM":"3300 - 4200",
+  "Transmission":"Automatic",
+  "Value":38000,
+  "Weight":1770,
+  "Weight/Power":4.57364341,
+  "defaultPaintName1":"Surf Blue",
+  "defaultPaintName2":"Pearl White",
+  "defaultPaintName3":"Chrome"
+}

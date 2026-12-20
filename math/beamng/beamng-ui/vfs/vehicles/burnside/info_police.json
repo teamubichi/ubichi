@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":12,
+  "0-60 mph":11.2,
+  "100-0 km/h":47.6,
+  "60-0 mph":145,
+  "BoundingBox":[
+    [
+      -0.36,
+      -2.14,
+      -0.26
+    ],
+    [
+      1.66,
+      3.04,
+      1.61
+    ]
+  ],
+  "Braking G":0.825,
+  "Config Type":"Police",
+  "Configuration":"Police (A)",
+  "Description":"Equipped with blackwall tires, a red beacon light, and a police livery",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"3",
+  "Population":50,
+  "Power":155,
+  "PowerPeakRPM":"3500 - 4050",
+  "Propulsion":"ICE",
+  "Top Speed":44.4849599,
+  "Torque":355,
+  "TorquePeakRPM":"1550 - 2350",
+  "Transmission":"Automatic",
+  "Value":34000,
+  "Weight":1825,
+  "Weight/Power":11.7741935,
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Pearl White"
+}

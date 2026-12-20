@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":10,
+  "0-100 mph":33.2,
+  "0-60 mph":9.5,
+  "100-0 km/h":36.2,
+  "60-0 mph":107.6,
+  "60-100 mph":23.7,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.197
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.086,
+  "Config Type":"Factory",
+  "Configuration":"1.5 LXi (A)",
+  "Description":"Mid-trim model with body colored bumpers and nicer hubcaps",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":20000,
+  "Power":98,
+  "PowerPeakRPM":"5550 - 6200",
+  "Propulsion":"ICE",
+  "Top Speed":49.0362599,
+  "Torque":135,
+  "TorquePeakRPM":"3650 - 4850",
+  "Transmission":"Automatic",
+  "Value":3600,
+  "Weight":960,
+  "Weight/Power":9.79591837,
+  "defaultPaintName1":"Opal Green"
+}

@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":9.6,
+  "0-100 mph":28.2,
+  "0-120 mph":0,
+  "0-60 mph":9.1,
+  "100-0 km/h":44.1,
+  "60-0 mph":133.5,
+  "60-100 mph":19.1,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.891,
+  "Config Type":"Factory",
+  "Configuration":"291 V8 Marshal 4-Door Sedan (M)",
+  "Description":"Mid-trim model, equipped with a 291 cubic inch 'Fleet-Power' small-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":400,
+  "Power":175,
+  "PowerPeakRPM":"3750 - 4250",
+  "Propulsion":"ICE",
+  "Top Speed":50.5057581,
+  "Torque":375,
+  "TorquePeakRPM":"2000 - 2800",
+  "Transmission":"Manual",
+  "Value":23000,
+  "Weight":1705,
+  "Weight/Power":9.74285714,
+  "defaultPaintName1":"Fine Blue",
+  "defaultPaintName3":"Chrome"
+}

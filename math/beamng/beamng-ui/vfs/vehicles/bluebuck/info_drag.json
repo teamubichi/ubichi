@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":4.1,
+  "0-100 mph":5.9,
+  "0-120 mph":0,
+  "0-200 km/h":7.6,
+  "0-200 mph":17.3,
+  "0-300 km/h":14.2,
+  "0-60 mph":4,
+  "100-0 km/h":33.4,
+  "100-200 km/h":3.5,
+  "60-0 mph":101.1,
+  "60-100 mph":1.9,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.243
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":1.178,
+  "Config Type":"Custom",
+  "Configuration":"Drag (A)",
+  "Description":"A notorious member of the 1960s Belasco drag racing scene, Bad Bubu features massive drag slicks and the usual helping of supercharged horsepower",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC + N2O",
+  "Off-Road Score":25,
+  "Performance Class":"6",
+  "Population":10,
+  "Power":1426,
+  "PowerPeakRPM":"5650 - 6150",
+  "Propulsion":"ICE",
+  "Top Speed":95.8946786,
+  "Torque":1780,
+  "TorquePeakRPM":"5300 - 5850",
+  "Transmission":"Automatic",
+  "Value":80000,
+  "Weight":1735,
+  "Weight/Power":1.21669004,
+  "defaultPaintName1":"Maroon",
+  "defaultPaintName2":"Alabaster",
+  "defaultPaintName3":"Pearl White"
+}

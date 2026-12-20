@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.9,
+  "0-100 mph":20.6,
+  "0-120 mph":29.9,
+  "0-200 km/h":40.4,
+  "0-60 mph":8.5,
+  "100-0 km/h":34.2,
+  "100-200 km/h":31.5,
+  "60-0 mph":103.9,
+  "60-100 mph":12.1,
+  "60-120 mph":22.9,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.06,
+      -0.195
+    ],
+    [
+      1.33,
+      2.76,
+      1.22
+    ]
+  ],
+  "Braking G":1.149,
+  "Config Type":"Custom",
+  "Configuration":"Street Tuned (M)",
+  "Description":"V6 upgraded with race suspension and custom wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"5",
+  "Population":10,
+  "Power":175,
+  "PowerPeakRPM":"5700 - 6400",
+  "Propulsion":"ICE",
+  "Top Speed":59.3538836,
+  "Torque":245,
+  "TorquePeakRPM":"3250 - 4600",
+  "Transmission":"Manual",
+  "Value":12500,
+  "Weight":1420,
+  "Weight/Power":8.11428571,
+  "defaultPaintName1":"Sky Blue"
+}

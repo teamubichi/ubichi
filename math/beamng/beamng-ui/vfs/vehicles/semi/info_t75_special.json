@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":20.7,
+  "0-100 mph":55.2,
+  "0-60 mph":19.8,
+  "100-0 km/h":46.6,
+  "60-0 mph":141.6,
+  "60-100 mph":35.3,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.28,
+      -0.625
+    ],
+    [
+      1.784,
+      4.46,
+      2.57
+    ]
+  ],
+  "Braking G":0.844,
+  "Config Type":"Custom",
+  "Configuration":"T75 Long Haul Special (M)",
+  "Description":"3-axle heavy duty truck with a fifth wheel, a sleeper cab, custom exhaust pipes, special accessories, and a special livery",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":100,
+  "Power":412,
+  "PowerPeakRPM":1550,
+  "Propulsion":"ICE",
+  "Top Speed":48.7198322,
+  "Torque":2020,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":60000,
+  "Weight":7755,
+  "Weight/Power":18.8228155,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Sea Blue"
+}

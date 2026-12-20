@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":26.6,
+  "0-60 mph":7.9,
+  "100-0 km/h":65.6,
+  "60-0 mph":200.9,
+  "60-100 mph":18.8,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.72,
+      -1.42,
+      -0.4103
+    ],
+    [
+      1.82,
+      4.96,
+      1.41
+    ]
+  ],
+  "Braking G":0.6,
+  "Config Type":"Factory",
+  "Configuration":"D25 V8 4WD Crew Cab (A)",
+  "Description":"This D25's 4WD and crew cab allow for transporting 5 to 6 people and a large quantity of cargo comfortably over light terrain",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"3",
+  "Population":1000,
+  "Power":264,
+  "PowerPeakRPM":"4600 - 5350",
+  "Propulsion":"ICE",
+  "Top Speed":53.3964458,
+  "Torque":460,
+  "TorquePeakRPM":"2600 - 3550",
+  "Transmission":"Automatic",
+  "Value":13550,
+  "Weight":2485,
+  "Weight/Power":9.41287879,
+  "Years":{
+    "max":2003,
+    "min":1998
+  },
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Bermuda Blue"
+}

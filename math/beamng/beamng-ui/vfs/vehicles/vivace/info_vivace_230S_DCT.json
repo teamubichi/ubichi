@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.1,
+  "0-100 mph":13.4,
+  "0-120 mph":0,
+  "0-200 km/h":22.6,
+  "0-60 mph":5.8,
+  "100-0 km/h":32.2,
+  "100-200 km/h":16.5,
+  "60-0 mph":97.3,
+  "60-100 mph":7.6,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.84,
+      -0.233
+    ],
+    [
+      1.17,
+      2.489,
+      1.217
+    ]
+  ],
+  "Braking G":1.221,
+  "Config Type":"Factory",
+  "Configuration":"Vivace 230S (DCT)",
+  "Description":"Sport model with a 4-cylinder engine and sport suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":23000,
+  "Power":230,
+  "PowerPeakRPM":"4750 - 6200",
+  "Propulsion":"ICE",
+  "Top Speed":67.4763597,
+  "Torque":360,
+  "TorquePeakRPM":"1550 - 4400",
+  "Transmission":"DCT",
+  "Value":31000,
+  "Weight":1470,
+  "Weight/Power":6.39130435,
+  "defaultPaintName1":"Rouge Carmin"
+}

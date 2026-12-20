@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":8.4,
+  "0-100 mph":15.6,
+  "0-120 mph":14,
+  "0-200 km/h":22.5,
+  "0-60 mph":8.2,
+  "100-0 km/h":37.4,
+  "100-200 km/h":14.1,
+  "60-0 mph":114.2,
+  "60-100 mph":7.4,
+  "60-120 mph":8.9,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.273
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":1.053,
+  "Config Type":"Factory",
+  "Configuration":"Kingsnake (M)",
+  "Description":"The ultimate factory Barstow features a supercharged big-block V8, race suspension, and special wide-track slotted mags",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":33,
+  "Performance Class":"7",
+  "Population":50,
+  "Power":344,
+  "PowerPeakRPM":"3750 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":60.3306992,
+  "Torque":710,
+  "TorquePeakRPM":"2150 - 3150",
+  "Transmission":"Manual",
+  "Value":80000,
+  "Weight":1695,
+  "Weight/Power":4.92732558,
+  "defaultPaintName1":"Citrus Orange",
+  "defaultPaintName2":"Matte Black",
+  "defaultPaintName3":"Chrome"
+}

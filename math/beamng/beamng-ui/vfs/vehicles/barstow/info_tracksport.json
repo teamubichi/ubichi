@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":6.9,
+  "0-100 mph":17,
+  "0-120 mph":28.8,
+  "0-200 km/h":33.4,
+  "0-60 mph":6.5,
+  "100-0 km/h":30.5,
+  "100-200 km/h":26.5,
+  "60-0 mph":94.4,
+  "60-100 mph":10.5,
+  "60-120 mph":23.2,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.265
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":1.29,
+  "Config Type":"Factory",
+  "Configuration":"TrackSport (M)",
+  "Description":"The Tracksport package rides on race tuned suspension and retains a small-block V8 for better balance",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"6",
+  "Population":100,
+  "Power":222,
+  "PowerPeakRPM":"4300 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":59.6726545,
+  "Torque":400,
+  "TorquePeakRPM":"2300 - 3800",
+  "Transmission":"Manual",
+  "Value":80000,
+  "Weight":1585,
+  "Weight/Power":7.13963964,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Matte Black",
+  "defaultPaintName3":"Chrome"
+}

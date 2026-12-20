@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":12.6,
+  "0-120 mph":0,
+  "0-60 mph":11.4,
+  "100-0 km/h":43,
+  "60-0 mph":132.5,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.29,
+      -0.177
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.915,
+  "Config Type":"Custom",
+  "Configuration":"Lowrider (A)",
+  "Description":"You hop and you bop, and the fun don't stop",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":7,
+  "Performance Class":"5",
+  "Population":10,
+  "Power":162,
+  "PowerPeakRPM":"3600 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":43.4457354,
+  "Torque":370,
+  "TorquePeakRPM":"1950 - 2750",
+  "Transmission":"Automatic",
+  "Value":62000,
+  "Weight":1865,
+  "Weight/Power":11.5123457,
+  "defaultPaintName1":"Rose Pink",
+  "defaultPaintName3":"Pearl White"
+}

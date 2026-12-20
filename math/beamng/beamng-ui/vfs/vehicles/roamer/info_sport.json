@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":6.5,
+  "0-100 mph":17.5,
+  "0-200 km/h":43.8,
+  "0-60 mph":6.1,
+  "100-0 km/h":36.3,
+  "100-200 km/h":37.3,
+  "60-0 mph":110.6,
+  "60-100 mph":11.4,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3099
+    ],
+    [
+      1.65,
+      3.55,
+      1.482
+    ]
+  ],
+  "Braking G":1.084,
+  "Config Type":"Factory",
+  "Configuration":"V8 RoadSport (A)",
+  "Description":"Unique from other RoadSport models, the Roamer RS features all-wheel drive alongside the usual supercharged V8 and sport suspension",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":293,
+  "PowerPeakRPM":"4100 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":58.0827778,
+  "Torque":560,
+  "TorquePeakRPM":"2750 - 3500",
+  "Transmission":"Automatic",
+  "Value":18000,
+  "Weight":2245,
+  "Weight/Power":7.66211604,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Jet Black",
+  "defaultPaintName2":"Silver"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":2.9,
+  "0-100 mph":5.9,
+  "0-200 km/h":9.5,
+  "0-60 mph":2.8,
+  "100-0 km/h":32.6,
+  "100-200 km/h":6.6,
+  "60-0 mph":98.8,
+  "60-100 mph":3.1,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.08,
+      -0.187
+    ],
+    [
+      1.33,
+      3.12,
+      1.07
+    ]
+  ],
+  "Braking G":1.205,
+  "Config Type":"Factory",
+  "Configuration":"eSBR 500",
+  "Description":"Mid model dual motor electric variant",
+  "Drivetrain":"Other",
+  "Fuel Type":"Battery",
+  "Off-Road Score":27,
+  "Performance Class":"12",
+  "Population":800,
+  "Power":528,
+  "PowerPeakRPM":"5850 - 9100",
+  "Propulsion":"Electric",
+  "Top Speed":71.2910954,
+  "Torque":745,
+  "TorquePeakRPM":"0 - 4350",
+  "Transmission":"Other",
+  "Value":105000,
+  "Weight":1595,
+  "Weight/Power":3.02083333,
+  "defaultPaintName1":"Ghrome"
+}

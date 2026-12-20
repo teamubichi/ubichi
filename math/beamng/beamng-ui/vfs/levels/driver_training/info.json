@@ -1,0 +1,30 @@
+{
+  "title": "levels.driver_training.info.title",
+  "description": "levels.driver_training.info.description",
+  "previews": ["driver_training_preview.jpg"],
+  "size": [1024,1024],
+  "country": "levels.common.country.germany",
+  "biome": "levels.driver_training.biome",
+  "roads": "levels.driver_training.roads",
+  "suitablefor": "levels.driver_training.suitablefor",
+  "features": "levels.driver_training.features",
+  "defaultSpawnPointName":"spawn_driver_experience_center",
+  "spawnPoints":[
+    {
+      "translationId":"levels.driver_training.spawnpoints.spawn_north",
+      "objectname":"spawn_north",
+      "preview":"spawn_north_preview.jpg"
+    },
+    {
+      "translationId":"levels.driver_training.spawnpoints.spawn_west",
+      "objectname":"spawn_west",
+      "preview":"spawn_west_preview.jpg"
+    },
+    {
+      "translationId":"levels.driver_training.spawnpoints.spawn_driver_experience_center",
+      "objectname":"spawn_driver_experience_center",
+      "preview":"driver_training_preview.jpg"
+    },
+  ],
+  "authors": "BeamNG"
+}

@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6,
+  "0-100 mph":11.1,
+  "0-200 km/h":16.9,
+  "0-60 mph":5.8,
+  "100-0 km/h":28.7,
+  "100-200 km/h":10.9,
+  "60-0 mph":85.9,
+  "60-100 mph":5.3,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2033
+    ],
+    [
+      1.15,
+      1.504,
+      1.268
+    ]
+  ],
+  "Braking G":1.37,
+  "Config Type":"Custom",
+  "Configuration":"The Mantis (M)",
+  "Description":"With a 1300cc inline 4 buzzing at its heart and the canopy replaced with a rollcage, the alien, insectoid Mantis provides an other-wordly driving experience",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"1",
+  "Population":1200,
+  "Power":153,
+  "PowerPeakRPM":"7450 - 8400",
+  "Propulsion":"ICE",
+  "Top Speed":60.0809469,
+  "Torque":145,
+  "TorquePeakRPM":"6700 - 7750",
+  "Transmission":"Manual",
+  "Value":7000,
+  "Weight":500,
+  "Weight/Power":3.26797386,
+  "default_color":"Jet Black",
+  "default_color_2":"Butterscotch",
+  "default_color_3":"Charcoal"
+}

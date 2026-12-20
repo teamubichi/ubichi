@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":7.8,
+  "0-100 mph":21.4,
+  "0-200 km/h":49.2,
+  "0-60 mph":7.4,
+  "100-0 km/h":33.3,
+  "100-200 km/h":41.4,
+  "60-0 mph":101,
+  "60-100 mph":14,
+  "BoundingBox":[
+    [
+      -0.682,
+      -2.29,
+      -0.216
+    ],
+    [
+      1.408,
+      2.77,
+      1.15
+    ]
+  ],
+  "Braking G":1.179,
+  "Config Type":"Rally",
+  "Configuration":"Rally (M)",
+  "Description":"Lifted suspension, AWD and a light but powerful supercharged 4-cylinder engine",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"SC",
+  "Off-Road Score":27,
+  "Power":189,
+  "PowerPeakRPM":"4950 - 5850",
+  "Propulsion":"ICE",
+  "Top Speed":57.1781736,
+  "Torque":310,
+  "TorquePeakRPM":"3200 - 4000",
+  "Transmission":"Manual",
+  "Value":12000,
+  "Weight":1565,
+  "Weight/Power":8.28042328,
+  "defaultPaintName1":"Silver",
+  "defaultPaintName2":"Charcoal",
+  "defaultPaintName3":"Steel Blue"
+}

@@ -1,0 +1,42 @@
+{
+  "0-100 km/h":22.5,
+  "0-100 mph":55.6,
+  "0-60 mph":21.5,
+  "100-0 km/h":45.9,
+  "60-0 mph":139.4,
+  "60-100 mph":34.1,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      4.46,
+      2.35
+    ]
+  ],
+  "Braking G":0.856,
+  "Config Type":"Factory",
+  "Configuration":"T75 Fifth Wheel Upfit (M)",
+  "Description":"3-axle heavy duty truck with a fifth wheel and a day cab",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":10000,
+  "Power":364,
+  "PowerPeakRPM":1650,
+  "Propulsion":"ICE",
+  "Top Speed":50.7264349,
+  "Torque":1725,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":30000,
+  "Weight":7630,
+  "Weight/Power":20.9615385,
+  "defaultPaintName1":"Burgundy"
+}

@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":20.5,
+  "0-100 mph":54.4,
+  "0-60 mph":19.6,
+  "100-0 km/h":46.6,
+  "60-0 mph":141.5,
+  "60-100 mph":34.8,
+  "Body Style":"Semi Truck",
+  "BoundingBox":[
+    [
+      -0.916,
+      -3.23,
+      -0.625
+    ],
+    [
+      1.784,
+      4.46,
+      2.35
+    ]
+  ],
+  "Braking G":0.844,
+  "Config Type":"Factory",
+  "Configuration":"T75 Long Haul (M)",
+  "Description":"3-axle heavy duty truck with a fifth wheel and a sleeper cab",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":25,
+  "Performance Class":"1",
+  "Population":5000,
+  "Power":412,
+  "PowerPeakRPM":1550,
+  "Propulsion":"ICE",
+  "Top Speed":48.8196623,
+  "Torque":2020,
+  "TorquePeakRPM":1000,
+  "Transmission":"Manual",
+  "Value":50000,
+  "Weight":7710,
+  "Weight/Power":18.7135922,
+  "defaultPaintName1":"Aquamarine",
+  "defaultPaintName2":"Silver"
+}

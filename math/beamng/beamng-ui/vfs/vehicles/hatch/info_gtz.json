@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":19.6,
+  "0-120 mph":70.2,
+  "0-200 km/h":53.3,
+  "0-60 mph":8.4,
+  "100-0 km/h":33.9,
+  "100-200 km/h":44.5,
+  "60-0 mph":102.9,
+  "60-100 mph":11.2,
+  "60-120 mph":62.6,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.202
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.16,
+  "Config Type":"Factory",
+  "Configuration":"2.0 GTz (M)",
+  "Description":"Sport model with stiffer suspension, special larger engine, wheels and tires and dedicated visuals",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"4",
+  "Population":500,
+  "Power":147,
+  "PowerPeakRPM":"5750 - 6800",
+  "Propulsion":"ICE",
+  "Top Speed":56.5164205,
+  "Torque":190,
+  "TorquePeakRPM":"4150 - 5350",
+  "Transmission":"Manual",
+  "Value":10500,
+  "Weight":995,
+  "Weight/Power":6.76870748,
+  "defaultPaintName1":"Burgundy"
+}

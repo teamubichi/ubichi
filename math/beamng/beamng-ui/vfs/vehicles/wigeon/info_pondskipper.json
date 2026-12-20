@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":17.4,
+  "0-60 mph":16.4,
+  "100-0 km/h":43.4,
+  "60-0 mph":131,
+  "BoundingBox":[
+    [
+      -0.33,
+      -1.314,
+      -0.2103
+    ],
+    [
+      1.15,
+      1.542,
+      1.318
+    ]
+  ],
+  "Braking G":0.906,
+  "Config Type":"Custom",
+  "Configuration":"The Pond Skipper (M)",
+  "Description":"The most non-threatening off-road vehicle ever created",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":51,
+  "Population":2000,
+  "Power":45,
+  "PowerPeakRPM":"6200 - 6700",
+  "Propulsion":"ICE",
+  "Top Speed":34.3277375,
+  "Torque":55,
+  "TorquePeakRPM":"5000 - 6300",
+  "Transmission":"Manual",
+  "Value":4000,
+  "Weight":580,
+  "Weight/Power":12.8888889,
+  "default_color":"Light Brown",
+  "default_color_2":"Jet Black",
+  "default_color_3":"Charcoal"
+}

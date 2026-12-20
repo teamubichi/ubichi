@@ -1,0 +1,43 @@
+{
+  "0-100 km/h":5.8,
+  "0-100 mph":12,
+  "0-200 km/h":19.2,
+  "0-60 mph":5.5,
+  "100-0 km/h":36.6,
+  "100-200 km/h":13.4,
+  "60-0 mph":108.9,
+  "60-100 mph":6.5,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.135
+    ],
+    [
+      1.365,
+      2.33,
+      0.98
+    ]
+  ],
+  "Braking G":1.074,
+  "Config Type":"Police",
+  "Configuration":"Polizia (M)",
+  "Description":"A 350 GT in use by the police force of Italy",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"7",
+  "Population":3,
+  "Power":288,
+  "PowerPeakRPM":"7050 - 7900",
+  "Propulsion":"ICE",
+  "Top Speed":74.1161094,
+  "Torque":310,
+  "TorquePeakRPM":"3950 - 6400",
+  "Transmission":"Manual",
+  "Value":128000,
+  "Weight":1345,
+  "Weight/Power":4.67013889,
+  "defaultPaintName1":"Bianco Perla"
+}

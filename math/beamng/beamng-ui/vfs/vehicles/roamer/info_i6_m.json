@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":11.2,
+  "0-100 mph":38,
+  "0-60 mph":10.5,
+  "100-0 km/h":42.3,
+  "60-0 mph":130.4,
+  "60-100 mph":27.5,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.2999
+    ],
+    [
+      1.65,
+      3.55,
+      1.44
+    ]
+  ],
+  "Braking G":0.929,
+  "Config Type":"Factory",
+  "Configuration":"I6 (M)",
+  "Description":"Base RWD model with an inline 6",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"3",
+  "Population":5000,
+  "Power":185,
+  "PowerPeakRPM":"4500 - 5050",
+  "Propulsion":"ICE",
+  "Top Speed":50.3297922,
+  "Torque":310,
+  "TorquePeakRPM":"2100 - 4150",
+  "Transmission":"Manual",
+  "Value":5000,
+  "Weight":2055,
+  "Weight/Power":11.1081081,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Champagne"
+}

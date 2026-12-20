@@ -1,6 +1,7 @@
 (() => {
   const W = WebAssembly;
   const game = new URL(document.baseURI).pathname.split('/').filter(Boolean).at(-1);
+  const disc = game==='pikmin'||game==='pikmin-2', second=game==='pikmin-2';
   const portal = game === 'portal', godot = game === 'nodebuster', parappa = game === 'parappa-2';
   if (!W.Suspending || !W.promising) return;
   const { Instance, Module: Compiled } = W;
@@ -78,7 +79,7 @@
     const only = (signs, pattern) => { const hits = []; typeIndex.forEach((t, k) => { if (signs.includes(signatures[t]) && contains(k, pattern)) hits.push(k); }); return hits.length === 1 ? hits[0] : undefined; };
     const wait = found.emscripten_futex_wait ?? only(['127,127,124:127', '126,127,124:127'], [0xfe, 1, 2]);
     const wake = found.emscripten_futex_wake ?? only(['127,127:127', '126,127:127'], [0xfe, 0, 2]);
-    if (wait === undefined || (wake === undefined && !parappa)) return null;
+    if (wait === undefined || (wake === undefined && !parappa && !second)) return null;
     const waitType = typeIndex[wait], wakeType = typeIndex[wake];
     const pointer = signatures[waitType].split(',')[0];
     if (signatures[waitType] !== pointer + ',127,124:127' || wake !== undefined && signatures[wakeType] !== pointer + ',127:127') return null;
@@ -107,6 +108,10 @@
       return hits.length === 1 ? hits[0] : undefined;
     };
     const yields = found.sched_yield ?? yielding();
+    if(game==='pikmin'){
+      const yieldTask=only([':'],[0x10,now,0x1a,0x10,0xa0,0x20])
+      if(yieldTask!==undefined)replace.set(yieldTask,code([0x10,0xa0,0x20,0x41,0x7f,0x41,0,0x44,0,0,0,0,0,0,0,0,0x41,...sleb(min),0x11,...uleb(waitType),0,0x1a]))
+    }
     if (yields !== undefined && signatures[typeIndex[yields]] === ':127') replace.set(yields, code([...(pointer === '126' ? [0x42] : [0x41]), ...sleb(-1), 0x41, 0, 0x44, 0, 0, 0, 0, 0, 0, 0, 0, 0x41, ...sleb(min), 0x11, ...uleb(waitType), 0, 0x1a, 0x41, 0]));
     const pieces = [];
     let from = body.start;
@@ -195,14 +200,14 @@
   const helperFor = (owner, p) => new Instance(helperModules[p] ??= new Compiled(helperBytes(p)), { t: {
     w: new W.Suspending((a, v, ms) => wait(Number(a), v, ms, owner)),
     n: (a, count) => wake(Number(a), count),
-    r: resume, d: done, c: can,
+    r: resume, d: done, c: disc && owner !== 'main' ? () => 1 : can,
     s: (a, v, ms) => hold(Number(a), v, ms, owner),
   } }).exports;
   const runner = p => runners[p] ??= (h => ({ t: h.t, a: W.promising(h.a), b: W.promising(h.b), v: W.promising(h.v) }))(helperFor('none', p));
 
   function enter(fn, arg, type, p) {
     const run = runner(p);
-    const invoke=type==="a"&&(godot||portal||parappa)?W.promising(fn):null;
+    const invoke=type==="a"&&(godot||portal||parappa||disc)?W.promising(fn):null;
     if(!invoke)run.t.set(0, fn);
     suspendable = true;
     let promise;
@@ -277,7 +282,7 @@
     const { slot, pointer, proxies, invokes } = info;
     const exports = instance.exports, values = Object.values(exports);
     const table = values.find(value => kind(value) === 'Table') ?? imports.env.__indirect_function_table;
-    memory ??= Object.values(imports?.env ?? {}).find(value => kind(value) === 'Memory') ?? values.find(value => kind(value) === 'Memory');
+    memory ??= Object.values(imports?.env ?? imports?.a ?? {}).find(value => kind(value) === 'Memory') ?? values.find(value => kind(value) === 'Memory');
     if (table.grow(portal && slot===2622?4:3) !== slot) throw Error('Unexpected thread table');
     const own = helperFor(owner.id, pointer), eh = owner.eh;
     owner.eh = undefined;
@@ -324,7 +329,7 @@
       return wrappers.get(at) ?? fn;
     };
     if (owner === primary) {
-      const start = W.promising(exports.__main_argc_argv||exports.main);
+      const start = W.promising(exports.__main_argc_argv||exports.main||exports.Zf);
       window.threadless.start = async (argc=0,argv=0) => {
         suspendable = true;
         try { return await start(argc,argv); }
@@ -332,7 +337,8 @@
       };
       return instance;
     }
-    const local = { ...exports }, receive = main.env._emscripten_receive_on_main_thread_js;
+    const local = { ...exports }, receive = second ? main.a.u : main.env._emscripten_receive_on_main_thread_js;
+    if(second)local.pg=(index,code,count,args)=>receive(index,code,exports.gg(),count,args);
     const native = (name, fn) => wasmFunction(proxies[name], fn);
     if(proxies._emscripten_run_in_main_runtime_thread_js)local._emscripten_run_in_main_runtime_thread_js=native('_emscripten_run_in_main_runtime_thread_js',main.env.emscripten_receive_on_main_thread_js);
     if (proxies._emscripten_run_js_on_main_thread) local._emscripten_run_js_on_main_thread = native('_emscripten_run_js_on_main_thread', (index, code, count, args) => receive(index, code, exports.pthread_self(), count, args));
@@ -409,8 +415,17 @@
         return fn;
       };
       if(parappa)win.runPort=fn=>arg=>enter(fn,arg,"a",127);
+      if(disc)win.runPort=fn=>arg=>{
+        win.discRunning=true;
+        return enter(fn,arg,'a',127).finally(()=>{win.discRunning=false});
+      };
       win.name = options?.name || 'em-pthread';
       win.WorkerGlobalScope = function () {};
+      if(disc){
+        win.runGpuSlice=fn=>enter(fn,0,'v',127).catch(report);
+        win.discRoot=window.discRoot;
+        win.openDiscFile=window.openDiscFile;
+      }
       win.SharedArrayBuffer ??= Shared;
       win.importScripts = (...urls) => { for (const url of urls) run(godot?source(url).replace("var unexportedSymbols =", "Module.FS=FS;var unexportedSymbols ="):source(url)); };
       win.postMessage = data => post(() => this.onmessage?.({ data, target: this }));
@@ -457,7 +472,7 @@
       run(source(url));
     }
     postMessage(data) {
-      if (!parappa && data && 'start_routine' in data) {
+      if (!parappa && !disc && data && 'start_routine' in data) {
         this.entry = Number(data.start_routine);
         const mirror = this.win.wasmTableMirror;
         if (Array.isArray(mirror)) delete mirror[this.entry];

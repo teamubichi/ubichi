@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8,
+  "0-100 mph":23.9,
+  "0-60 mph":7.6,
+  "100-0 km/h":36.1,
+  "60-0 mph":109.8,
+  "60-100 mph":16.3,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.05,
+      -0.485
+    ],
+    [
+      1.475,
+      1.6,
+      1.16
+    ]
+  ],
+  "Braking G":1.09,
+  "Config Type":"Custom",
+  "Configuration":"Trackday (M)",
+  "Description":"RWD conversion and a peppy I6 make for an amusing track kart",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":45,
+  "Performance Class":"3",
+  "Population":200,
+  "Power":162,
+  "PowerPeakRPM":"4350 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":52.0889515,
+  "Torque":295,
+  "TorquePeakRPM":"2050 - 3250",
+  "Transmission":"Manual",
+  "Value":13000,
+  "Weight":1370,
+  "Weight/Power":8.45679012,
+  "Years":{
+    "max":2001,
+    "min":1989
+  },
+  "defaultPaintName1":"Scarlet Red",
+  "defaultPaintName2":"Jet Black"
+}

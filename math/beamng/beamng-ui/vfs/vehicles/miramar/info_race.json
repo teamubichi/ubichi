@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.3,
+  "0-100 mph":15.4,
+  "0-200 km/h":25.9,
+  "0-60 mph":6.1,
+  "100-0 km/h":40.7,
+  "100-200 km/h":19.5,
+  "60-0 mph":125.3,
+  "60-100 mph":9.4,
+  "BoundingBox":[
+    [
+      -0.56,
+      -1.67,
+      -0.25
+    ],
+    [
+      1.2,
+      2.59,
+      1.19
+    ]
+  ],
+  "Braking G":0.965,
+  "Config Type":"Factory",
+  "Configuration":"Track (M)",
+  "Description":"A factory special with a high revving engine and wider suspension track, created for competition use",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":28,
+  "Performance Class":"6",
+  "Population":10,
+  "Power":203,
+  "PowerPeakRPM":"7200 - 8000",
+  "Propulsion":"ICE",
+  "Top Speed":66.4002327,
+  "Torque":200,
+  "TorquePeakRPM":"5850 - 7450",
+  "Transmission":"Manual",
+  "Value":105000,
+  "Weight":1115,
+  "Weight/Power":5.49261084,
+  "defaultPaintName1":"Pearl White",
+  "defaultPaintName2":"Sky Blue",
+  "defaultPaintName3":"Jet Black"
+}

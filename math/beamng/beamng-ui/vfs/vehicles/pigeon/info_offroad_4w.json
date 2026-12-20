@@ -1,0 +1,40 @@
+{
+  "0-100 km/h":21.9,
+  "0-60 mph":19.9,
+  "100-0 km/h":48.1,
+  "60-0 mph":146.6,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2103
+    ],
+    [
+      1.19,
+      2.012,
+      1.44
+    ]
+  ],
+  "Braking G":0.817,
+  "Config Type":"Custom",
+  "Configuration":"Rock Dove (M)",
+  "Description":"A Pigeon in search of a higher perch",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"1",
+  "Population":300,
+  "Power":67,
+  "PowerPeakRPM":"5800 - 6650",
+  "Propulsion":"ICE",
+  "Top Speed":33.3311359,
+  "Torque":100,
+  "TorquePeakRPM":3550,
+  "Transmission":"Manual",
+  "Value":3500,
+  "Weight":690,
+  "Weight/Power":10.2985075,
+  "default_color":"Pearl White",
+  "default_color_2":"Aquamarine"
+}

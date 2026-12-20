@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":5.3,
+  "0-100 mph":11.3,
+  "0-200 km/h":17.3,
+  "0-60 mph":5.1,
+  "100-0 km/h":33,
+  "100-200 km/h":12,
+  "60-0 mph":99.9,
+  "60-100 mph":6.2,
+  "BoundingBox":[
+    [
+      -0.685,
+      -1.95,
+      -0.142
+    ],
+    [
+      1.365,
+      2.33,
+      0.98
+    ]
+  ],
+  "Braking G":1.19,
+  "Config Type":"Factory",
+  "Configuration":"390 GTR (M)",
+  "Description":"The 390 GTR features a race-tuned 3.9 liter V8, 6-speed race transmission, wide fender flares, race suspension, and ultra-wide sport tires",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":10,
+  "Power":330,
+  "PowerPeakRPM":"6900 - 7800",
+  "Propulsion":"ICE",
+  "Top Speed":77.5112696,
+  "Torque":340,
+  "TorquePeakRPM":"4700 - 7000",
+  "Transmission":"Manual",
+  "Value":180000,
+  "Weight":1370,
+  "Weight/Power":4.15151515,
+  "defaultPaintName1":"Zinco",
+  "defaultPaintName2":"Blu Brillante"
+}

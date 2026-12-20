@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":3.9,
+  "0-100 mph":8.2,
+  "0-120 mph":12.1,
+  "0-200 km/h":12.9,
+  "0-60 mph":3.7,
+  "100-0 km/h":27.2,
+  "100-200 km/h":9,
+  "60-0 mph":80.8,
+  "60-100 mph":4.5,
+  "60-120 mph":7.8,
+  "BoundingBox":[
+    [
+      -0.66,
+      -1.875,
+      -0.22
+    ],
+    [
+      1.28,
+      2.54,
+      1.19
+    ]
+  ],
+  "Braking G":1.448,
+  "Config Type":"Custom",
+  "Configuration":"Track (DCT)",
+  "Description":"Race suspension, wheels, tires, turbocharger, a large spoiler, and a roll cage make for an excellent track car",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":21,
+  "Performance Class":"9",
+  "Population":20,
+  "Power":358,
+  "PowerPeakRPM":"6550 - 7500",
+  "Propulsion":"ICE",
+  "Top Speed":74.5696562,
+  "Torque":395,
+  "TorquePeakRPM":"5350 - 6500",
+  "Transmission":"DCT",
+  "Value":67500,
+  "Weight":1370,
+  "Weight/Power":3.82681564,
+  "defaultPaintName1":"Solar Yellow",
+  "defaultPaintName2":"Jet Black",
+  "defaultPaintName3":"Charcoal"
+}

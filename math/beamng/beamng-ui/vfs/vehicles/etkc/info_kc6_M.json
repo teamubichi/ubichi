@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":6.7,
+  "0-100 mph":15.3,
+  "0-120 mph":21.9,
+  "0-200 km/h":25.7,
+  "0-60 mph":6.3,
+  "100-0 km/h":34.7,
+  "100-200 km/h":19,
+  "60-0 mph":105.6,
+  "60-100 mph":9,
+  "60-120 mph":15.8,
+  "Body Style":"Coupe",
+  "BoundingBox":[
+    [
+      -0.73,
+      -1.42,
+      -0.175
+    ],
+    [
+      1.39,
+      3.03,
+      1.16
+    ]
+  ],
+  "Braking G":1.131,
+  "Config Type":"Factory",
+  "Configuration":"Kc6 (M)",
+  "Description":"Equipped with a 6-cylinder engine",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":26,
+  "Performance Class":"7",
+  "Population":10000,
+  "Power":247,
+  "PowerPeakRPM":6450,
+  "Propulsion":"ICE",
+  "Top Speed":69.4259767,
+  "Torque":320,
+  "TorquePeakRPM":"2400 - 4050",
+  "Transmission":"Manual",
+  "Value":75000,
+  "Weight":1485,
+  "Weight/Power":6.01214575,
+  "defaultPaintName1":"Aquamarine"
+}

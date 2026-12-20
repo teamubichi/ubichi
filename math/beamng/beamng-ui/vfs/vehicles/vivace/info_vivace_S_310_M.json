@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":6.5,
+  "0-100 mph":13.8,
+  "0-120 mph":0,
+  "0-200 km/h":21.1,
+  "0-60 mph":6.3,
+  "100-0 km/h":32,
+  "100-200 km/h":14.5,
+  "60-0 mph":96.8,
+  "60-100 mph":7.5,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.85,
+      -1.858,
+      -0.243
+    ],
+    [
+      1.17,
+      2.489,
+      1.197
+    ]
+  ],
+  "Braking G":1.227,
+  "Config Type":"Factory",
+  "Configuration":"Vivace S 310 Arsenic (M)",
+  "Description":"Special edition sport model with a powerful 4-cylinder engine and sport suspension",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":27,
+  "Performance Class":"0",
+  "Population":7000,
+  "Power":310,
+  "PowerPeakRPM":"5550 - 6300",
+  "Propulsion":"ICE",
+  "Top Speed":74.0338925,
+  "Torque":405,
+  "TorquePeakRPM":"2200 - 5500",
+  "Transmission":"Manual",
+  "Value":39500,
+  "Weight":1490,
+  "Weight/Power":4.80645161,
+  "defaultPaintName1":"Orange Sanguine"
+}

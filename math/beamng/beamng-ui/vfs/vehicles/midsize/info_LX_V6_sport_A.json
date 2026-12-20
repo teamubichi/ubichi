@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":7.1,
+  "0-100 mph":17,
+  "0-120 mph":41.9,
+  "0-200 km/h":33,
+  "0-60 mph":6.7,
+  "100-0 km/h":33.7,
+  "100-200 km/h":25.9,
+  "60-0 mph":102.2,
+  "60-100 mph":10.3,
+  "60-120 mph":34.5,
+  "BoundingBox":[
+    [
+      -0.69,
+      -2.06,
+      -0.195
+    ],
+    [
+      1.33,
+      2.76,
+      1.22
+    ]
+  ],
+  "Braking G":1.166,
+  "Config Type":"Factory",
+  "Configuration":"2.7 LX V6 Sport (A)",
+  "Description":"Equipped with sport suspension and wheels",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"5",
+  "Population":5000,
+  "Power":196,
+  "PowerPeakRPM":"6050 - 6700",
+  "Propulsion":"ICE",
+  "Top Speed":62.4238897,
+  "Torque":265,
+  "TorquePeakRPM":"3350 - 4900",
+  "Transmission":"Automatic",
+  "Value":9000,
+  "Weight":1445,
+  "Weight/Power":7.37244898,
+  "defaultPaintName1":"Fire Red"
+}

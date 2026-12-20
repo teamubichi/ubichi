@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":11.6,
+  "0-100 mph":44.3,
+  "0-120 mph":0,
+  "0-60 mph":10.8,
+  "100-0 km/h":41,
+  "60-0 mph":126.1,
+  "60-100 mph":33.5,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.24,
+      -0.235
+    ],
+    [
+      1.185,
+      3.02,
+      1.19
+    ]
+  ],
+  "Braking G":0.959,
+  "Config Type":"Custom",
+  "Configuration":"The Horrible (M)",
+  "Description":"From the junkyard to the dirt oval with minimal modifications",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"4",
+  "Population":25,
+  "Power":132,
+  "PowerPeakRPM":"3500 - 4100",
+  "Propulsion":"ICE",
+  "Top Speed":45.3326432,
+  "Torque":295,
+  "TorquePeakRPM":"1450 - 2600",
+  "Transmission":"Manual",
+  "Value":9500,
+  "Weight":1560,
+  "Weight/Power":11.8181818,
+  "defaultPaintName1":"Amber",
+  "defaultPaintName2":"Matte Black",
+  "defaultPaintName3":"Jet Black"
+}

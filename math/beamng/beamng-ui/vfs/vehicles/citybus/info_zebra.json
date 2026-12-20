@@ -1,0 +1,33 @@
+{
+  "BoundingBox":[
+    [
+      -1,
+      -1.54,
+      -0.319
+    ],
+    [
+      2.11,
+      11.09,
+      2.675
+    ]
+  ],
+  "Config Type":"Custom",
+  "Configuration":"Zebra",
+  "Description":"Base model equipped with Zebra Tours paint",
+  "Drivetrain":"Other",
+  "Fuel Type":"Diesel",
+  "Induction Type":"Turbo",
+  "Off-Road Score":23,
+  "Population":10,
+  "Power":279,
+  "PowerPeakRPM":1900,
+  "Propulsion":"ICE",
+  "Top Speed":25.4757893,
+  "Torque":1225,
+  "TorquePeakRPM":1200,
+  "Transmission":"Automatic",
+  "Value":40000,
+  "Weight":12220,
+  "Weight/Power":43.7992832,
+  "defaultPaintName1":"Pearl White"
+}

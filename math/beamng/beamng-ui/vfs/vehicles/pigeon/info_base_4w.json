@@ -1,0 +1,39 @@
+{
+  "0-100 km/h":29.7,
+  "0-60 mph":27.1,
+  "100-0 km/h":48.4,
+  "60-0 mph":144.5,
+  "BoundingBox":[
+    [
+      -0.37,
+      -1.261,
+      -0.2033
+    ],
+    [
+      1.19,
+      2.012,
+      1.27
+    ]
+  ],
+  "Braking G":0.812,
+  "Config Type":"Factory",
+  "Configuration":"Plus (M)",
+  "Description":"The 'Plus' model of the pigeon adds what, for safety reasons, it probably should have had since the beginning; a second front wheel",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":41,
+  "Performance Class":"1",
+  "Population":1200,
+  "Power":32,
+  "PowerPeakRPM":"5250 - 5900",
+  "Propulsion":"ICE",
+  "Top Speed":31.9748333,
+  "Torque":50,
+  "TorquePeakRPM":"2800 - 4650",
+  "Transmission":"Manual",
+  "Value":1700,
+  "Weight":665,
+  "Weight/Power":20.78125,
+  "defaultPaintName1":"Aquamarine"
+}

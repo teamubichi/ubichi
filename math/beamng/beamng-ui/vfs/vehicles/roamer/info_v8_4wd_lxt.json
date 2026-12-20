@@ -1,0 +1,47 @@
+{
+  "0-100 km/h":9.1,
+  "0-100 mph":28.2,
+  "0-60 mph":8.5,
+  "100-0 km/h":43.7,
+  "60-0 mph":132,
+  "60-100 mph":19.7,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.47,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.02,
+      1.44
+    ]
+  ],
+  "Braking G":0.9,
+  "Config Type":"Factory",
+  "Configuration":"V8 4WD LXT (A)",
+  "Description":"Top-of-the-line extended wheelbase model; the ultimate school-run behemoth",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"4",
+  "Population":5000,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":52.5125247,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":14500,
+  "Weight":2410,
+  "Weight/Power":10.8071749,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Opal Green",
+  "defaultPaintName2":"Forest Green"
+}

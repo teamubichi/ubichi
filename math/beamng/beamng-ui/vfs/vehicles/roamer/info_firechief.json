@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":10.3,
+  "0-100 mph":34.7,
+  "0-60 mph":9.6,
+  "100-0 km/h":46.5,
+  "60-0 mph":141.4,
+  "60-100 mph":25.1,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.57,
+      -0.3399
+    ],
+    [
+      1.65,
+      4.095,
+      1.579
+    ]
+  ],
+  "Braking G":0.845,
+  "Config Type":"Service",
+  "Configuration":"Fire Chief (A)",
+  "Description":"The Fire Chief variant has lifted suspension, 31-inch off-road tires, and a bull bar",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"6",
+  "Population":20,
+  "Power":223,
+  "PowerPeakRPM":"4450 - 5150",
+  "Propulsion":"ICE",
+  "Top Speed":51.2116134,
+  "Torque":410,
+  "TorquePeakRPM":"2550 - 3400",
+  "Transmission":"Automatic",
+  "Value":26000,
+  "Weight":2500,
+  "Weight/Power":11.2107623,
+  "Years":{
+    "max":1998,
+    "min":1992
+  },
+  "defaultPaintName1":"Pearl White"
+}

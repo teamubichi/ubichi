@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":8.5,
+  "0-100 mph":23.8,
+  "0-200 km/h":79.4,
+  "0-60 mph":8,
+  "100-0 km/h":38.7,
+  "100-200 km/h":70.9,
+  "60-0 mph":118.3,
+  "60-100 mph":15.8,
+  "BoundingBox":[
+    [
+      -0.28,
+      -2.03,
+      -0.23
+    ],
+    [
+      1.82,
+      3.3,
+      1.16
+    ]
+  ],
+  "Braking G":1.017,
+  "Config Type":"Factory",
+  "Configuration":"V8 Sport (A)",
+  "Description":"The V8 Sport is equipped with heavy-duty suspension, a limited-slip differential, 4-barrel carburetors, and sport wheels and tires",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":35,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":208,
+  "PowerPeakRPM":4350,
+  "Propulsion":"ICE",
+  "Top Speed":55.7867095,
+  "Torque":395,
+  "TorquePeakRPM":"2100 - 3100",
+  "Transmission":"Automatic",
+  "Value":18000,
+  "Weight":1715,
+  "Weight/Power":8.24519231,
+  "Years":{
+    "max":1975,
+    "min":1973
+  },
+  "defaultPaintName1":"Seaside Blue",
+  "defaultPaintName2":"Matte Black",
+  "defaultPaintName3":"Chrome"
+}

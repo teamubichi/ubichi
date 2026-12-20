@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":9.6,
+  "0-100 mph":20.9,
+  "0-120 mph":39.4,
+  "0-200 km/h":45.6,
+  "0-60 mph":9.2,
+  "100-0 km/h":42,
+  "100-200 km/h":36,
+  "60-0 mph":126.5,
+  "60-100 mph":11.6,
+  "60-120 mph":32.8,
+  "BoundingBox":[
+    [
+      -0.65,
+      -2.32,
+      -0.255
+    ],
+    [
+      1.27,
+      2.565,
+      1.13
+    ]
+  ],
+  "Braking G":0.936,
+  "Config Type":"Factory",
+  "Configuration":"291 V8 RoadSport Package (A)",
+  "Description":"The RoadSport Package adds heavy-duty springs and shocks, 4-barrel carburetors, and hidden headlights",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":33,
+  "Performance Class":"5",
+  "Population":1000,
+  "Power":217,
+  "PowerPeakRPM":"4050 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":55.6220161,
+  "Torque":400,
+  "TorquePeakRPM":"2300 - 3800",
+  "Transmission":"Automatic",
+  "Value":36000,
+  "Weight":1605,
+  "Weight/Power":7.39631336,
+  "defaultPaintName1":"Ivy Green",
+  "defaultPaintName3":"Chrome"
+}

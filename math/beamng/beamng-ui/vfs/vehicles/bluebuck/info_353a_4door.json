@@ -1,0 +1,44 @@
+{
+  "0-100 km/h":8.8,
+  "0-100 mph":22.4,
+  "0-120 mph":0,
+  "0-60 mph":8.4,
+  "100-0 km/h":44.1,
+  "60-0 mph":133.3,
+  "60-100 mph":14,
+  "60-120 mph":0,
+  "BoundingBox":[
+    [
+      -0.815,
+      -2.3,
+      -0.23
+    ],
+    [
+      1.185,
+      3.17,
+      1.19
+    ]
+  ],
+  "Braking G":0.892,
+  "Config Type":"Factory",
+  "Configuration":"353 V8 Marshal 4-Door Sedan (A)",
+  "Description":"Mid-trim model, equipped with a 353 cubic inch 'Super-Thrust' big-block V8",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":34,
+  "Performance Class":"5",
+  "Population":500,
+  "Power":217,
+  "PowerPeakRPM":"3800 - 4550",
+  "Propulsion":"ICE",
+  "Top Speed":53.387626,
+  "Torque":455,
+  "TorquePeakRPM":"2000 - 3000",
+  "Transmission":"Automatic",
+  "Value":25000,
+  "Weight":1765,
+  "Weight/Power":8.13364055,
+  "defaultPaintName1":"Forest Green",
+  "defaultPaintName3":"Chrome"
+}

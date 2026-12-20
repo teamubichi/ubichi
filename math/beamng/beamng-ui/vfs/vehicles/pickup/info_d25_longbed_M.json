@@ -1,0 +1,48 @@
+{
+  "0-100 km/h":10.3,
+  "0-100 mph":34.8,
+  "0-120 mph":59.9,
+  "0-60 mph":9.1,
+  "100-0 km/h":55.3,
+  "60-0 mph":170.1,
+  "60-100 mph":25.8,
+  "60-120 mph":52.2,
+  "Body Style":"Pickup",
+  "BoundingBox":[
+    [
+      -0.693,
+      -1.41,
+      -0.4103
+    ],
+    [
+      1.793,
+      4.03,
+      1.41
+    ]
+  ],
+  "Braking G":0.711,
+  "Config Type":"Factory",
+  "Configuration":"D25 Fleet V8 Long Bed (M)",
+  "Description":"With the addition of a solid front axle, the D25 Fleet is a popular choice for construction and utility companies thanks to its increased carrying ability",
+  "Drivetrain":"RWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":39,
+  "Performance Class":"3",
+  "Population":5000,
+  "Power":197,
+  "PowerPeakRPM":"4150 - 5050",
+  "Propulsion":"ICE",
+  "Top Speed":49.1192934,
+  "Torque":390,
+  "TorquePeakRPM":"2500 - 3300",
+  "Transmission":"Manual",
+  "Value":10500,
+  "Weight":2070,
+  "Weight/Power":10.5076142,
+  "Years":{
+    "max":1991,
+    "min":1986
+  },
+  "defaultPaintName1":"Pearl White"
+}

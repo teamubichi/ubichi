@@ -1,0 +1,41 @@
+{
+  "0-100 km/h":11.7,
+  "0-100 mph":35.4,
+  "0-60 mph":11,
+  "100-0 km/h":35.6,
+  "60-0 mph":108.4,
+  "60-100 mph":24.3,
+  "BoundingBox":[
+    [
+      -0.67,
+      -1.85,
+      -0.197
+    ],
+    [
+      1.23,
+      2.07,
+      1.13
+    ]
+  ],
+  "Braking G":1.104,
+  "Config Type":"Factory",
+  "Configuration":"1.5 DXi (M)",
+  "Description":"Fuel injected 1.5 liter model with steel wheels and hubcaps",
+  "Drivetrain":"FWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":27,
+  "Performance Class":"3",
+  "Population":40000,
+  "Power":98,
+  "PowerPeakRPM":"5550 - 6200",
+  "Propulsion":"ICE",
+  "Top Speed":49.489876,
+  "Torque":135,
+  "TorquePeakRPM":"3650 - 4850",
+  "Transmission":"Manual",
+  "Value":3500,
+  "Weight":960,
+  "Weight/Power":9.79591837,
+  "defaultPaintName1":"Sea Blue"
+}

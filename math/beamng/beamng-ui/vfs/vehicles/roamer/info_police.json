@@ -1,0 +1,46 @@
+{
+  "0-100 km/h":8.6,
+  "0-100 mph":25.8,
+  "0-60 mph":8,
+  "100-0 km/h":42.8,
+  "60-0 mph":129.2,
+  "60-100 mph":17.8,
+  "Body Style":"SUV",
+  "BoundingBox":[
+    [
+      -0.55,
+      -1.57,
+      -0.3269
+    ],
+    [
+      1.65,
+      3.58,
+      1.55
+    ]
+  ],
+  "Braking G":0.918,
+  "Config Type":"Police",
+  "Configuration":"Belasco City Police Department (A)",
+  "Description":"Featuring police equipment and livery",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":46,
+  "Performance Class":"6",
+  "Population":100,
+  "Power":233,
+  "PowerPeakRPM":"4100 - 4900",
+  "Propulsion":"ICE",
+  "Top Speed":54.3200772,
+  "Torque":425,
+  "TorquePeakRPM":"3000 - 3800",
+  "Transmission":"Automatic",
+  "Value":19500,
+  "Weight":2225,
+  "Weight/Power":9.54935622,
+  "Years":{
+    "max":2005,
+    "min":1999
+  },
+  "defaultPaintName1":"Pearl White"
+}

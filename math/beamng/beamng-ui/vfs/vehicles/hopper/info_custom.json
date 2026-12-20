@@ -1,0 +1,45 @@
+{
+  "0-100 km/h":9,
+  "0-100 mph":38.7,
+  "0-60 mph":8.4,
+  "100-0 km/h":43.4,
+  "60-0 mph":134,
+  "60-100 mph":30.3,
+  "BoundingBox":[
+    [
+      -0.375,
+      -2.38,
+      -0.585
+    ],
+    [
+      1.475,
+      1.88,
+      1.31
+    ]
+  ],
+  "Braking G":0.905,
+  "Config Type":"Custom",
+  "Configuration":"Custom (A)",
+  "Description":"A customized off-road beast with lifted suspension and 33 inch tires",
+  "Drivetrain":"4WD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"NA",
+  "Off-Road Score":76,
+  "Performance Class":"4",
+  "Population":200,
+  "Power":164,
+  "PowerPeakRPM":"4350 - 4850",
+  "Propulsion":"ICE",
+  "Top Speed":45.3617617,
+  "Torque":300,
+  "TorquePeakRPM":"2050 - 3300",
+  "Transmission":"Automatic",
+  "Value":23000,
+  "Weight":1605,
+  "Weight/Power":9.78658537,
+  "Years":{
+    "max":2001,
+    "min":1989
+  },
+  "defaultPaintName1":"Verdant Green"
+}

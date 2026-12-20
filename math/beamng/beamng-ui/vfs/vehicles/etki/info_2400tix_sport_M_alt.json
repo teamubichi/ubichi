@@ -1,0 +1,49 @@
+{
+  "0-100 km/h":7.8,
+  "0-100 mph":18.9,
+  "0-120 mph":21.8,
+  "0-200 km/h":35.8,
+  "0-60 mph":7.4,
+  "100-0 km/h":35.8,
+  "100-200 km/h":28,
+  "60-0 mph":109.1,
+  "60-100 mph":11.5,
+  "60-120 mph":16.3,
+  "BoundingBox":[
+    [
+      -0.665,
+      -1.95,
+      -0.195
+    ],
+    [
+      1.305,
+      2.73,
+      1.17
+    ]
+  ],
+  "Braking G":1.098,
+  "Config Type":"Factory",
+  "Configuration":"2400tix TTSport (M)",
+  "Description":"Facelifted sport model, with anti-lock brakes, all-wheel drive, a turbo, sport suspension, wheels, and a spoiler",
+  "Drivetrain":"AWD",
+  "Fuel Type":"Gasoline",
+  "Induction Type":"Turbo",
+  "Off-Road Score":34,
+  "Performance Class":"6",
+  "Population":40,
+  "Power":206,
+  "PowerPeakRPM":"5300 - 6000",
+  "Propulsion":"ICE",
+  "Top Speed":63.0305123,
+  "Torque":295,
+  "TorquePeakRPM":"3300 - 4800",
+  "Transmission":"Manual",
+  "Value":30000,
+  "Weight":1470,
+  "Weight/Power":7.13592233,
+  "Years":{
+    "max":1993,
+    "min":1990
+  },
+  "defaultPaintName1":"Midnight Pearl"
+}
