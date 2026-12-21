@@ -1,6 +1,9 @@
+import { loadingShape } from '../js/loading.js';
+
 export function setupPageLoading(element) {
   const spinner = document.createElement('span');
   spinner.className = 'loading-spinner';
+  spinner.innerHTML = loadingShape();
   spinner.setAttribute('aria-label', 'Loading page');
   spinner.hidden = true;
   const message = document.createElement('span');
