@@ -48,6 +48,16 @@ function showSettings() {
     ['liquid-glass', 'liquidGlass'],
     ['remember-page', 'rememberPage'],
     ['start-muted', 'startMuted'],
+    ['game-names', 'gameNames'],
+    ['favorites-first', 'favoritesFirst'],
+    ['keep-awake', 'keepAwake'],
+    ['save-recent', 'saveRecent'],
+    ['swipe-pages', 'swipePages'],
+    ['vibration', 'vibration'],
+    ['game-new-tab', 'gameNewTab'],
+    ['warn-downloads', 'warnDownloads'],
+    ['perf-stats', 'perfStats'],
+    ['pad-nav', 'gamepadNav'],
     ["lesson-hover", 'gameHover'],
     ["lesson-autofullscreen", 'gameAutoFullscreen'],
     ['confirm-exit', 'confirmExit'],
@@ -59,6 +69,8 @@ function showSettings() {
     input.dispatchEvent(new Event('ubichi:sync'));
   }
   document.getElementById('custom-colors').hidden = settings.theme !== 'custom';
+  for (const button of document.querySelectorAll('#secret-themes .theme-option')) button.hidden = !settings.unlockedThemes.includes(button.dataset.theme);
+  document.getElementById('secret-themes').hidden = !settings.unlockedThemes.length;
   document.getElementById('cursor-options').hidden = !settings.customCursor;
   document.getElementById('tab-title-control').hidden = settings.tabCloak !== 'custom';
   document.getElementById('panic-options').hidden = !settings.panicEnabled;
@@ -173,6 +185,16 @@ for (const [id, key] of [
     ['liquid-glass', 'liquidGlass'],
     ['remember-page', 'rememberPage'],
     ['start-muted', 'startMuted'],
+    ['game-names', 'gameNames'],
+    ['favorites-first', 'favoritesFirst'],
+    ['keep-awake', 'keepAwake'],
+    ['save-recent', 'saveRecent'],
+    ['swipe-pages', 'swipePages'],
+    ['vibration', 'vibration'],
+    ['game-new-tab', 'gameNewTab'],
+    ['warn-downloads', 'warnDownloads'],
+    ['perf-stats', 'perfStats'],
+    ['pad-nav', 'gamepadNav'],
     ["lesson-hover", 'gameHover'],
     ["lesson-autofullscreen", 'gameAutoFullscreen'],
     ['confirm-exit', 'confirmExit'],

@@ -1,5 +1,5 @@
 const base = new URL('../', import.meta.url);
-const excluded = 'script,style,noscript,code,pre,textarea,input,select,option,svg,canvas,[contenteditable]:not([contenteditable="false"])';
+const excluded = 'script,style,noscript,code,pre,textarea,input,select,option,svg,canvas,.achievement-stack,[contenteditable]:not([contenteditable="false"])';
 let config, ready = false, enabled = true, pending = false;
 const encoded = new Map(), decoded = new Map(), rendered = new WeakMap();
 const convert = (value, table) => [...value].map(char => table.get(char) || char).join('');

@@ -3,6 +3,9 @@ import { createLoader } from "./loading.js";
 import { setupTouchPlayer } from "./touch-player.js";
 import { importLessonSaves } from "./backup.js";
 import { prepareLessons, preparePackedScope } from "./boot.js";
+import { showStats, hideStats } from './perf.js';
+import { openInTab, inGameTab } from './launch.js';
+import { unlockTheme, countClicks } from './secrets.js';
 const player = document.getElementById("player");
 const stage = document.getElementById("player-stage");
 const loading = document.getElementById("lesson-loading");
@@ -29,6 +32,28 @@ let closeTimer = 0;
 let muted = false;
 let releasing = Promise.resolve();
 const retiring = new WeakSet();
+let screenLock = null;
+async function holdScreen() {
+  if (!currentLesson || screenLock || document.hidden || !window.ubichiPreferences.getSettings().keepAwake) return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!currentLesson || screenLock) return lock.release();
+    screenLock = lock;
+    lock.addEventListener('release', () => { if (screenLock === lock) screenLock = null; });
+  } catch {}
+}
+function releaseScreen() {
+  screenLock?.release().catch(() => {});
+  screenLock = null;
+}
+document.addEventListener('visibilitychange', holdScreen);
+window.addEventListener('ubichi:settings-change', () => {
+  const settings = window.ubichiPreferences.getSettings();
+  if (settings.keepAwake) holdScreen();
+  else releaseScreen();
+  if (!settings.perfStats) hideStats();
+  else if (currentLesson && stage.classList.contains('is-ready')) showStats(frame);
+});
 try {
   muted = localStorage.getItem("ubichi:muted") === "true";
 } catch {}
@@ -78,6 +103,7 @@ function finishLoading() {
   stage.classList.add("is-ready");
   touchPlayer.ready();
   if (firstReady && window.ubichiPreferences.getSettings().gameAutoFullscreen) setImmersive(true);
+  if (firstReady) showStats(frame);
   frame?.focus();
 }
 export function setPlayerFavorite(saved) {
@@ -98,6 +124,7 @@ export async function openLesson(lesson, saved = false) {
   closeLesson();
   const request = launchId;
   currentLesson = lesson;
+  holdScreen();
   if (window.ubichiPreferences.getSettings().startMuted) setMuted(true);
   player.hidden = false;
   loading.hidden = false;
@@ -151,6 +178,7 @@ export async function openLesson(lesson, saved = false) {
     try {
       if (await prepareLessons({ reload: false })) return;
     } catch (error) {
+      if (inGameTab() && top.ubichiDirect) return top.ubichiDirect();
       if (request === launchId) loader.error(error.message, { skip: false });
       return;
     }
@@ -267,6 +295,8 @@ export function closeLesson({ animate = false } = {}) {
     hidePlayer();
   }
   currentLesson = null;
+  releaseScreen();
+  hideStats();
   frame = null;
   if (fullscreenElement()) exitFullscreen();
 }
@@ -323,14 +353,6 @@ async function fullscreenLesson() {
   }
   setImmersive(true);
 }
-function newTab() {
-  if (!currentLesson) return;
-  const tab = window.open('about:blank', '_blank');
-  if (!tab) return;
-  tab.sessionStorage.setItem('ubichi:launch-game', currentLesson.id);
-  tab.location.replace(new URL('../?game=' + encodeURIComponent(currentLesson.id), import.meta.url).href);
-  tab.opener = null;
-}
 export function setupPlayer({ onClose, onFavorite }) {
   const addFiles = document.createElement('button');
   addFilesButton = addFiles;
@@ -365,6 +387,10 @@ export function setupPlayer({ onClose, onFavorite }) {
   for (const button of document.querySelectorAll(".player-toolbar button")) {
     button.title = button.getAttribute("aria-label");
   }
+  const barClick = countClicks(7, () => unlockTheme('windows7'));
+  document.querySelector('.player-toolbar')?.addEventListener('click', event => {
+    if (!event.target.closest('button, a, input')) barClick();
+  });
   updateMuteButton();
   muteButton?.addEventListener("click", () => setMuted(!muted));
   window.addEventListener("storage", (event) => {
@@ -392,7 +418,9 @@ export function setupPlayer({ onClose, onFavorite }) {
   document
     .getElementById("fullscreen-lesson")
     ?.addEventListener("click", fullscreenLesson);
-  document.getElementById("new-tab")?.addEventListener("click", newTab);
+  document.getElementById("new-tab")?.addEventListener("click", () => {
+    if (currentLesson && openInTab(currentLesson)) onClose();
+  });
   window.addEventListener("message", (event) => {
     if (
       event.origin !== location.origin ||

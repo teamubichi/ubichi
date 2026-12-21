@@ -14,7 +14,7 @@ const cooperative = window.threadless?.rewrite ? window.threadless : null;
  * to 64 guest engine/thread WebWorkers without any `gexbox`, Wine, or Linux runtime.
  */
 
-import { createBeamngCefBridge } from "./beamng-cef.js?static=2";
+import { createBeamngCefBridge } from "./beamng-cef.js";
 import { createBeamngWebGpuHost } from "./beamng-webgpu.js";
 
 const MEM64_INITIAL_PAGES = 131408n;

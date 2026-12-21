@@ -32,7 +32,6 @@ async function moduleFile(url){
   let code=await text(url)
   if(url.endsWith('/loading.js'))code=code.replace("status.textContent = text === 'WebGL 2 unavailable'", "status.textContent = text === 'This game requires an isolated HTTPS page.' ? 'This build uses shared memory and cannot run from a local HTML file.' : text === 'WebGL 2 unavailable'")
   if(url.endsWith('/player.js')){
-    code=code.replace("tab.location.replace(new URL('../?game=' + encodeURIComponent(currentLesson.id), import.meta.url).href)","const address=new URL(location.href);address.searchParams.set('game',currentLesson.id);tab.location.replace(address.href)")
     code=code.replace('if (lesson.useFrameUrl) {','if (lesson.useFrameUrl && !lesson.singleFile) {')
     code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'')
       .replace('frame.src = lesson.url;', 'if(lesson.local||(lesson.useFrameUrl&&!lesson.singleFile)) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;if(html===null)frame.src=lesson.url;else launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
@@ -244,12 +243,23 @@ function reader(base,pack){
     let at=offset
     let stream=new ReadableStream({async pull(controller){
       if (!length) return controller.close()
+      // Subnautica requests many small bundles from different 20 MB parts.
+      // On localhost read only the requested bytes instead of churning full parts.
+      if (streaming && base.endsWith('/subnautica/') && length < 4000000 &&
+          ['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname)) {
+        const start=at%pack.partSize
+        const count=Math.min(offset+length-at,pack.partSize-start)
+        controller.enqueue(await piece(Math.floor(at/pack.partSize),start,start+count))
+        at+=count
+        if(at===offset+length)controller.close()
+        return
+      }
       const n=Math.floor(at/pack.partSize)
       const data=await chunk(n)
       const start=at%pack.partSize
-      const piece=data.subarray(start,start+offset+length-at)
-      at+=piece.length
-      controller.enqueue(streaming && piece.length<data.length/2 ? piece.slice() : piece)
+      const slice=data.subarray(start,start+offset+length-at)
+      at+=slice.length
+      controller.enqueue(streaming && slice.length<data.length/2 ? slice.slice() : slice)
       if(at>=offset+length)controller.close()
     }},{highWaterMark:0})
     if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
@@ -286,6 +296,7 @@ function reader(base,pack){
 }
 function attach(){
   const {read,lookup,readSync,base,root}=parent.ubichiAssets
+  if(parent.ubichiAssets.portScriptURLs)window.portScriptURLs=parent.ubichiAssets.portScriptURLs
   if(/\/(rain-world|pikmin|pikmin-2)\/$/.test(base)){
     const assets=parent.ubichiAssets
     addEventListener('pagehide',()=>{
@@ -584,6 +595,18 @@ window.gamePage=async lesson=>{
     }))
   }
   Object.assign(assets,{base,root})
+  // Dynamically inserted scripts need blob URLs when running from a file.
+  if(pack?.runtimeScripts){
+    assets.portScriptURLs=Object.create(null)
+    for(const path of pack.runtimeScripts){
+      const url=address(path,base)
+      if(!url.startsWith(base))throw Error('Invalid game script path')
+      const source=await text(url)
+      const uri=blob(source.replaceAll('document.URL','document.baseURI'),'text/javascript')
+      gameURLs.push(uri)
+      assets.portScriptURLs[path]=uri
+    }
+  }
   let html=await text(lesson.url)
   if(['pikmin','pikmin-2'].includes(lesson.id)){
     const filename=lesson.id==='pikmin'?'pikmin_boot.js':'pikmin2.js'

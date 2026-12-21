@@ -23,6 +23,17 @@
     gameSort: 'default',
     rememberPage: true,
     startMuted: false,
+    gameNames: true,
+    favoritesFirst: false,
+    keepAwake: false,
+    saveRecent: true,
+    swipePages: true,
+    vibration: true,
+    unlockedThemes: [],
+    gameNewTab: false,
+    warnDownloads: true,
+    perfStats: false,
+    gamepadNav: true,
     language: 'en',
     panicEnabled: false,
     panicUrl: 'https://www.khanacademy.org/',
@@ -35,20 +46,8 @@
     bing: 'https://www.bing.com/search',
     brave: 'https://search.brave.com/search',
   };
-  const themeNames = [
-    'pink',
-    'gray',
-    'dark',
-    'blue',
-    'purple',
-    'black',
-    'navy',
-    'teal',
-    'cream',
-    'custom',
-    'windows7',
-
-  ];
+  const themeNames = ['dark', 'black', 'midnight', 'slate', 'navy', 'ocean', 'teal', 'forest', 'plum', 'wine', 'ember', 'coffee', 'pink', 'rose', 'peach', 'cream', 'lemon', 'sage', 'mint', 'aqua', 'blue', 'gray', 'purple', 'custom'];
+  const secretNames = ['windows7', 'ddlc'];
   function readStorage(key, fallback) {
     try {
       return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -78,7 +77,7 @@
   function validateSettings(value) {
     const input = value && typeof value === 'object' ? value : {};
     return {
-      theme: ['vista','windows81'].includes(input.theme) ? 'windows7' : themeNames.includes(input.theme) ? input.theme : defaults.theme,
+      theme: ['vista','windows81'].includes(input.theme) ? 'windows7' : [...themeNames, ...secretNames].includes(input.theme) ? input.theme : defaults.theme,
       motion: typeof input.motion === 'boolean' ? input.motion : defaults.motion,
       customCursor:
         typeof input.customCursor === 'boolean'
@@ -126,6 +125,17 @@
           : defaults.rememberPage,
       startMuted:
         typeof input.startMuted === 'boolean' ? input.startMuted : defaults.startMuted,
+      gameNames: input.gameNames !== false,
+      favoritesFirst: input.favoritesFirst === true,
+      keepAwake: input.keepAwake === true,
+      saveRecent: input.saveRecent !== false,
+      swipePages: input.swipePages !== false,
+      vibration: input.vibration !== false,
+      unlockedThemes: secretNames.filter(name => (Array.isArray(input.unlockedThemes) && input.unlockedThemes.includes(name)) || name === input.theme || (name === 'windows7' && ['vista', 'windows81'].includes(input.theme))),
+      gameNewTab: input.gameNewTab === true,
+      warnDownloads: input.warnDownloads !== false,
+      perfStats: input.perfStats === true,
+      gamepadNav: input.gamepadNav !== false,
       language: typeof input.language === 'string' && /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/.test(input.language) ? input.language : 'en',
       panicEnabled: input.panicEnabled === true,
       panicUrl: validPanicUrl(input.panicUrl) || defaults.panicUrl,
@@ -161,6 +171,7 @@
     root.dataset.lessonSize = settings.gameSize;
     root.dataset.lessonLayout = settings.gameLayout;
     root.classList.toggle("no-lesson-hover", !settings.gameHover);
+    root.classList.toggle('hide-game-names', !settings.gameNames);
     root.classList.toggle('reduce-motion', !settings.motion);
     root.classList.toggle('no-dots', !settings.backgroundDots);
     root.classList.toggle('liquid-glass', settings.theme !== 'windows7' && settings.liquidGlass);
