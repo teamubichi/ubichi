@@ -1,0 +1,1317 @@
+<!doctype html>
+<html>
+<head><script src="../../js/status.js"></script><script src="../../js/threadless.js"></script>
+<meta charset="utf-8">
+<!-- threads need cross-origin isolation; this adds the COOP/COEP headers on hosts that cannot (see the file) -->
+
+<script>
+  /* Pages served from a host listed here get the content packs (assets/) and the relay for the game's network
+   * requests and in-game web pages (androidrecomp/relay) from that Cloudflare Pages site. Anywhere else
+   * (serve_game.py, or the Pages site itself) the page's own assets/, /proxy and /wv/ are used. */
+  window.ARECOMP_RELAY = { 'alexboops.github.io': 'https://battlecats-d19.pages.dev' }[location.hostname] || '';
+  window.ARECOMP_ASSETS = window.ARECOMP_RELAY ? window.ARECOMP_RELAY + '/assets/' : 'assets/';
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>androidrecomp</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;color:#ddd;font:13px/1.4 ui-monospace,monospace}
+  #wrap{display:flex;flex-direction:column;height:100%}
+  /* mobile titles are mostly landscape: keep the surface at 16:9 and letterbox it. fitCanvas() sizes the box
+     from the stage (CSS aspect-ratio cannot: on a tall window height:100% wins and max-width clamps the width),
+     and the guest learns the real pixel size through arecomp_resize. */
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+  canvas{display:block;width:16px;height:9px;background:#000;outline:0}   /* fitCanvas() sets the real box */
+  #stage{position:relative}
+  /* port credit, bottom-left of the game surface; styled like the game's own white-on-black-outline margin text.
+     fitCanvas() places it and scales the font with the surface height */
+  #ar-credit{position:absolute;z-index:3;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:#fff;
+             text-decoration:none;white-space:nowrap;line-height:1;letter-spacing:.01em;
+             text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1.5px 0 #000,0 -1.5px 0 #000,1.5px 0 0 #000,-1.5px 0 0 #000}
+  #ar-credit:hover{text-decoration:underline}
+  .ar-view{position:absolute;border:0;z-index:4;display:none}
+  .ar-btn{position:absolute;z-index:5;display:none;border:0;margin:0;padding:0;background:transparent center/100% 100% no-repeat;color:#fff;font:bold 16px sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ar-btn.txt{background-color:rgba(40,40,40,.85);border-radius:6px}
+  .ar-btn.noimg{background-color:rgba(0,0,0,.7);border-radius:50%}
+  .ar-btn.noimg::after{content:'\00d7';font-size:24px;line-height:1}
+  .ar-lbl{position:absolute;z-index:5;display:none;overflow:hidden;color:#fff;font:14px sans-serif;pointer-events:none;white-space:pre-wrap}
+  .ar-alert{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:5}
+  .ar-alert>div{background:#fafafa;color:#222;font:15px/1.45 system-ui,sans-serif;max-width:min(80%,520px);padding:20px 22px 12px;
+               border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:pre-wrap}
+  .ar-alert .ar-btns{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .ar-alert button{font:600 14px system-ui,sans-serif;color:#00796b;background:none;border:0;padding:8px 12px;cursor:pointer;text-transform:uppercase}
+  .ar-alert button:hover{background:rgba(0,121,107,.1)}
+  pre#log{height:22%;margin:0;padding:6px 8px;overflow:auto;background:#161616;border-top:1px solid #333}
+  /* F9 mod menu: a book of named values over the running game (see runtime/src/cheats.c) */
+  #modmenu{position:fixed;top:10px;right:10px;z-index:8;width:330px;background:#1b1b1b;border:1px solid #3a3a3a;
+           border-radius:8px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:12px/1.45 ui-monospace,monospace;
+           max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box}
+  #modmenu[hidden]{display:none}
+  #modmenu h3{margin:2px 0 6px;font-size:13px;color:#8fd6c8;font-weight:600}
+  #modmenu h3 small{color:#777;font-weight:400}
+  #modmenu p.hint{margin:2px 0 8px;color:#999}
+  #modmenu p.zero{margin:0 0 6px;color:#ffd479}
+  #modmenu label{display:block;margin:4px 0}
+  #modmenu input[type=text]{width:100%;box-sizing:border-box;background:#0e0e0e;color:#eee;border:1px solid #3a3a3a;
+                            border-radius:4px;padding:4px 6px;font:12px ui-monospace,monospace}
+  #modmenu .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+  #modmenu button{flex:1;background:#263238;color:#cfe8e3;border:1px solid #37514a;border-radius:4px;padding:5px 6px;
+                  font:600 12px system-ui,sans-serif;cursor:pointer}
+  #modmenu button:hover{background:#2f3f47}
+  #modmenu p.hits{margin:4px 0 0;color:#ffd479;min-height:1.4em}
+  /* the list scrolls on its own so Add value, Undo write, the message and Language stay on screen */
+  #mm-list{margin-top:4px;border-top:1px solid #2a2a2a;max-height:min(46vh,340px);overflow:auto}
+  #mm-grouplist{max-height:min(40vh,300px);overflow:auto;margin:4px 0}
+  #modmenu .grow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}
+  #modmenu .grow input{width:120px}
+  #mm-groupbtn{color:#ffd37a}
+  #mm-adv{margin-top:8px}
+  #mm-adv>summary{cursor:pointer;color:#9aa;list-style:revert;padding:2px 0}
+  #mm-adv>summary:hover{color:#cfe8e3}
+  #modmenu .vrow{border-bottom:1px solid #262626;padding:5px 0 6px}
+  #modmenu .vhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  #modmenu .vname{color:#cfe8e3}
+  #modmenu .vval{color:#ffd479;font-variant-numeric:tabular-nums}
+  #modmenu .vval.dim{color:#666}
+  #modmenu .vval.warn{color:#ffb454}
+  #modmenu .vctl{display:flex;gap:4px;margin-top:3px}
+  #modmenu .vctl input[type=text]{flex:1;width:auto;padding:3px 6px}
+  #modmenu .vctl button{flex:0 0 auto;padding:3px 9px}
+  #modmenu button.link{flex:0 0 auto;background:none;border:0;color:#8fd6c8;text-decoration:underline;padding:0 2px;
+                       font:12px ui-monospace,monospace}
+  #modmenu button.blind{background:#332b18;border-color:#5a4a22;color:#ffd479}
+  #modmenu #mm-newname{margin-top:2px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+    <a id="ar-credit" href="https://wasm.rip" target="_blank" rel="noopener">Port by Larpman · wasm.rip</a>
+  </div>
+  <pre id="log"></pre>
+  <script>/* the log panel is hidden; add ?log=1 to the URL to show it */ if (!/[?&]log=1/.test(location.search)) document.getElementById('log').style.display = 'none';</script>
+  <div id="modmenu" hidden>
+    <h3>Mod menu <small>F9</small></h3>
+    <label>Value <input id="mm-name" type="text" autocomplete="off" spellcheck="false"
+                        placeholder="cat food, xp, tickets…"></label>
+    <p class="hint">To change a currency: find it once, then type an amount (or tap <b>Max</b>) and press Set. Easiest way to find them — tap <b>⚡ Find all at once</b> below.</p>
+    <div class="row" id="mm-grouprow"><button id="mm-groupbtn" class="blind">⚡ Find all at once — no in-game change</button></div>
+    <div id="mm-group" hidden>
+      <p class="hint">Type what you see on screen now for <b>two or more</b> (include a big one like XP), then <b>Find all</b>. No in-game change needed.</p>
+      <div id="mm-grouplist"></div>
+      <label><input id="mg-64" type="checkbox"> 8-byte values</label>
+      <div class="row"><button id="mg-go">Find all</button><button id="mg-cancel">Cancel</button></div>
+    </div>
+    <div id="mm-list"></div>
+    <div class="vrow" id="mm-add">
+      <div class="vhead"><input id="mm-newname" type="text" autocomplete="off" placeholder="another value, by name"></div>
+      <div class="vctl"><button id="mm-addbtn">Add value</button></div>
+    </div>
+    <div class="row"><button id="mm-undo">Undo write</button></div>
+    <p id="mm-hits" class="hits">pick a value, or type its name</p>
+    <div id="mm-bind" hidden>
+      <h3>Find <span id="mb-name"></span> <small>one time</small></h3>
+      <label>1 · amount it shows now (0 is fine - it must change once) <input id="mb-now" type="text" inputmode="numeric" autocomplete="off"></label>
+      <div class="row"><button id="mb-scan">Scan</button></div>
+      <label>2 · amount after it changed in game <input id="mb-then" type="text" inputmode="numeric" autocomplete="off"></label>
+      <div class="row"><button id="mb-filter">Filter</button></div>
+      <label><input id="mb-64" type="checkbox"> 8-byte value</label>
+      <label><input id="mb-wide" type="checkbox"> whole memory (session only; may include engine state)</label>
+      <div class="row"><button id="mb-bind">Bind this value</button><button id="mb-cancel">Cancel</button></div>
+    </div>
+    <details id="mm-adv">
+      <summary>Advanced</summary>
+      <h3>Language</h3>
+      <div class="row">
+        <button id="mm-en">English</button><button id="mm-th">ไทย</button><button id="mm-lang-game">Game setting</button>
+      </div>
+      <p class="hint">A language choice reloads the page and sticks until the game's own picker writes another one.</p>
+      <h3>Audio status</h3>
+      <div id="mm-audio" class="hint">audio: —</div>
+    </details>
+  </div>
+</div>
+<script>
+  var logEl = document.getElementById('log');
+  var canvas = document.getElementById('canvas');
+  /* the log is also kept in localStorage: if the tab freezes and has to be closed, the next load shows it */
+  var KEY = 'androidrecomp-log';
+  /* A copy of the log goes to the local server (serve_game.py POST /page-log -> page_log.txt beside it): a crash
+   * inside the wasm worker cannot be read from outside the tab, and this is what makes the reason available after
+   * the fact. The previous run's log is sent once at start-up, so a tab that had to be closed still leaves its
+   * last lines on disk. */
+  function pushLog(reason, text) {
+    try {
+      if (!text) return;
+      var body = String(text).slice(-120000), url = '/page-log?reason=' + encodeURIComponent(reason);
+      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], {type: 'text/plain'}))) return;
+      fetch(url, {method: 'POST', body: body, keepalive: true}).catch(function () {});
+    } catch (e) {}
+  }
+  try {
+    var prev = localStorage.getItem(KEY);
+    if (prev) {
+      logEl.textContent = '----- log of the previous run (it did not finish cleanly) -----\n' + prev +
+                          '\n----- new run -----\n';
+      pushLog('previous-run', prev);
+    }
+  } catch (e) {}
+  /* The runtime hands the log over in batches, and on a screen the game cannot finish (a text drawn without a bitmap)
+   * it prints ~57 lines per frame. Rebuilding the whole element for every batch is what drags the page to a crawl,
+   * not the game. So lines are appended as text nodes at most four times a second, the element is trimmed from the
+   * front as it grows, and localStorage is written lazily. A bounded in-memory copy keeps them for crash() and for
+   * the next load's "previous run" banner. */
+  var logLines = logEl.textContent ? logEl.textContent.replace(/\n$/, '').split('\n') : [];
+  /* complete copy of this run's log, for diagnosing boot without losing the first lines to DOM_CAP */
+  window.__allLogLines = [];
+  var pending = [], saveTimer = 0;
+  var domChars = logEl.textContent.length, DOM_CAP = 16000;
+  function addLog(t) {
+    String(t).split('\n').forEach(function (line) { if (line) {
+      logLines.push(line); pending.push(line);
+      var all = window.__allLogLines; if (all) { all.push(line); if (all.length > 200000) all.splice(0, 50000); }
+    } });
+    if (logLines.length > 600) logLines.splice(0, logLines.length - 600);
+    flushLog();                 /* appending a node is cheap; rewriting the whole element is not */
+    if (!saveTimer) saveTimer = setTimeout(function () {
+      saveTimer = 0;
+      try { localStorage.setItem(KEY, logLines.slice(-400).join('\n')); } catch (e) {}
+    }, 2000);
+  }
+  function flushLog() {
+    if (!pending.length) return;
+    var chunk = pending.join('\n') + '\n', node = document.createTextNode(chunk);
+    pending.length = 0;
+    logEl.appendChild(node); domChars += chunk.length;
+    while (domChars > DOM_CAP && logEl.firstChild && logEl.firstChild !== node) {
+      var first = logEl.firstChild;
+      domChars -= (first.textContent || '').length;
+      logEl.removeChild(first);
+    }
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  var cssW = 1, cssH = 1, pxW = 1, pxH = 1;
+  function fitCanvas() {          /* real pixel size, so the game sees the right surface size */
+    /* size the letterboxed 16:9 box in JS: the CSS aspect-ratio alone cannot do it, because on a tall window
+       height:100% wins while max-width:100% clamps the width, leaving a portrait surface for a landscape game */
+    /* the box follows the game's orientation: the build sets window.ARECOMP_ASPECT from the APK manifest
+       ('9:16' for a portrait activity), and ?aspect=W:H overrides it */
+    var stage = document.getElementById('stage'), aw = stage.clientWidth, ah = stage.clientHeight;
+    var q = /[?&]aspect=(\d+)[:x](\d+)/.exec(location.search);
+    var asp = (q ? q[1] + ':' + q[2] : (window.ARECOMP_ASPECT || '16:9')).split(':');
+    var ax = +asp[0] || 16, ay = +asp[1] || 9;
+    if (aw > 0 && ah > 0) {
+      var s = Math.min(aw / ax, ah / ay);
+      canvas.style.width = Math.max(1, Math.floor(ax * s)) + 'px';
+      canvas.style.height = Math.max(1, Math.floor(ay * s)) + 'px';
+    }
+    var r = window.devicePixelRatio || 1;
+    cssW = canvas.clientWidth; cssH = canvas.clientHeight;
+    pxW = Math.max(1, Math.round(cssW * r)); pxH = Math.max(1, Math.round(cssH * r));
+    try { canvas.width = pxW; canvas.height = pxH; } catch (e) {}   /* throws once transferred to OffscreenCanvas */
+    try { if (typeof Module !== 'undefined' && Module._arecomp_resize) Module._arecomp_resize(pxW, pxH); } catch (e) {}
+    var cr = document.getElementById('ar-credit');
+    if (cr) {
+      var fs = Math.max(9, Math.round(cssH * 0.024));
+      cr.style.fontSize = fs + 'px';
+      cr.style.left = (canvas.offsetLeft + Math.round(fs * 0.3)) + 'px';
+      cr.style.top = (canvas.offsetTop + cssH - Math.round(fs * 1.35)) + 'px';
+    }
+  }
+  fitCanvas();
+  window.arecompFit = fitCanvas;   /* the build's pre-js calls it again once it has set ARECOMP_ASPECT */
+  var rzT;
+  window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(fitCanvas, 150); });
+
+  /* ---- input: pointer (mouse+touch unified) and keyboard -> exported C. Coords are mapped to surface pixels.
+   * Action codes match the Android/Titan native: 0 down, 1 up, 3 move. */
+  function sendPointer(action, e, id) {
+    var rect = canvas.getBoundingClientRect();
+    var sx = pxW / (rect.width || 1), sy = pxH / (rect.height || 1);
+    var x = Math.round((e.clientX - rect.left) * sx), y = Math.round((e.clientY - rect.top) * sy);
+    try { if (typeof Module !== 'undefined' && Module._arecomp_input_pointer) Module._arecomp_input_pointer(action, x, y, id | 0); } catch (err) {}
+  }
+  var downId = -1;
+  canvas.addEventListener('pointerdown', function (e) { canvas.focus(); downId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} sendPointer(0, e, e.pointerId); e.preventDefault(); });
+  canvas.addEventListener('pointermove', function (e) { if (e.pointerId === downId || e.pressure > 0 || e.buttons) sendPointer(3, e, e.pointerId); });
+  function up(e) { if (e.pointerId === downId) downId = -1; sendPointer(1, e, e.pointerId); }
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('keydown', function (e) { try { if (typeof Module !== 'undefined' && Module._arecomp_input_key) Module._arecomp_input_key(1, e.keyCode); } catch (x) {} });
+  canvas.addEventListener('keyup', function (e) { try { if (typeof Module !== 'undefined' && Module._arecomp_input_key) Module._arecomp_input_key(0, e.keyCode); } catch (x) {} });
+  canvas.style.touchAction = 'none';
+
+  /* ---- native alert dialogs: the game asks Java for an AlertDialog (newAlert/showAlert); the runtime calls these.
+   * Buttons are laid out as Android does (neutral, negative, positive = indexes 2, 1, 0 left to right) and a tap is
+   * handed back to the game as onAlertClick(id, index). */
+  var alerts = {};
+  window.arecompShowAlert = function (id, msg, btns) {
+    arecompHideAlert(id);
+    var ov = document.createElement('div'); ov.className = 'ar-alert';
+    var box = document.createElement('div'); box.textContent = msg || '';
+    var row = document.createElement('div'); row.className = 'ar-btns';
+    [2, 1, 0].forEach(function (k) {
+      if (btns[k] === null || btns[k] === undefined) return;
+      var b = document.createElement('button'); b.textContent = btns[k] || 'OK';
+      b.addEventListener('click', function () {
+        arecompHideAlert(id);
+        try { if (typeof Module !== 'undefined' && Module._arecomp_alert_click) Module._arecomp_alert_click(id, k); } catch (e) {}
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(row); ov.appendChild(box);
+    document.getElementById('stage').appendChild(ov); alerts[id] = ov;
+  };
+  /* ---- in-game web pages (WebView): an iframe over the canvas at the rectangle the game asked for, in game-surface
+   * pixels. Pages are served same-origin through the local server (/wv/<host>/<path>), so links stay inside the
+   * frame and the overlay can see them: every navigation the user starts is first offered to the game
+   * (onWebViewFilter, as WebViewClient.shouldOverrideUrlLoading does); page loads and evalWebView results go back
+   * through arecomp_http_event (kinds 5, 6, 7 in game_hooks.c). */
+  var views = {}, filterSeq = 0, filterWait = {};
+  /* RELAY: '' = this server; else the relay's URL. On another origin (RELAY_X) the web-page iframes cannot be read
+   * from here: the relay puts a bridge script in each page that reports loads / link clicks and runs eval, back and
+   * reload for us (postMessage, messages carry arwv:1). */
+  var RELAY = String(window.ARECOMP_RELAY || '').replace(/\/+$/, ''), RELAY_ORIGIN = location.origin;
+  try { if (RELAY) RELAY_ORIGIN = new URL(RELAY).origin; } catch (e) { RELAY = ''; }
+  var RELAY_X = RELAY_ORIGIN !== location.origin;
+  function toFrame(v, m) { m.arwv = 1; try { v.el.contentWindow.postMessage(m, RELAY_ORIGIN); } catch (e) {} }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!RELAY_X || e.origin !== RELAY_ORIGIN || !d || d.arwv !== 1) return;
+    var h = -1; for (var k in views) if (views[k].el.contentWindow === e.source) h = Number(k);
+    var v = views[h]; if (!v) return;
+    if (d.t === 'blank') { viewBlank(h, v); return; }
+    if (d.t === 'load') {
+      if (v.skipUrl && d.url === v.skipUrl) { v.skipUrl = null; return; }   /* back from a ponos-api jump */
+      v.url = d.url; addLog('[webview] #' + h + ' loaded ' + String(d.url).slice(0, 160)); wvPost(5, h, 0, d.url, 0);
+    } else if (d.t === 'click' || d.t === 'api') {
+      var id = ++filterSeq; filterWait[id] = { h: h, url: d.url, api: d.t === 'api' ? 1 : 0 };
+      if (d.t === 'api') v.skipUrl = v.url;
+      wvPost(7, h, id, d.url, 0);
+    } else if (d.t === 'evalr') wvPost(6, h, d.id, d.out, 0);
+  });
+  /* the server's bare default page ("It works.") instead of the real one: the page has nothing to show, so make the
+   * frame see-through instead of a black box over the game (its close button stays usable) */
+  function viewBlank(h, v) {
+    if (v.blank) return; v.blank = 1;
+    addLog('[webview] #' + h + ' got the server\'s empty default page ("It works."): made it see-through so it does not cover the game');
+    v.el.style.background = 'transparent'; v.el.style.opacity = '0'; v.el.style.pointerEvents = 'none';
+  }
+  function wvPost(kind, h, code, s, flag) {
+    if (!Module._arecomp_http_event) return;
+    Module._arecomp_http_event(kind, h, code, s === null ? 0 : toC(s), 0, 0, 0, flag);
+  }
+  function toProxy(u) { var m = /^https?:\/\/([^\/?#]+)(.*)$/i.exec(u); return m ? RELAY + '/wv/' + m[1].toLowerCase() + (m[2] || '/') : null; }
+  /* the game's extra request headers for a page (setWebViewUrl's String[], JSON) ride along as the arh= query
+   * parameter; the server that fetches the page (serve_game.py /wv, relay.js) removes it and sends them */
+  function withHeaders(p, hj) {
+    if (!p || !hj) return p;
+    var i = p.indexOf('#'), tail = i < 0 ? '' : p.slice(i); if (i >= 0) p = p.slice(0, i);
+    return p + (p.indexOf('?') < 0 ? '?' : '&') + 'arh=' + encodeURIComponent(hj) + tail;
+  }
+  function fromProxy(u) {
+    try { var x = new URL(u, location.href);
+      if (x.origin === RELAY_ORIGIN && x.pathname.indexOf('/wv-api/') === 0) return decodeURI(x.pathname.slice(8)) + x.search + x.hash;
+      if (x.origin === RELAY_ORIGIN && x.pathname.indexOf('/wv/') === 0) {
+      var r = x.pathname.slice(4), k = r.indexOf('/'); return 'https://' + (k < 0 ? r : r.slice(0, k)) + (k < 0 ? '/' : r.slice(k)) + x.search + x.hash; } } catch (e) {}
+    return u;
+  }
+  function viewPlace(v) {
+    var stage = document.getElementById('stage'), cr = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var sx = cr.width / (canvas.width || 1), sy = cr.height / (canvas.height || 1);
+    v.el.style.left = (cr.left - sr.left + v.r[0] * sx) + 'px'; v.el.style.top = (cr.top - sr.top + v.r[1] * sy) + 'px';
+    v.el.style.width = Math.max(1, v.r[2] * sx) + 'px'; v.el.style.height = Math.max(1, v.r[3] * sy) + 'px';
+  }
+  window.addEventListener('resize', function () { for (var h in views) viewPlace(views[h]); });
+  function viewHook(h, v) {               // after each load: report it, and route link clicks through the game first
+    var real = v.pending || '', raw = '';
+    try { raw = v.el.contentWindow.location.href; real = fromProxy(raw); } catch (e) {}
+    if (raw.indexOf('/wv-api/') >= 0) {    // a script jumped to ponos-api://: offer it to the game, then cancel
+      var id = ++filterSeq; filterWait[id] = { h: h, url: real, api: 1 };
+      v.skipLoad = 1; try { v.el.contentWindow.history.back(); } catch (e) {}
+      wvPost(7, h, id, real, 0);
+      return;
+    }
+    if (v.skipLoad) { v.skipLoad = 0; return; }   // the page we came back to after a ponos-api jump: Android never left it
+    v.url = real;
+    addLog('[webview] #' + h + ' loaded ' + real.slice(0, 160));
+    wvPost(5, h, 0, real, 0);
+    var doc; try { doc = v.el.contentDocument; } catch (e) { return; }
+    if (!doc) return;
+    try { if (/^It works[.!]?$/i.test((doc.body ? doc.body.innerText : '').trim())) viewBlank(h, v); } catch (e) {}
+    doc.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a || ev.defaultPrevented) return;
+      var href = a.getAttribute('href'); if (!href || href.charAt(0) === '#' || /^javascript:/i.test(href)) return;
+      ev.preventDefault();
+      var abs = /^[a-z][a-z0-9+.-]*:/i.test(href) ? href : fromProxy(new URL(href, doc.baseURI).href);
+      var id = ++filterSeq; filterWait[id] = { h: h, url: abs };
+      wvPost(7, h, id, abs, 0);
+    }, true);
+  }
+  window.arecompViewFilterDone = function (h, id, handled) {
+    var w = filterWait[id]; delete filterWait[id];
+    var v = views[h]; if (!w || !v || handled || w.api) return;
+    var p = toProxy(w.url);
+    if (p) { v.pending = w.url; v.el.src = p; } else addLog('[webview] #' + h + ' cannot open ' + w.url.slice(0, 160));
+  };
+  /* native buttons and labels (MyActivity.newButton / newLabel): the game places them in game-surface pixels like
+   * its web pages; a button click goes back as onButtonClick(handle). An image button shows the PNG the game names
+   * (read from the content in the in-memory file system); until it has one it shows a plain close mark. */
+  function btnImage(v, path) {
+    var url = null;
+    try { var b = FS.readFile('/assets/' + path); url = URL.createObjectURL(new Blob([b], { type: 'image/png' })); } catch (e) {}
+    if (v.img) try { URL.revokeObjectURL(v.img); } catch (e) {}
+    v.img = url;
+    v.el.style.backgroundImage = url ? 'url(' + url + ')' : '';
+    v.el.classList.toggle('noimg', !url);
+    if (!url) addLog('[view] #' + v.h + ' button image ' + path + ' not found: showing a plain close mark');
+  }
+  window.arecompView = function (op, h, n, s) {
+    var v = views[h];
+    if (op === 'button' || op === 'label') {
+      var el = document.createElement(op === 'button' ? 'button' : 'div');
+      el.className = op === 'button' ? ('ar-btn ' + (n[0] ? 'noimg' : 'txt')) : 'ar-lbl';
+      v = views[h] = { el: el, r: [0, 0, 0, 0], url: '', h: h, kind: op };
+      if (op === 'button') el.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (el.disabled) return;
+        addLog('[view] #' + h + ' button clicked');
+        try { if (Module._arecomp_button_click) Module._arecomp_button_click(h); } catch (e) {}
+      });
+      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (t) { el.addEventListener(t, function (ev) { ev.stopPropagation(); }); });
+      document.getElementById('stage').appendChild(el); viewPlace(v);
+      return;
+    }
+    if (v && v.kind) {
+      if (op === 'image') btnImage(v, s || '');
+      else if (op === 'text') { v.el.textContent = s || ''; if (v.kind === 'button') v.el.classList.remove('noimg'); }
+      else if (op === 'color') v.el.style.backgroundColor = 'rgba(' + n[0] + ',' + n[1] + ',' + n[2] + ',' + (n[3] / 255) + ')';
+      else if (op === 'textcolor') v.el.style.color = 'rgba(' + n[0] + ',' + n[1] + ',' + n[2] + ',' + (n[3] / 255) + ')';
+      else if (op === 'enabled') { if (v.kind === 'button') v.el.disabled = !n[0]; }
+      else if (op === 'alpha') v.el.style.opacity = String(Math.max(0, Math.min(255, n[0])) / 255);
+      else if (op === 'visible') { v.el.style.display = n[0] ? 'block' : 'none'; viewPlace(v); }
+      else if (op === 'resize') { v.r = [n[0], n[1], n[2], n[3]]; viewPlace(v); }
+      else if (op === 'delete') { if (v.img) try { URL.revokeObjectURL(v.img); } catch (e) {} v.el.remove(); delete views[h]; }
+      return;
+    }
+    if (op === 'new') {
+      var f = document.createElement('iframe'); f.className = 'ar-view';
+      f.style.background = 'rgba(' + n[4] + ',' + n[5] + ',' + n[6] + ',' + (n[7] / 255) + ')';
+      var bg = f.style.background;
+      v = views[h] = { el: f, r: [n[0], n[1], n[2], n[3]], url: '', bg: bg };
+      f.addEventListener('load', function () { if (f.getAttribute('src') && !RELAY_X) viewHook(h, v); });
+      document.getElementById('stage').appendChild(f); viewPlace(v);
+      return;
+    }
+    if (!v) return;
+    if (op === 'url') {
+      var hj = null, nl = (s || '').indexOf('\n');
+      if (nl >= 0) { hj = s.slice(nl + 1); s = s.slice(0, nl); addLog('[webview] #' + h + ' with headers ' + hj.slice(0, 300)); }
+      var p = withHeaders(toProxy(s || ''), hj);
+      if (!p) { addLog('[webview] #' + h + ' cannot open ' + String(s).slice(0, 160)); wvPost(5, h, 0, s || '', 1); return; }
+      v.pending = s; v.el.src = p;
+      if (v.blank) { v.blank = 0; v.el.style.opacity = ''; v.el.style.pointerEvents = ''; v.el.style.background = v.bg || ''; }
+    } else if (op === 'visible') { v.el.style.display = n[0] ? 'block' : 'none'; viewPlace(v); }
+    else if (op === 'resize') { v.r = [n[0], n[1], n[2], n[3]]; viewPlace(v); }
+    else if (op === 'reload') { if (RELAY_X) toFrame(v, { t: 'reload' }); else try { v.el.contentWindow.location.reload(); } catch (e) {} }
+    else if (op === 'back') { if (RELAY_X) toFrame(v, { t: 'back' }); else try { v.el.contentWindow.history.back(); } catch (e) {} }
+    else if (op === 'eval' && RELAY_X) toFrame(v, { t: 'eval', id: n[0], code: s || '' });
+    else if (op === 'delete') { v.el.remove(); delete views[h]; }
+    else if (op === 'eval') {
+      var out = 'null';
+      try { var r = v.el.contentWindow.eval(s || ''); out = JSON.stringify(r === undefined ? null : r); if (out === undefined) out = 'null'; } catch (e) {}
+      wvPost(6, h, n[0], out, 0);
+    }
+  };
+  window.arecompHideAlert = function (id) { var ov = alerts[id]; if (ov) { ov.remove(); delete alerts[id]; } };
+  if (!window.threadless && (typeof SharedArrayBuffer === 'undefined' || !self.crossOriginIsolated))
+    addLog('[web] note: this page is not cross-origin isolated, so a build with threads cannot start. Open it with ' +
+           'the PLAY button of AndroidRecomp (its server sends the COOP/COEP headers threads need).');
+  var crashed = false;
+  window.addEventListener('beforeunload', function () { if (!crashed) try { localStorage.removeItem(KEY); } catch (e) {} });
+  function crash(what) {
+    if (crashed) return; crashed = true;
+    addLog('[web] ERROR: ' + what);
+    try { if (typeof Module !== 'undefined' && Module._arecomp_dump_hist) Module._arecomp_dump_hist(); } catch (e) {}
+    try { if (typeof Module !== 'undefined' && Module._arecomp_dump_recent) Module._arecomp_dump_recent(); } catch (e) {}
+    try { if (typeof Module !== 'undefined' && Module._arecomp_frame_count) addLog('[web] frames rendered before the error: ' + Module._arecomp_frame_count()); } catch (e) {}
+    pushLog('crash', (window.__allLogLines || []).slice(-800).join('\n'));
+    addLog('[web] copy this whole log and send it');
+  }
+  window.addEventListener('error', function (e) { crash((e.error && e.error.stack) || e.message); });
+  window.addEventListener('unhandledrejection', function (e) { crash((e.reason && e.reason.stack) || String(e.reason)); });
+  /* ---- audio: OpenSL ES players arrive as PCM from the runtime and become scheduled Web Audio buffers.
+   * The AudioContext lives here, on the page thread; shim_audio.c's pump calls into this object. Buffers are
+   * scheduled back to back (next = previous end) so a stream stays gapless, and the game's buffer-queue
+   * callbacks are driven from C by the played-frame counter this keeps. */
+  var arecompAudio = (function () {
+    var ctx = null, players = {};
+    function context() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
+      return ctx;
+    }
+    function resume() { var c = context(); if (c && c.state !== 'running' && c.state !== 'closed' && c.resume) try { c.resume(); } catch (e) {} }
+    function player(id) {
+      var p = players[id];
+      if (!p) p = players[id] = { gain: null, next: 0, playing: false, fed: 0, played: 0, sources: [], seq: -1 };
+      return p;
+    }
+    function stopSources(p) {
+      for (var i = 0; i < p.sources.length; i++) {
+        try { p.sources[i].onended = null; p.sources[i].stop(); } catch (e) {}
+      }
+      p.sources = [];
+      p.next = 0;
+    }
+    return {
+      resume: resume,
+      feed: function (id, ptr, frames, ch, rate, bits, isf) {
+        var c = context();
+        if (!c || !frames || !ch || !rate) return 0;
+        var p = player(id);
+        if (!p.gain) { p.gain = c.createGain(); p.gain.gain.value = 1; p.gain.connect(c.destination); }
+        if (c.state === 'suspended' && c.resume) c.resume();
+        /* the wasm heap: the module does not export Module.HEAPU8, but the generated loader keeps the memory
+         * object (and a HEAPU8 view) as globals, refreshed whenever the heap grows */
+        var mem = (typeof wasmMemory !== 'undefined' && wasmMemory) || Module.wasmMemory || null;
+        var heap = mem ? new Uint8Array(mem.buffer) : ((typeof HEAPU8 !== 'undefined' && HEAPU8) || Module.HEAPU8);
+        if (!heap) return 0;
+        var buf;
+        try { buf = c.createBuffer(ch, frames, rate); } catch (e) { return 0; }
+        var out = [], k, i, n = frames * ch;
+        for (k = 0; k < ch; k++) out.push(buf.getChannelData(k));
+        if (isf && (ptr & 3) === 0) {                     /* float32 (SL_PCM_REPRESENTATION_FLOAT) */
+          var f = new Float32Array(heap.buffer, ptr, n);
+          for (i = 0; i < n; i++) out[i % ch][(i / ch) | 0] = f[i];
+        } else if (!isf && bits === 16 && (ptr & 1) === 0) {
+          var s = new Int16Array(heap.buffer, ptr, n);
+          for (i = 0; i < n; i++) out[i % ch][(i / ch) | 0] = s[i] / 32768;
+        } else {                                          /* 8/24/32-bit integers, byte by byte */
+          var bps = isf ? 4 : (bits >> 3);
+          if (bps < 1 || bps > 4) bps = 2;
+          for (i = 0; i < frames; i++) for (k = 0; k < ch; k++) {
+            var o = ptr + (i * ch + k) * bps, q, v;
+            if (isf) v = (heap[o] | (heap[o+1] << 8) | (heap[o+2] << 16) | (heap[o+3] << 24)) / 2147483648;
+            else if (bps === 1) v = (heap[o] - 128) / 128;
+            else if (bps === 2) v = ((heap[o] | (heap[o+1] << 8)) << 16 >> 16) / 32768;
+            else if (bps === 3) { q = heap[o] | (heap[o+1] << 8) | (heap[o+2] << 16); if (q & 0x800000) q -= 0x1000000; v = q / 8388608; }
+            else v = (heap[o] | (heap[o+1] << 8) | (heap[o+2] << 16) | (heap[o+3] << 24)) / 2147483648;
+            out[k][i] = v;
+          }
+        }
+        var src = c.createBufferSource();
+        src.buffer = buf;
+        src.connect(p.gain);
+        var at = Math.max(c.currentTime + 0.02, p.next || 0);
+        try { src.start(at); } catch (e) { return 0; }
+        p.next = at + frames / rate;
+        p.fed += frames;
+        p.sources.push(src);
+        src.onended = function () {
+          p.played += frames;
+          var ix = p.sources.indexOf(src);
+          if (ix >= 0) p.sources.splice(ix, 1);
+        };
+        return frames;
+      },
+      played: function (id) { var p = players[id]; return p ? (p.played | 0) : 0; },
+      debug: function () {
+        var out = { ctx: ctx ? ctx.state : 'none', sampleRate: ctx ? ctx.sampleRate : 0, players: {} };
+        if (Module && Module._arecomp_audio_stat) {
+          var s = Module._arecomp_audio_stat;
+          out.calls = { object: s(0), engine: s(1), play: s(2), queue: s(3), seek: s(4), volume: s(5), config: s(6) };
+          out.framesFed = s(100);       /* totals live in their own index space (see arecomp_audio_stat) */
+          out.enqueues = s(101);
+          out.ifaceFailures = s(102);
+        }
+        for (var k in players) {
+          var p = players[k];
+          out.players[k] = { fed: p.fed, played: p.played, playing: p.playing, queued: p.sources.length };
+        }
+        return JSON.stringify(out);
+      },
+      state: function (id, playing, gain, seekMs, seekSeq) {
+        var p = player(id);
+        if (p.gain) p.gain.gain.value = gain;
+        if (seekSeq !== p.seq) {                 /* Clear / SetPosition / stop: the runtime restarted its counters */
+          p.seq = seekSeq; stopSources(p); p.fed = 0; p.played = 0;
+        }
+        if (!playing && p.playing) { stopSources(p); p.played = p.fed; }
+        p.playing = !!playing;
+      }
+    };
+  })();
+  window.arecompAudio = arecompAudio;
+  var _audStatAt = 0;
+  function arecompAudioStatus() {
+    var el = document.getElementById('mm-audio');
+    if (!el) return;
+    var now = Date.now(); if (now - _audStatAt < 500) return; _audStatAt = now;
+    try {
+      var d = window.arecompAudio ? JSON.parse(arecompAudio.debug()) : null;
+      if (!d) { el.textContent = 'audio: bridge not ready'; return; }
+      var pl = d.players || {}, fed = 0, played = 0, np = 0, k;
+      for (k in pl) { np++; fed += pl[k].fed || 0; played += pl[k].played || 0; }
+      var cal = d.calls || {};
+      el.textContent = 'audio: ' + d.ctx + ' ' + (d.sampleRate || 0) + 'Hz | eng ' + (cal.engine||0)
+        + ' play ' + (cal.play||0) + ' q ' + (cal.queue||0) + ' enq ' + (d.enqueues||0)
+        + ' | players ' + np + ' fed ' + fed + ' played ' + played + ' | framesFed ' + (d.framesFed||0);
+    } catch (e) { el.textContent = 'audio: err ' + e; }
+  }
+  function arecompAudioStart() {
+    if (arecompAudioStart.timer) return;
+    arecompAudioStart.timer = setInterval(function () {
+      try { if (Module && Module._arecomp_audio_pump) Module._arecomp_audio_pump(); } catch (e) {}
+      try { arecompAudioStatus(); } catch (e) {}
+    }, 40);
+    /* browsers start audio only inside a gesture they count: a mouse press, a key, or for touch the finger LIFTING
+     * (pointerup / touchend / click); touchstart and a touch pointerdown never unlock it, so listen to all of them */
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'keydown', 'touchstart', 'touchend'].forEach(function (ev) {
+      window.addEventListener(ev, function () { arecompAudio.resume(); }, { passive: true, capture: true });
+    });
+    /* app lifecycle: Android tells the game focus(false) + visible(false) when it goes to the background, and the
+     * game saves its progress then. Here: the tab is hidden (switching tabs or apps, closing it), the page is being
+     * left, or the window lost focus (a click on the browser's reload button or address bar comes first). */
+    var life = function (shown) { try { if (Module._arecomp_lifecycle) Module._arecomp_lifecycle(shown ? 1 : 0); } catch (e) {} };
+    document.addEventListener('visibilitychange', function () { life(!document.hidden); if (!document.hidden) arecompAudio.resume(); });
+    window.addEventListener('pagehide', function () { life(false); });
+    window.addEventListener('blur', function () {   /* not when focus only moved into one of the game's web pages */
+      setTimeout(function () { var a = document.activeElement; if (!(a && a.tagName === 'IFRAME') && !document.hasFocus()) life(false); }, 0);
+    });
+    window.addEventListener('focus', function () { if (!document.hidden) life(true); });
+  }
+  function arecompAudioSelfTest() {
+    if (!/[?&]audiotest=1/.test(location.search)) return;
+    setTimeout(function () {
+      try {
+        arecompAudio.resume();
+        var id = Module._arecomp_audio_selftest ? Module._arecomp_audio_selftest(700) : -1;
+        console.log('audio self-test: player ' + id + ' ' + arecompAudio.debug());
+        setTimeout(function () { console.log('audio self-test after 1.5 s: ' + arecompAudio.debug()); }, 1500);
+      } catch (e) { console.error('audio self-test failed: ' + e); }
+    }, 3000);
+  }
+  /* ---- F9 mod menu: a book of named values over the running game ----
+   * runtime/src/cheats.c does the memory work; this is the panel. The first time a name is used it is "found" with
+   * a two-step search (type the amount, change it in game, filter) and the address is remembered under the name in
+   * localStorage, keyed by a fingerprint of the game image. After that only a name and an amount are typed. */
+  var modMenu = (function () {
+    var box = null, listEl = null, nameEl = null, newEl = null, msg = null, bindBox = null;
+    var bindName = null, bindNow = null, bindThen = null, bind64 = null, bindWide = null;
+    /* null prototypes: a value may be named "__proto__" or "constructor", and a plain {} would then set the map's
+     * prototype instead of adding an entry */
+    var rows = Object.create(null), shown = [], slots = [], timer = 0, filter = '', pending = null;
+    var tag = 0, loaded = false, wantLoad = false, scanned = false, busy = false;
+    var armedWrite = Object.create(null);
+    var CAP = 16;                    /* most places one name may be bound to; a wider match means "filter again" */
+    var KEY = 'arecomp_modslots_v1';
+    /* the values a Battle Cats player is likely to want; any other value can be added by name */
+    var SEED = ['Cat Food', 'XP', 'Normal Tickets', 'Rare Tickets', 'Platinum Tickets', 'Legend Tickets',
+                'Cat Fruit (one type)', 'Catseyes', 'NP', 'Leadership', 'Catamins', 'Item count (one item)'];
+
+    function api(fn, a, b, c) {
+      try { return (typeof Module !== 'undefined' && Module[fn]) ? Module[fn](a, b, c) : -1; } catch (e) { return -1; }
+    }
+    function memReady() { return typeof Module !== 'undefined' && !!Module._arecomp_cheat_read; }
+    function say(t) { if (msg) msg.textContent = t; }
+    function fmt(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function tagNow() { return memReady() ? (api('_arecomp_cheat_tag') >>> 0) : 0; }
+    /* what the amount box accepts: digits with , _ or spaces, a k/m/b suffix, or "max" */
+    function amount(s) {
+      var t = String(s == null ? '' : s).toLowerCase().replace(/[,\s_]/g, '');
+      if (!t) return null;
+      if (t === 'max' || t === 'infinite' || t === 'all') return 999999999;
+      var m = /^([0-9]*\.?[0-9]+)([kmb])?$/.exec(t);
+      if (!m) return null;
+      var n = Number(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : m[2] === 'b' ? 1e9 : 1);
+      if (!isFinite(n) || n < 0) return null;
+      return Math.round(n);
+    }
+    function slot(name) {
+      var k = norm(name);
+      for (var i = 0; i < slots.length; i++) if (norm(slots[i].n) === k) return slots[i];
+      return null;
+    }
+    function boundCount() {
+      var n = 0;
+      for (var i = 0; i < slots.length; i++) if (slots[i].a.length) n++;
+      return n;
+    }
+
+    function load() {
+      /* the image fingerprint and every saved address need the wasm module: opening the panel during the boot
+       * must not accept bindings it cannot check (that is how a binding from another build would get written) */
+      if (!memReady()) { wantLoad = true; say('waiting for the game to finish loading\u2026'); return; }
+      tag = tagNow();
+      slots = [];
+      var saved = null, stale = false, dropped = 0;
+      try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+      if (saved && saved.slots && saved.slots.length) {
+        if (!tag || (saved.tag >>> 0) !== tag) {
+          /* another build: its addresses mean nothing now, but the names are still worth keeping to find again */
+          stale = true;
+          for (var i = 0; i < saved.slots.length; i++) {
+            var s0 = saved.slots[i];
+            if (s0 && s0.n) slots.push({ n: String(s0.n).slice(0, 40), w: s0.w === 8 ? 8 : 4, a: [], tmp: false });
+          }
+        }
+        else for (var i = 0; i < saved.slots.length; i++) {
+          var s = saved.slots[i], a = [], w = s && s.w === 8 ? 8 : 4;
+          if (!s || !s.n || !s.a || !s.a.length) continue;
+          for (var j = 0; j < s.a.length; j++) {
+            var x = Number(s.a[j]);
+            /* only the image's own data is stable across loads; anything else in the store is not written */
+            if (isFinite(x) && x > 0 && api('_arecomp_cheat_inside', x, w) > 0) a.push(x);
+            else dropped++;
+          }
+          if (a.length) slots.push({ n: String(s.n).slice(0, 40), w: w, a: a, tmp: false });
+        }
+      }
+      for (var k = 0; k < SEED.length; k++) if (!slot(SEED[k])) slots.push({ n: SEED[k], w: 4, a: [], tmp: false });
+      /* rewrite the store after dropping anything untrustworthy, so the warning is shown once, not on every open */
+      if (dropped || stale) save();
+      loaded = true;
+      wantLoad = false;
+      render();
+      if (stale) say('those values came from a different build of the game: find each one again');
+      else if (dropped) say(dropped + ' saved place' + (dropped === 1 ? ' has' : 's have') + ' moved; find that value again');
+      else if (!boundCount() && groupBox) { openGroup(); }
+      else say('pick a value, or type its name');
+    }
+    /* Only image addresses survive a restart, so heap bindings stay in this session. Returns whether the book really
+     * reached localStorage: a full or blocked store must not be reported as saved. */
+    function save() {
+      if (!memReady()) return false;
+      if (!tag) tag = tagNow();
+      if (!tag) return false;
+      var out = { tag: tag, slots: [] };
+      for (var i = 0; i < slots.length; i++) {
+        var s = slots[i];
+        if (!s.a.length || s.tmp) continue;
+        out.slots.push({ n: s.n, w: s.w, a: s.a });
+      }
+      var text = JSON.stringify(out);
+      try {
+        localStorage.setItem(KEY, text);
+        return localStorage.getItem(KEY) === text;
+      } catch (e) { return false; }
+    }
+
+    function render() {
+      rows = Object.create(null); shown = []; listEl.textContent = '';
+      var q = norm(filter);
+      for (var i = 0; i < slots.length; i++)
+        if (!q || norm(slots[i].n).indexOf(q) >= 0) shown.push(slots[i]);
+      shown.sort(function (a, b) { return a.a.length === b.a.length ? 0 : (a.a.length ? -1 : 1); });
+      for (var k = 0; k < shown.length; k++) listEl.appendChild(rowFor(shown[k]));
+      refresh();
+    }
+    function rowFor(s) {
+      var row = document.createElement('div');
+      row.className = 'vrow';
+      var head = document.createElement('div');
+      head.className = 'vhead';
+      var nm = document.createElement('span');
+      nm.className = 'vname';
+      nm.textContent = s.n;
+      if (s.a.length) nm.title = s.a.length + ' place' + (s.a.length === 1 ? '' : 's');
+      if (s.tmp) {
+        var badge = document.createElement('small');
+        badge.style.color = '#777';
+        badge.textContent = ' session';
+        nm.appendChild(badge);
+      }
+      var val = document.createElement('span');
+      val.className = 'vval';
+      head.appendChild(nm); head.appendChild(val); row.appendChild(head);
+      var ctl = document.createElement('div');
+      ctl.className = 'vctl';
+      if (s.a.length) {
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.autocomplete = 'off';
+        inp.setAttribute('inputmode', 'numeric');
+        inp.setAttribute('aria-label', 'new amount for ' + s.n);
+        inp.placeholder = 'new amount';
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); write(s, inp); } });
+        var mx = document.createElement('button');
+        mx.textContent = 'Max'; mx.title = 'set to the maximum';
+        mx.setAttribute('aria-label', 'set ' + s.n + ' to the maximum');
+        mx.addEventListener('click', function () { inp.value = 'max'; write(s, inp); });
+        var btn = document.createElement('button');
+        btn.textContent = 'Set';
+        btn.addEventListener('click', function () { write(s, inp); });
+        var del = document.createElement('button');
+        del.className = 'link'; del.textContent = '\u00d7'; del.title = 'forget this value';
+        del.setAttribute('aria-label', 'forget ' + s.n);
+        del.addEventListener('click', function () {
+          s.a = []; s.tmp = false;
+          var ok = save();
+          render();
+          say(s.n + ' forgotten' + (ok ? '' : ' for this session') + ' (the amount in game is unchanged)');
+        });
+        ctl.appendChild(inp); ctl.appendChild(mx); ctl.appendChild(btn); ctl.appendChild(del);
+        rows[s.n] = { s: s, val: val, input: inp };
+      } else {
+        var find = document.createElement('button');
+        find.className = 'blind'; find.textContent = 'Find it';
+        find.setAttribute('aria-label', 'find ' + s.n);
+        find.addEventListener('click', function () { startBind(s); });
+        ctl.appendChild(find);
+        rows[s.n] = { s: s, val: val };
+      }
+      row.appendChild(ctl);
+      return row;
+    }
+    function refresh() {
+      if (wantLoad && memReady()) { wantLoad = false; load(); return; }
+      for (var n in rows) {
+        var r = rows[n], s = r.s, v = null, ok = 0, total = s.a.length;
+        if (!total) { r.val.textContent = 'not found yet'; r.val.className = 'vval dim'; r.val.title = ''; continue; }
+        if (!memReady()) { r.val.textContent = '\u2026'; r.val.className = 'vval dim'; continue; }
+        for (var i = 0; i < total; i++) {
+          var x = api('_arecomp_cheat_read', s.a[i], s.w);
+          if (x < 0) continue;
+          ok++;
+          if (v === null) v = x;
+        }
+        if (!ok) { r.val.textContent = 'address moved'; r.val.className = 'vval dim'; r.val.title = ''; continue; }
+        /* one dead copy must not hide a row that still reads: show the value and mark the loss */
+        r.val.textContent = fmt(v) + (ok < total ? ' *' : '');
+        r.val.className = ok < total ? 'vval warn' : 'vval';
+        r.val.title = ok < total ? ok + ' of ' + total + ' places readable; the rest moved'
+                                 : total + ' place' + (total === 1 ? '' : 's');
+      }
+    }
+    function write(s, inp) {
+      if (!s.a.length) return;
+      var v = amount(inp.value), cap = s.w === 8 ? 9007199254740991 : 4294967295;
+      if (v === null || v > cap) { say('type an amount: 25000, 1.5m, or max'); try { inp.focus(); } catch (e) {} return; }
+      /* a name bound to several places is normal (the game keeps copies), but a click that writes more than a few
+       * of them should be deliberate: the second click, for this amount, goes through */
+      var armKey = s.a.length + ':' + v;
+      if (s.a.length > 4 && armedWrite[s.n] !== armKey) {
+        armedWrite[s.n] = armKey;
+        say(s.n + ': write ' + fmt(v) + ' to all ' + s.a.length + ' places? press Set again');
+        return;
+      }
+      delete armedWrite[s.n];
+      var n = 0, bad = 0;
+      for (var i = 0; i < s.a.length; i++) { if (api('_arecomp_cheat_write_at', s.a[i], v, s.w) > 0) n++; else bad++; }
+      if (!n) { say(s.n + ': that address is gone - press \u00d7 and Find it again'); return; }
+      inp.value = '';
+      say(s.n + ' = ' + fmt(v) + (n > 1 ? ' in ' + n + ' places' : '') + (bad ? ' (' + bad + ' moved)' : ''));
+      refresh();
+    }
+
+    function startBind(s) {
+      pending = s;
+      scanned = false;
+      api('_arecomp_cheat_reset');            /* a previous value's search must never be bound to this one */
+      bindBox.hidden = false;
+      bindName.textContent = s.n;
+      bindNow.value = ''; bindThen.value = '';
+      bind64.checked = s.w === 8;
+      bindWide.checked = !!s.tmp;
+      bind64.disabled = false; bindWide.disabled = false;   /* only Scan reads them */
+      say('find ' + s.n + ': step 1 is the amount it shows in game right now');
+      try { bindNow.focus(); } catch (e) {}
+      try { bindBox.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+    function stopBind() {
+      pending = null; scanned = false;
+      api('_arecomp_cheat_reset');            /* the search's bitmap is no longer needed */
+      if (bind64) { bind64.disabled = false; bindWide.disabled = false; }
+      bindBox.hidden = true;
+    }
+    function report(n, next) {
+      if (n === -2) { say('that scope is too big to keep a search for - uncheck whole memory and try again'); return; }
+      if (n < 0) { say('not ready yet (the game is still loading)'); return; }
+      if (!n) { say('no matches: check the amount, or change the value in game and Filter again'); return; }
+      say(fmt(n) + ' place' + (n === 1 ? ' matches' : 's match') + ' - ' + next);
+    }
+    /* the scan and filter walk hundreds of megabytes: let the browser paint "searching" first, and drop the result
+     * if the player cancelled or started another Find while it was queued */
+    function runSearch(fn) {
+      busy = true;
+      setTimeout(function () {
+        busy = false;
+        try { fn(); } catch (e) { say('search failed: ' + (e && e.message ? e.message : e)); }
+      }, 30);
+    }
+    function bindScan() {
+      if (!pending || busy) return;
+      var p = pending, v = amount(bindNow.value);
+      if (v === null) { say('type the amount ' + p.n + ' shows right now (0 is fine)'); return; }
+      var w = bind64.checked ? 8 : 4, wide = bindWide.checked, zero = false, auto = false;
+      /* 0 is not worth searching inside the image alone: it is in every empty slot, and the counter may live in a
+       * heap object too, so a zero search covers the whole memory from the start */
+      if (v === 0 && !wide) { wide = zero = true; bindWide.checked = true; }
+      p.w = w;
+      say(wide ? 'searching the whole memory - a moment\u2026' : 'searching the game\'s data\u2026');
+      runSearch(function () {
+        if (pending !== p) return;
+        var n = api('_arecomp_cheat_scan', v, w, wide ? 1 : 0);
+        /* engines often keep a display copy on the heap: if the game's own data has nothing, look everywhere before
+         * telling the player the amount is wrong */
+        if (n === 0 && !wide) {
+          wide = auto = true;
+          bindWide.checked = true;
+          n = api('_arecomp_cheat_scan', v, w, 1);
+        }
+        scanned = n >= 0;
+        if (scanned) { bind64.disabled = true; bindWide.disabled = true; }   /* the filter uses the scanned width/scope */
+        report(n, (zero ? '0 is in every empty slot, so this searched the whole memory - ' :
+                    auto ? "nothing in the game's own data, so this looked through the whole memory - " : '') +
+                   'now change ' + p.n + ' in the game, then type its new amount and Filter');
+      });
+    }
+    function bindFilter() {
+      if (!pending || busy) return;
+      var p = pending;
+      if (!scanned) { say('scan first: type the amount ' + p.n + ' shows now'); return; }
+      var v = amount(bindThen.value);
+      if (v === null) { say('type the amount after it changed in game'); return; }
+      var wide = bindWide.checked;
+      say('filtering\u2026');
+      runSearch(function () {
+        if (pending !== p) return;
+        var n = api('_arecomp_cheat_filter', v);
+        /* a search that cannot be redone after the change (the value no longer holds its old amount) is not widened
+         * here: the player is told to scan the new amount while the game still shows it */
+        if (n === 0 && !wide) {
+          say('nothing in the game\'s own data matched: check the amount first. If it is right, tick whole memory, ' +
+              'Scan the amount it shows now, then change it once more and Filter');
+          return;
+        }
+        report(n, n > CAP ? 'change ' + p.n + ' in game and Filter again (at most ' + CAP + ' can be bound)'
+                          : 'press Bind when that is one place - or change it again and Filter');
+      });
+    }
+    function bindNowFn() {
+      if (!pending) return;
+      if (!scanned) { say('scan first: type the amount ' + pending.n + ' shows now'); return; }
+      var n = api('_arecomp_cheat_count') | 0;
+      if (n < 1) { say('no matches left - change the value in game and Filter again'); return; }
+      if (n > CAP) {
+        say(fmt(n) + ' places still match - change ' + pending.n + ' in game and Filter again (at most ' + CAP + ' can be bound)');
+        return;
+      }
+      var a = [], stable = 0, name = pending.n, w = pending.w;
+      for (var i = 0; i < n; i++) {
+        var x = api('_arecomp_cheat_at', i) >>> 0;
+        if (!x) continue;
+        a.push(x);
+        if (api('_arecomp_cheat_inside', x, w) > 0) stable++;
+      }
+      if (!a.length) { say('nothing left to bind; scan again'); return; }
+      pending.a = a;
+      pending.tmp = stable < a.length;
+      var tmp = pending.tmp, count = a.length, why = 'a heap address';
+      if (!tmp && !save()) { pending.tmp = tmp = true; why = 'it could not be saved'; }
+      stopBind();
+      render();
+      say(name + ' bound' + (count > 1 ? ' (' + count + ' places)' : '') +
+          (tmp ? ' for this session only (' + why + ')' : '') + ' - type an amount and press Set');
+    }
+
+    /* ---- Find all at once: correlated scan, no in-game change ----
+     * The player types the amounts several currencies show right now; the engine scans the rarest one, then keeps
+     * only the matches that have each of the other amounts within a small window, which pins the save's user data
+     * in a single pass. Each named amount is then bound to its own slot in that window. */
+    var groupBox = null, groupList = null, group64 = null, groupRows = [];
+    var GWIN = 4096, GWIN2 = 65536, GSCAN_CAP = 300000;
+    function groupSeedNames() {
+      /* the common currencies first, then any other names the book already holds, skipping bound ones */
+      var names = [], seen = Object.create(null), i;
+      for (i = 0; i < SEED.length; i++) { names.push(SEED[i]); seen[norm(SEED[i])] = 1; }
+      for (i = 0; i < slots.length; i++) if (!seen[norm(slots[i].n)] && !slots[i].a.length) { names.push(slots[i].n); seen[norm(slots[i].n)] = 1; }
+      return names;
+    }
+    function openGroup() {
+      if (!memReady()) { say('waiting for the game to finish loading…'); return; }
+      if (pending) stopBind();
+      groupList.textContent = '';
+      groupRows = [];
+      var names = groupSeedNames();
+      for (var i = 0; i < names.length; i++) {
+        var row = document.createElement('div'); row.className = 'grow';
+        var nm = document.createElement('span'); nm.className = 'vname'; nm.textContent = names[i];
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('inputmode', 'numeric');
+        inp.setAttribute('aria-label', 'amount ' + names[i] + ' shows now'); inp.placeholder = 'amount now';
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); groupGo(); } });
+        row.appendChild(nm); row.appendChild(inp); groupList.appendChild(row);
+        groupRows.push({ n: names[i], input: inp });
+      }
+      groupBox.hidden = false;
+      say('type the amounts you can see now for any two or more, then Find all');
+      try { groupBox.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      try { groupRows[0].input.focus(); } catch (e) {}
+    }
+    function closeGroup() { if (groupBox) groupBox.hidden = true; }
+    function bindFound(name, addr, w) {
+      var s = slot(name);
+      if (!s) { s = { n: name, w: w, a: [], tmp: false }; slots.unshift(s); }
+      s.w = w; s.a = [addr >>> 0];
+      s.tmp = !(api('_arecomp_cheat_inside', addr, w) > 0);
+    }
+    function groupGo() {
+      if (busy) return;
+      var w = group64 && group64.checked ? 8 : 4, pairs = [], i;
+      for (i = 0; i < groupRows.length; i++) {
+        var v = amount(groupRows[i].input.value);
+        if (v !== null) pairs.push({ n: groupRows[i].n, v: v });
+      }
+      if (pairs.length < 2) { say('type the amount for at least two of them (the numbers you see on screen)'); return; }
+      say('searching…');
+      runSearch(function () {
+        /* count each amount so the rarest becomes the anchor (a small count means a fast, sharp search) */
+        var found = [], notfound = [], j;
+        for (j = 0; j < pairs.length; j++) {
+          var p = pairs[j], n = api('_arecomp_cheat_scan', p.v, w, 0);
+          var wide = 0;
+          if (n === 0) { n = api('_arecomp_cheat_scan', p.v, w, 1); wide = 1; }
+          if (n > 0) found.push({ n: p.n, v: p.v, count: n, wide: wide });
+          else notfound.push(p.n);
+        }
+        if (found.length < 2) {
+          say('could not find ' + (found.length ? 'enough of' : 'any of') + ' those amounts' +
+              (notfound.length ? ' (' + notfound.slice(0, 4).join(', ') + ' not found - check them)' : '') +
+              '. Check the numbers, or use Find it on one value.');
+          api('_arecomp_cheat_reset'); return;
+        }
+        found.sort(function (a, b) { return a.count - b.count; });
+        var anchor = found[0], rest = found.slice(1);
+        if (anchor.count > GSCAN_CAP) {
+          say(anchor.n + ' alone matches too many places - also type a larger amount (XP usually works) so the search can lock on');
+          api('_arecomp_cheat_reset'); return;
+        }
+        function attempt(win) {
+          api('_arecomp_cheat_scan', anchor.v, w, anchor.wide ? 1 : 0);   /* rebuild the anchor candidates */
+          for (var k = 0; k < rest.length; k++) api('_arecomp_cheat_filter_near', rest[k].v, win);
+          return api('_arecomp_cheat_count') | 0;
+        }
+        /* tightest window that yields a single cluster: a compact real record qualifies before a loose
+         * coincidental one, so small/common amounts (ticket counts) still pin the right place */
+        var CWINS = [128, 256, 512, 1024, 2048, 4096, 16384, 65536];
+        var cnt = 0, win = 0;
+        for (var ci = 0; ci < CWINS.length; ci++) { cnt = attempt(CWINS[ci]); if (cnt >= 1) { win = CWINS[ci]; break; } }
+        if (cnt === 0) {
+          say('those amounts were not found close together - they may be far apart in memory. Use Find it on one value instead.');
+          api('_arecomp_cheat_reset'); return;
+        }
+        if (cnt > 1) {
+          say(fmt(cnt) + ' possible matches - type one more amount (another currency you can see) to narrow it, then Find all');
+          api('_arecomp_cheat_reset'); return;
+        }
+        var anchorAddr = api('_arecomp_cheat_at', 0) >>> 0;
+        if (!anchorAddr) { say('lost the match - try again'); api('_arecomp_cheat_reset'); return; }
+        /* resolve each currency to its own slot at the tightest window where its amount is unique; skip (never
+         * mis-bind) an amount that is only reached where a coincidental copy also sits */
+        var WINS = [16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+        function resolve(val) {
+          for (var wi = 0; wi < WINS.length; wi++) {
+            var c = api('_arecomp_cheat_count_near', anchorAddr, val, w, WINS[wi]) | 0;
+            if (c >= 1) return c === 1 ? (api('_arecomp_cheat_find_near', anchorAddr, val, w, WINS[wi]) >>> 0) : 0;
+          }
+          return 0;
+        }
+        var done = [], miss = [];
+        bindFound(anchor.n, anchorAddr, w); done.push(anchor.n);   /* the anchor is pinned by the correlation */
+        for (var m = 0; m < rest.length; m++) {
+          var addr = resolve(rest[m].v);
+          if (addr) { bindFound(rest[m].n, addr, w); done.push(rest[m].n); } else miss.push(rest[m].n);
+        }
+        api('_arecomp_cheat_reset');
+        var okSave = save();
+        closeGroup(); render();
+        say('found ' + done.length + ': ' + done.join(', ') +
+            (miss.length ? ' - could not pinpoint ' + miss.join(', ') + ' (use Find it on those)' : '') +
+            (okSave ? '' : ' - for this session only') + '. Type an amount next to one and press Set.');
+      });
+    }
+
+    function pick() {
+      if (!shown.length) { say('no value called "' + filter + '" - add it below'); return; }
+      var s = shown[0];
+      if (s.a.length && rows[s.n] && rows[s.n].input) {
+        say(s.n + ': type the amount you want, then Set');
+        try { rows[s.n].input.focus(); } catch (e) {}
+        return;
+      }
+      startBind(s);
+    }
+    function addValue() {
+      var n = newEl.value.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 40);
+      if (!n) { say('type a name first, e.g. Purple Catfruit'); try { newEl.focus(); } catch (e) {} return; }
+      var s = slot(n);
+      if (!s) { s = { n: n, w: 4, a: [], tmp: false }; slots.unshift(s); }
+      newEl.value = '';
+      filter = ''; nameEl.value = '';
+      render();
+      startBind(s);
+    }
+    function undo() {
+      var n = api('_arecomp_cheat_undo');
+      say(n > 0 ? 'restored ' + n + ' previous value' + (n === 1 ? '' : 's') : 'nothing to undo');
+      refresh();
+    }
+
+    function setLang(v) {
+      try { if (v) localStorage.setItem('arecomp_language', String(v)); else localStorage.removeItem('arecomp_language'); } catch (e) {}
+      try {                       /* a ?lang= still in the address bar would outvote this choice on the reload */
+        var u = new URL(location.href);
+        if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.replace(u.toString()); return; }
+        location.reload();
+      } catch (e) { try { location.reload(); } catch (x) {} }
+    }
+    function build() {
+      box = document.getElementById('modmenu');
+      listEl = document.getElementById('mm-list');
+      nameEl = document.getElementById('mm-name');
+      newEl = document.getElementById('mm-newname');
+      msg = document.getElementById('mm-hits');
+      bindBox = document.getElementById('mm-bind');
+      bindName = document.getElementById('mb-name');
+      bindNow = document.getElementById('mb-now');
+      bindThen = document.getElementById('mb-then');
+      bind64 = document.getElementById('mb-64');
+      bindWide = document.getElementById('mb-wide');
+      groupBox = document.getElementById('mm-group');
+      groupList = document.getElementById('mm-grouplist');
+      group64 = document.getElementById('mg-64');
+      nameEl.addEventListener('input', function () {
+        filter = nameEl.value;
+        render();
+        if (!filter) say('pick a value, or type its name');
+        else if (!shown.length) say('no value called "' + filter + '" - add it below');
+        else say(shown.length + ' match' + (shown.length === 1 ? '' : 'es') + ' - Enter picks the first');
+      });
+      nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pick(); } });
+      newEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addValue(); } });
+      document.getElementById('mm-addbtn').onclick = addValue;
+      document.getElementById('mm-undo').onclick = undo;
+      document.getElementById('mb-scan').onclick = bindScan;
+      document.getElementById('mb-filter').onclick = bindFilter;
+      document.getElementById('mb-bind').onclick = bindNowFn;
+      document.getElementById('mb-cancel').onclick = function () { stopBind(); say('find cancelled'); };
+      document.getElementById('mm-groupbtn').onclick = function () { if (groupBox.hidden) openGroup(); else { closeGroup(); say('pick a value, or type its name'); } };
+      document.getElementById('mg-go').onclick = groupGo;
+      document.getElementById('mg-cancel').onclick = function () { closeGroup(); say('pick a value, or type its name'); };
+      document.getElementById('mm-en').onclick = function () { setLang(3); };
+      document.getElementById('mm-th').onclick = function () { setLang(9); };
+      document.getElementById('mm-lang-game').onclick = function () { setLang(0); };
+    }
+    function toggle() {
+      if (!box) build();
+      box.hidden = !box.hidden;
+      if (box.hidden) {
+        if (timer) clearInterval(timer); timer = 0;
+        /* closing the panel ends a Find in progress: its bitmap can be 12 MB, and the wizard cannot be used while
+         * the panel is hidden */
+        if (pending) { stopBind(); say('pick a value, or type its name'); }
+        if (groupBox && !groupBox.hidden) closeGroup();
+        /* a focused field in a hidden panel would keep eating keystrokes meant for the game */
+        try { if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur(); } catch (e) {}
+        return;
+      }
+      if (!loaded) load(); else render();
+      if (!timer) timer = setInterval(refresh, 500);
+      try { nameEl.focus(); } catch (e) {}
+    }
+    return {
+      toggle: toggle,
+      /* the panel's own state, for the browser console */
+      state: function () {
+        return JSON.stringify({ tag: tag, filter: filter, pending: pending ? pending.n : null,
+                                scanned: scanned, slots: slots });
+      }
+    };
+  })();
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'F9' || e.keyCode === 120) { e.preventDefault(); e.stopPropagation(); modMenu.toggle(); }
+  }, true);
+  var Module = {
+    canvas: canvas,
+    print: function (t) { console.log(t); addLog(t); },
+    printErr: function (t) { console.warn(t); addLog(t); },
+    onAbort: function (w) { crash('abort: ' + w); },
+    /* fitCanvas() above runs before the wasm module exists, so its arecomp_resize() call is dropped and the
+     * guest keeps thinking the surface is 0x0 (it then receives raw canvas pixels instead of game-space
+     * coordinates, which puts every touch off target). Report the real pixel size once the module is up. */
+    onRuntimeInitialized: function () { fitCanvas(); arecompAudioStart(); arecompAudioSelfTest(); },
+    /* EXPERIMENT (?stubserver=1): make every file the download manifests (assets/download_*.tsv) list appear in
+     * /persist/files with its manifest size, so the game's "already downloaded?" check (file present + size equal)
+     * passes. Contents are empty: a .list is a valid 0-entry list, everything else reads as nothing. In-memory
+     * nodes that only claim the size, so 789 MB is not allocated. Off unless the URL asks for it. */
+    arecompBeforeStart: function () {
+      if (/[?&]online=1/.test(location.search) && Module._arecomp_set_online) Module._arecomp_set_online(1);
+      arecompPacksOnline();   /* assets/index.json present: content packs are local, turn the network on */
+      if (/[?&]stubserver=1/.test(location.search)) stubServerFiles();
+      /* the language is decided in one place, runtime/src/shim_jni.c (lang_forced): ?lang= or the F9 menu's saved
+       * choice, over the stored preference. It is deliberately not rewritten here as well. */
+    },
+  };
+  function stubServerFiles() {
+      var hex = 'f8459574491c84ed60c97d6ac8c0411a', list = new Uint8Array(16);
+      for (var i = 0; i < 16; i++) list[i] = parseInt(hex.substr(2 * i, 2), 16);
+      var made = 0, seen = {};
+      FS.readdir('/assets').forEach(function (m) {
+        if (!/^download_\d+\.tsv$/.test(m)) return;
+        FS.readFile('/assets/' + m, { encoding: 'utf8' }).split(/\r?\n/).slice(1).forEach(function (line) {
+          var p = line.split('\t'), name = p[0], size = Number(p[1]);
+          if (!name || !(size >= 0) || seen[name]) return;
+          seen[name] = 1;
+          var path = '/persist/files/' + name;
+          try { if (FS.stat(path).size === size) return; } catch (e) {}
+          FS.writeFile(path, /\.list$/.test(name) ? list : new Uint8Array(0));
+          FS.lookupPath(path).node.usedBytes = size;
+          made++;
+        });
+      });
+      addLog('[stub] ' + made + ' server files stubbed (' + Object.keys(seen).length + ' listed)');
+  }
+
+  /* ---- HTTP for the game (online mode). Called by the runtime with malloc'd C strings and an optional body; the
+   * request goes through the local server's /proxy (the browser cannot call the game's servers directly), and the
+   * answer is fed back with arecomp_http_event exactly as the Java request thread would (shim_jni.c http_start). */
+  function cstr(p) { return p ? UTF8ToString(p) : ''; }
+  function heap() { if (HEAPU8.buffer !== wasmMemory.buffer) updateMemoryViews(); return HEAPU8; }
+  function toC(s) { var b = new TextEncoder().encode(s), p = Module._malloc(b.length + 1); heap().set(b, p); heap()[p + b.length] = 0; return p; }
+  function toCBytes(u8) { var p = Module._malloc(u8.length || 1); heap().set(u8, p); return p; }
+  var httpLogged = 0;
+  /* ---- content packs from the page's own assets/ folder (made by androidrecomp/make_assets.py). When
+   * assets/index.json exists, the game's nyanko-assets *.zip downloads are answered from assets/<name> (or its
+   * .partN pieces) instead of the network, so the content download works on a static host with no relay. Its presence
+   * also turns the game's network on (it only offers the download when isNetworkAvailable is true); ?online=0 keeps
+   * it off. Other requests still go to /proxy, which a static host does not have: they fail like a dropped connection. */
+  var arecompPacks = null;
+  function arecompPacksOnline() {
+    if (arecompPacks && !/[?&]online=0/.test(location.search) && Module._arecomp_set_online) Module._arecomp_set_online(1);
+  }
+  fetch(window.ARECOMP_ASSETS + 'index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.files) return;
+      arecompPacks = j;
+      addLog('[assets] ' + Object.keys(j.files).length + ' content packs available in assets/');
+      try { arecompPacksOnline(); } catch (e) {}   /* too early is fine: arecompBeforeStart calls it again */
+    }).catch(function () {});
+  function localPackName(url) {
+    var u; try { u = new URL(url); } catch (e) { return null; }
+    if (!arecompPacks || u.host.indexOf('nyanko-assets') < 0 || !/\.zip$/i.test(u.pathname)) return null;
+    var name = decodeURIComponent(u.pathname.slice(u.pathname.lastIndexOf('/') + 1)).replace(/[^A-Za-z0-9._-]/g, '_');
+    return arecompPacks.files[name] ? name : null;
+  }
+  async function serveLocalPack(name, hdrs, individual, ev, h, url) {
+    var info = arecompPacks.files[name], start = 0, code = 200, rng = '';
+    try { var hj = JSON.parse(hdrs || '{}'); for (var k in hj) if (k.toLowerCase() === 'range') rng = hj[k]; } catch (e) {}
+    var m = /bytes=(\d+)-/.exec(rng || '');
+    if (m) { start = Number(m[1]); code = 206; if (start >= info.size) start = 0; }
+    var rh = { 'Content-Type': 'application/x-zip-compressed', 'Accept-Ranges': 'bytes', 'Content-Length': String(info.size - start) };
+    if (code === 206) rh['Content-Range'] = 'bytes ' + start + '-' + (info.size - 1) + '/' + info.size;
+    rh = JSON.stringify(rh);
+    var all = individual ? null : new Uint8Array(info.size - start), at = 0, total = 0;
+    var sink = [];
+    sink.cb = async function (b) {
+      if (!individual) { all.set(b, at); at += b.length; return; }
+      for (var o = 0; o < b.length; o += 65536) {
+        while (Module._arecomp_http_pending() > 48 * 1024 * 1024) await new Promise(function (z) { setTimeout(z, 30); });
+        var piece = b.subarray(o, Math.min(o + 65536, b.length));
+        ev(2, 0, null, null, piece, 0); total += piece.length;
+      }
+    };
+    var info2 = arecompPacks.files[name], ps = arecompPacks.part_size || 19922944;
+    var urls = [];
+    if (!info2.parts) urls.push({ url: window.ARECOMP_ASSETS + name, off: 0, len: info2.size });
+    else for (var i = 0; i < info2.parts; i++) urls.push({ url: window.ARECOMP_ASSETS + name + '.part' + (i + 1), off: i * ps, len: Math.min(ps, info2.size - i * ps) });
+    var first = true;
+    for (var q = 0; q < urls.length; q++) {
+      if (urls[q].off + urls[q].len <= start) continue;
+      var r = await fetch(urls[q].url);
+      if (!r.ok) { if (first) return false; throw new Error(urls[q].url + ' -> HTTP ' + r.status); }
+      if (first) {
+        first = false;
+        addLog('[assets] #' + h + ' ' + name + ' from assets/ (' + (code === 206 ? 'bytes ' + start + '-, ' : '') + info.size + ' bytes)');
+        if (individual) ev(1, code, url, rh, null, 0);
+      }
+      var b = new Uint8Array(await r.arrayBuffer());
+      await sink.cb(start > urls[q].off ? b.subarray(start - urls[q].off) : b);
+    }
+    if (individual) { ev(3, 0, null, null, null, 0); addLog('[http] #' + h + ' streamed ' + total + ' bytes (assets/)'); }
+    else ev(0, code, url, rh, all, 0);
+    return true;
+  }
+
+  window.arecompHttp = async function (h, mP, uP, hP, bP, bL, individual) {
+    var method = cstr(mP), url = cstr(uP), hdrs = cstr(hP), body = bL ? heap().slice(bP, bP + bL) : null;
+    Module._free(mP); Module._free(uP); Module._free(hP); if (bP) Module._free(bP);
+    var ev = function (kind, code, rurl, rh, data, flag) {
+      Module._arecomp_http_event(kind, h, code, rurl === null ? 0 : toC(rurl), rh === null ? 0 : toC(rh),
+                                 data ? toCBytes(data) : 0, data ? data.length : 0, flag);
+    };
+    var pack = localPackName(url);
+    if (pack) {
+      try { if (await serveLocalPack(pack, hdrs, individual, ev, h, url)) return; }
+      catch (e) { addLog('[assets] #' + h + ' ' + pack + ' failed: ' + e); if (individual) ev(3, 0, null, null, null, 1); else ev(0, 0, url, '{}', null, 1); return; }
+      addLog('[assets] ' + pack + ' missing from assets/, trying the network');
+    }
+    try {
+      var r = await fetch(RELAY + '/proxy?url=' + encodeURIComponent(url), { method: 'POST', body: body || new Uint8Array(0),
+        headers: { 'X-Proxy-Method': method, 'X-Proxy-Headers': encodeURIComponent(hdrs) } });
+      var code = Number(r.headers.get('X-Proxy-Status') || 0), rh = decodeURIComponent(r.headers.get('X-Proxy-Headers') || '%7B%7D');
+      if (!code) throw new Error(r.headers.get('X-Proxy-Error') || ('proxy HTTP ' + r.status));
+      if (httpLogged++ < 200) addLog('[http] #' + h + ' <- ' + code + ' ' + url.slice(0, 160));
+      if (individual) {
+        ev(1, code, url, rh, null, 0);
+        var rd = r.body.getReader(), total = 0;
+        for (;;) {
+          var x = await rd.read(); if (x.done) break;
+          for (var o = 0; o < x.value.length; o += 65536) {
+            while (Module._arecomp_http_pending() > 48 * 1024 * 1024) await new Promise(function (z) { setTimeout(z, 30); });
+            var piece = x.value.subarray(o, Math.min(o + 65536, x.value.length));
+            ev(2, 0, null, null, piece, 0); total += piece.length;
+          }
+        }
+        ev(3, 0, null, null, null, 0);
+        addLog('[http] #' + h + ' streamed ' + total + ' bytes');
+      } else {
+        var all = new Uint8Array(await r.arrayBuffer());
+        ev(0, code, url, rh, all.length ? all : null, 0);
+      }
+    } catch (e) {
+      addLog('[http] #' + h + ' FAILED ' + url.slice(0, 160) + ': ' + e);
+      if (individual) ev(3, 0, null, null, null, 1); else ev(0, 0, url, '{}', null, 1);
+    }
+  };
+
+  /* heartbeat: says whether frames keep coming (if the tab freezes, the last log line is where it got stuck) */
+  var lastFrames = -1, still = 0;
+  setInterval(function () {
+    if (crashed || typeof Module === 'undefined' || !Module._arecomp_frame_count) return;
+    var f; try { f = Module._arecomp_frame_count(); } catch (e) { return; }   /* not ready yet */
+    if (f > 0) window.ubichiGameReady();
+    if (f === lastFrames && f > 0) {
+      if (++still === 5) {
+        addLog('[web] no new frame for 5 s (frame ' + f + ')');
+        pushLog('stalled', (window.__allLogLines || []).slice(-400).join('\n'));   /* a frozen tab cannot be inspected later */
+      }
+    }
+    else still = 0;
+    lastFrames = f;
+  }, 1000);
+  /* A run that broke without raising an error (the worker died or the tab was closed while frozen) still leaves its
+   * tail behind: pagehide fires where beforeunload may have already thrown the localStorage copy away. */
+  window.addEventListener('pagehide', function () {
+    if (crashed || still >= 2) pushLog('pagehide', (window.__allLogLines || []).slice(-300).join('\n'));
+  });
+</script>
+<script>
+
+</script>
+<script async type="text/javascript" src="index.js"></script>
+</body>
+</html>
