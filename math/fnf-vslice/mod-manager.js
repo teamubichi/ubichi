@@ -1,11 +1,58 @@
 (() => {
 "use strict";
-const GAME = "Funkin.js?v=17";
+const GAME = "Funkin.js";
 const META = "_polymod_meta.json";
 const ICON = "_polymod_icon.png";
 const isIcon = f => f.path.toLowerCase() === ICON;
 const IMAGE = /\.(png|jpe?g|gif|webp)$/i;
 const JUNK = /(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db|desktop\.ini)(\/|$)/i;
+const API = "0.8.0";
+const FOLDERS = /^(data|images|songs|music|sounds|scripts|shared|videos|fonts|shaders|_append|_merge|preload|tutorial|week\d+|weekend\d+)$/i;
+function semver(value, fallback) {
+  const m = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(String(value ?? ""));
+  return m ? [m[1], m[2] || 0, m[3] || 0].map(Number).join(".") : fallback;
+}
+function readMeta(text) {
+  text = String(text || "").replace(/^﻿/, "").trim();
+  for (const source of [text, text.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "").replace(/,\s*([}\]])/g, "$1")]) {
+    try {
+      const meta = JSON.parse(source);
+      if (meta && typeof meta === "object" && !Array.isArray(meta)) return meta;
+    } catch {}
+  }
+  return {};
+}
+function fixMeta(meta, title, installed) {
+  const out = { ...meta, title: String(meta.title || meta.name || title) };
+  for (const field of ["description", "homepage", "license"]) out[field] = String(meta[field] || "");
+  const api = semver(meta.api_version, API);
+  out.api_version = /^0\.8\./.test(api) ? api : API;
+  out.mod_version = semver(meta.mod_version || meta.version, "1.0.0");
+  out.contributors = Array.isArray(meta.contributors)
+    ? meta.contributors.filter(c => c && typeof c === "object").map(c => ({ ...c, name: String(c.name || "") }))
+    : meta.author ? [{ name: String(meta.author) }] : [];
+  if (meta.metadata && typeof meta.metadata === "object" && !Array.isArray(meta.metadata)) {
+    out.metadata = Object.fromEntries(Object.entries(meta.metadata).map(([k, v]) => [k, String(v)]));
+  } else delete out.metadata;
+  const required = {}, optional = {};
+  for (const field of ["dependencies", "optionalDependencies"]) {
+    const list = meta[field];
+    if (!list || typeof list !== "object" || Array.isArray(list)) continue;
+    for (const id of Object.keys(list)) (field === "dependencies" && (!installed || installed.has(id)) ? required : optional)[id] = "";
+  }
+  out.dependencies = required;
+  out.optionalDependencies = optional;
+  return out;
+}
+function guessRoots(entries) {
+  const found = new Set();
+  for (const { path } of entries) {
+    const parts = path.split("/");
+    const at = parts.findIndex((part, i) => i < parts.length - 1 && FOLDERS.test(part));
+    if (at >= 0) found.add(at ? parts.slice(0, at).join("/") + "/" : "");
+  }
+  return [...found].filter(p => ![...found].some(q => q !== p && p.startsWith(q)));
+}
 const SPRITES = {
   menu: "assets/images/mainmenu/mods",
   panel: "assets/images/modmenu/panel",
@@ -34,6 +81,18 @@ const api = window.VSliceMods = {
     const lookup=p=>paths.get(p.toLowerCase())||p;
     fs.exists=p=>exists(lookup(p));
     fs.getFileBytes=p=>read(lookup(p));
+    const metas = new Map();
+    for (const mod of this.records) {
+      const list = files.get(mod.id);
+      const file = list && list.find(f => f.path === META);
+      if (list) metas.set(mod, readMeta(file ? new TextDecoder().decode(file.data) : ""));
+    }
+    const installed = new Set([...metas].map(([mod, meta]) => String(meta.id || mod.dir)));
+    for (const [mod, meta] of metas) {
+      const list = files.get(mod.id).filter(f => f.path !== META);
+      list.push({ path: META, data: asBuffer(new TextEncoder().encode(JSON.stringify(fixMeta(meta, mod.title, installed)))) });
+      files.set(mod.id, list);
+    }
     for (const mod of this.records) {
       const list = files.get(mod.id);
       if (!list) continue;
@@ -758,45 +817,58 @@ async function importEntries(entries, fallback) {
   const converted = await psychEntries(entries, fallback);
   entries = entries.concat(converted);
   const roots = entries.filter(e => e.path.split("/").pop() === META).map(entry => ({ entry, prefix: entry.path.slice(0, -META.length) }));
-  const other = [];
   for (const entry of entries.filter(e => /(^|\/)meta\.json$/i.test(e.path))) {
     const prefix = entry.path.slice(0, -9);
     if (roots.some(root => prefix.startsWith(root.prefix))) continue;
     try {
-      const meta = JSON.parse(new TextDecoder().decode(await entry.read()));
-      if (meta.api_version && meta.mod_version) other.push(meta.title || meta.name || prefix);
-    } catch { /* Non-mod metadata */ }
+      const meta = readMeta(new TextDecoder().decode(await entry.read()));
+      if (meta.api_version || meta.mod_version) roots.push({ entry, prefix });
+    } catch {}
   }
   if (!roots.length && entries.some(e => /(^|\/)PsychEngine\.exe$/i.test(e.path) || /\.lua$/i.test(e.path)))
     throw Error("Psych mods need a data folder with charts and matching songs with Inst audio.");
-  if (other.length) api.notify("Unsupported mod format", "Skipped " + other.join(", ") + ". This build loads V-Slice mods with _polymod_meta.json.");
-  if (!roots.length) throw Error("No V-Slice _polymod_meta.json found.");
-  const found = [];
+  if (!roots.length) for (const prefix of guessRoots(entries)) roots.push({ entry: null, prefix });
+  if (!roots.length) throw Error("No V-Slice mod found. A mod needs _polymod_meta.json or data, images or songs folders.");
+  const found = [], failed = [];
+  let skipped = 0;
   for (const root of roots) {
-    let meta;
     try {
-      meta = JSON.parse(new TextDecoder().decode(await root.entry.read()).replace(/^﻿/, ""));
+      let meta = {};
+      if (root.entry) {
+        try { meta = readMeta(new TextDecoder().decode(await root.entry.read())); } catch {}
+      }
+      const folder = root.prefix.split("/").filter(Boolean).pop();
+      const key = cleanDir(meta.id || folder || fallback || meta.title || "mod");
+      const title = String(meta.title || meta.name || folder || fallback || key);
+      const nested = roots.filter(r => r !== root && r.prefix.length > root.prefix.length && r.prefix.startsWith(root.prefix)).map(r => r.prefix);
+      const own = entries.filter(e => e.path.startsWith(root.prefix) && e.path !== root.prefix + META && e.path.length > root.prefix.length && !nested.some(p => e.path.startsWith(p)));
+      let done = 0;
+      const list = (await pool(own, 8, async entry => {
+        try {
+          return { path: entry.path.slice(root.prefix.length), data: asBuffer(await entry.read()) };
+        } catch (e) {
+          skipped++;
+          return null;
+        } finally {
+          if (++done % 20 === 0) api.message = `Importing ${title}  ${Math.round(done / own.length * 100)}%`;
+        }
+      })).filter(Boolean);
+      if (!list.length) throw Error("no files could be read");
+      const fixed = fixMeta(meta, title);
+      list.push({ path: META, data: asBuffer(new TextEncoder().encode(JSON.stringify(fixed, null, 2))) });
+      found.push({ meta: fixed, api: meta.api_version, key, title, list });
     } catch (e) {
-      throw Error(`${root.prefix || fallback || "a mod"} has a broken _polymod_meta.json`);
+      failed.push(`${root.prefix || fallback || "a mod"} (${e.message})`);
     }
-    if (!meta.api_version) throw Error(`${meta.title || root.prefix || fallback} is missing api_version`);
-    const key = cleanDir(meta.id || root.prefix.split("/").filter(Boolean).pop() || fallback || meta.title || "mod");
-    const nested = roots.filter(r => r !== root && r.prefix.startsWith(root.prefix)).map(r => r.prefix);
-    const own = entries.filter(e => e.path.startsWith(root.prefix) && e.path.length > root.prefix.length && !nested.some(p => e.path.startsWith(p)));
-    const title = String(meta.title || key);
-    let done = 0;
-    const list = await pool(own, 8, async entry => {
-      const data = asBuffer(await entry.read());
-      if (++done % 20 === 0) api.message = `Importing ${title}  ${Math.round(done / own.length * 100)}%`;
-      return { path: entry.path.slice(root.prefix.length), data };
-    });
-    found.push({ meta, key, title, list });
   }
+  if (!found.length) throw Error(failed[0] || "nothing could be imported");
+  if (failed.length) api.notify("Mods", "Skipped " + failed.join(", "));
+  if (skipped) api.notify("Mods", `${skipped} file${skipped === 1 ? "" : "s"} couldn't be read and ${skipped === 1 ? "was" : "were"} left out.`);
   const taken = new Set(api.records.map(m => m.dir));
   const now = Date.now();
   let added = 0;
   let updated = 0;
-  const out = found.map(({ meta, key, title, list }, i) => {
+  const out = found.map(({ meta, api: apiVersion, key, title, list }, i) => {
     const old = api.records.find(m => m.key === key);
     let dir = old ? old.dir : key;
     for (let n = 2; !old && taken.has(dir); n++) dir = `${key}-${n}`;
@@ -810,7 +882,7 @@ async function importEntries(entries, fallback) {
       title,
       version: String(meta.mod_version || "1.0.0"),
       engine: meta.engine === "Psych" ? "Psych" : "V-Slice",
-      api: String(meta.api_version),
+      api: String(apiVersion || meta.api_version),
       enabled: old ? old.enabled : true,
       added: old ? old.added : now + i,
       updated: now + i,

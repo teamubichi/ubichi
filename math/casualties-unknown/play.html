@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Casualties Unknown</title>
+  <style>
+    html, body, canvas { width: 100%; height: 100%; margin: 0; overflow: hidden; background: black }
+    canvas { display: block; outline: 0; touch-action: none }
+  </style>
+  <script src="../../js/status.js"></script>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="0" aria-label="Casualties Unknown"></canvas>
+  <script>
+    // The pack reader already caches chunks. Avoid a second Unity cache copy.
+    window.readBuildBytes = async (url, key, progress) => {
+      const response = await fetch(url);
+      if (!response.ok) throw Error('Could not load ' + url);
+      const total = Number(response.headers.get('Content-Length'));
+      if (!total) return new Uint8Array(await response.arrayBuffer());
+      const bytes = new Uint8Array(total);
+      const reader = response.body.getReader();
+      let loaded = 0;
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        bytes.set(value, loaded);
+        loaded += value.length;
+        progress(key, {type: 'progress', loaded, total, lengthComputable: true});
+      }
+      if (loaded !== total) throw Error('Incomplete download for ' + url);
+      progress(key, {type: 'load', loaded, total, lengthComputable: true});
+      return bytes;
+    };
+    const canvas = document.getElementById('unity-canvas');
+    const loaderUrl = 'Build/scav webgl.loader.js';
+    const script = document.createElement('script');
+    script.src = window.portScriptURLs?.[loaderUrl] || loaderUrl;
+    script.onload = async () => {
+      try {
+        window.unityInstance = await createUnityInstance(canvas, {
+          dataUrl: 'Build/scav webgl.data',
+          frameworkUrl: 'Build/scav webgl.framework.js',
+          codeUrl: 'Build/scav webgl.wasm',
+          symbolsUrl: 'Build/scav webgl.symbols.json',
+          streamingAssetsUrl: new URL('StreamingAssets', document.baseURI).href,
+          companyName: 'Orsoniks',
+          productName: 'CasualtiesUnknown',
+          productVersion: '1.0',
+          devicePixelRatio: Math.min(1, 1600 / innerWidth, 900 / innerHeight),
+          matchWebGLToCanvasSize: true,
+          showBanner(message, type) {
+            if (type === 'error') window.ubichiGameError(message);
+            else console.warn(message);
+          }
+        }, value => window.ubichiGameProgress('Loading ' + Math.round(value * 100) + '%'));
+        canvas.focus();
+        window.ubichiGameReady();
+      } catch (error) {
+        window.ubichiGameError(error.message || error);
+      }
+    };
+    document.head.appendChild(script);
+  </script>
+</body>
+</html>
