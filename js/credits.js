@@ -10,6 +10,7 @@ const projects = [
   { name: 'Svelte', by: 'Svelte contributors', use: 'Component runtime', url: 'https://svelte.dev/', license: 'assets/licenses/svelte.txt' },
   { name: 'Dreamland', by: 'Mercury Workshop', use: 'Application state', url: 'https://github.com/MercuryWorkshop/dreamlandjs' },
   { name: 'Material Web', by: 'Google', use: 'Loading indicator', url: 'https://github.com/material-components/material-web', license: 'js/vendor/material/LICENSE' },
+  { name: 'stats-gl', by: 'Renaud Rohlinger', use: 'Performance stats', url: 'https://github.com/RenaudRohlinger/stats-gl', license: 'js/vendor/stats-gl/LICENSE' },
   { name: 'Browsing engine', by: 'Mercury Workshop', use: 'Web browsing engine', url: 'https://github.com/MercuryWorkshop/scramjet', license: 'science/vendor/LICENSE' },
   { name: 'uBlock Origin', by: 'Raymond Hill and contributors', use: 'Network filtering', url: 'https://github.com/gorhill/uBlock', license: 'science/vendor/ublock/LICENSE.txt' },
   { name: 'EasyList and EasyPrivacy', by: 'EasyList contributors', use: 'Filter lists', url: 'https://easylist.to/', license: 'science/vendor/ublock/NOTICE.txt' },

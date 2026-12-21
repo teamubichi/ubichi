@@ -204,7 +204,11 @@
     if (wait === undefined || wake === undefined) return null;
     const waitType = typeIndex[wait], wakeType = typeIndex[wake];
     const pointer = signatures[waitType].split(',')[0];
-    if (signatures[waitType] !== pointer + ',127,124:127' || signatures[wakeType] !== pointer + ',127:127') return null;
+    // Some Emscripten builds discard the wake count in the function itself.
+    // Call the same table entry and drop its result for the void signature.
+    const voidWake = signatures[wakeType] === pointer + ',127:';
+    const wakeCallType = voidWake ? signatures.indexOf(pointer + ',127:127') : wakeType;
+    if (signatures[waitType] !== pointer + ',127,124:127' || signatures[wakeCallType] !== pointer + ',127:127') return null;
     const at = leb(b, table.start)[1], flags = b[at + 1];
     if (b[at] !== 0x70 || flags & 4) return null;
     const [min, j] = leb(b, at + 2);
@@ -213,7 +217,7 @@
     const resized = section(4, [...b.subarray(table.start, at + 1), flags, ...uleb(min), ...(flags & 1 ? uleb(Math.max(max, min + 3)) : []), ...b.subarray(tail, table.end)]);
     const replace = new Map([
       [wait, code([0x20, 0, 0x20, 1, 0x20, 2, 0x41, ...sleb(min), 0x11, ...uleb(waitType), 0])],
-      [wake, code([0x20, 0, 0x20, 1, 0x41, ...sleb(min + 1), 0x11, ...uleb(wakeType), 0])],
+      [wake, code([0x20, 0, 0x20, 1, 0x41, ...sleb(min + 1), 0x11, ...uleb(wakeCallType), 0, ...(voidWake ? [0x1a] : [])])],
     ]);
     const callsIn = k => { const [, start, end] = bodies[k], out = new Set(); for (let i = start; i < end - 1; i++) if (b[i] === 0x10) out.add(leb(b, i + 1)[0]); return out; };
     const yielding = () => {
@@ -322,6 +326,22 @@
     s: (a, v, ms) => hold(Number(a), v, ms, owner),
   } }).exports;
   const runner = p => runners[p] ??= (h => ({ t: h.t, a: W.promising(h.a), b: W.promising(h.b), v: W.promising(h.v) }))(helperFor('none', p));
+
+  // A port with its own frame loop can park its main WebAssembly call during
+  // a condition-variable wait, letting cooperative workers make progress.
+  window.threadless.promising = fn => {
+    const run = W.promising(fn);
+    return async (...args) => {
+      suspendable = true;
+      started = performance.now();
+      try {
+        return await run(...args);
+      } finally {
+        suspendable = busy = false;
+        next();
+      }
+    };
+  };
 
   function enter(fn, arg, type, p) {
     const run = runner(p);
@@ -507,7 +527,11 @@
       win.WorkerGlobalScope = function () {};
       win.SharedArrayBuffer ??= Shared;
       win.importScripts = (...urls) => { for (const url of urls) run(source(url)); };
-      win.postMessage = data => post(() => this.onmessage?.({ data, target: this }));
+      win.postMessage = data => {
+        // Asynchronous Emscripten workers announce readiness after instantiation.
+        if (data?.cmd === 'loaded') this.loaded();
+        post(() => this.onmessage?.({ data, target: this }));
+      };
       win.close = () => {};
       win.fetch = (...args) => fetch(...args);
       win.XMLHttpRequest = class extends XMLHttpRequest {

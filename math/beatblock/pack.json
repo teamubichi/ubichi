@@ -1,0 +1,1 @@
+{"version":"ports1","partSize":20000000,"bytes":190028194,"files":{"game.love":[0,185281059,185281059,0],"love.wasm":[185281059,4747135,4747135,0]},"hashes":{"game.love":"4e17bf939233373f54dd18a50773ccc8ef3b6e034383d933fdef746043062014","love.wasm":"37e08d1b095833967ee24db9bb2c30751a422fe45b18976852ecc2e1f1bae3b8"},"streamOnly":true,"runtimeScripts":["love.js"]}

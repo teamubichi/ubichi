@@ -35,22 +35,55 @@
   will-change: transform;
 }
 @keyframes loading-spin { to { transform: rotate(360deg); } }
-.lesson-loader .loading-name {
-  max-width: 100%;
-  margin: 4px 0 0;
-  overflow-wrap: anywhere;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 28px;
+.loading-spinner:has(> svg) { border: 0; border-radius: 0; animation: none; will-change: auto; color: var(--accent, #f1afcf); }
+.loading-spinner > svg { display: block; width: 100%; height: 100%; scale: 1.25; }
+html[data-theme=windows7] .loading-spinner > svg { display: none; }
+.lesson-loader .loading-spinner { display: none; }
+.loading-art {
+  width: clamp(96px, 30dvh, 176px);
+  height: clamp(96px, 30dvh, 176px);
+  margin-bottom: clamp(4px, 2dvh, 16px);
+  animation: loader-in 400ms cubic-bezier(.05, .7, .1, 1) both;
+  transition: opacity 300ms, filter 300ms;
 }
+.loading-art rect { fill: var(--container, #44313e); }
+.loading-art.is-plain { width: clamp(72px, 20dvh, 112px); height: clamp(72px, 20dvh, 112px); }
+.loading-art.is-plain rect { fill: var(--accent, #f1afcf); }
+.lesson-loader .loading-name {
+  max-width: min(100%, 560px);
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  color: var(--accent, #f1afcf);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+}
+.loading-wave {
+  width: min(240px, 70vw);
+  height: 12px;
+  overflow: visible;
+}
+.loading-wave path { fill: none; stroke-width: 4; stroke-linecap: round; }
+.loading-wave .wave-fill { stroke: var(--accent, #f1afcf); }
+.loading-wave .wave-track { stroke: var(--container, #44313e); }
+.loading-wave circle { fill: var(--accent, #f1afcf); }
+.loading-wave.is-indeterminate circle { display: none; }
 .lesson-loader .loading-status {
   max-width: 320px;
   margin: 0;
   color: var(--muted, #c4b4bf);
   font-size: 14px;
   line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
-.lesson-loader .loading-actions { display: flex; gap: 8px; }
+@media (max-height: 480px) {
+  .lesson-loader { gap: 8px; }
+  .lesson-loader .loading-name { margin: 0; font-size: 22px; line-height: 28px; }
+}
+.lesson-loader.has-error .loading-art { opacity: .45; filter: grayscale(1); }
+@keyframes loader-in { from { scale: .85; opacity: 0; } }
+.lesson-loader.has-error .loading-wave { display: none; }
+.lesson-loader .loading-actions { display: flex; gap: 8px; margin-top: 8px; }
 .lesson-loader .loading-actions:not(:has(button:not([hidden]))) { display: none; }
 .lesson-loader button {
   min-height: 40px;
@@ -61,14 +94,19 @@
   color: var(--on-accent, #37212d);
   font: inherit;
   font-size: 14px;
+  font-weight: 500;
   cursor: var(--cursor-pointer, pointer);
+  transition: border-radius 300ms var(--motion-spatial, ease);
 }
+.lesson-loader button:active { border-radius: 12px; }
 .lesson-loader button:focus-visible { outline: 2px solid var(--accent, #f1afcf); outline-offset: 2px; }
 .lesson-loader .loading-skip { background: var(--container, #44313e); color: var(--text, #f5ebf1); }
 .lesson-loader.has-error .loading-spinner,
 .lesson-loader[hidden], .lesson-loader [hidden] { display: none !important; }
-.reduce-motion .loading-spinner { animation: none; }
-@media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }
+html[data-theme=windows7] .lesson-loader .loading-spinner { display: inline-block; }
+html[data-theme=windows7] .lesson-loader :is(.loading-art, .loading-wave) { display: none; }
+.reduce-motion .loading-spinner, .reduce-motion .lesson-loader * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .loading-spinner, .lesson-loader * { animation: none; } }
 
 html[data-theme=windows7] #startup { background:#f0f0f0; color:#003399; font:15px "Segoe UI"; gap:9px; }
 html[data-theme=windows7] #startup p { order:-1; width:min(300px,80vw); margin:0; text-align:start; }

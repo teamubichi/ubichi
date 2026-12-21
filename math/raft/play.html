@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head><script src="../../js/status.js"></script>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>Raft</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <!-- RipKit WebGL template: full-window canvas, a plain loading bar, and a render-resolution cap for
+         high-DPI screens (a 2x laptop screen otherwise renders 4x the pixels). Change MAX_DPR to taste. -->
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-title">Raft</div>
+        <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+      </div>
+      <div id="unity-warning"> </div>
+    </div>
+    <!-- Files over 19 MB are stored in parts (NAME.part0001, ...); split.js joins them again. Made by _ripkit/tools/split_build.py. -->
+    
+    <script>
+      // Port: audio pops fix. FMOD's web output worklet ('audio-processor') double-buffers 1024
+      // samples (21 ms at 48 kHz): every frame longer than that replays a stale chunk (a pop).
+      // Swap in a ring-buffer processor that keeps PORT_RING chunks (~128 ms) requested ahead and
+      // fades out instead of clicking if it ever runs dry. Same message protocol as FMOD's slow
+      // path: worklet posts a request, the main thread mixes one chunk and posts it back.
+      // ?abuf=N sets the number of chunks (2..32). window.portAudioStats() shows underruns.
+      (function () {
+        if (!window.AudioWorkletNode || !window.AudioWorklet || self.crossOriginIsolated) return;
+        var m = /[?&]abuf=(\d+)/.exec(location.search);
+        var chunks = m ? Math.max(2, Math.min(32, +m[1])) : 6;
+        var code = "class PortFmodRing extends AudioWorkletProcessor{" +
+          "constructor(o){super();this.ch=(o.outputChannelCount&&o.outputChannelCount[0])||2;this.q=[];this.pos=0;this.queued=0;" +
+          "this.pending=0;this.chunk=0;this.started=false;this.fadeIn=0;this.last=new Float32Array(8);this.under=0;this.blocks=0;this.minQ=1e9;" +
+          "this.port.onmessage=(e)=>{const d=e.data;if(!d){this.q.length=0;this.queued=0;this.pending=0;this.pos=0;return;}" +
+          "const a=d instanceof Float32Array?d:new Float32Array(d);const n=a.length/this.ch;if(!this.chunk)this.chunk=n;" +
+          "if(this.started&&this.pending>0)this.pending--;this.started=true;this.q.push(a);this.queued+=n;};}" +
+          "process(inp,outs){const out=outs[0];if(!out||!out.length||!this.started)return true;const n=out[0].length;" +
+          "const c=this.chunk||1024;const target=" + chunks + "*c;" +
+          "while(this.queued+this.pending*c<target&&this.pending<64){this.port.postMessage(c);this.pending++;}" +
+          "let w=0;while(w<n&&this.q.length){const a=this.q[0];const len=a.length/this.ch;const take=Math.min(n-w,len-this.pos);" +
+          "for(let k=0;k<out.length;k++){const s=(k<this.ch?k:0)*len+this.pos;out[k].set(a.subarray(s,s+take),w);}" +
+          "w+=take;this.pos+=take;this.queued-=take;if(this.pos>=len){this.q.shift();this.pos=0;}}" +
+          "if(this.fadeIn>0&&w>0){for(let i=0;i<w&&this.fadeIn>0;i++){const g=1-this.fadeIn/128;for(let k=0;k<out.length;k++)out[k][i]*=g;this.fadeIn--;}}" +
+          "if(w<n){this.under++;for(let k=0;k<out.length;k++){const o=out[k];let v=w>0?o[w-1]:this.last[k]||0;for(let i=w;i<n;i++){v*=0.9;o[i]=v;}}this.fadeIn=128;}" +
+          "for(let k=0;k<out.length&&k<8;k++)this.last[k]=out[k][n-1];" +
+          "this.blocks++;if(this.queued<this.minQ)this.minQ=this.queued;" +
+          "if((this.blocks&511)===0){this.port.postMessage({portStat:{under:this.under,queued:this.queued,minQueued:this.minQ,chunk:c,target:target,rate:sampleRate}});this.minQ=1e9;}" +
+          "return true;}}registerProcessor('port-fmod-ring',PortFmodRing);";
+        var ringUrl = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+        var origAdd = AudioWorklet.prototype.addModule;
+        AudioWorklet.prototype.addModule = function () {
+          var wl = this, p = origAdd.apply(this, arguments);
+          if (!wl.__portRing) wl.__portRing = origAdd.call(wl, ringUrl).catch(function (e) { console.warn("[PortAudio] ring worklet failed", e); });
+          return Promise.all([p, wl.__portRing]).then(function (r) { return r[0]; });
+        };
+        var stats = null;
+        window.portAudioStats = function () { return stats; };
+        var Orig = window.AudioWorkletNode;
+        var Wrapped = function (ctx, name, opts) {
+          if (name !== "audio-processor" || !ctx.audioWorklet.__portRing) return new Orig(ctx, name, opts);
+          var node = new Orig(ctx, "port-fmod-ring", opts);
+          // FMOD sets port.onmessage to its mixer callback; route our stats messages around it.
+          var port = node.port, desc = Object.getOwnPropertyDescriptor(MessagePort.prototype, "onmessage");
+          Object.defineProperty(port, "onmessage", {
+            configurable: true,
+            get: function () { return desc.get.call(port); },
+            set: function (fn) {
+              desc.set.call(port, fn ? function (e) { if (e.data && e.data.portStat) { stats = e.data.portStat; return; } return fn.call(this, e); } : fn);
+            }
+          });
+          console.log("[PortAudio] FMOD output uses ring buffer: " + chunks + " chunks");
+          return node;
+        };
+        Wrapped.prototype = Orig.prototype;
+        window.AudioWorkletNode = Wrapped;
+      })();
+    </script>
+    <script>
+      // Port: browsers keep audio suspended until a user gesture. Track every AudioContext the
+      // game (FMOD) creates and resume them from inside the first clicks/keys.
+      (function () {
+        var contexts = [];
+        ["AudioContext", "webkitAudioContext"].forEach(function (name) {
+          var Orig = window[name];
+          if (!Orig) return;
+          var Wrapped = function () {
+            var ctx = new (Function.prototype.bind.apply(Orig, [null].concat([].slice.call(arguments))))();
+            contexts.push(ctx);
+            return ctx;
+          };
+          Wrapped.prototype = Orig.prototype;
+          window[name] = Wrapped;
+        });
+        function resumeAll() {
+          // FMOD 2.0.x only builds its AudioWorklet output from a 'click'/'touchend'; run its own
+          // starter from the first pointer/key input too (it is a no-op once started).
+          try { if (window.mInputRegistered && window.OutputAudioWorklet_resumeAudio) window.OutputAudioWorklet_resumeAudio(); } catch (e) {}
+          for (var i = contexts.length - 1; i >= 0; i--) {
+            var c = contexts[i];
+            if (c.state === "closed") { contexts.splice(i, 1); continue; }
+            if (c.state === "suspended" && c.resume) c.resume().catch(function () {});
+          }
+        }
+        ["pointerdown", "mousedown", "keydown", "touchend"].forEach(function (ev) {
+          window.addEventListener(ev, resumeAll, true);
+        });
+        window.portAudioContexts = contexts;
+        // Port diagnostics: anything connected to the speakers is also tapped by an analyser, so
+        // window.portAudioLevel() reports whether real sound reaches the output.
+        var analysers = [];
+        var origConnect = AudioNode.prototype.connect;
+        AudioNode.prototype.connect = function (dest) {
+          var r = origConnect.apply(this, arguments);
+          try {
+            if (dest instanceof AudioDestinationNode) {
+              var an = this.context.createAnalyser();
+              an.fftSize = 2048;
+              origConnect.call(this, an);
+              analysers.push({ node: this.constructor.name, an: an });
+            }
+          } catch (e) {}
+          return r;
+        };
+        window.portAudioLevel = function () {
+          return analysers.map(function (a) {
+            var buf = new Float32Array(a.an.fftSize);
+            a.an.getFloatTimeDomainData(buf);
+            var peak = 0;
+            for (var i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i]));
+            return a.node + " peak=" + peak.toFixed(4) + " ctx=" + a.an.context.state;
+          });
+        };
+      })();
+      var MAX_DPR = 1.0;
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var warningBanner = document.querySelector("#unity-warning");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or a permanent error message on top of the
+      // canvas if type=='error'.
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      // Stream gzip into its final buffer. Unity's fallback keeps both the
+      // compressed download and a second decompression buffer in memory.
+      window.readRaftBuild = async function(url, key, progress) {
+        const size = {dataUrl: 527596579, codeUrl: 117116951, frameworkUrl: 588302}[key];
+        const response = await fetch(url);
+        if (!response.ok) throw Error("Could not load " + url);
+        const reader = response.body.pipeThrough(new DecompressionStream("gzip")).getReader();
+        const bytes = new Uint8Array(size);
+        let offset = 0, next = 0;
+        for (;;) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          bytes.set(value, offset);
+          offset += value.length;
+          if (offset >= next) {
+            progress(key, {type: "progress", lengthComputable: true, loaded: offset, total: size});
+            next = offset + 1048576;
+          }
+        }
+        if (offset !== size) throw Error("Incomplete Raft build file");
+        progress(key, {type: "load", lengthComputable: true, loaded: size, total: size});
+        return bytes;
+      };
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/WebGLBuild.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/WebGLBuild.data.unityweb",
+        frameworkUrl: buildUrl + "/WebGLBuild.framework.js.unityweb",
+        codeUrl: buildUrl + "/WebGLBuild.wasm.unityweb",
+        streamingAssetsUrl:new URL("StreamingAssets",document.baseURI).href,
+        companyName: "Redbeet Interactive",
+        productName: "Raft",
+        productVersion: "1.1.01",
+        showBanner: unityShowBanner,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, MAX_DPR),
+      };
+      // config.autoSyncPersistentDataPath = true;
+
+      var script = document.createElement("script");
+      script.src=window.portScriptURLs?.[loaderUrl] || window.portScriptURLs?.["Build/WebGLBuild.loader.js"] || loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => { window.ubichiGameProgress("Loading " + Math.round(progress * 100) + "%");
+          progressBarFull.style.width = 100 * progress + "%";
+        }).then((unityInstance) => { window.ubichiGameReady();
+          loadingBar.style.display = "none";
+          window.unityInstance = unityInstance;
+        }).catch((message) => {
+          window.ubichiGameError(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

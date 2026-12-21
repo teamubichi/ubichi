@@ -1,4 +1,5 @@
 import { cancelRipples } from './effects.js';
+import { buzz } from './haptics.js';
 export function mergeLessonOrder(allIds, stored, visible) {
   const known = new Set(allIds);
   const ordered = [...new Set([...(Array.isArray(stored) ? stored : []), ...allIds])].filter(id => known.has(id));
@@ -69,6 +70,7 @@ export function setupLessonReorder(grid, allIds) {
     if (canAnimate() && ghost.animate) ghost.animate([{ opacity: .85, filter: 'drop-shadow(0 0 0 #0000)' }, { opacity: 1, filter: 'drop-shadow(0 8px 14px #0004)' }], { duration: 170, easing: 'cubic-bezier(.2,.7,.25,1)' });
     animateArtwork(ghost, 1, 1.025, 170);
     dragging.card.classList.add("lesson-drag-source");
+    buzz(14);
     grid.classList.add('is-reordering');
     dragging.card.setPointerCapture(dragging.pointerId);
     move(lastPoint);
@@ -97,6 +99,7 @@ export function setupLessonReorder(grid, allIds) {
     const target = cards[index];
     grid.insertBefore(dragging.card, index < dragging.index ? target : target.nextSibling);
     dragging.index = index;
+    buzz(4);
     if (positions) for (const [card, from] of positions) {
       if (card === dragging.card || !card.animate) continue;
       const to = card.getBoundingClientRect();
@@ -117,8 +120,9 @@ export function setupLessonReorder(grid, allIds) {
     const viewport = grid.closest('.page-view');
     let scroll = 0;
     if (point.x >= bounds.left && point.x <= bounds.right) {
-      if (point.y > innerHeight - 90 && bounds.bottom > innerHeight - 70) scroll = 8;
-      if (point.y < 80 && bounds.top < 80 && (viewport ? viewport.scrollTop : window.scrollY) > 0) scroll = -8;
+      const edge = 110;
+      if (point.y > innerHeight - edge && bounds.bottom > innerHeight - 70) scroll = Math.ceil(18 * Math.min(1, (point.y - innerHeight + edge) / edge));
+      if (point.y < edge && bounds.top < edge && (viewport ? viewport.scrollTop : window.scrollY) > 0) scroll = -Math.ceil(18 * Math.min(1, (edge - point.y) / edge));
     }
     if (scroll) {
       if (viewport) viewport.scrollTop += scroll;
@@ -169,6 +173,9 @@ export function setupLessonReorder(grid, allIds) {
       else { candidate = null; return; }
     }
     if (dragging) { event.preventDefault(); if (!scrollFrame) scrollFrame = requestAnimationFrame(autoScroll); }
+  }, { passive: false });
+  window.addEventListener('touchmove', event => {
+    if (dragging && event.cancelable) event.preventDefault();
   }, { passive: false });
   window.addEventListener('pointerup', event => { if (candidate?.pointerId === event.pointerId) finish(); });
   window.addEventListener('pointercancel', () => finish(true));

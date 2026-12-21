@@ -37,7 +37,26 @@ let prefs={};
 try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
 const color=i=>prefs[i]==="Custom"?prefs["hex"+i]||defaults[i]:palette[prefs[i]]||defaults[i];
-const active=i=>prefs.shape&&prefs.shape!=="Arrows"||prefs[i]&&prefs[i]!=="Default";
+const custom=i=>!!prefs[i]&&prefs[i]!=="Default";
+const shaders={};let laneSource=null;
+function laneShader(i,state){
+const ink=color(i),key=i+state+ink;
+if(shaders[key])return shaders[key];
+if(!laneSource){
+const base=new funkin_graphics_shaders_PureColor(0);
+laneSource=[base.__glFragmentSource.split("uniform vec4 funnyColor")[0]+"uniform vec3 laneHsl;\nuniform float laneRef;\nfloat laneHue(float p,float q,float t){if(t<0.0)t+=1.0;if(t>1.0)t-=1.0;if(t<1.0/6.0)return p+(q-p)*6.0*t;if(t<0.5)return q;if(t<2.0/3.0)return p+(q-p)*(2.0/3.0-t)*6.0;return p;}\nvoid main(){vec4 color=flixel_texture2D(bitmap,openfl_TextureCoordv);if(color.a<=0.0){gl_FragColor=color;return;}vec3 c=color.rgb/color.a;float l=(max(c.r,max(c.g,c.b))+min(c.r,min(c.g,c.b)))*0.5;float t=laneHsl.z;float n=l<=laneRef?l/laneRef*t:t+(l-laneRef)/(1.0-laneRef)*(1.0-t);float q=n<0.5?n*(1.0+laneHsl.y):n+laneHsl.y-n*laneHsl.y;float p=2.0*n-q;gl_FragColor=vec4(vec3(laneHue(p,q,laneHsl.x+1.0/3.0),laneHue(p,q,laneHsl.x),laneHue(p,q,laneHsl.x-1.0/3.0))*color.a,color.a);}\n",base.__glVertexSource]
+}
+const s=Object.create(funkin_graphics_shaders_PureColor.__super__.prototype);
+s.__glVersion="100";s.__glFragmentExtensions=[];s.__glVertexExtensions=[];
+s.__glFragmentSource=laneSource[0];s.__glVertexSource=laneSource[1];s.__isGenerated=true;
+funkin_graphics_shaders_PureColor.__super__.call(s);s.__initGL();
+const rgb=parseInt(ink.slice(1),16),[r,g,b]=[rgb>>16,rgb>>8&255,rgb&255].map(n=>n/255),max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,d=max-min;
+const h=!d?0:(max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4)/6,sat=!d?0:d/(1-Math.abs(2*l-1));
+const note=[.527,.5,.5,.6][i];
+(s.laneHsl||s.__data.laneHsl).value=[h,state==="press"?sat*.55:sat,l];
+(s.laneRef||s.__data.laneRef).value=[state==="idle"?.604:state==="press"?.55:note];
+return shaders[key]=s
+}
 window.noteOptions=menu=>{
 function option(title,desc,choices,id){
 const values=new haxe_ds_StringMap;
@@ -71,21 +90,12 @@ line.set_x(line.x+(1-gap)*1.5*funkin_play_notes_Strumline.NOTE_SPACING*line.stru
 const trail=funkin_play_notes_SustainTrail.prototype;
 const drawTrail=trail.draw;
 trail.draw=function(){
-const alpha=this.alpha;
-if(!prefs.opacity||prefs.opacity===100)return drawTrail.call(this);
-this.set_alpha(alpha*prefs.opacity/100);
-try{return drawTrail.call(this)}finally{this.set_alpha(alpha)}
+const alpha=this.alpha,shader=this.shader,i=this.noteDirection;
+if(!shader&&i>=0&&i<4&&custom(i))this.shader=laneShader(i,"note");
+if(prefs.opacity&&prefs.opacity!==100)this.set_alpha(alpha*prefs.opacity/100);
+try{return drawTrail.call(this)}finally{this.set_alpha(alpha);this.shader=shader}
 };
-window.trailColor=s=>{
-const i=s.noteDirection;
-if(!prefs[i]||prefs[i]==="Default")return s.colorTransform;
-const rgb=parseInt(color(i).slice(1),16);
-if(!s.laneTint||s.laneTint.rgb!==rgb){
-s.laneTint=new openfl_geom_ColorTransform(.12,.12,.12,1,(rgb>>16)*.88,((rgb>>8)&255)*.88,(rgb&255)*.88);s.laneTint.rgb=rgb
-}
-s.laneTint.alphaMultiplier=s.alpha;
-return s.laneTint
-};
+window.trailColor=s=>s.colorTransform;
 function pixelArt(shape,i,ink,state){
 const canvas=document.createElement("canvas");canvas.width=canvas.height=17;
 const c=canvas.getContext("2d"),idle=state==="idle"&&!prefs.tint,hit=state==="hit";
@@ -156,14 +166,17 @@ type.prototype.draw=function(){
 const i=this.direction;
 const pixel=prefs.style==="Pixel"||prefs.style!=="Smooth"&&this.lanePixel;
 const alpha=(prefs[receptor?"base":"opacity"]??100)/100,scale=(prefs.size??100)/100;
-if(!(i>=0&&i<4)||!receptor&&this.customLaneStyle||!active(i)&&!(prefs.tint&&receptor)&&(!prefs.style||prefs.style==="Auto")){
-if(scale===1&&alpha===1)return original.call(this);
-const x=this.scale.x,y=this.scale.y,old=this.alpha;
-this.scale.set(x*scale,y*scale);this.set_alpha(old*alpha);
-try{return original.call(this)}finally{this.scale.set(x,y);this.set_alpha(old)}
-}
+const lane=i>=0&&i<4&&!(!receptor&&this.customLaneStyle),shape=prefs.shape||"Arrows";
 const state=receptor?this.isConfirm()?"hit":this.getCurrentAnimation()?.startsWith("press")?"press":"idle":"note";
-const shape=prefs.shape||"Arrows",ink=color(i),id=[shape,pixel,i,ink,state,!!prefs.tint].join("_");
+if(!lane||shape==="Arrows"&&pixel===!!this.lanePixel){
+const tint=lane&&!this.shader&&(state==="idle"?!!prefs.tint:custom(i));
+if(scale===1&&alpha===1&&!tint)return original.call(this);
+const x=this.scale.x,y=this.scale.y,old=this.alpha,shader=this.shader;
+this.scale.set(x*scale,y*scale);this.set_alpha(old*alpha);
+if(tint)this.shader=laneShader(i,state);
+try{return original.call(this)}finally{this.scale.set(x,y);this.set_alpha(old);this.shader=shader}
+}
+const ink=color(i),id=[shape,pixel,i,ink,state,!!prefs.tint].join("_");
 if(!this.laneArt)this.laneArt=new flixel_FlxSprite();
 const spr=this.laneArt;
 if(spr.idArt!==id){

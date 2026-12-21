@@ -4,6 +4,7 @@ import { setYourLessonsFilter } from './programs.js';
 import { localLesson } from './library.js';
 import { openLesson, closeLesson, setupPlayer, setPlayerFavorite } from './player.js';
 import { updateSelectionIndicators } from './motion.js';
+import { checkDownload, inGameTab, leaveGameTab, openInTab } from './launch.js';
 const { readStorage, saveStorage, getSettings, updateSettings } =
   window.ubichiPreferences;
 const savedFavorites = readStorage('ubichi:favorites', []);
@@ -46,14 +47,20 @@ export function closePlayer() {
   activeLesson = null;
 }
 function launchLesson(lesson) {
+  const allowed = checkDownload(lesson);
+  if (allowed === true) startLesson(lesson);
+  else allowed.then(ok => { if (ok) startLesson(lesson); });
+}
+function startLesson(lesson) {
   const recent = readStorage('ubichi:recent', []);
-  saveStorage(
+  if (getSettings().saveRecent) saveStorage(
     'ubichi:recent',
     [
       { id: lesson.id, time: Date.now() },
       ...(Array.isArray(recent) ? recent.filter((entry) => entry.id !== lesson.id) : []),
     ].slice(0, 100),
   );
+  if (getSettings().gameNewTab && !lesson.local && !inGameTab() && openInTab(lesson)) return;
   window.dispatchEvent(
     new CustomEvent('ubichi:navigate', { detail: { page: "lesson", gameId: lesson.id } }),
   );
@@ -68,8 +75,10 @@ function lessonAddress(path) {
 export async function loadLessons() {
   if (catalogLoading) return;
   catalogLoading = true;
+  document.getElementById('lesson-count').hidden = true;
   const status = document.getElementById("lesson-status");
   status.textContent = 'Loading games';
+  delete status.dataset.empty;
   status.hidden = filter === "your-lessons";
   document.getElementById("retry-lessons").hidden = true;
   try {
@@ -114,8 +123,10 @@ export async function loadLessons() {
   } catch (error) {
     console.error(error);
     lessons = [];
+    document.getElementById('lesson-count').hidden = true;
     document.getElementById("lesson-grid").replaceChildren();
     status.textContent = 'Games could not load';
+    delete status.dataset.empty;
     status.hidden = filter === "your-lessons";
     document.getElementById("retry-lessons").hidden = filter === "your-lessons";
   } finally {
@@ -176,32 +187,8 @@ function updateArtwork(card, lesson, portrait) {
   image.hidden = false;
   image.src = source;
 }
-const artworkQueue = [];
-const warmedArtwork = new Set();
-let artworkLoads = 0;
-const whenIdle = run => window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 80);
-function warmArtwork() {
-  if (document.hidden || document.body.classList.contains('is-playing') || navigator.connection?.saveData) return;
-  while (artworkLoads < 2 && artworkQueue.length) {
-    const source = artworkQueue.shift(); artworkLoads++;
-    fetch(source, { priority: 'low' }).then(response => response.ok ? response.blob() : null).catch(() => {}).finally(() => {
-      artworkLoads--; whenIdle(warmArtwork);
-    });
-  }
-}
-function queueArtwork() {
-  if (matchMedia('(pointer: coarse)').matches || navigator.connection?.saveData) return;
-  for (const lesson of lessons) for (const source of [lesson.cover, lesson.card]) {
-    if (!source || warmedArtwork.has(source)) continue;
-    warmedArtwork.add(source); artworkQueue.push(source);
-  }
-  whenIdle(warmArtwork);
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) whenIdle(warmArtwork); });
-
 function renderLessons() {
   if (document.getElementById("lesson-grid").classList.contains('is-reordering')) return;
-  queueArtwork();
   const settings = getSettings();
   const savedRecent = readStorage('ubichi:recent', []);
   const recent = new Map(
@@ -219,9 +206,15 @@ function renderLessons() {
       (filter === 'recent' && recent.has(lesson.id));
     return matchesSearch && matchesFilter;
   });
+  const count = document.getElementById('lesson-count');
+  count.hidden = !catalogLoaded || filter === 'your-lessons';
+  const total = `${lessons.length.toLocaleString()} ${lessons.length === 1 ? 'game' : 'games'}`;
+  count.textContent = query || filter !== 'all' || collectionOpen
+    ? `${visibleLessons.length.toLocaleString()} of ${total}`
+    : total;
   const savedOrder = readStorage('ubichi:game-order', []);
   const order = Array.isArray(savedOrder) ? savedOrder : [];
-  const newPorts = ['fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
+  const newPorts = ['hiveswap-act-1', 'fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
   const ranks = new Map([...newPorts, ...order].map((id, index) => [id, index]));
   if (settings.gameSort === 'default') visibleLessons.sort((a, b) => (ranks.get(a.id) ?? 1e6) - (ranks.get(b.id) ?? 1e6));
   if (settings.gameSort === 'name')
@@ -230,6 +223,7 @@ function renderLessons() {
     );
   else if (settings.gameSort === 'recent' || filter === 'recent')
     visibleLessons.sort((a, b) => (recent.get(b.id) || 0) - (recent.get(a.id) || 0));
+  if (settings.favoritesFirst && filter !== 'recent') visibleLessons.sort((a, b) => favorites.has(b.id) - favorites.has(a.id));
   const grid = document.getElementById("lesson-grid");
   grid.hidden = false;
   setYourLessonsFilter(collectionOpen ? 'hidden' : filter, query);
@@ -263,7 +257,7 @@ function renderLessons() {
       'aria-label',
       `${saved ? 'Unfavorite' : 'Favorite'} ${lesson.name}`,
     );
-    if (!previous) favorite.addEventListener('click', () => toggleFavorite(lesson.id));
+    if (!previous) favorite.addEventListener('click', () => toggleFavorite(lesson.id, favorite));
     ordered.push(card);
   }
   const wanted = new Set(ordered);
@@ -271,6 +265,7 @@ function renderLessons() {
   for (let index = 0; index < ordered.length; index++) if (grid.children[index] !== ordered[index]) grid.insertBefore(ordered[index], grid.children[index] || null);
   const status = document.getElementById("lesson-status");
   status.hidden = visibleLessons.length > 0;
+  status.dataset.empty = !lessons.length ? 'games' : query ? 'search' : filter === 'recent' ? 'recent' : collectionOpen ? 'collection' : 'favorites';
   status.textContent = !lessons.length
     ? 'No games yet'
     : query
@@ -286,9 +281,12 @@ function renderLessons() {
   document.getElementById("lesson-sort").value = settings.gameSort;
   updateSelectionIndicators();
 }
-function toggleFavorite(id) {
+function toggleFavorite(id, button) {
   if (favorites.has(id)) favorites.delete(id);
-  else favorites.add(id);
+  else {
+    favorites.add(id);
+    if (getSettings().motion !== false) button?.querySelector('svg')?.animate([{ scale: .5 }, { scale: 1.3, offset: .4 }, { scale: 1 }], { duration: 500, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+  }
   saveStorage('ubichi:favorites', [...favorites]);
   if (activeLesson) setPlayerFavorite(favorites.has(activeLesson.id));
   renderLessons();
@@ -333,7 +331,8 @@ window.addEventListener('storage', (event) => {
 });
 setupPlayer({
   onClose: () => {
-    if (history.state?.fromGames) history.back();
+    if (inGameTab()) leaveGameTab();
+    else if (history.state?.fromGames) history.back();
     else
       window.dispatchEvent(
         new CustomEvent('ubichi:navigate', {
@@ -342,7 +341,7 @@ setupPlayer({
       );
   },
   onFavorite: () => {
-    if (activeLesson) toggleFavorite(activeLesson.id);
+    if (activeLesson) toggleFavorite(activeLesson.id, document.getElementById('favorite-lesson'));
   },
 });
 export function prepareLibrary() {

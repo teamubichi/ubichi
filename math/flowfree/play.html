@@ -41,14 +41,13 @@ function fail(message, why) {
 }
 const crashed = (why) => { if (!stopped) fail('The game stopped. Reload the page to continue.', why); };
 
-const built = (url) => cfg.build ? url + '?v=' + cfg.build : url;
 
 function fetchParts(file) {
   const sizes = cfg.files[file];
   if (!sizes) throw new Error(file + ' is not in this build');
   return sizes.map(async (size, i) => {
     const url = sizes.length > 1 ? file + '.part' + i : file;
-    const r = await fetch(built(url));
+    const r = await fetch(url);
     if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
     const reader = r.body.getReader(), out = new Uint8Array(size);
     let got = 0;
@@ -155,7 +154,7 @@ async function load() {
     },
   };
   const s = document.createElement('script');
-  s.src = built(cfg.script);
+  s.src = cfg.script;
   s.onerror = () => crashed(cfg.script);
   document.body.appendChild(s);
 }

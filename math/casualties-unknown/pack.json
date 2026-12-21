@@ -1,0 +1,1 @@
+{"version":"ports1","partSize":20000000,"bytes":312987613,"files":{"Build/scav webgl.data":[0,253902190,253902190,0],"Build/scav webgl.framework.js":[253902190,424983,424983,0],"Build/scav webgl.symbols.json":[254327173,12552851,12552851,0],"Build/scav webgl.wasm":[266880024,46107589,46107589,0]},"streamOnly":true,"runtimeScripts":["Build/scav webgl.loader.js"]}

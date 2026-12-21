@@ -1,5 +1,6 @@
 import './install.js';
 import { prepareLessons } from './boot.js';
+import { loadingShape } from './loading.js';
 window.ubichiShell = true;
 const frame = document.getElementById('surface');
 const root = new URL('../', import.meta.url);
@@ -44,7 +45,10 @@ async function checkUpdates() {
       }
       for (const view of views) {
         for (const link of view.document.querySelectorAll('link[rel="stylesheet"]')) {
-          if (link.href.split('?')[0] === url) link.href = url + '?v=' + Date.now();
+          if (link.href !== url) continue;
+          const fresh = link.cloneNode();
+          fresh.onload = () => link.remove();
+          link.after(fresh);
         }
       }
     }));
@@ -69,6 +73,8 @@ if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
   setInterval(checkUpdates, 15000);
 }
 let opened = false;
+const startupSpinner = document.querySelector('#startup .loading-spinner');
+if (startupSpinner) startupSpinner.innerHTML = loadingShape();
 function openPage() {
   opened = true;
   frame.src = new URL(`../app.html${location.search}${location.hash}`, import.meta.url).href;
@@ -76,13 +82,17 @@ function openPage() {
   navigator.serviceWorker?.controller?.postMessage({ type: 'ubichi:offline' });
   document.getElementById('startup').hidden = true;
 }
-prepareLessons().then(reloading => { if (!reloading) openPage(); }).catch(error => {
+const framedTab = (() => {
+  try { return window.parent !== window && top.name.startsWith('ubichi-game-'); } catch { return false; }
+})();
+prepareLessons({ isolate: !framedTab }).then(reloading => { if (!reloading) openPage(); }).catch(error => {
   console.warn('Browser setup:', error);
   openPage();
 });
 window.addEventListener('hashchange', () => { if (opened) frame.src = new URL(`../app.html${location.search}${location.hash}`, import.meta.url).href; });
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.source !== 'ubichi-game' || event.data.type !== 'prepare') return;
+  if (framedTab && top.ubichiDirect) return top.ubichiDirect();
   if (event.data.state?.page) {
     try { sessionStorage.setItem('ubichi:game-resume', JSON.stringify({ state: event.data.state, time: Date.now() })); } catch {}
   }

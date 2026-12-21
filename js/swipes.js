@@ -1,10 +1,11 @@
 import { pageOrder } from './pages.js';
-export function setupTrackpadNavigation({ getPage, navigate, busy = () => false, prepare = () => Promise.resolve(), drag, cancel = () => Promise.resolve(), frames = [], target = document }) {
+import { buzz } from './haptics.js';
+export function setupTrackpadNavigation({ getPage, navigate, busy = () => false, prepare = () => Promise.resolve(), drag, cancel = () => Promise.resolve(), frames = [], target = document, swipes = () => true }) {
   const documents = new WeakSet();
   let last = -Infinity, triggered = -Infinity, axis, distance = 0, locked = false;
   let peak = 0, previous = 0, fading = 0, lastDirection = 0, navigating = false, queued = 0;
-  let live, waiting, resolving, settling = false, lastInput = -Infinity, lastStart = -Infinity;
-  const excluded = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], dialog, [popover], canvas, video, audio, .is-reordering';
+  let live, waiting, resolving, touch, settling = false, lastInput = -Infinity, lastStart = -Infinity;
+  const excluded = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], dialog, [popover], canvas, video, audio, .is-reordering, .site-nav';
   function nativeControl(node, doc) {
     if (doc.fullscreenElement || doc.pointerLockElement) return true;
     if (node?.closest?.(excluded) || doc.querySelector('dialog[open], .is-reordering')) return true;
@@ -111,6 +112,7 @@ export function setupTrackpadNavigation({ getPage, navigate, busy = () => false,
       ))
     );
     settling = true;
+    if (commit) buzz(10);
     let result;
     try { result = commit ? navigate(page) : cancel(); } catch { result = cancel(); }
     Promise.resolve(result).then(complete, complete);
@@ -169,6 +171,49 @@ export function setupTrackpadNavigation({ getPage, navigate, busy = () => false,
     clearTimeout(gesture.timer); gesture.timer = setTimeout(() => release(gesture), 80);
     preview(gesture);
   }
+  function touchStart(event, doc) {
+    touch = undefined;
+    if (!drag || !swipes() || event.touches.length !== 1) return;
+    const point = event.touches[0];
+    const edge = Math.max(1, doc.documentElement.clientWidth);
+    if (point.clientX < 24 || point.clientX > edge - 24) return;
+    touch = { x: point.clientX, y: point.clientY, last: point.clientX, time: performance.now(), node: event.target, doc };
+  }
+  function touchMove(event) {
+    if (!touch) return;
+    if (event.touches.length !== 1) return touchEnd();
+    const point = event.touches[0], now = performance.now();
+    if (!touch.gesture) {
+      const dx = point.clientX - touch.x, dy = point.clientY - touch.y;
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2 || pageOrder.indexOf(getPage()) < 0 || nativeControl(touch.node, touch.doc) || (waiting && (settling || resolving))) {
+        touch = undefined;
+        return;
+      }
+      touch.gesture = { valid: true, distance: 0, velocity: 0, pullback: 0, version: 0 };
+    }
+    if (event.cancelable) event.preventDefault();
+    const gesture = touch.gesture;
+    if (!gesture.valid || gesture.released) return;
+    const step = touch.last - point.clientX;
+    const elapsed = Math.max(8, Math.min(80, now - touch.time));
+    touch.last = point.clientX;
+    touch.time = now;
+    if (!step) return;
+    gesture.moved = now;
+    const width = Math.max(1, target.documentElement.clientWidth);
+    gesture.velocity = gesture.velocity * .45 + step / elapsed * .55;
+    gesture.distance = Math.max(-width, Math.min(width, gesture.distance + step));
+    gesture.pullback = Math.sign(step) !== Math.sign(gesture.distance) ? gesture.pullback + Math.abs(step) : 0;
+    preview(gesture);
+  }
+  function touchEnd() {
+    const gesture = touch?.gesture;
+    touch = undefined;
+    if (!gesture) return;
+    if (performance.now() - (gesture.moved || 0) > 120) gesture.velocity = 0;
+    release(gesture);
+  }
   function connectFrame(frame) {
     try { if (frame.contentDocument) connectDocument(frame.contentDocument, true); } catch {}
   }
@@ -176,6 +221,10 @@ export function setupTrackpadNavigation({ getPage, navigate, busy = () => false,
     if (documents.has(doc)) return;
     documents.add(doc);
     doc.addEventListener('wheel', event => drag ? directWheel(event, doc) : wheel(event, doc), { passive: true });
+    doc.addEventListener('touchstart', event => touchStart(event, doc), { passive: true });
+    doc.addEventListener('touchmove', touchMove, { passive: false });
+    doc.addEventListener('touchend', touchEnd);
+    doc.addEventListener('touchcancel', touchEnd);
     if (!nested) return;
     doc.documentElement.style.overscrollBehaviorX = 'none';
     doc.addEventListener('load', event => {
@@ -185,7 +234,8 @@ export function setupTrackpadNavigation({ getPage, navigate, busy = () => false,
   }
   connectDocument(target);
   const abort = () => {
-    for (const gesture of [live, waiting, resolving]) if (gesture) { gesture.valid = false; clearTimeout(gesture.timer); }
+    for (const gesture of [live, waiting, resolving, touch?.gesture]) if (gesture) { gesture.valid = false; clearTimeout(gesture.timer); }
+    touch = undefined;
     waiting = resolving = undefined;
     if (drag) cancel();
   };

@@ -8,11 +8,12 @@ if (parent === window) {
 import { configureBrowseRelay, defaultRelay, getScienceTransport, normalizeRelay, pingRelay } from '../js/transport.js';
 import { prepareLessons } from '../js/boot.js';
 import { applyCursor } from '../js/cursor.js';
-import { setupToolbar } from './toolbar.js?v=browse-9';
+import { setupToolbar } from './toolbar.js';
 import { setupAutocomplete } from '../js/autocomplete.js';
 import { setupBlocker } from './blocker.js';
 import { setupMotion } from '../js/motion.js';
 import { setupPageLoading } from './loading.js';
+import { loadingShape } from '../js/loading.js';
 import { setupStudyTools } from './tools.js';
 import { keepBrowsingInside } from './navigation.js';
 const activeRelay = configureBrowseRelay();
@@ -185,6 +186,7 @@ const relayResult = document.getElementById('relay-result');
 const relayInput = document.getElementById('relay-url');
 const pingButton = document.getElementById('relay-ping');
 let relayTask;
+relayDialog.querySelector('.loading-spinner').innerHTML = loadingShape();
 function setRelayBusy(busy) {
   relayDialog.querySelector('.loading-spinner').hidden = !busy;
   relayInput.readOnly = busy;

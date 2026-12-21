@@ -3,6 +3,7 @@ import './i18n.js';
 import './text-map.js';
 import './panic.js';
 import './controls.js';
+import './gamepad.js';
 import './glass.js';
 import './phone-glass.js';
 import './tabs.js';
@@ -15,6 +16,7 @@ import { setupSmoothScroll } from './scroll.js';
 import { setupPageTransitions } from './pages.js';
 import { createPageIndicator } from './indicator.js';
 import { setupTrackpadNavigation } from './swipes.js';
+import { buzz } from './haptics.js';
 const { getSettings, refreshSettings, searchEngines } = window.ubichiPreferences;
 const requestedImport = new URL(location.href).searchParams.get('programs');
 const requestedGame = new URL(location.href).searchParams.get('game');
@@ -28,7 +30,7 @@ let lessonsModule;
 let settingsModule;
 let pendingScienceQuery = '';
 let pageRequest = 0;
-const browseURL = 'science/index.html?v=browse-9';
+const browseURL = 'science/index.html';
 let scienceReady;
 let swipeReady;
 siteNav.addEventListener('click', event => {
@@ -49,6 +51,7 @@ setupTrackpadNavigation({
   drag: (page, distance) => pageTransitions.drag(page, distance),
   cancel: () => { swipeReady = undefined; return pageTransitions.cancelDrag(); },
   frames: [document.getElementById('science-shell')],
+  swipes: () => getSettings().swipePages !== false,
 });
 async function preparePage(page) {
   let module;
@@ -217,7 +220,7 @@ window.addEventListener('message', event => {
 
 function setupNavDrag(select, busy, hideTooltip) {
   const nav = siteNav;
-  let drag, suppressClick = false;
+  let drag, frame = 0, suppressClick = false;
   nav.addEventListener('pointerdown', event => {
     if (document.documentElement.dataset.theme === 'windows7') return;
     if (!event.isPrimary || event.button !== 0 || drag) return;
@@ -243,17 +246,28 @@ function setupNavDrag(select, busy, hideTooltip) {
     }
     const { stops, origin } = drag;
     const x = Math.max(stops[0].x, Math.min(stops.at(-1).x, origin.x + delta));
-    drag.target = stops.reduce((a, b) => Math.abs(x - a.x) < Math.abs(x - b.x) ? a : b);
-    nav.style.setProperty('--pill-offset', (x - origin.x) + 'px');
+    const target = stops.reduce((a, b) => Math.abs(x - a.x) < Math.abs(x - b.x) ? a : b);
+    if (target !== drag.target) buzz(4);
+    drag.target = target;
+    drag.offset = x - origin.x;
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      if (drag?.moved) nav.style.setProperty('--pill-offset', drag.offset + 'px');
+    });
   });
+  nav.addEventListener('touchmove', event => {
+    if (drag?.moved && event.cancelable) event.preventDefault();
+  }, { passive: false });
   async function finish(commit) {
     const current = drag;
     drag = undefined;
+    cancelAnimationFrame(frame);
+    frame = 0;
     if (!current?.moved) return;
     suppressClick = true;
     const { origin, target } = current;
     const change = commit && origin !== target && !busy();
-    const offset = parseFloat(nav.style.getPropertyValue('--pill-offset'));
+    const offset = current.offset || 0;
     nav.style.setProperty('--selection-x', (origin.x + offset) + 'px');
     nav.style.removeProperty('--pill-offset');
     getComputedStyle(nav, '::before').left;

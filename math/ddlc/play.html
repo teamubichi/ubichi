@@ -223,6 +223,8 @@
             return;
         }
         FS.unlink('/game.zip')
+        FS.writeFile('/game/zz_ubichi.rpy', monikaScript);
+        watchMonika();
         Module.print("Extracted in " + (Date.now()-start)/1000.0 + "s\n");
 
         if (FS.readdir('/').indexOf('game') < 0) {
@@ -260,6 +262,66 @@
         window.setTimeout(function() {
           Module.ccall('pyapp_runmain', '', [], [], {async: true})
         }, 200);
+      }
+
+      var monikaScript = [
+        'init 1000 python:',
+        '    import emscripten',
+        '    def ubichi_monika(seen=[None]):',
+        '        area = ""',
+        '        try:',
+        '            if renpy.get_screen("main_menu"):',
+        '                area = "menu"',
+        '            elif renpy.showing("monika"):',
+        '                box = renpy.get_image_bounds("monika")',
+        '                if box:',
+        '                    area = ",".join(str(int(value)) for value in box)',
+        '        except Exception:',
+        '            area = ""',
+        '        if area != seen[0]:',
+        '            seen[0] = area',
+        '            emscripten.run_script("window.ubichiMonika = \'" + area + "\'")',
+        '    config.periodic_callbacks.append(ubichi_monika)',
+        ''
+      ].join('\n');
+
+      function watchMonika() {
+        var art = null;
+        try {
+          createImageBitmap(new Blob([FS.readFile('/game/gui/menu_art_m.png')])).then(function(image) {
+            var paper = document.createElement('canvas');
+            paper.width = image.width;
+            paper.height = image.height;
+            var context = paper.getContext('2d', { willReadFrequently: true });
+            context.drawImage(image, 0, 0);
+            art = context.getImageData(0, 0, image.width, image.height);
+          }).catch(function() {});
+        } catch (error) {}
+        var hits = 0;
+        var timer;
+        function onMonika(x, y) {
+          var area = window.ubichiMonika || '';
+          if (area === 'menu') {
+            if (!art) return false;
+            var px = Math.floor(x - 1000 + art.width / 2);
+            var py = Math.floor(y - 640 + art.height / 2);
+            return px >= 0 && py >= 0 && px < art.width && py < art.height && art.data[(py * art.width + px) * 4 + 3] > 40;
+          }
+          var box = area.split(',').map(Number);
+          return box.length === 4 && x >= box[0] && y >= box[1] && x <= box[0] + box[2] && y <= box[1] + box[3];
+        }
+        addEventListener('pointerdown', function(event) {
+          var screen = document.getElementById('canvas').getBoundingClientRect();
+          var scale = Math.min(screen.width / 1280, screen.height / 720);
+          var x = (event.clientX - screen.left - (screen.width - 1280 * scale) / 2) / scale;
+          var y = (event.clientY - screen.top - (screen.height - 720 * scale) / 2) / scale;
+          if (!onMonika(x, y)) return;
+          clearTimeout(timer);
+          timer = setTimeout(function() { hits = 0; }, 1500);
+          if (++hits < 5) return;
+          hits = 0;
+          try { parent.ubichiUnlock && parent.ubichiUnlock('ddlc'); } catch (error) {}
+        }, true);
       }
 
       function presplashEnd() {

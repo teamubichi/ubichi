@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="../../js/status.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>HIVESWAP ACT 1</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;background:#000;outline:none}
+</style>
+<script>
+if (window.parent !== window && window.name === 'ubichi-player') {
+  const original = Element.prototype.requestFullscreen;
+  if (original) Element.prototype.requestFullscreen = function (options) {
+    if (this.tagName === 'CANVAS' || this.contains(document.getElementById('c'))) return Promise.resolve();
+    return original.call(this, options);
+  };
+}
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<script>
+(function () {
+  var canvas = document.getElementById('c');
+  var stop = function (e) { e.preventDefault(); };
+  ['contextmenu', 'gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) { document.addEventListener(n, stop, { passive: false }); });
+  document.addEventListener('touchmove', stop, { passive: false });
+  var url = function (rel) { try { return new URL(rel, document.baseURI).href; } catch (e) { return rel; } };
+  var build = url('Build').replace(/\/$/, '');
+  var config = {
+    dataUrl: build + '/web7.data',
+    frameworkUrl: build + '/web7.framework.js',
+    codeUrl: build + '/web7.wasm',
+    streamingAssetsUrl: url('StreamingAssets').replace(/\/$/, ''),
+    companyName: 'What Pumpkin',
+    productName: 'Hiveswap Episode 1',
+    productVersion: '1.0',
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    matchWebGLToCanvasSize: true,
+    showBanner: function (msg, type) { if (type === 'error') window.ubichiGameError(msg); }
+  };
+  var unlock = function () {
+    var ctx = window.WEBAudio && WEBAudio.audioContext;
+    if (ctx && ctx.state !== 'running') ctx.resume();
+  };
+  ['pointerdown', 'touchend', 'keydown', 'mousedown'].forEach(function (n) { document.addEventListener(n, unlock, true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) unlock(); });
+  var loader = build + '/web7.loader.js';
+  var script = document.createElement('script');
+  script.src = (window.portScriptURLs && (window.portScriptURLs[loader] || window.portScriptURLs['Build/web7.loader.js'])) || loader;
+  script.onload = function () {
+    createUnityInstance(canvas, config, function (p) {
+      window.ubichiGameProgress('Loading ' + Math.round(p * 100) + '%');
+    }).then(function () {
+      window.ubichiGameReady();
+      canvas.focus();
+      unlock();
+    }).catch(function (message) {
+      window.ubichiGameError(message);
+    });
+  };
+  script.onerror = function () { window.ubichiGameError('Could not load the game loader.'); };
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>

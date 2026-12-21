@@ -159,28 +159,8 @@
   // Shown after the guest exits when the tab cannot be closed. Also used as the navigation
   // target when the guest's teardown blocks the page (see hardExit).
   const ENDED_URL = location.pathname + '?ended=1';
-  // A wasm and a isaac.js from different builds cannot be linked: the module's import table has to
-  // match the JS glue exactly. The usual symptom is a stale cached wasm (or a half-finished
-  // upload) against a newer JS: "LinkError: Import #N "wasi_snapshot_preview1" "proc_exit":
-  // function import requires a callable". Reload once with a cache-busting ?v=, which the loader
-  // at the end of the page turns into cache-bypassing URLs for the JS, the wasm and the data file,
-  // so the browser fetches a matching set. A second failure shows the panel as usual.
-  const RELOADED_KEY = 'isaac.reloaded';
   function showCrash(what) {
     if (exited) return;
-    const mismatch = /LinkError|import requires a callable|Import #/.test(String(what));
-    if (mismatch && !crashed) {
-      try {
-        if (!sessionStorage.getItem(RELOADED_KEY)) {
-          sessionStorage.setItem(RELOADED_KEY, '1');
-          const params = new URLSearchParams(location.search);
-          params.set('v', String(Date.now()));
-          crashed = true; // a reload is under way: do not also paint the crash panel
-          location.replace(location.pathname + '?' + params.toString());
-          return;
-        }
-      } catch (e) { /* storage disabled: fall through to the panel */ }
-    }
     if (crashed) return;
     crashed = true;
     saveSession(false);
@@ -312,7 +292,6 @@
     onGameExit: (code) => finishSession(code), // called from win_sched_halt (web_sched.js)
     setStatus: (t) => { status.textContent = t; if (!t) status.style.display = 'none'; },
     onRuntimeInitialized: () => { ubichiGameReady();
-      try { sessionStorage.removeItem(RELOADED_KEY); } catch (e) { /* storage disabled */ }
       status.textContent = 'Running (click the game to enable audio)';
       setTimeout(() => status.style.display = 'none', 4000);
       canvas.focus();
@@ -434,8 +413,6 @@
     if (new URLSearchParams(location.search).get('ended') === '1') return;
     const wasmParts = ["isaac.wasm.part0", "isaac.wasm.part1"];
     const dataParts = ["isaac.data.part0", "isaac.data.part1", "isaac.data.part2", "isaac.data.part3", "isaac.data.part4", "isaac.data.part5", "isaac.data.part6", "isaac.data.part7", "isaac.data.part8", "isaac.data.part9", "isaac.data.part10", "isaac.data.part11", "isaac.data.part12", "isaac.data.part13", "isaac.data.part14", "isaac.data.part15", "isaac.data.part16"];
-    const override = new URLSearchParams(location.search).get('v');
-    const q = override ? '?v=' + encodeURIComponent(override) : '';
     const totalParts = wasmParts.length + dataParts.length;
     let doneParts = 0;
     let finished = false;
@@ -474,14 +451,12 @@
       if (cacheAvailable) {
         try {
           cache = await caches.open(cacheName);
-          if (!override) {
-            const hit = await cache.match(cacheKey);
-            if (hit) {
-              const blob = await hit.blob();
-              doneParts += parts.length;
-              showProgress();
-              return URL.createObjectURL(blob);
-            }
+          const hit = await cache.match(cacheKey);
+          if (hit) {
+            const blob = await hit.blob();
+            doneParts += parts.length;
+            showProgress();
+            return URL.createObjectURL(blob);
           }
         } catch (error) {
           console.warn('isaac: cache lookup failed, downloading parts:', error);
@@ -490,7 +465,7 @@
       }
       const buffers = [];
       for (const part of parts) {
-        const response = await fetch(new URL(part, document.baseURI).href + q);
+        const response = await fetch(new URL(part, document.baseURI).href);
         if (!response.ok) throw new Error(`Failed to fetch ${part}: ${response.status}`);
         buffers.push(await response.arrayBuffer());
         doneParts++;
@@ -510,13 +485,13 @@
         'isaac.wasm': await merged('isaac.wasm', wasmParts, 'application/wasm'),
         'isaac.data': await merged('isaac.data', dataParts, 'application/octet-stream'),
       };
-      Module.locateFile = (path, prefix) => urls[path] || (prefix || '') + path + q;
+      Module.locateFile = (path, prefix) => urls[path] || (prefix || '') + path;
       finished = true;
       progress.remove();
       status.textContent = 'Starting…';
       const script = document.createElement('script');
       script.async = true;
-      script.src = 'isaac.js' + q;
+      script.src = 'isaac.js';
       script.onerror = () => { status.textContent = 'Cannot load isaac.js -- reload the page.'; };
       if (!window.jspiMissing) document.head.appendChild(script);
     })().catch((error) => {

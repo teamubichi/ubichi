@@ -82,7 +82,6 @@
 <script>
 (function () {
   "use strict";
-  var BUILD_VERSION = "bin20-1";
   var MESSAGE_TYPE = "stellite:webport";
   var framed = window.parent && window.parent !== window;
 
@@ -190,9 +189,8 @@
       return;
     }
 
-    var q = "?v=" + encodeURIComponent(BUILD_VERSION);
     var buildUrl = "Build";
-    var loaderUrl = buildUrl + "/game-release.loader.js" + q;
+    var loaderUrl = buildUrl + "/game-release.loader.js";
     var coarse =
       (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
       (navigator.maxTouchPoints || 0) > 0;
@@ -216,9 +214,9 @@
       arguments: [],
       // Decode clips at half the common 48 kHz rate on memory-constrained devices.
       lowMemoryAudio: lowMem,
-      dataUrl: buildUrl + "/game-release.data" + q,
-      frameworkUrl: buildUrl + "/game-release.framework.js" + q,
-      codeUrl: buildUrl + "/game-release.wasm" + q,
+      dataUrl: buildUrl + "/game-release.data",
+      frameworkUrl: buildUrl + "/game-release.framework.js",
+      codeUrl: buildUrl + "/game-release.wasm",
       streamingAssetsUrl: new URL("StreamingAssets", document.baseURI).href,
       companyName: "Gilla",
       productName: "Gilla",
@@ -236,7 +234,7 @@
     var nativeFetch = window.fetch.bind(window);
     var resolvedDataUrl = new URL(config.dataUrl, document.baseURI).href;
     var resolvedCodeUrl = new URL(config.codeUrl, document.baseURI).href;
-    var dataManifestUrl = buildUrl + "/data/manifest.json" + q;
+    var dataManifestUrl = buildUrl + "/data/manifest.json";
 
     function delay(ms) {
       return new Promise(function (resolve) {
@@ -263,7 +261,7 @@
     }
 
     async function fetchChunkWithRetry(part, attempts) {
-      var chunkUrl = part.path + q;
+      var chunkUrl = part.path;
       var lastErr = null;
       for (var i = 0; i < attempts; i++) {
         try {
