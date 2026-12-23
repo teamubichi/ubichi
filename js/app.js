@@ -149,12 +149,19 @@ window.addEventListener('ubichi:navigate', (event) => navigate(event.detail));
 window.addEventListener('message', event => {
   if (event.origin === location.origin && event.source === window.parent && event.data?.source === 'ubichi-shell' && event.data.type === 'error') window.ubichiPreferences.showNotice(event.data.text);
 });
-window.addEventListener('popstate', showPage);
+window.addEventListener('popstate', async () => {
+  if (history.state?.page === 'lessons' && document.documentElement.dataset.page === 'lessons' && (await lessonsModule)?.syncShelf()) return;
+  showPage();
+});
 window.addEventListener('ubichi:settings-change', applySettings);
 window.addEventListener('storage', (event) => {
   if (event.key === null || event.key === 'ubichi:settings') refreshSettings();
 });
 window.addEventListener('pageshow', refreshSettings);
+window.addEventListener('pagehide', () => {
+  if (window.ubichiPanicInProgress || !history.state?.page || history.state.page === 'lesson') return;
+  try { sessionStorage.setItem('ubichi:game-resume', JSON.stringify({ state: history.state, time: Date.now() })); } catch {}
+});
 document.querySelector('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();
   document.getElementById('main').focus();

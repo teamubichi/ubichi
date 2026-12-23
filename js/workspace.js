@@ -56,10 +56,9 @@ async function checkUpdates() {
     const app = frame.contentWindow;
     const page = app.document.documentElement.dataset.page;
     if (!['home', 'settings', 'science'].includes(page) || app.ubichiPreferences?.getSettings().antiClose) return;
-    if (views.some(view => view.document.querySelector('dialog[open], :popover-open, .page-sliding, .dragging-pill, .bookmark-dragging, input:focus:not(:placeholder-shown), textarea:focus, [contenteditable=true]:focus'))) return;
+    if (views.some(view => view.document.querySelector('dialog[open], :is(:popover-open), .page-sliding, .dragging-pill, .bookmark-dragging, input:focus:not(:placeholder-shown), textarea:focus, [contenteditable=true]:focus'))) return;
     if (views.some(view => view.document.querySelector('#science-frame:not([hidden]), .science-local-frame:not([hidden])'))) return;
     pendingUpdate = false;
-    history.replaceState(history.state, '', '#' + page);
     location.reload();
   } finally {
     checking = false;
@@ -73,11 +72,13 @@ if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
   setInterval(checkUpdates, 15000);
 }
 let opened = false;
+window.addEventListener('pageshow', event => { if (event.persisted && !opened) location.reload(); });
 const startupSpinner = document.querySelector('#startup .loading-spinner');
 if (startupSpinner) startupSpinner.innerHTML = loadingShape();
 function openPage() {
   opened = true;
   frame.src = new URL(`../app.html${location.search}${location.hash}`, import.meta.url).href;
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   frame.hidden = false;
   navigator.serviceWorker?.controller?.postMessage({ type: 'ubichi:offline' });
   document.getElementById('startup').hidden = true;

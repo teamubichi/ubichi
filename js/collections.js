@@ -1,4 +1,6 @@
 import { captureContainer, transformContainer } from './effects.js';
+import { bundles } from './discovery.js';
+import { gamesScroller } from './scroll.js';
 let upgradeCheckbox;
 function loadControls() {
   if (!upgradeCheckbox && document.documentElement.dataset.theme !== 'windows7')
@@ -38,7 +40,12 @@ export function setupCollections(getLessons, refresh) {
   let activeId = null;
   const root = document.getElementById('collections-library');
   const grid = document.getElementById('collections-grid');
-  const active = () => readCollections().find(item => item.id === activeId);
+  const expand = document.querySelector('#collections-title button');
+  const title = document.querySelector('#collections-title > span');
+  let expanded = false;
+  expand.onclick = () => { expanded = !expanded; refresh(); };
+  const active = () => activeId && (bundles.find(item => item.id === activeId) || readCollections().find(item => item.id === activeId));
+  let previousScroll = 0;
   function persist(items) {
     validateCollections(items);
     if (window.ubichiPreferences.saveStorage(storageKey, items) === false) throw new Error('Could not save the collection');
@@ -95,33 +102,43 @@ export function setupCollections(getLessons, refresh) {
   document.getElementById('edit-collection').onclick = () => { if (active()) edit(active()); };
   document.getElementById('collections-back').onclick = () => {
     const source = captureContainer(document.getElementById("lesson-grid"));
-    const id = activeId; activeId = null; refresh();
+    const id = activeId; activeId = null; refresh(true);
+    gamesScroller().scrollTop = previousScroll;
     transformContainer(source, [...grid.children].find(button => button.dataset.collectionId === id));
   };
   window.addEventListener('ubichi:collections-change', refresh);
   window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) refresh(); });
   return {
-    isOpen() { return Boolean(active()); },
     close() { activeId = null; },
-    contains(id) { return Boolean(active()?.games.includes(id)); },
+    current: () => active()?.name,
     render(filter, query) {
       root.hidden = filter !== 'all';
       if (root.hidden) return false;
       const current = active();
-      document.getElementById('collections-title').textContent = current?.name || 'Collections';
-      document.getElementById('collections-title').translate = !current;
-      document.getElementById('collections-back').hidden = !current;
-      document.getElementById('edit-collection').hidden = !current;
+      title.hidden = !current && !query;
+      title.textContent = current?.name || 'Collections';
+      title.translate = !current;
+      const back = document.getElementById('collections-back');
+      back.hidden = !current;
+      document.getElementById('edit-collection').hidden = !current || current.builtIn === true;
       document.getElementById('create-collection').hidden = Boolean(current);
       grid.hidden = Boolean(current);
-      if (current) return true;
-      const items = readCollections().filter(item => item.name.toLocaleLowerCase().includes(query));
-      grid.replaceChildren(...items.map(item => {
+      expand.hidden = Boolean(current || query);
+      if (current) return new Set(current.games);
+      const items = [...readCollections(), ...bundles].filter(item => item.name.toLocaleLowerCase().includes(query));
+      expand.setAttribute('aria-expanded', String(expanded));
+      root.hidden = Boolean(query && !items.length);
+      grid.replaceChildren(...(expanded || query ? items : items.slice(0, 4)).map(item => {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'collection-card'; button.dataset.collectionId = item.id; button.setAttribute('aria-label', item.name);
         const name = document.createElement('span'); name.className = 'collection-title'; name.textContent = item.name;
         button.append(mosaic(item.games, getLessons()), name);
         button.addEventListener('click', () => {
-          const source = captureContainer(button); activeId = item.id; refresh();
+          const source = captureContainer(button);
+          previousScroll = gamesScroller().scrollTop;
+          activeId = item.id;
+          refresh(true);
+          gamesScroller().scrollTop = 0;
+          back.focus({ preventScroll: true });
           transformContainer(source, document.getElementById("lesson-grid"));
         });
         return button;

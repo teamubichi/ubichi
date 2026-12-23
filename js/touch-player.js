@@ -1,3 +1,4 @@
+import { controlLayout, isMobileDevice, nativeTouch } from './game-inputs.js';
 import { playerBar, saveManager } from './player-tools.js';
 import { controllerBridge } from './gamepad.js';
 import { controlEditor } from './control-editor.js';
@@ -23,19 +24,6 @@ const layouts = {
   Confirm: ['', 'Space:advance Enter:confirm Escape:back'],
   Pointer: ['', 'Mouse1:click Mouse2:alternate'],
 };
-const profiles = {
-  'drive-mad':'Drive', hcr:'Drive', 'moto-x3m':'Race', 'happy-wheels':'Race',
-  'fnf-vslice':'Rhythm', 'fnf-suicide-mouse':'Rhythm', osu:'Tap',
-  celeste:'Celeste', 'hollow-knight':'Knight', cuphead:'Cuphead',
-  omori:'Classic', undertale:'Classic', deltarune:'Classic', earthbound:'Classic',
-  'isaac-rebirth':'Isaac', amongus:'Crew', gilla:'Run',
-  granny:'Stealth', 'granny-2':'Stealth', 'granny-3':'Stealth',
-  portal:'Shooter', 'half-life':'Shooter', BATIM:'Shooter', 'baldis-plus':'WASD',
-  terraria:'WASD', 'stardew-valley':'WASD', miside:'WASD', stanley:'WASD',
-  'shrek-kart':'Race', 'crossy-road':'Arrows', '1-on-1-soccer':'Arrows',
-  ddlc:'Confirm', 'ddlc-plus':'Confirm', 'class-of-09':'Confirm',
-};
-const nativeTouch = new Set(['undertale','deltarune','happy-wheels','crossy-road','gilla','moto-x3m']);
 const icons = {
   left:'keyboard_arrow_left', right:'keyboard_arrow_right', up:'keyboard_arrow_up', down:'keyboard_arrow_down',
   jump:'arrow_upward', confirm:'check', back:'arrow_back', menu:'menu', start:'keyboard_return',
@@ -67,8 +55,7 @@ function send(target, name, type, shift, buttons) {
   target.dispatchEvent(event);
 }
 export function setupTouchPlayer(player, stage, frame, restoreSaves) {
-  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const mobile = isMobileDevice();
   const portrait = matchMedia(mobile ? '(orientation: portrait)' : 'not all');
   const gate = document.createElement('div');
   gate.className = 'turn-phone';
@@ -448,7 +435,7 @@ export function setupTouchPlayer(player, stage, frame, restoreSaves) {
       active = true;
       player.prepend(gate);
       stage.append(pad);
-      const preferred = lesson.id.startsWith('geometry-dash') ? 'Jump' : profiles[lesson.id];
+      const preferred = controlLayout(lesson.id);
       storageKey = 'ubichi:controls:'+lesson.id;
       defaults = {layout:preferred || 'Arrows',movement:'buttons',autoHide:true,performance:false,controller:'auto',cursor:100,visible:mobile && !!preferred && !nativeTouch.has(lesson.id),size:100,opacity:95,dead:25};
       config = {...defaults, edits:{}};

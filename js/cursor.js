@@ -9,8 +9,12 @@ function cursorImage(source, size, color) {
         const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
         const context = canvas.getContext('2d');
         context.imageSmoothingQuality = 'high';
-        context.filter = color === 'dark' ? 'invert(1)' : 'none';
         context.drawImage(image, 0, 0, size, size);
+        if (color === 'dark') {
+          const pixels = context.getImageData(0, 0, size, size);
+          for (let index = 0; index < pixels.data.length; index++) if (index % 4 !== 3) pixels.data[index] = 255 - pixels.data[index];
+          context.putImageData(pixels, 0, 0);
+        }
         resolve(canvas.toDataURL('image/png'));
       } catch (error) { reject(error); }
     };

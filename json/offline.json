@@ -98,6 +98,8 @@
   "js/backup.js",
   "js/boot.js",
   "js/collections.js",
+  "js/discovery.js",
+  "js/game-inputs.js",
   "js/controls.js",
   "js/credits.js",
   "js/cursor.js",

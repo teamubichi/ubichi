@@ -1,6 +1,6 @@
 const phone = matchMedia('(pointer: coarse), (hover: none) and (max-width: 1024px)');
 const root = document.documentElement;
-const surfaces = '.site-nav,.search-field,.lesson-filters,.settings-panel > .settings-block,.settings-pair > .settings-block';
+const surfaces = '.site-nav,.search-field,.lesson-filters,.settings-panel > .settings-block,.settings-pair > .settings-block,.compact-track .lesson-card,#collections-grid .collection-card';
 let stop;
 
 function mount() {

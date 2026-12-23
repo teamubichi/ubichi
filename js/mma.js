@@ -77,7 +77,7 @@ if (mark) {
       frame = requestAnimationFrame(step);
     }
   };
-  mark.querySelector('.wordmark-ink').addEventListener('pointerdown', press);
+  mark.addEventListener('pointerdown', press);
   mark.addEventListener('keydown', event => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault(); press({ button: 0 });

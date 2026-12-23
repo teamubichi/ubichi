@@ -19,7 +19,7 @@ function readout(doc, gpu) {
     gap: '12px',
     padding: '6px 14px',
     borderRadius: '999px',
-    background: themeColor('--surface', '#262229'),
+    background: themeColor('--surface', '#2b212b'),
     color: themeColor('--muted', '#c4b4bf'),
     font: "500 12px/16px 'Google Sans Flex Rounded', system-ui, sans-serif",
     fontVariantNumeric: 'tabular-nums',

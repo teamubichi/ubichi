@@ -137,6 +137,7 @@ span.bookmark-icon { border-radius: 50%; background: var(--container); color: va
 #science-toolbar [hidden] { display: none; }
 .bookmark-bar {
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
   min-height: 32px;
   display: flex;

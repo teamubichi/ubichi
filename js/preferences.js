@@ -1,4 +1,5 @@
 (() => {
+  const consoleBrowser = /PlayStation|Xbox/i.test(navigator.userAgent);
   const defaults = {
     theme: 'dark',
     motion: true,
@@ -12,8 +13,8 @@
     antiClose: false,
     tabCloak: 'ixl',
     tabTitle: '',
-    customBackground: '#242127',
-    customAccent: '#f0a9cd',
+    customBackground: '#1c161c',
+    customAccent: '#ed9ec2',
     searchEngine: 'google',
     searchNewTab: false,
     backgroundDots: true,
@@ -80,7 +81,7 @@
       theme: ['vista','windows81'].includes(input.theme) ? 'windows7' : [...themeNames, ...secretNames].includes(input.theme) ? input.theme : defaults.theme,
       motion: typeof input.motion === 'boolean' ? input.motion : defaults.motion,
       customCursor:
-        typeof input.customCursor === 'boolean'
+        consoleBrowser ? false : typeof input.customCursor === 'boolean'
           ? input.customCursor
           : defaults.customCursor,
       cursorSize: typeof input.cursorSize === 'number' ? (input.cursorSize < 28 ? 24 : input.cursorSize > 36 ? 40 : 32) : defaults.cursorSize,
@@ -173,6 +174,7 @@
     root.classList.toggle("no-lesson-hover", !settings.gameHover);
     root.classList.toggle('hide-game-names', !settings.gameNames);
     root.classList.toggle('reduce-motion', !settings.motion);
+    root.classList.toggle('is-console', consoleBrowser);
     root.classList.toggle('no-dots', !settings.backgroundDots);
     root.classList.toggle('liquid-glass', settings.theme !== 'windows7' && settings.liquidGlass);
     for (const property of [
@@ -180,6 +182,8 @@
       '--surface',
       '--container',
       '--accent',
+      '--second',
+      '--third',
       '--text',
       '--muted',
       '--on-accent',
@@ -190,6 +194,8 @@
       const dark = isDarkColor(settings.customBackground);
       root.style.setProperty('--background', settings.customBackground);
       root.style.setProperty('--accent', settings.customAccent);
+      root.style.setProperty('--second', settings.customAccent);
+      root.style.setProperty('--third', settings.customAccent);
       root.style.setProperty('--text', dark ? '#f6eef3' : '#281f25');
       root.style.setProperty('--muted', dark ? '#d2c3cd' : '#675b63');
       root.style.setProperty(
@@ -244,8 +250,12 @@
     try {
       const resume = JSON.parse(sessionStorage.getItem('ubichi:game-resume'));
       sessionStorage.removeItem('ubichi:game-resume');
-      if (resume?.state?.page && Date.now() - resume.time < 60000)
-        history.replaceState(resume.state, '');
+      if (resume?.state?.page && Date.now() - resume.time < 60000) {
+        if (resume.state.shelf) {
+          history.replaceState({ page: resume.state.page }, '');
+          history.pushState(resume.state, '');
+        } else history.replaceState(resume.state, '');
+      }
     } catch {}
   }
   try {

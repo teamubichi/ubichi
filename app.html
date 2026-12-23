@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="ubichi">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/app-192.webp">
-    <meta name="theme-color" content="#19171c">
+    <meta name="theme-color" content="#1c161c">
     <title>ubichi</title>
     <link rel="icon" data-tab-icon href="favicon.ico">
     <meta name="description" content="IXL is the world&#x27;s most popular subscription-based learning site for K–12. Used by over 18 million students, IXL provides personalized learning in more than 20,000 topics, covering math, language arts, science, social studies, and Spanish. Interactive questions, awards, and certificates keep kids motivated as they master skills.">
@@ -44,50 +44,78 @@
       </section>
       </div>
       <div id="view-lessons" class="page-view" hidden=""><section id="page-lessons" class="page lessons-page">
-        <h1>Games <span id="lesson-count" class="lesson-count" role="status" hidden></span></h1>
-        <form id="lesson-search-form" class="search-field" role="search">
-          <svg aria-hidden="true">
-            <use href="assets/symbols.svg#search"></use>
-          </svg>
-          <label class="sr-only" for="lesson-search">Search games</label>
-          <input id="lesson-search" type="search" placeholder="Search games" autocomplete="off">
-        </form>
-        <div class="library-toolbar">
-          <div class="lesson-filters" role="group" aria-label="Game filters">
-            <button class="filter-button selected" data-filter="all" aria-pressed="true">
-              All games
-            </button>
-            <button class="filter-button" data-filter="favorites" aria-pressed="false">
-              <svg aria-hidden="true">
-                <use href="assets/symbols.svg#favorite"></use>
-              </svg>
-              Favorites
-            </button>
-            <button class="filter-button" data-filter="recent" aria-pressed="false">
-              Recent
-            </button>
+        <div class="games-header">
+          <h1><span class="games-root">Games</span><span id="games-place"></span><button id="jump-to-games" aria-label="Go to all games" hidden><span id="lesson-count" class="lesson-count" role="status"></span><svg aria-hidden="true"><use href="assets/symbols.svg#arrow_downward"></use></svg></button></h1>
+          <div id="device-filters" role="group" aria-label="Play on">
+            <button data-device="auto" aria-pressed="true">Auto</button>
+            <button data-device="" aria-pressed="false">All</button>
+            <button data-device="mobile" aria-pressed="false" title="Touch games and games with on-screen controls"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4v2h-4z"/></svg>Mobile</button>
+            <button data-device="pc" aria-pressed="false" title="Keyboard and mouse picks"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h18a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8v2h4v2H7v-2h4v-2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v11h18V5z"/></svg>PC</button>
+            <button data-device="controller" aria-pressed="false" title="Games with controller mappings"><svg aria-hidden="true"><use href="assets/symbols.svg#sports_esports"></use></svg>Controller</button>
           </div>
-          <div class="library-tools">
-            <label class="sr-only" for="lesson-sort">Sort games</label>
-            <select id="lesson-sort">
-              <option value="default">Your order</option>
-              <option value="name">Name</option>
-              <option value="recent">Last played</option>
-            </select>
-          </div>
+          <form id="lesson-search-form" class="search-field" role="search">
+            <svg aria-hidden="true">
+              <use href="assets/symbols.svg#search"></use>
+            </svg>
+            <label class="sr-only" for="lesson-search">Search games</label>
+            <input id="lesson-search" type="search" placeholder="Search games" autocomplete="off">
+          </form>
         </div>
-        <section id="collections-library">
-          <div class="collections-heading"><button id="collections-back" type="button" hidden="">All games</button><h2 id="collections-title">Collections</h2><button id="edit-collection" class="text-button" type="button" hidden="">Edit</button><button id="create-collection" class="text-button" type="button">+ New collection</button></div>
-          <div id="collections-grid" class="collections-grid"></div>
-        </section>
-        <p id="lesson-status" class="empty-message" role="status">Loading games</p>
-        <button id="retry-lessons" class="button retry-button" hidden="">Retry</button>
-        <div id="lesson-grid" class="lesson-grid"></div>
-        <section id="your-lessons" hidden="" class="your-lessons" aria-labelledby="your-lessons-heading">
-          <div class="settings-heading"><h2 id="your-lessons-heading">Your programs</h2><div class="lesson-import-actions"><button id="import-lesson-folder" type="button" class="button">Add folder</button><button id="import-your-lesson" type="button" class="button">Add EXE</button></div></div>
-          <p id="your-lessons-status" role="status">Opening your local library</p>
-          <div id="your-lessons-grid" class="lesson-grid"></div>
-        </section>
+        <div class="games-content">
+          <div class="library-toolbar">
+            <div class="lesson-filters" role="group" aria-label="Game filters">
+              <button class="filter-button selected" data-filter="all" aria-pressed="true">Browse</button>
+              <button class="filter-button" data-filter="favorites" aria-pressed="false">
+                Favorites
+              </button>
+              <button class="filter-button" data-filter="recent" aria-pressed="false">
+                Recent
+              </button>
+            </div>
+            <div class="library-tools">
+              <div id="genre-control">
+                <label class="sr-only" for="lesson-genre">Genre</label>
+                <select id="lesson-genre"><option value="">All genres</option></select>
+              </div>
+              <div id="device-control">
+                <label class="sr-only" for="lesson-device">Play on</label>
+                <select id="lesson-device">
+                  <option value="auto">Auto</option>
+                  <option value="">All</option>
+                  <option value="mobile">Mobile</option>
+                  <option value="pc">PC</option>
+                  <option value="controller">Controller</option>
+                </select>
+              </div>
+              <label class="sr-only" for="lesson-sort">Sort games</label>
+              <select id="lesson-sort">
+                <option value="default">Your order</option>
+                <option value="name">Name</option>
+                <option value="recent">Last played</option>
+              </select>
+            </div>
+          </div>
+          <div id="discovery" hidden></div>
+          <section id="collections-library" hidden>
+            <div class="collections-heading">
+              <button id="collections-back" type="button" aria-label="Back" title="Back" hidden><svg aria-hidden="true"><use href="assets/symbols.svg#arrow_back"></use></svg></button>
+              <h2 id="collections-title"><button class="row-toggle" aria-controls="collections-grid" aria-expanded="false">Collections<svg aria-hidden="true"><use href="assets/symbols.svg#arrow_back"></use></svg></button><span hidden></span></h2>
+              <button id="edit-collection" class="text-button" type="button" hidden>Edit</button>
+              <button id="create-collection" class="text-button" type="button" aria-label="New collection" title="New collection"><svg aria-hidden="true"><use href="assets/symbols.svg#add"></use></svg></button>
+            </div>
+            <div id="collections-grid" class="collections-grid"></div>
+          </section>
+          <p id="lesson-status" class="empty-message" role="status">Loading games</p>
+          <button id="retry-lessons" class="button retry-button" hidden="">Retry</button>
+          <h2 id="all-games-title" tabindex="-1" hidden>All games</h2>
+          <div id="lesson-grid" class="lesson-grid"></div>
+          <section id="your-lessons" hidden="" class="your-lessons" aria-labelledby="your-lessons-heading">
+            <div class="settings-heading"><h2 id="your-lessons-heading">Your programs</h2><div class="lesson-import-actions"><button id="import-lesson-folder" type="button" class="button">Add folder</button><button id="import-your-lesson" type="button" class="button">Add EXE</button></div></div>
+            <p id="your-lessons-status" role="status">Opening your local library</p>
+            <div id="your-lessons-grid" class="lesson-grid"></div>
+          </section>
+        </div>
+        <footer id="game-details"><img alt="" src="assets/seven-20.ico"><div><strong></strong><span></span></div></footer>
       </section>
       </div>
       <div id="view-science" class="page-view" hidden=""><section id="page-science" class="page science-page">

@@ -1,10 +1,14 @@
 import { setupLessonReorder } from './order.js';
+import { categories, discover, genres, localDay } from './discovery.js';
+import { isMobileDevice, matchesDevice } from './game-inputs.js';
+import { hasController } from './gamepad.js';
 import { setupCollections } from './collections.js';
 import { setYourLessonsFilter } from './programs.js';
 import { localLesson } from './library.js';
 import { openLesson, closeLesson, setupPlayer, setPlayerFavorite } from './player.js';
 import { updateSelectionIndicators } from './motion.js';
 import { checkDownload, inGameTab, leaveGameTab, openInTab } from './launch.js';
+import { gamesScroller } from './scroll.js';
 const { readStorage, saveStorage, getSettings, updateSettings } =
   window.ubichiPreferences;
 const savedFavorites = readStorage('ubichi:favorites', []);
@@ -13,11 +17,25 @@ if (Array.isArray(savedFavorites) && savedFavorites.some(id => ['suimouse', 'fnf
 let lessons = [];
 let activeLesson = null;
 let filter = 'all';
+const deviceKey = 'ubichi:device-filter';
+const deviceButtons = [...document.querySelectorAll('#device-filters button')];
+const autoButton = deviceButtons.find(button => button.dataset.device === 'auto');
+const devicePicker = document.getElementById('lesson-device');
+devicePicker.onchange = () => deviceButtons.find(button => button.dataset.device === devicePicker.value).click();
+const savedDevice = readStorage(deviceKey, 'auto');
+let deviceMode = deviceButtons.some(button => button.dataset.device === savedDevice) ? savedDevice : 'auto';
+let detectedDevice;
 let search = '';
 let catalogLoading = false;
 let catalogLoaded = false;
 let catalogTask;
-const collections = setupCollections(() => lessons, () => { if (catalogLoaded) renderLessons(); });
+const collections = setupCollections(() => lessons, resetSearch => {
+  if (resetSearch === true) {
+    search = '';
+    document.getElementById('lesson-search').value = '';
+  }
+  if (catalogLoaded) renderLessons();
+});
 setupLessonReorder(document.getElementById("lesson-grid"), () => lessons.map(lesson => lesson.id));
 export async function showLesson() {
   const requestedId = history.state?.gameId;
@@ -53,14 +71,15 @@ function launchLesson(lesson) {
 }
 function startLesson(lesson) {
   const recent = readStorage('ubichi:recent', []);
+  const before = Array.isArray(recent) && recent.find((entry) => entry?.id === lesson.id);
   if (getSettings().saveRecent) saveStorage(
     'ubichi:recent',
     [
-      { id: lesson.id, time: Date.now() },
+      { id: lesson.id, time: Date.now(), plays: before ? (before.plays || 1) + 1 : 1 },
       ...(Array.isArray(recent) ? recent.filter((entry) => entry.id !== lesson.id) : []),
     ].slice(0, 100),
   );
-  if (getSettings().gameNewTab && !lesson.local && !inGameTab() && openInTab(lesson)) return;
+  if (getSettings().gameNewTab && !lesson.local && !inGameTab() && openInTab(lesson)) { renderLessons(); return; }
   window.dispatchEvent(
     new CustomEvent('ubichi:navigate', { detail: { page: "lesson", gameId: lesson.id } }),
   );
@@ -187,48 +206,9 @@ function updateArtwork(card, lesson, portrait) {
   image.hidden = false;
   image.src = source;
 }
-function renderLessons() {
-  if (document.getElementById("lesson-grid").classList.contains('is-reordering')) return;
-  const settings = getSettings();
-  const savedRecent = readStorage('ubichi:recent', []);
-  const recent = new Map(
-    (Array.isArray(savedRecent) ? savedRecent : [])
-      .filter((entry) => typeof entry?.id === 'string' && Number.isFinite(entry.time))
-      .map((entry) => [entry.id, entry.time]),
-  );
-  const query = search.trim().toLocaleLowerCase();
-  const collectionOpen = collections.render(filter, query);
-  const visibleLessons = lessons.filter((lesson) => {
-    const matchesSearch = lesson.name.toLocaleLowerCase().includes(query);
-    const matchesFilter =
-      (filter === 'all' && (!collectionOpen || collections.contains(lesson.id))) ||
-      (filter === 'favorites' && favorites.has(lesson.id)) ||
-      (filter === 'recent' && recent.has(lesson.id));
-    return matchesSearch && matchesFilter;
-  });
-  const count = document.getElementById('lesson-count');
-  count.hidden = !catalogLoaded || filter === 'your-lessons';
-  const total = `${lessons.length.toLocaleString()} ${lessons.length === 1 ? 'game' : 'games'}`;
-  count.textContent = query || filter !== 'all' || collectionOpen
-    ? `${visibleLessons.length.toLocaleString()} of ${total}`
-    : total;
-  const savedOrder = readStorage('ubichi:game-order', []);
-  const order = Array.isArray(savedOrder) ? savedOrder : [];
-  const newPorts = ['hiveswap-act-1', 'fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
-  const ranks = new Map([...newPorts, ...order].map((id, index) => [id, index]));
-  if (settings.gameSort === 'default') visibleLessons.sort((a, b) => (ranks.get(a.id) ?? 1e6) - (ranks.get(b.id) ?? 1e6));
-  if (settings.gameSort === 'name')
-    visibleLessons.sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
-    );
-  else if (settings.gameSort === 'recent' || filter === 'recent')
-    visibleLessons.sort((a, b) => (recent.get(b.id) || 0) - (recent.get(a.id) || 0));
-  if (settings.favoritesFirst && filter !== 'recent') visibleLessons.sort((a, b) => favorites.has(b.id) - favorites.has(a.id));
-  const grid = document.getElementById("lesson-grid");
-  grid.hidden = false;
-  setYourLessonsFilter(collectionOpen ? 'hidden' : filter, query);
-  document.querySelector('.library-tools').hidden = false;
-  if (filter === "your-lessons") document.getElementById("retry-lessons").hidden = true;
+function renderCards(grid, visibleLessons, settings) {
+  const compact = grid.classList.contains('compact-track');
+  const posters = grid.classList.contains('poster-track') && settings.theme !== 'windows7';
   const existing = new Map(
     [...grid.children].map((card) => [card.dataset.lessonId, card]),
   );
@@ -240,14 +220,19 @@ function renderLessons() {
     card.dataset.lessonId = lesson.id;
     const name = card.querySelector(".lesson-name");
     if (!previous || name.title !== lesson.name) {
-      name.textContent = lesson.name;
+      const label = document.createElement('span');
+      label.className = 'game-title';
+      label.textContent = lesson.name;
+      name.replaceChildren(label);
       name.title = lesson.name;
     }
     for (const button of card.querySelectorAll(".lesson-launch")) {
       button.setAttribute('aria-label', `Play ${lesson.name}`);
       if (!previous) button.addEventListener('click', () => launchLesson(lesson));
     }
-    const portrait = settings.gameLayout === 'cards' && lesson.card;
+    const tags = categories(lesson.id);
+    name.dataset.genre = compact ? tags.slice(0, 2).join(', ') : grid.dataset.genre ? tags.find(tag => tag !== grid.dataset.genre) || grid.dataset.genre : tags.includes(picker.value) ? picker.value : tags[0] || '';
+    const portrait = !compact && (posters || settings.gameLayout === 'cards') && lesson.card;
     card.classList.toggle('has-poster', Boolean(portrait));
     updateArtwork(card, lesson, portrait);
     const favorite = card.querySelector('.favorite-button');
@@ -263,13 +248,358 @@ function renderLessons() {
   const wanted = new Set(ordered);
   for (const card of [...grid.children]) if (!wanted.has(card)) card.remove();
   for (let index = 0; index < ordered.length; index++) if (grid.children[index] !== ordered[index]) grid.insertBefore(ordered[index], grid.children[index] || null);
+}
+const picker = document.getElementById('lesson-genre');
+const toolbar = document.querySelector('.library-toolbar');
+const jump = document.getElementById('jump-to-games');
+const catalogTitle = document.getElementById('all-games-title');
+jump.onclick = () => {
+  catalogTitle.scrollIntoView({ block: 'start', behavior: getSettings().motion ? 'smooth' : 'instant' });
+  catalogTitle.focus({ preventScroll: true });
+};
+const classic = () => document.documentElement.dataset.theme === 'windows7';
+const library = document.getElementById('page-lessons');
+const chips = document.createElement('div');
+chips.id = 'genre-chips';
+chips.setAttribute('role', 'group');
+chips.setAttribute('aria-label', 'Genre');
+for (const genre of Object.keys(genres)) {
+  picker.add(new Option(genre, genre));
+  const chip = document.createElement('button');
+  chip.textContent = genre;
+  chip.dataset.genre = genre;
+  chip.onclick = () => {
+    if (!shelf) openShelf({ title: genre, genre });
+    else if (shelf.genre !== genre) {
+      history.replaceState({ page: 'lessons', shelf: { title: genre, genre } }, '');
+      renderLessons(true);
+      gamesScroller().scrollTop = 0;
+      chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  };
+  chips.append(chip);
+}
+toolbar.after(chips);
+const shelfBar = document.createElement('header');
+shelfBar.id = 'shelf-bar';
+shelfBar.hidden = true;
+shelfBar.innerHTML = '<button aria-label="Back" title="Back"><svg aria-hidden="true"><use href="assets/symbols.svg#arrow_back"></use></svg></button><h1 tabindex="-1"></h1><span></span>';
+library.prepend(shelfBar);
+let shelf = null;
+let shelfScroll = 0;
+let shelfOpener;
+function showShelf() {
+  renderLessons(true);
+  if (getSettings().motion && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    library.animate([{ opacity: 0, transform: `translateY(${shelf ? 16 : -16}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.05, .7, .1, 1)' });
+  }
+}
+function openShelf(next) {
+  shelfOpener = document.activeElement;
+  shelfScroll = gamesScroller().scrollTop;
+  history.pushState({ page: 'lessons', shelf: next }, '');
+  showShelf();
+  gamesScroller().scrollTop = 0;
+  chips.querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  shelfBar.querySelector('h1').focus({ preventScroll: true });
+}
+shelfBar.querySelector('button').onclick = () => history.back();
+export function syncShelf() {
+  if (!shelf === !history.state?.shelf) return false;
+  showShelf();
+  gamesScroller().scrollTop = shelf ? 0 : shelfScroll;
+  if (!shelf) shelfOpener?.focus({ preventScroll: true });
+  return true;
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.defaultPrevented && !shelfBar.hidden && document.documentElement.dataset.page === 'lessons' && !document.querySelector(':is(dialog[open], :popover-open, .is-reordering)')) history.back();
+});
+document.querySelector('.site-nav [data-page=lessons]').addEventListener('click', () => {
+  if (shelf && document.documentElement.dataset.page === 'lessons') history.back();
+});
+function updateLibraryFilter() {
+  const top = toolbar.getBoundingClientRect().top;
+  renderLessons();
+  gamesScroller().scrollTop += toolbar.getBoundingClientRect().top - top;
+}
+picker.addEventListener('change', updateLibraryFilter);
+const discovery = document.getElementById('discovery');
+const refreshPicks = document.createElement('button');
+refreshPicks.className = 'refresh-picks';
+refreshPicks.title = 'Refresh recommendations';
+refreshPicks.setAttribute('aria-label', refreshPicks.title);
+refreshPicks.setAttribute('aria-controls', 'suggested-games');
+refreshPicks.innerHTML = '<svg aria-hidden="true"><use href="assets/symbols.svg#refresh"></use></svg>';
+function createRow(id, compact = false) {
+  const section = document.createElement('section');
+  const controls = document.createElement('div');
+  controls.className = 'browse-heading';
+  const heading = document.createElement('h2');
+  const toggle = document.createElement('button');
+  toggle.className = 'row-toggle';
+  const titleText = document.createElement('span');
+  toggle.innerHTML = '<svg aria-hidden="true"><use href="assets/symbols.svg#arrow_back"></use></svg>';
+  toggle.prepend(titleText);
+  heading.append(toggle);
+  controls.append(heading);
+  if (id === 'suggested-games') controls.append(refreshPicks);
+  const strip = document.createElement('div');
+  strip.id = id;
+  strip.className = 'browse-track';
+  if (compact) strip.classList.add('compact-track');
+  strip.setAttribute('role', 'group');
+  const arrows = [-1, 1].map(direction => {
+    const button = document.createElement('button');
+    button.className = 'browse-arrow';
+    button.innerHTML = `<svg aria-hidden="true"><use href="assets/symbols.svg#keyboard_arrow_${direction < 0 ? 'left' : 'right'}"></use></svg>`;
+    button.onclick = () => {
+      const sign = document.dir === 'rtl' ? -direction : direction;
+      const gap = parseFloat(getComputedStyle(strip).columnGap);
+      const step = strip.firstElementChild.getBoundingClientRect().width + gap;
+      const columns = Math.max(1, Math.floor((strip.clientWidth + gap) / step));
+      strip.scrollBy({ left: sign * step * columns, behavior: getSettings().motion ? 'smooth' : 'instant' });
+    };
+    controls.append(button);
+    return button;
+  });
+  function update() {
+    const end = strip.scrollWidth - strip.clientWidth;
+    const offset = Math.abs(strip.scrollLeft);
+    const expanded = strip.classList.contains('expanded');
+    toggle.disabled = !expanded && end <= 1;
+    if (classic()) toggle.setAttribute('aria-expanded', String(expanded));
+    else toggle.removeAttribute('aria-expanded');
+    for (const arrow of arrows) arrow.hidden = expanded || end <= 1;
+    arrows[0].disabled = offset < 1;
+    arrows[1].disabled = offset >= end - 1;
+  }
+  function setExpanded(expanded) {
+    strip.classList.toggle('expanded', expanded);
+    strip.scrollLeft = 0;
+    update();
+  }
+  let shown = [];
+  toggle.onclick = () => {
+    if (classic()) setExpanded(!strip.classList.contains('expanded'));
+    else openShelf({ title: previousTitle, ids: shown });
+  };
+  new ResizeObserver(update).observe(strip);
+  strip.addEventListener('scroll', update);
+  section.append(controls, strip);
+  discovery.append(section);
+  let previousTitle;
+  return (title, games, settings, all = games) => {
+    section.hidden = !games.length;
+    shown = all.map(game => game.id);
+    if (!classic() && strip.classList.contains('expanded')) setExpanded(false);
+    if (previousTitle !== title) {
+      previousTitle = title;
+      titleText.textContent = title;
+      strip.setAttribute('aria-label', title);
+      arrows[0].setAttribute('aria-label', 'Previous ' + title);
+      arrows[1].setAttribute('aria-label', 'Next ' + title);
+      setExpanded(false);
+    }
+    const changed = strip.firstElementChild?.dataset.lessonId !== games[0]?.id;
+    renderCards(strip, games, settings);
+    if (changed) strip.scrollLeft = 0;
+    update();
+  };
+}
+const featuredRow = createRow('featured-games');
+const suggestedRow = createRow('suggested-games', true);
+const relatedRow = createRow('related-games', true);
+document.getElementById('featured-games').classList.add('poster-track');
+const place = document.getElementById('games-place');
+const details = document.getElementById('game-details');
+const content = document.querySelector('.games-content');
+let shownPlace, shownDetails, itemCount = 0;
+function showPlace(collection) {
+  const name = collection || { favorites: 'Favorites', recent: 'Recent' }[filter] || 'All games';
+  if (shownPlace === name) return;
+  shownPlace = name;
+  place.translate = !collection;
+  place.textContent = name;
+}
+function showDetails(id) {
+  const lesson = lessons.find(entry => entry.id === id);
+  const key = lesson ? lesson.id : itemCount;
+  if (shownDetails === key || document.documentElement.dataset.theme !== 'windows7') return;
+  shownDetails = key;
+  details.querySelector('img').src = lesson?.cover || 'assets/seven-20.ico';
+  details.querySelector('strong').textContent = lesson ? lesson.name : itemCount + (itemCount === 1 ? ' item' : ' items');
+  details.querySelector('span').textContent = lesson ? categories(lesson.id).join(', ') : '';
+}
+for (const event of ['pointerover', 'focusin']) content.addEventListener(event, ({ target }) => showDetails(target.closest('.lesson-card')?.dataset.lessonId));
+content.addEventListener('pointerleave', () => showDetails());
+let recommendations;
+let day = localDay();
+let midnightTimer;
+const seen = new Map();
+let round = 0;
+function resetPicks() {
+  seen.clear();
+  round = 0;
+  recommendations = null;
+}
+function scheduleDailyPicks() {
+  clearTimeout(midnightTimer);
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  midnightTimer = setTimeout(scheduleDailyPicks, midnight - now + 100);
+  if (day === localDay(now)) return;
+  day = localDay(now);
+  resetPicks();
+  if (catalogLoaded) renderLessons();
+}
+scheduleDailyPicks();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) scheduleDailyPicks();
+});
+window.addEventListener('pageshow', scheduleDailyPicks);
+function updateDeviceButtons() {
+  const names = { pc: 'PC', mobile: 'Mobile', controller: 'Controller' };
+  const label = names[detectedDevice];
+  autoButton.textContent = 'Auto';
+  if (deviceMode === 'auto') {
+    const icon = deviceButtons.find(button => button.dataset.device === detectedDevice).querySelector('svg');
+    autoButton.prepend(icon.cloneNode(true));
+  }
+  autoButton.title = 'Automatic recommendations for ' + label;
+  autoButton.setAttribute('aria-label', autoButton.title);
+  for (const button of deviceButtons) button.setAttribute('aria-pressed', String(button.dataset.device === deviceMode));
+  devicePicker.value = deviceMode;
+  devicePicker.dispatchEvent(new Event('ubichi:sync'));
+}
+function detectDevice() {
+  const next = hasController() ? 'controller' : isMobileDevice() ? 'mobile' : 'pc';
+  if (next === detectedDevice) return;
+  detectedDevice = next;
+  updateDeviceButtons();
+  if (deviceMode !== 'auto') return;
+  resetPicks();
+  if (catalogLoaded) renderLessons();
+}
+detectDevice();
+for (const event of ['gamepadconnected', 'gamepaddisconnected', 'pageshow', 'focus']) {
+  window.addEventListener(event, detectDevice);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) detectDevice();
+});
+for (const button of deviceButtons) {
+  button.onclick = () => {
+    if (deviceMode === button.dataset.device) return;
+    deviceMode = button.dataset.device;
+    saveStorage(deviceKey, deviceMode);
+    updateDeviceButtons();
+    collections.close();
+    resetPicks();
+    if (catalogLoaded) renderLessons();
+  };
+}
+refreshPicks.onclick = () => {
+  if (!recommendations) return;
+  round++;
+  for (const game of recommendations.suggested) seen.set(game.id, round);
+  renderLessons();
+  if (getSettings().motion && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    refreshPicks.querySelector('svg').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 380, easing: 'ease-out' });
+  }
+};
+function renderLessons(keepPicks = false) {
+  if (document.getElementById("lesson-grid").classList.contains('is-reordering')) return;
+  const settings = getSettings();
+  const savedRecent = readStorage('ubichi:recent', []);
+  const recent = new Map(
+    (Array.isArray(savedRecent) ? savedRecent : [])
+      .filter((entry) => typeof entry?.id === 'string' && Number.isFinite(entry.time))
+      .map((entry) => [entry.id, entry.time]),
+  );
+  if (history.state?.page === 'lessons') shelf = !classic() && history.state.shelf || null;
+  const plays = new Map([...recent.keys()].map(id => [id, savedRecent.find(entry => entry?.id === id).plays || 1]));
+  const query = shelf ? '' : search.trim().toLocaleLowerCase();
+  const library = filter === 'all';
+  const genre = shelf ? '' : classic() ? picker.value : picker.value = '';
+  const device = deviceMode === 'auto' ? '' : deviceMode;
+  const available = device ? lessons.filter(game => matchesDevice(game.id, device)) : lessons;
+  const collectionOpen = collections.render(shelf || genre || device ? 'hidden' : filter, query);
+  const browsing = !shelf && library && !collectionOpen && !query && !genre;
+  document.getElementById('genre-control').hidden = !library || !!collectionOpen;
+  chips.hidden = !browsing && !shelf?.genre;
+  for (const chip of chips.children) chip.setAttribute('aria-current', String(chip.dataset.genre === shelf?.genre));
+  document.getElementById('page-lessons').classList.toggle('shelf-open', Boolean(shelf));
+  document.getElementById('page-lessons').classList.toggle('collection-open', Boolean(collectionOpen));
+  shelfBar.hidden = !shelf;
+  toolbar.hidden = !!collectionOpen && document.documentElement.dataset.theme !== 'windows7';
+  catalogTitle.hidden = !browsing || !catalogLoaded;
+  showPlace(collectionOpen ? collections.current() : '');
+  discovery.hidden = !browsing || !catalogLoaded;
+  if (!discovery.hidden) {
+    if (keepPicks !== true || !recommendations) {
+      const pool = deviceMode === 'auto' ? lessons.filter(game => matchesDevice(game.id, detectedDevice)) : available;
+      recommendations = discover(pool, recent, favorites, day, seen, lessons, plays);
+    }
+    const { picks, last, suggested, related, more } = recommendations;
+    featuredRow('Featured', picks, settings);
+    suggestedRow('For you', suggested, settings, more);
+    relatedRow(last ? 'Because you played ' + last.name : '', related, settings);
+  }
+  const visibleLessons = shelf ? shelf.genre ? available.filter(game => categories(game.id).includes(shelf.genre)) : shelf.ids.map(id => lessons.find(game => game.id === id)).filter(Boolean) : available.filter((lesson) => {
+    const matchesSearch = lesson.name.toLocaleLowerCase().includes(query);
+    const matchesFilter =
+      (library && (!genre || categories(lesson.id).includes(genre)) && (!collectionOpen || collectionOpen.has(lesson.id))) ||
+      (filter === 'favorites' && favorites.has(lesson.id)) ||
+      (filter === 'recent' && recent.has(lesson.id));
+    return matchesSearch && matchesFilter;
+  });
+  if (shelf) {
+    const title = shelfBar.querySelector('h1');
+    if (title.dataset.title !== shelf.title) {
+      title.dataset.title = shelf.title;
+      title.textContent = shelf.title;
+    }
+    shelfBar.lastElementChild.textContent = visibleLessons.length + (visibleLessons.length === 1 ? ' game' : ' games');
+  }
+  const count = document.getElementById('lesson-count');
+  jump.hidden = !catalogLoaded;
+  jump.disabled = discovery.hidden;
+  jump.setAttribute('aria-label', discovery.hidden ? 'Matching games' : 'Go to all games');
+  count.hidden = !catalogLoaded || filter === 'your-lessons';
+  const total = `${lessons.length.toLocaleString()} ${lessons.length === 1 ? 'game' : 'games'}`;
+  count.textContent = query || !library || collectionOpen || genre || device
+    ? `${visibleLessons.length.toLocaleString()} of ${total}`
+    : total;
+  itemCount = visibleLessons.length;
+  showDetails();
+  const savedOrder = readStorage('ubichi:game-order', []);
+  const order = Array.isArray(savedOrder) ? savedOrder : [];
+  const newPorts = ['hiveswap-act-1', 'fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
+  const ranks = new Map([...newPorts, ...order].map((id, index) => [id, index]));
+  if (!shelf?.ids) {
+    if (settings.gameSort === 'default') visibleLessons.sort((a, b) => (ranks.get(a.id) ?? 1e6) - (ranks.get(b.id) ?? 1e6));
+    if (settings.gameSort === 'name')
+      visibleLessons.sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true }),
+      );
+    else if (settings.gameSort === 'recent' || filter === 'recent')
+      visibleLessons.sort((a, b) => (recent.get(b.id) || 0) - (recent.get(a.id) || 0));
+    if (settings.favoritesFirst && filter !== 'recent') visibleLessons.sort((a, b) => favorites.has(b.id) - favorites.has(a.id));
+  }
+  const grid = document.getElementById("lesson-grid");
+  grid.toggleAttribute('data-fixed', Boolean(shelf?.ids));
+  if (shelf?.genre) grid.dataset.genre = shelf.genre;
+  else delete grid.dataset.genre;
+  setYourLessonsFilter(shelf || genre || collectionOpen || device ? 'hidden' : filter, query);
+  if (filter === "your-lessons") document.getElementById("retry-lessons").hidden = true;
+  renderCards(grid, visibleLessons, settings);
   const status = document.getElementById("lesson-status");
   status.hidden = visibleLessons.length > 0;
   status.dataset.empty = !lessons.length ? 'games' : query ? 'search' : filter === 'recent' ? 'recent' : collectionOpen ? 'collection' : 'favorites';
   status.textContent = !lessons.length
     ? 'No games yet'
-    : query
-      ? 'No games found'
+    : query || device
+      ? 'No matching games'
       : filter === 'recent'
         ? 'No recent games yet'
         : collectionOpen ? 'No games in this collection' : 'No favorites yet';
@@ -280,6 +610,7 @@ function renderLessons() {
   }
   document.getElementById("lesson-sort").value = settings.gameSort;
   updateSelectionIndicators();
+  window.dispatchEvent(new Event('ubichi:games-rendered'));
 }
 function toggleFavorite(id, button) {
   if (favorites.has(id)) favorites.delete(id);
@@ -289,13 +620,15 @@ function toggleFavorite(id, button) {
   }
   saveStorage('ubichi:favorites', [...favorites]);
   if (activeLesson) setPlayerFavorite(favorites.has(activeLesson.id));
-  renderLessons();
+  renderLessons(Boolean(button?.closest('#discovery')));
 }
 for (const button of document.querySelectorAll('[data-filter]')) {
   button.addEventListener('click', () => {
     filter = button.dataset.filter;
+    picker.value = '';
+    picker.dispatchEvent(new Event('ubichi:sync'));
     collections.close();
-    renderLessons();
+    updateLibraryFilter();
   });
 }
 document.getElementById("lesson-search").addEventListener('input', (event) => {
@@ -327,6 +660,7 @@ function refreshFavorites() {
 window.addEventListener('pageshow', refreshFavorites);
 window.addEventListener('ubichi:favorites-change', refreshFavorites);
 window.addEventListener('storage', (event) => {
+  if (event.key === 'ubichi:recent' && catalogLoaded) renderLessons();
   if (event.key === null || event.key === 'ubichi:favorites') refreshFavorites();
 });
 setupPlayer({

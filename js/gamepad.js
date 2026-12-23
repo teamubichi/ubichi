@@ -12,6 +12,9 @@ function pads() {
   try { return [...(navigator.getGamepads?.() || [])].filter(pad => pad?.connected); }
   catch { return []; }
 }
+export function hasController() {
+  return pads().length > 0;
+}
 const level = button => !button ? 0 : button.pressed ? Math.max(button.value, .5) : Math.min(button.value, .49);
 function read(pad) {
   const map = maps[pad.id] || [];
@@ -91,7 +94,7 @@ function visible(el) {
 function scope() {
   let modal;
   try { modal = document.querySelector('dialog:modal'); } catch {}
-  return modal || [...document.querySelectorAll(':popover-open')].at(-1) || (player && !player.hidden && player) || document.body;
+  return modal || [...document.querySelectorAll(':is(:popover-open)')].at(-1) || (player && !player.hidden && player) || document.body;
 }
 function fire(target, key) {
   target.dispatchEvent(new KeyboardEvent('keydown', {key, code:key, bubbles:true, cancelable:true}));
@@ -159,7 +162,7 @@ function confirm() {
 }
 function back() {
   const active = document.activeElement || document.body;
-  const popover = [...document.querySelectorAll(':popover-open')].at(-1);
+  const popover = [...document.querySelectorAll(':is(:popover-open)')].at(-1);
   if (popover) { fire(popover.contains(active) ? active : popover, 'Escape'); if (popover.matches(':popover-open')) popover.hidePopover(); return; }
   let modal;
   try { modal = document.querySelector('dialog:modal'); } catch {}

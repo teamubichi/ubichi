@@ -1,5 +1,6 @@
 import { cancelRipples } from './effects.js';
 import { buzz } from './haptics.js';
+import { gamesScroller } from './scroll.js';
 export function mergeLessonOrder(allIds, stored, visible) {
   const known = new Set(allIds);
   const ordered = [...new Set([...(Array.isArray(stored) ? stored : []), ...allIds])].filter(id => known.has(id));
@@ -117,17 +118,16 @@ export function setupLessonReorder(grid, allIds) {
     if (!dragging) return;
     const bounds = grid.getBoundingClientRect();
     const point = lastPoint;
-    const viewport = grid.closest('.page-view');
+    const viewport = gamesScroller();
+    const box = viewport.getBoundingClientRect();
+    const top = Math.max(0, box.top), bottom = Math.min(innerHeight, box.bottom);
     let scroll = 0;
     if (point.x >= bounds.left && point.x <= bounds.right) {
       const edge = 110;
-      if (point.y > innerHeight - edge && bounds.bottom > innerHeight - 70) scroll = Math.ceil(18 * Math.min(1, (point.y - innerHeight + edge) / edge));
-      if (point.y < edge && bounds.top < edge && (viewport ? viewport.scrollTop : window.scrollY) > 0) scroll = -Math.ceil(18 * Math.min(1, (edge - point.y) / edge));
+      if (point.y > bottom - edge && bounds.bottom > bottom - 70) scroll = Math.ceil(18 * Math.min(1, (point.y - bottom + edge) / edge));
+      if (point.y < top + edge && bounds.top < top + edge && viewport.scrollTop > 0) scroll = -Math.ceil(18 * Math.min(1, (top + edge - point.y) / edge));
     }
-    if (scroll) {
-      if (viewport) viewport.scrollTop += scroll;
-      else window.scrollBy(0, scroll);
-    }
+    if (scroll) viewport.scrollTop += scroll;
     move(point);
     if (scroll) scrollFrame = requestAnimationFrame(autoScroll);
   }
@@ -156,7 +156,7 @@ export function setupLessonReorder(grid, allIds) {
     if (performance.now() < blockClickUntil) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, true);
   grid.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || !event.isPrimary || event.target.closest('.favorite-button')) return;
+    if (grid.hasAttribute('data-fixed') || event.button !== 0 || !event.isPrimary || event.target.closest('.favorite-button')) return;
     const card = event.target.closest(".lesson-card");
     if (!card || card.parentElement !== grid || settling.has(card)) return;
     const rect = card.getBoundingClientRect();
@@ -186,7 +186,7 @@ export function setupLessonReorder(grid, allIds) {
   });
   grid.addEventListener('keydown', event => {
     if (event.key === 'Escape' && dragging) { finish(true); return; }
-    if (!event.altKey || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    if (grid.hasAttribute('data-fixed') || !event.altKey || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
     const card = event.target.closest(".lesson-card");
     if (!card) return;
     event.preventDefault();

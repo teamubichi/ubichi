@@ -20,7 +20,7 @@
   padding: 8px 16px;
   border: 0;
   border-radius: 8px;
-  background: #262229e8;
+  background: #2b212be8;
   font-size: 13px;
   cursor: pointer;
 }
@@ -32,7 +32,7 @@
   overflow: auto;
   border: 0;
   border-radius: 16px;
-  background: #262229;
+  background: #2b212b;
   color-scheme: dark;
   touch-action: pan-y;
 }
@@ -74,7 +74,7 @@
   padding: 10px 14px;
   border: 0;
   border-radius: 8px;
-  background: #19171c;
+  background: #1c161c;
   font-size: 16px;
   user-select: text;
   -webkit-user-select: text;
@@ -110,7 +110,7 @@
   min-height: 44px;
   border: 0;
   border-radius: 8px;
-  background: #f1afcf;
+  background: #ed9ec2;
   color: #37212d !important;
   cursor: pointer;
 }
@@ -131,7 +131,7 @@
 
 .promo-dialog :focus-visible,
 .promo-button:focus-visible {
-  outline: 2px solid #f1afcf;
+  outline: 2px solid #ed9ec2;
   outline-offset: 3px;
 }
 .promo-open {

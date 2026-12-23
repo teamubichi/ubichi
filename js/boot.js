@@ -32,17 +32,33 @@ function clearRecoveryURL() {
   url.searchParams.delete(recoveryParameter);
   history.replaceState(history.state, '', url);
 }
+function restart() {
+  const url = new URL(location.href);
+  if (url.searchParams.has(recoveryParameter)) return false;
+  if (window.parent === window && history.state?.page) {
+    try {
+      sessionStorage.setItem('ubichi:game-resume', JSON.stringify({ state: history.state, time: Date.now() }));
+    } catch {}
+  }
+  url.searchParams.set(recoveryParameter, '1');
+  location.replace(url);
+  return true;
+}
 async function initialize(reload, isolate) {
   if (!('serviceWorker' in navigator) || !window.isSecureContext)
     throw new Error('Open the site over HTTPS or localhost to play.');
   const workerURL = new URL('../worker.js', import.meta.url);
   const workerOptions = { scope: new URL('./', workerURL).pathname, updateViaCache: 'none' };
+  if (reload && window.parent === window && !navigator.serviceWorker.controller) {
+    const saved = await bounded(navigator.serviceWorker.getRegistration(workerURL), 2000).catch(() => {});
+    if (saved?.active?.scriptURL === workerURL.href && restart()) return true;
+  }
   let registration;
   try {
     registration = await bounded(navigator.serviceWorker.register(workerURL, workerOptions));
   } catch (error) {
     let response;
-    try { response = await fetch(workerURL, { cache: 'no-store', signal: AbortSignal.timeout(5000) }); }
+    try { response = await fetch(workerURL, { cache: 'no-store', signal: AbortSignal.timeout?.(5000) }); }
     catch { throw new Error('The local server stopped. Start it again, then retry.'); }
     if (!response.ok || !/(?:javascript|ecmascript)/i.test(response.headers.get('content-type') || ''))
       throw new Error('Game setup could not finish. Try again.');
@@ -58,6 +74,7 @@ async function initialize(reload, isolate) {
     if (next.state === 'redundant' && !registration.active)
       throw new Error('Game setup could not finish. Try again.');
   }
+  if (!navigator.serviceWorker.controller) registration.active?.postMessage({ type: 'ubichi:activate' });
   await waitFor(() => Boolean(navigator.serviceWorker.controller), navigator.serviceWorker, 'controllerchange');
   try { sessionStorage.removeItem('ubichi:worker-reload'); } catch {}
   if (!isolate || globalThis.crossOriginIsolated) {
@@ -77,15 +94,7 @@ async function initialize(reload, isolate) {
     clearRecoveryURL();
     throw new Error('This game could not start in this browser. Try opening the site in a new tab.');
   }
-  if (window.parent === window && history.state?.page) {
-    try {
-      sessionStorage.setItem('ubichi:game-resume', JSON.stringify({ state: history.state, time: Date.now() }));
-    } catch {}
-  }
-  url.searchParams.set(recoveryParameter, '1');
-  history.replaceState(history.state, '', url);
-  location.reload();
-  return true;
+  return restart();
 }
 export function prepareLessons({ reload = true, isolate = true } = {}) {
   if (!reload && (!isolate || globalThis.crossOriginIsolated) && navigator.serviceWorker?.controller)

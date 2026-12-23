@@ -1507,7 +1507,7 @@ function setupPaintRibbon() {
     },
     Primary: () => { slot=0; }, Secondary: () => { slot=1; }, Edit: () => editColors(),
     'Zoom in': () => zoom(scale*2), 'Zoom out': () => zoom(scale/2), '100%': () => zoom(1), Fit: () => fit(),
-    'Full screen': () => document.fullscreenElement ? document.exitFullscreen() : studio.requestFullscreen(),
+    'Full screen': () => document.fullscreenElement || document.webkitFullscreenElement ? (document.exitFullscreen || document.webkitExitFullscreen)?.call(document) : (studio.requestFullscreen || studio.webkitRequestFullscreen)?.call(studio),
     'Hide controls': actions.inspect, Layers: actions.layers, Effects: actions.effects, 'Tool settings': actions.options, Pan: () => { select('pan'); if (!open('options') || !wideQuery.matches) showOptions(); }
   };
   function refresh() {
