@@ -2452,6 +2452,7 @@ html.liquid-glass #device-filters button[aria-pressed=false]:not(:hover) { backg
   .compact-track { grid-auto-columns: min(88%, 320px); }
 }
 @media (max-width: 480px) {
+  .games-header:has(#lesson-search:is(:focus, :not(:placeholder-shown))) h1 { display: none; }
   #view-lessons > .page { --featured-columns: 2; }
 }
 @media (pointer: coarse) {

@@ -1,4 +1,5 @@
 import './windows.js';
+import './aero.js';
 import './i18n.js';
 import './text-map.js';
 import './panic.js';
@@ -183,6 +184,16 @@ else if (queuedSearch) history.replaceState({ page: 'science' }, '');
 showPage();
 if (queuedSearch && history.state?.page === 'science') openScience(queuedSearch);
 const homeSearch = document.getElementById('home-search');
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.key.length !== 1 || event.key === ' ') return;
+  const root = document.documentElement;
+  if (root.dataset.page !== 'lessons' || root.classList.contains('windows-minimized') || document.activeElement?.closest('input, textarea, select, [contenteditable=true], iframe, [role=menu], .windows-start')) return;
+  if (document.querySelector('dialog[open], .windows-popup, .windows-start:not([hidden]), :is(:popover-open)')) return;
+  const input = document.getElementById('lesson-search');
+  if (!input.getClientRects().length) return;
+  input.focus();
+  if (event.key === '/') event.preventDefault();
+});
 const homeForm = homeSearch.form;
 setupAutocomplete(homeSearch, () => homeForm.requestSubmit());
 homeForm.addEventListener('submit', event => {

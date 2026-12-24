@@ -69,6 +69,11 @@ function launchLesson(lesson) {
   if (allowed === true) startLesson(lesson);
   else allowed.then(ok => { if (ok) startLesson(lesson); });
 }
+export async function launchById(id) {
+  await prepareLibrary();
+  const lesson = lessons.find(entry => entry.id === id);
+  if (lesson && activeLesson?.id !== id) launchLesson(lesson);
+}
 function startLesson(lesson) {
   const recent = readStorage('ubichi:recent', []);
   const before = Array.isArray(recent) && recent.find((entry) => entry?.id === lesson.id);
@@ -574,7 +579,7 @@ function renderLessons(keepPicks = false) {
   showDetails();
   const savedOrder = readStorage('ubichi:game-order', []);
   const order = Array.isArray(savedOrder) ? savedOrder : [];
-  const newPorts = ['hiveswap-act-1', 'fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
+  const newPorts = ['pjsk', 'hiveswap-act-1', 'fnf-vslice', 'drive-mad', 'flowfree', 'geometry-dash-world', 'geometry-dash-subzero', 'geometry-dash-meltdown', 'nathanrun', 'simulacra', 'megabonk', 'shrek-kart'].filter(id => !order.includes(id));
   const ranks = new Map([...newPorts, ...order].map((id, index) => [id, index]));
   if (!shelf?.ids) {
     if (settings.gameSort === 'default') visibleLessons.sort((a, b) => (ranks.get(a.id) ?? 1e6) - (ranks.get(b.id) ?? 1e6));

@@ -6,7 +6,7 @@ export const genres = {
   Platformers: 'super-meat-boy geometry-dash geometry-dash-world geometry-dash-subzero geometry-dash-meltdown cuphead celeste hollow-knight rain-world terraria',
   Puzzles: 'portal candy-crush-saga flowfree wheres-my-water block-blast chuchel ting-wd oneshot-wme draw-a-stickman-epic nubby-s-number-factory',
   Racing: 'beach-buggy-racing-2 beach-buggy-racing shrek-kart beamng drive-mad hcr moto-x3m happy-wheels',
-  Rhythm: 'beatblock fnf-vslice fnf-suicide-mouse geometry-dash geometry-dash-world geometry-dash-subzero geometry-dash-meltdown rhythia parappa-2 osu',
+  Rhythm: 'pjsk beatblock fnf-vslice fnf-suicide-mouse geometry-dash geometry-dash-world geometry-dash-subzero geometry-dash-meltdown rhythia parappa-2 osu',
   RPG: 'pocket-mortys earthbound omori deltarune undertale stardew-valley castle-crashers',
   Shooters: 'pixel-gun-3d ultrakill half-life bpac isaac-rebirth megabonk',
   Simulation: 'township bitlife beamng my-talking-tom my-talking-tom-2 talking-john-dog msm octodad ksp rimworld needy-streamer-overload yandere-simulator stardew-valley wobbledogs plauge',

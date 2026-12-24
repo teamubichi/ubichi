@@ -1,5 +1,14 @@
 [
   {
+    "id": "pjsk",
+    "name": "Hatsune Miku: Colorful Stage!",
+    "url": "math/pjsk/index.html?v=fit2",
+    "cover": "math/pjsk/icon.jpg",
+    "card": "math/pjsk/card.jpg",
+    "loader": true,
+    "packed": true
+  },
+  {
     "id": "beatblock",
     "name": "Beatblock",
     "url": "math/beatblock/play.html",

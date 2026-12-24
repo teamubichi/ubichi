@@ -279,6 +279,8 @@
   "js/art/select.js",
   "css/windows.css",
   "js/windows.js",
+  "css/aero.css",
+  "js/aero.js",
   "assets/windows7.webp",
   "assets/start-orb.webp",
   "assets/seven-4.ico",
