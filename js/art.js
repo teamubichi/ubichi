@@ -330,6 +330,7 @@ let anchor = null;
 for (const type of ['pointerdown', 'click']) root.addEventListener(type, event => { const target = event.target.closest?.('button'); if (target && !dialog.contains(target)) anchor = target; }, true);
 const heading = (text, plain) => el('h2', { textContent: text, tabIndex: -1, autofocus: !plain });
 function show() {
+  dialog.dataset.kind = ['art-size', 'art-menu', 'paint-brush-grid', 'paint-edit'].find(kind => dialog.querySelector('.' + kind)) || '';
   if (!dialog.open) dialog.showModal();
   const box = anchor?.isConnected ? anchor.getBoundingClientRect() : null, pad = 12, gap = 6;
   dialog.style.cssText = ''; dialog.scrollTop = 0; dialog.classList.toggle('art-center', !box?.width);

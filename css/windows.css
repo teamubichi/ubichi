@@ -495,7 +495,7 @@ html[data-theme=windows7] #page-art {
     }
     :is(.art-sheet,.art-top) button:enabled:hover:not(.art-swatches *) { background:linear-gradient(#fff9e7,#ffe69b 49%,#ffda70 50%,#fff1bc); box-shadow:inset 0 0 0 1px #e3a33a; color:#111; }
   }
-  #art-dialog:has(.art-menu):not(:has(.art-size)) {
+  #art-dialog[data-kind=art-menu]:not(.art-replay) {
     &::backdrop { background:transparent; }
     .art-menu { gap:0; background:linear-gradient(90deg,#edf3fa 29px,#c5d5e4 29px 30px,white 30px); }
     .art-menu button { min-height:26px; padding:1px 4px; gap:11px; }
@@ -504,7 +504,7 @@ html[data-theme=windows7] #page-art {
 }
 
 html[data-theme=windows7] #page-art #art-dialog {
-  &:has(.paint-brush-grid) {
+  &[data-kind=paint-brush-grid] {
     width:166px; border:1px solid #849bb4; padding:2px; border-radius:1px; background:white; box-shadow:2px 3px 6px #0005;
     &::backdrop { background:none; }
     form > .paint-brush-grid { display:grid; grid-template-columns:repeat(4,40px); margin:0; }
@@ -513,7 +513,7 @@ html[data-theme=windows7] #page-art #art-dialog {
     button:hover { background:linear-gradient(#fffae6,#ffdb79); border-color:#ffc539; }
     i { width:32px; height:32px; }
   }
-  &:has(.paint-edit) {
+  &[data-kind=paint-edit] {
     width:min(463px,calc(100vw - 16px)); padding:0 6px 6px; border:1px solid #25292e; border-radius:7px;
     background:linear-gradient(115deg,#dfe8f5ed,#cbd6e5dc 45%,#edf4fce6); -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     box-shadow:inset 0 0 0 1px #fffc,0 5px 15px #0008; color:black;
@@ -733,7 +733,7 @@ html[data-theme=windows7] {
     .art-text { height:24px; width:65px; justify-content:center; padding:0; }
     small { font:12px "Segoe UI"; color:#213750; }
   }
-  #page-art #art-dialog:has(.art-menu):not(:has(.art-size)) {
+  #page-art #art-dialog[data-kind=art-menu]:not(.art-replay) {
     width:min(215px,calc(100vw - 12px)); padding:2px; border:1px solid #979797; border-radius:0; background:#f0f0f0; box-shadow:inset 0 0 0 2px #fafafa,2px 3px 5px #0005;
     form { gap:0; grid-template-columns:minmax(0,1fr); }
     form > h2:first-child { margin:0; padding:3px 7px; background:linear-gradient(#f9fbff,#e3ebf7); font:600 12px "Segoe UI"; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border-color:#c0ccdb; }
@@ -946,7 +946,7 @@ html[data-theme=windows7] {
     [data-filter=all] { --glyph:url('../assets/seven-20.ico') center/16px; }
     [data-filter=favorites] { --glyph:url('../assets/seven-favorite.ico') center/16px; }
     [data-filter=recent] { --glyph:var(--seven-tools) -16px 0; }
-    .games-content { grid-area:3/2; overflow:hidden auto; padding:8px 10px 14px; }
+    .games-content { grid-area:3/2; overflow:hidden auto; padding:8px 10px 14px; will-change:scroll-position; }
     .browse-heading, #collections-library .collections-heading { display:flex; align-items:center; gap:2px; margin:0 0 4px; }
     #discovery section:not(:first-child), #collections-library { margin-top:14px; }
     #collections-library { margin-bottom:0; }

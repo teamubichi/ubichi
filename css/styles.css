@@ -2300,6 +2300,7 @@ html.pad-focus .select-menu button:focus { outline: none; background: var(--cont
 #games-place, #game-details { display: none; }
 #all-games-title { scroll-margin-top: 24px; margin: 30px 0 18px; color: var(--text); font-size: 21px; letter-spacing: -.4px; }
 #all-games-title:focus { outline: none; }
+#view-lessons { will-change: scroll-position; }
 #view-lessons > .page {
   --featured-columns: 7;
   --list-columns: 3;
