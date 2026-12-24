@@ -120,8 +120,8 @@ document.addEventListener('error',event=>{
 function reader(base,pack){
   const cache=new Map()
   const pending=new Map()
-  const streaming=pack?.streamOnly
-  const partLimit=pack?.files['disc.rvz'] ? 11 : pack?.files['pikmin_boot.wasm'] ? 5 : streaming ? 1 : 2
+  const streaming=pack?.streamOnly||!!pack?.blocks
+  const partLimit=pack?.files['disc.rvz'] ? 11 : pack?.files['pikmin_boot.wasm'] ? 5 : pack?.blocks ? 4 : streaming ? 1 : 2
   const queue=[]
   let active=0
   const inflated=new Map()
@@ -139,7 +139,7 @@ function reader(base,pack){
     }
     if(!pending.has(n)){
       const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
-      const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
+      const expected=pack.bins?.[n]??Math.min(pack.partSize,pack.bytes-pack.partSize*n)
       const job=(async()=>{
         if(streaming){
           if(active>=2)await new Promise(resolve=>queue.push(resolve))
@@ -174,7 +174,7 @@ function reader(base,pack){
     // download even when a mirror ignores Range and sends the entire part.
     if(pack.files['parappa2.iso']||cache.has(n)||pending.has(n))return (await chunk(n)).subarray(from,to)
     const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
-    const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
+    const expected=pack.bins?.[n]??Math.min(pack.partSize,pack.bytes-pack.partSize*n)
     for(const origin of new Set([root,raw])){
       try{
         const r=await nativeFetch(origin+path,{headers:{Range:'bytes='+from+'-'+(to-1)}})
@@ -205,7 +205,7 @@ function reader(base,pack){
       return data
     }
     const path=base.slice(root.length)+'parts/'+String(n).padStart(4,'0')+'.bin'
-    const expected=Math.min(pack.partSize,pack.bytes-pack.partSize*n)
+    const expected=pack.bins?.[n]??Math.min(pack.partSize,pack.bytes-pack.partSize*n)
     for(const origin of new Set([root,raw])){
       try{
         const x=new XMLHttpRequest()
@@ -222,12 +222,29 @@ function reader(base,pack){
       }catch{}
     }
   }
+  function unpack(data,block,at,end){
+    const [,start,stored,size]=block
+    const bytes=data.subarray(start,start+stored)
+    const decoded=stored===size?bytes:window.ubichiInflateSync(bytes,size)
+    const pos=at%pack.blockSize
+    if(decoded.length!==size||pos>=size)throw Error('Incomplete game block')
+    return decoded.subarray(pos,pos+end-at)
+  }
   function readSync(url,position=0,count=Infinity){
     const entry=lookup(url)
     if(!entry)return
     if(entry[3]&&inflated.has(nameOf(url)))return inflated.get(nameOf(url))
     const offset=entry[0]+position,length=Math.min(count,entry[1]-position),out=new Uint8Array(length)
     for(let at=offset;at<offset+length;){
+      if(pack.blocks){
+        const block=pack.blocks[Math.floor(at/pack.blockSize)]
+        const data=partSync(block[0])
+        if(!data)return
+        const bytes=unpack(data,block,at,offset+length)
+        out.set(bytes,at-offset)
+        at+=bytes.length
+        continue
+      }
       const data=partSync(Math.floor(at/pack.partSize))
       if(!data)return
       const start=at%pack.partSize,piece=data.subarray(start,start+offset+length-at)
@@ -240,9 +257,22 @@ function reader(base,pack){
     const entry=lookup(url)
     if(!entry)return load(url,options)
     const [offset,length,size,method]=entry
-    let at=offset
+    const range=new Headers(options.headers).get('range')?.match(/^bytes=(\d+)-(\d*)$/)
+    const partial=pack.blocks&&range&&!method
+    const first=partial?Number(range[1]):0,last=partial&&range[2]?Math.min(size-1,Number(range[2])):size-1
+    if(partial&&first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}})
+    let at=offset+first
     let stream=new ReadableStream({async pull(controller){
       if (!length) return controller.close()
+      if(pack.blocks){
+        const block=pack.blocks[Math.floor(at/pack.blockSize)]
+        const end=offset+(partial?last+1:length)
+        const bytes=unpack(await chunk(block[0]),block,at,end)
+        controller.enqueue(bytes)
+        at+=bytes.length
+        if(at>=end)controller.close()
+        return
+      }
       // Subnautica requests many small bundles from different 20 MB parts.
       // On localhost read only the requested bytes instead of churning full parts.
       if (streaming && base.endsWith('/subnautica/') && length < 4000000 &&
@@ -267,7 +297,7 @@ function reader(base,pack){
     const mime={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webm:'video/webm',mp4:'video/mp4',json:'application/json',png:'image/png',webp:'image/webp',jpg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',css:'text/css'}[ext]||'application/octet-stream'
     const headers={'Content-Type':mime,'Content-Length':String(size)}
     if(options.method==='HEAD')return new Response(null,{headers})
-    const range=new Headers(options.headers).get('range')?.match(/^bytes=(\d+)-(\d*)$/)
+    if(partial)return new Response(stream,{status:206,headers:{...headers,'Content-Range':'bytes '+first+'-'+last+'/'+size,'Content-Length':String(last-first+1)}})
     if(range){
       const a=Number(range[1]),b=Math.min(size-1,range[2]?Number(range[2]):size-1)
       if(a>b)return new Response(null,{status:416})
@@ -521,6 +551,12 @@ window.releaseGameFiles=()=>{
 }
 window.gamePage=async lesson=>{
   window.releaseGameFiles()
+  if(lesson.packed&&!lesson.singleFile&&isSecureContext&&location.protocol!=='file:'&&navigator.serviceWorker&&new URL(root).origin===location.origin){
+    const {prepareLessons,preparePackedScope}=await import(address('js/boot.js'))
+    if(await prepareLessons())return ''
+    await preparePackedScope(lesson.url)
+    return null
+  }
   if(lesson.singleFile){
     const source=await text(address('single-file.js',lesson.url))
     const uri=blob(source,'text/javascript')
@@ -608,6 +644,17 @@ window.gamePage=async lesson=>{
     }
   }
   let html=await text(lesson.url)
+  if(pack?.blocks&&pack.files['index.wasm.br']&&html.includes('ARECOMP_RELEASE_FILES')){
+    if(!WebAssembly.Suspending||!WebAssembly.promising)throw Error('This game needs WebAssembly JSPI.')
+    const makeURL=(data,type='text/javascript')=>{
+      const url=blob(data,type)
+      gameURLs.push(url)
+      return url
+    }
+    const {build}=await import(makeURL(await text('js/cooperative-runtime.js')))
+    window.ubichiAssets=assets
+    return build({html,assets,pack,makeURL,helper:await text('js/android-threads.js')})
+  }
   if(['pikmin','pikmin-2'].includes(lesson.id)){
     const filename=lesson.id==='pikmin'?'pikmin_boot.js':'pikmin2.js'
     if(pack.startupParts){

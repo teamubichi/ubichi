@@ -33,9 +33,23 @@
     const wrap = (tag,data) => join([[tag],uleb(data.length),data]);
     const signature = [96,4,126,127,126,126,1,127];
     const field = [6,95,95,119,97,105,116];
+    function idleSite(b,i,end){
+      if(end-i>24||b[i]!==1||b[i+1]!==1||b[i+2]!==124||b[i+3]!==16)return 0;
+      let j=leb(b,i+4)[1];
+      if(b[j]!==33||b[j+1]!==0||b[j+2]!==16)return 0;
+      j=leb(b,j+3)[1];
+      return b[j]===65&&b[j+1]===0&&b[j+2]===11&&j+3===end?j:0;
+    }
+    function safepoint(b,i,end){
+      if(end-i>32||b[i]!==0||b[i+1]!==66)return false;
+      let j=leb(b,i+2)[1];
+      for(const op of [254,16,2,0,4,64,32,0,16])if(b[j++]!==op)return false;
+      j=leb(b,j)[1];
+      return b[j]===11&&b[j+1]===11&&j+2===end;
+    }
     function rewrite(bytes, expected) {
       const result=[bytes.subarray(0,8)];
-      let type,table,start,imported=0,seen=0;
+      let type,table,ticks,start,imported=0,seen=0;
       for(let i=8;i<bytes.length;){
         const tag=bytes[i++], [len,at]=leb(bytes,i);
         i=at+len;
@@ -58,6 +72,10 @@
           const item=tag===1?signature:tag===4?[112,1,1,1]:[...field,1,...uleb(table)];
           data=join([uleb(n+1),bytes.subarray(p,i),item]);
         }
+        if(tag===6&&expected===undefined){
+          ticks=uleb(n);
+          data=join([uleb(n+1),bytes.subarray(p,i),[127,1,65,0,11]]);
+        }
         if(tag===10){
           const bodies=[uleb(n)];
           let j=p;
@@ -68,13 +86,16 @@
             // The data segment initializer runs synchronously before the
             // table can be populated. Instances are created serially.
             if(k+imported!==start)for(let x=begin;x<end-3;x++){
-              if(bytes[x]!==254||bytes[x+1]!==1||bytes[x+2]!==2)continue;
+              if(bytes[x]!==254||bytes[x+1]!==1||bytes[x+2]!==2||expected===undefined&&bytes[x+3]!==0)continue;
               const [offset,next]=leb(bytes,x+3);
               const imm=uleb(offset);
               if(imm.at(-1)&64){imm[imm.length-1]|=128;imm.push(0);}
               chunks.push(bytes.subarray(from,x),[66,...imm,65,0,17,...uleb(type),...uleb(table)]);
               seen++;from=next;x=next-1;
             }
+            const idle=expected===undefined&&idleSite(bytes,begin,end);
+            if(idle){chunks.push(bytes.subarray(from,idle),[66,127,65,0,66,0,66,0,65,0,17,...uleb(type),...uleb(table),26]);from=idle;}
+            if(ticks&&safepoint(bytes,begin,end)){chunks.push([0,35,...ticks,65,1,106,36,...ticks,35,...ticks,65,255,7,113,69,4,64,66,126,65,0,32,0,66,0,65,0,17,...uleb(type),...uleb(table),26,11]);from=begin+1;}
             chunks.push(bytes.subarray(from,end));
             const body=join(chunks);
             bodies.push(uleb(body.length),body);
@@ -84,13 +105,15 @@
         }
         result.push(wrap(tag,data));
       }
-      if(seen!==expected)throw Error('Unexpected Memory64 wait sites: '+seen);
+      if(expected!==undefined&&seen!==expected)throw Error('Unexpected Memory64 wait sites: '+seen);
       return W.compile(join(result));
     }
     const adapter = new Compiled(new Uint8Array([0,97,115,109,1,0,0,0,
       ...section(1,[1,...signature]),...section(2,[1,0,0,0,0]),...section(7,[1,0,0,0])]));
     const pendingWaits = new Set();
-    let stopped=false;
+    let stopped=false,turn=0;
+    const turns=[],door=new MessageChannel();
+    door.port1.onmessage=()=>turns.shift()();
     function stop(){
       stopped=true;
       for(const {words,index} of pendingWaits)Atomics.notify(words,index);
@@ -98,10 +121,24 @@
     }
     window.addEventListener('pagehide',stop,{once:true});
     function attach(instance,mem){
-      const words=new Int32Array(mem.buffer);
+      let words=new Int32Array(mem.buffer);
+      const regs=new Int32Array(64);
       const wait=new W.Suspending((address,value,ns,offset)=>{
         if(stopped)throw Error('Guest stopped');
-        const index=Number(address+offset)/4;
+        if(address===-1n)return new Promise(resolve=>setTimeout(resolve,0)).then(()=>{if(stopped)throw Error('Guest stopped');return 0;});
+        if(address===-2n){
+          if(words.buffer!==mem.buffer)words=new Int32Array(mem.buffer);
+          const at=Number(ns)/4;
+          let idle=true;
+          for(let i=0;i<64;i++)if(regs[i]!==words[at+i]){idle=false;regs[i]=words[at+i];}
+          if(!idle&&performance.now()<turn)return 0;
+          return new Promise(resolve=>{
+            if(!idle){turns.push(resolve);door.port2.postMessage(0);return;}
+            const timer=setTimeout(resolve,4);
+            globalThis.scheduler?.postTask?.(()=>{clearTimeout(timer);resolve();},{priority:'background'});
+          }).then(()=>{if(stopped)throw Error('Guest stopped');turn=performance.now()+1;return 0;});
+        }
+        if(words.buffer!==mem.buffer)words=new Int32Array(mem.buffer);const index=Number(address+offset)/4;
         const r=Atomics.waitAsync(words,index,value,ns<0n?Infinity:Number(ns)/1e6);
         const code=s=>s==='ok'?0:s==='not-equal'?1:2;
         if(!r.async)return code(r.value);
