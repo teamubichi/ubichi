@@ -3,28 +3,28 @@ import './aero.js';
 import './i18n.js';
 import './text-map.js';
 import './panic.js';
-import './controls.js';
-import './gamepad.js';
+import './ctl.js';
+import './pad.js';
 import './glass.js';
-import './phone-glass.js';
+import './pglass.js';
 import './tabs.js';
 import { setupMotion, updateSelectionIndicators } from './motion.js';
 import { applyCursor } from './cursor.js';
 import { setupTooltip } from './tooltip.js';
 import './mma.js';
-import { setupAutocomplete } from './autocomplete.js';
+import { setupAutocomplete } from './acomp.js';
 import { setupSmoothScroll } from './scroll.js';
 import { setupPageTransitions } from './pages.js';
-import { createPageIndicator } from './indicator.js';
+import { createPageIndicator } from './ind.js';
 import { setupTrackpadNavigation } from './swipes.js';
-import { buzz } from './haptics.js';
+import { buzz } from './hap.js';
 const { getSettings, refreshSettings, searchEngines } = window.ubichiPreferences;
 const requestedImport = new URL(location.href).searchParams.get('programs');
 const requestedGame = new URL(location.href).searchParams.get('game');
 const scrolling = setupSmoothScroll(getSettings);
 const siteNav = document.querySelector('.site-nav');
 const pageTransitions = setupPageTransitions(getSettings, (from, to) => {
-  if (getSettings().theme !== 'windows7' && siteNav.dataset.dragTarget !== to) return createPageIndicator(from, to);
+  if (!document.documentElement.classList.contains('plain-controls') && siteNav.dataset.dragTarget !== to) return createPageIndicator(from, to);
 });
 const navigation = { page: document.documentElement.dataset.page };
 let lessonsModule;
@@ -57,13 +57,14 @@ setupTrackpadNavigation({
 async function preparePage(page) {
   let module;
   if (page === "lessons" || page === "lesson") {
-    lessonsModule ||= import("./lessons.js").catch(error => { lessonsModule = undefined; throw error; });
+    lessonsModule ||= import("./lsn.js").catch(error => { lessonsModule = undefined; throw error; });
     module = await lessonsModule;
     if (page === "lessons") {
       if (module.prepareLibrary) await module.prepareLibrary();
       else module.enterLessons();
     }
   }
+  if (page === "lesson") await module.loadPlayer();
   if (page === 'art') await import('./art.js');
   if (page === 'settings') {
     settingsModule ||= import('./settings.js').catch(error => { settingsModule = undefined; throw error; });
@@ -240,7 +241,7 @@ function setupNavDrag(select, busy, hideTooltip) {
   const nav = siteNav;
   let drag, frame = 0, suppressClick = false;
   nav.addEventListener('pointerdown', event => {
-    if (document.documentElement.dataset.theme === 'windows7') return;
+    if (document.documentElement.classList.contains('plain-controls')) return;
     if (!event.isPrimary || event.button !== 0 || drag) return;
     suppressClick = false;
     const button = event.target.closest('button[aria-current="page"]');

@@ -64,6 +64,7 @@ const valid = (w, h, n = 1) => Number.isInteger(w) && Number.isInteger(h) && w >
 root.innerHTML = `
 <section id="art-gallery">
   <header><h1>Art</h1><button type="button" class="art-text" data-act="import">${icon('file_upload')}Import</button><button type="button" class="art-main" data-act="new">${icon('add')}New</button></header>
+  <section class="art-loved" aria-labelledby="art-loved-title"><h2 id="art-loved-title">Favorite artwork</h2><div></div></section>
   <div class="art-library"><strong>My drawings</strong><small id="art-count"></small><select id="art-order" aria-label="Sort drawings"><option value="recent">Last edited</option><option value="name">Name</option><option value="time">Drawing time</option></select></div>
   <div id="art-empty" hidden><b>No artwork yet</b><span>Start a canvas or import a picture, PSD or ibisPaint file</span></div>
   <div id="art-grid"></div>
@@ -254,11 +255,20 @@ function settle() {
   drop();
 }
 $('#art-order').onchange = () => list().catch(() => notice('Could not load drawings'));
+function showFavorites(records) {
+  const loved = records.filter(record => record.favorite).sort((a, b) => b.updated - a.updated);
+  $('.art-loved > div').replaceChildren(...(loved.length ? loved.map(record => {
+    const image = el('img', { alt: '', className: record.transparent ? 'art-transparent' : '' });
+    if (record.preview instanceof Blob) { const url = URL.createObjectURL(record.preview); image.onload = image.onerror = () => URL.revokeObjectURL(url); image.src = url; }
+    return el('button', { type: 'button', title: record.name, 'aria-label': 'Open ' + record.name, style: '--ratio:' + clamp(record.w / record.h, .55, 1.85), onclick: () => openRecord(record).catch(() => notice('Could not open this artwork')) }, image);
+  }) : [el('p', { className: 'art-note', textContent: 'Tap the heart on a drawing to keep it here' })]));
+}
 async function list() {
   const token = ++galleryToken, records = await store('getAll');
   if (token !== galleryToken) return;
   $('#art-empty').hidden = !!records.length;
   $('#art-count').textContent = records.length;
+  showFavorites(records);
   const order = $('#art-order').value;
   records.sort((a, b) => order === 'name' ? a.name.localeCompare(b.name, undefined, { numeric: true }) : order === 'time' ? (b.elapsed || 0) - (a.elapsed || 0) : b.updated - a.updated);
   grid.replaceChildren(...records.map(record => {
@@ -274,7 +284,10 @@ async function list() {
     } }, duration(record.elapsed)) : null;
     if (record.preview instanceof Blob) { const url = URL.createObjectURL(record.preview); image.onload = image.onerror = () => URL.revokeObjectURL(url); image.src = url; }
     return el('article', { style: '--ratio:' + clamp(ratio, .55, 1.85) }, el('button', { type: 'button', className: 'art-open', 'aria-label': 'Open ' + record.name, onclick: () => openRecord(record).catch(() => notice('Could not open this artwork')) }, image), replay,
-      el('span', { title: date.toLocaleString() }, record.name, el('small', { textContent: stamp + ' · ' + record.w + ' × ' + record.h })), iconButton('more_horiz', 'Options', () => recordOptions(record)));
+      el('span', { title: date.toLocaleString() }, record.name, el('small', { textContent: stamp + ' · ' + record.w + ' × ' + record.h })), iconButton(record.favorite ? 'favorite_filled' : 'favorite', record.favorite ? 'Unfavorite' : 'Favorite', () => attempt(async () => {
+        await store('put', { ...record, favorite: !record.favorite }); await list();
+        grid.querySelector(`[data-heart="${record.id}"]`)?.focus({ preventScroll: true });
+      }), { 'data-heart': record.id, 'aria-pressed': String(!!record.favorite) }), iconButton('more_horiz', 'Options', () => recordOptions(record)));
   }));
 }
 async function openRecord(record, imported = false) {
@@ -289,7 +302,7 @@ async function openRecord(record, imported = false) {
     restored.push({ ...l, visible: item.visible !== false, alpha: clamp(Number(item.alpha) || 0, 0, 1), mode: validMode(item.mode), clip: item.clip === true, lock: item.lock === true });
   }
   const frames = imported && Array.isArray(record.frames) ? await Promise.all(record.frames.slice(-120).filter(f => typeof f === 'string' && /^data:image\/(webp|png);base64,/.test(f)).map(async f => (await fetch(f)).blob())) : record.frames;
-  start({ frames, elapsed: record.elapsed, id: imported ? crypto.randomUUID() : record.id, w, h, name: String(record.name).slice(0, 80), layers: restored, transparent: !!record.transparent }, record.active | 0, imported);
+  start({ frames, elapsed: record.elapsed, id: imported ? crypto.randomUUID() : record.id, w, h, name: String(record.name).slice(0, 80), layers: restored, transparent: !!record.transparent, favorite: !imported && record.favorite === true }, record.active | 0, imported);
 }
 function resizeView() {
   view.width = project.w; view.height = project.h;
@@ -322,7 +335,7 @@ async function leave() {
 function recordOptions(record) {
   menu(record.name, [
     ['edit', 'Rename', '', () => ask('Rename', record.name, async name => { await store('put', { ...record, name }); await list(); })],
-    ['content_copy', 'Duplicate', '', async () => { await store('put', { ...record, id: crypto.randomUUID(), name: (record.name + ' copy').slice(0, 80), updated: Date.now() }); await list(); }],
+    ['content_copy', 'Duplicate', '', async () => { await store('put', { ...record, id: crypto.randomUUID(), favorite: false, name: (record.name + ' copy').slice(0, 80), updated: Date.now() }); await list(); }],
     ['delete', 'Delete', '', () => form('Delete this artwork?', [note('This removes it from this device')], 'Delete', async () => { await store('delete', record.id); await list(); })],
   ], record.w + ' × ' + record.h + ' pixels');
 }
@@ -1446,7 +1459,7 @@ function setupPaintRibbon() {
   const brushNames = ['Brush','Calligraphy brush 1','Calligraphy brush 2','Airbrush','Oil brush','Crayon','Marker','Natural pencil','Watercolor brush'];
   const paintBrushes = ['Pen','Calligraphy','Calligraphy','Airbrush','Oil','Crayon','Highlighter','Pencil','Watercolor'].map(name=>builtIn.find(b=>b.name===name));
   function brushIcon(icon,i) {
-    icon.style.background = 'url("assets/paint-brushes.webp") '+(-90.24-i%4*40.16)+'px '+(-77.44-Math.floor(i/4)*40.16)+'px / 256px auto no-repeat';
+    icon.style.background = 'url("assets/pb.webp") '+(-90.24-i%4*40.16)+'px '+(-77.44-Math.floor(i/4)*40.16)+'px / 256px auto no-repeat';
   }
   function brushMenu() {
     const form = dialog.querySelector('form');

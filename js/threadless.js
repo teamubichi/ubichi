@@ -7,7 +7,7 @@
   globalThis.SharedArrayBuffer ??= Shared;
   const compile = W.compile, instantiate = W.instantiate;
   const patched = new WeakMap(), sources = new Map(), waiters = [];
-  let memory, view = new Int32Array(0), main, direct = false, suspendable = false, busy = false, queued = false, timer = 0, slice = 0;
+  let direct = false, suspendable = false, busy = false, queued = false, timer = 0, slice = 0;
   let ids = 0;
   window.threadless = { bridge: (name, signature, build) => bridges.set(name, { signature, build }) };
 
@@ -19,7 +19,8 @@
   const skip = (b, i) => { const [n, j] = leb(b, i); return j + n; };
   const limits = (b, i) => { const flags = b[i]; let j = leb(b, i + 1)[1]; if (flags & 1) j = leb(b, j)[1]; return j; };
   const kind = value => Object.prototype.toString.call(value).slice(20, -1);
-  const heap = () => { const buffer = memory.buffer; if (view.buffer !== buffer) view = new Int32Array(buffer); return view; };
+  const mains = new WeakMap();
+  const heap = owner => { const buffer = owner.memory.buffer; if (owner.view?.buffer !== buffer) owner.view = new Int32Array(buffer); return owner.view; };
 
   // Memory64 guests use inline atomic waits instead of Emscripten's futex
   // functions. A private table keeps all existing function indices stable.
@@ -161,7 +162,7 @@
       i = x + r;
     }
     let imported = 0, now = -1;
-    const invokes = {}, text = (from, to) => new TextDecoder().decode(b.subarray(from, to));
+    const invokes = {}, calls = {}, text = (from, to) => new TextDecoder().decode(b.subarray(from, to));
     if (imports) {
       let [n, i] = leb(b, imports.start);
       while (n--) {
@@ -172,6 +173,7 @@
           const [type, next] = leb(b, i), label = text(leb(b, field)[1], i - 1);
           if (label === 'emscripten_get_now') now = imported;
           if (label.startsWith('invoke_') && text(leb(b, from)[1], field) === 'env' && /^(12[4-7](,12[4-7])*)?:(12[4-7])?$/.test(signatures[type])) invokes[label] = signatures[type];
+          calls[label] = signatures[type];
           imported++;
           i = next;
         } else if (k === 1) i = limits(b, i + 1); else if (k === 2) i = limits(b, i); else if (k === 3) i += 2; else i = leb(b, i + 1)[1];
@@ -182,7 +184,7 @@
     const bodies = [];
     for (let [n, i] = leb(b, body.start); n--;) { const [size, start] = leb(b, i); bodies.push([i, start, start + size]); i = start + size; }
     const found = {};
-    const want = ['emscripten_futex_wait', 'emscripten_futex_wake', 'sched_yield'];
+    const turns = window.threadless.turns ?? [], want = ['emscripten_futex_wait', 'emscripten_futex_wake', 'sched_yield', ...turns];
     for (const part of parts) {
       if (part.id || b[part.start] !== 4 || String.fromCharCode(...b.subarray(part.start + 1, part.start + 5)) !== 'name') continue;
       for (let i = part.start + 5; i < part.end;) {
@@ -210,14 +212,15 @@
     const wakeCallType = voidWake ? signatures.indexOf(pointer + ',127:127') : wakeType;
     if (signatures[waitType] !== pointer + ',127,124:127' || signatures[wakeCallType] !== pointer + ',127:127') return null;
     const at = leb(b, table.start)[1], flags = b[at + 1];
-    if (b[at] !== 0x70 || flags & 4) return null;
+    if (b[at] !== 0x70) return null;
+    const place = flags & 4 ? 0x42 : 0x41;
     const [min, j] = leb(b, at + 2);
     let tail = j, max = Infinity;
     if (flags & 1) [max, tail] = leb(b, j);
-    const resized = section(4, [...b.subarray(table.start, at + 1), flags, ...uleb(min), ...(flags & 1 ? uleb(Math.max(max, min + 3)) : []), ...b.subarray(tail, table.end)]);
+    const resized = section(4, [...b.subarray(table.start, at + 1), flags, ...uleb(min), ...(flags & 1 ? uleb(Math.max(max, min + 4)) : []), ...b.subarray(tail, table.end)]);
     const replace = new Map([
-      [wait, code([0x20, 0, 0x20, 1, 0x20, 2, 0x41, ...sleb(min), 0x11, ...uleb(waitType), 0])],
-      [wake, code([0x20, 0, 0x20, 1, 0x41, ...sleb(min + 1), 0x11, ...uleb(wakeCallType), 0, ...(voidWake ? [0x1a] : [])])],
+      [wait, code([0x20, 0, 0x20, 1, 0x20, 2, place, ...sleb(min), 0x11, ...uleb(waitType), 0])],
+      [wake, code([0x20, 0, 0x20, 1, place, ...sleb(min + 1), 0x11, ...uleb(wakeCallType), 0, ...(voidWake ? [0x1a] : [])])],
     ]);
     const callsIn = k => { const [, start, end] = bodies[k], out = new Set(); for (let i = start; i < end - 1; i++) if (b[i] === 0x10) out.add(leb(b, i + 1)[0]); return out; };
     const yielding = () => {
@@ -233,7 +236,17 @@
       return hits.length === 1 ? hits[0] : undefined;
     };
     const yields = found.sched_yield ?? yielding();
-    if (yields !== undefined && signatures[typeIndex[yields]] === ':127') replace.set(yields, code([...(pointer === '126' ? [0x42] : [0x41]), ...sleb(-1), 0x41, 0, 0x44, 0, 0, 0, 0, 0, 0, 0, 0, 0x41, ...sleb(min), 0x11, ...uleb(waitType), 0, 0x1a, 0x41, 0]));
+    if (yields !== undefined && signatures[typeIndex[yields]] === ':127') replace.set(yields, code([...(pointer === '126' ? [0x42] : [0x41]), ...sleb(-1), 0x41, 0, 0x44, 0, 0, 0, 0, 0, 0, 0, 0, place, ...sleb(min), 0x11, ...uleb(waitType), 0, 0x1a, 0x41, 0]));
+    const asking = signatures.indexOf(':127');
+    if (asking >= 0) for (const name of turns) {
+      const k = found[name];
+      if (!(k >= 0) || replace.has(k)) continue;
+      const [, start, end] = bodies[k];
+      let [n, i] = leb(b, start);
+      while (n--) i = leb(b, i)[1] + 1;
+      const ask = [place, ...sleb(min + 3), 0x11, ...uleb(asking), 0, 0x04, 0x40, pointer === '126' ? 0x42 : 0x41, ...sleb(-1), 0x41, 0, 0x44, 0, 0, 0, 0, 0, 0, 0, 0, place, ...sleb(min), 0x11, ...uleb(waitType), 0, 0x1a, 0x0b];
+      replace.set(k, [...uleb(end - start + ask.length), ...b.subarray(start, i), ...ask, ...b.subarray(i, end)]);
+    }
     const pieces = [];
     let from = body.start;
     bodies.forEach(([head, , end], k) => { if (replace.has(k)) { pieces.push(b.subarray(from, head), new Uint8Array(replace.get(k))); from = end; } });
@@ -250,21 +263,21 @@
     const proxies = {}, exported = get(7);
     if (exported) for (let [n, i] = leb(b, exported.start); n--;) {
       const [length, j] = leb(b, i), label = new TextDecoder().decode(b.subarray(j, j + length)), [index, k] = leb(b, j + length + 1);
-      if (b[j + length] === 0 && /^_emscripten_run_(js_on_main_thread|on_main_thread_js)$/.test(label) && index >= imported) proxies[label] = signatures[typeIndex[index - imported]];
+      if (b[j + length] === 0 && /^_emscripten_run_(js_on_main_thread|on_main_thread_js|in_main_runtime_thread_js)$/.test(label) && index >= imported) proxies[label] = signatures[typeIndex[index - imported]];
       i = k;
     }
-    return { bytes: out, slot: min, pointer: Number(pointer), proxies, invokes };
+    return { bytes: out, slot: min, pointer: Number(pointer), proxies, invokes, calls, wide: place === 0x42 };
   }
   const channel = new MessageChannel();
   channel.port1.onmessage = () => { queued = false; slice = performance.now() + 8; pick(); };
   const schedule = () => { if (!queued) { queued = true; channel.port2.postMessage(0); } };
   const next = () => { if (!busy) performance.now() < slice ? pick() : schedule(); };
   function pick() {
-    if (busy || !memory) return;
-    const now = performance.now(), words = heap();
+    if (busy) return;
+    const now = performance.now();
     let soonest = Infinity;
     for (let k = 0; k < waiters.length; k++) {
-      const w = waiters[k], changed = w.woken || Atomics.load(words, w.address >>> 2) !== w.value, late = now >= w.until;
+      const w = waiters[k], changed = w.woken || Atomics.load(heap(w.owner), w.address / 4) !== w.value, late = now >= w.until;
       if (changed || late || now - w.since > 100) {
         waiters.splice(k, 1);
         busy = true;
@@ -279,24 +292,24 @@
 
   function hold(address, value, ms, owner) {
     if (address === -1) return 0;
-    if (Atomics.load(heap(), address >>> 2) !== value) return -6;
+    if (Atomics.load(heap(owner), address / 4) !== value) return -6;
     return -73;
   }
   function wait(address, value, ms, owner) {
     if (address === -1) {
       suspendable = busy = false;
       const now = performance.now();
-      return new Promise(resolve => { waiters.push({ address, since: now, until: now, resolve, woken: true }); next(); });
+      return new Promise(resolve => { waiters.push({ address, owner, since: now, until: now, resolve, woken: true }); next(); });
     }
-    if (Atomics.load(heap(), address >>> 2) !== value) return direct = true, -6;
+    if (Atomics.load(heap(owner), address / 4) !== value) return direct = true, -6;
     suspendable = busy = false;
     const since = performance.now();
-    return new Promise(resolve => { waiters.push({ address, value, since, until: since + ms, resolve, woken: false }); next(); });
+    return new Promise(resolve => { waiters.push({ address, value, owner, since, until: since + ms, resolve, woken: false }); next(); });
   }
-  function wake(address, count) {
+  function wake(address, count, owner) {
     let woken = 0;
-    for (const w of waiters) if (w.address === address && !w.woken && woken < count) { w.woken = true; woken++; }
-    woken += Atomics.notify(heap(), address >>> 2, count);
+    for (const w of waiters) if (w.address === address && w.owner.memory === owner.memory && !w.woken && woken < count) { w.woken = true; woken++; }
+    woken += Atomics.notify(heap(owner), address / 4, count);
     if (woken) schedule();
     return woken;
   }
@@ -319,13 +332,14 @@
   let started = 0;
   const resume = () => { if (direct) direct = false; else { suspendable = true; started = performance.now(); } }, done = () => { suspendable = false; }, can = () => suspendable ? 1 : 0;
   const due = () => suspendable && performance.now() - started > 8;
+  const spot = a => typeof a === 'bigint' ? Number(a) : a === -1 ? a : a >>> 0;
   const helperFor = (owner, p) => new Instance(helperModules[p] ??= new Compiled(helperBytes(p)), { t: {
-    w: new W.Suspending((a, v, ms) => wait(Number(a), v, ms, owner)),
-    n: (a, count) => wake(Number(a), count),
+    w: new W.Suspending((a, v, ms) => wait(spot(a), v, ms, owner)),
+    n: (a, count) => wake(spot(a), count, owner),
     r: resume, d: done, c: can,
-    s: (a, v, ms) => hold(Number(a), v, ms, owner),
+    s: (a, v, ms) => hold(spot(a), v, ms, owner),
   } }).exports;
-  const runner = p => runners[p] ??= (h => ({ t: h.t, a: W.promising(h.a), b: W.promising(h.b), v: W.promising(h.v) }))(helperFor('none', p));
+  const runner = p => runners[p] ??= (h => ({ t: h.t, a: W.promising(h.a), b: W.promising(h.b), v: W.promising(h.v) }))(helperFor({}, p));
 
   // A port with its own frame loop can park its main WebAssembly call during
   // a condition-variable wait, letting cooperative workers make progress.
@@ -334,8 +348,10 @@
     return async (...args) => {
       suspendable = true;
       started = performance.now();
+      let promise;
+      try { promise = run(...args); } finally { suspendable = false; }
       try {
-        return await run(...args);
+        return await promise;
       } finally {
         suspendable = busy = false;
         next();
@@ -354,7 +370,7 @@
   }
   const shield = fn => function (...args) { const outer = suspendable; suspendable = false; const value = fn.apply(this, args); suspendable = outer; return value; };
   const report = error => { if (error !== 'unwind' && error?.name !== 'ExitStatus') console.error(error); };
-  const primary = { id: 'main' };
+  const primary = () => ({ primary: true });
   const listOf = text => text ? text.split(',').map(Number) : [];
   const label = text => [...uleb(text.length), ...new TextEncoder().encode(text)];
   const typeOf = signature => { const [params, results] = signature.split(':').map(listOf); return [0x60, params.length, ...params, results.length, ...results]; };
@@ -392,7 +408,16 @@
       ...section(10, [...uleb(names.length), ...bodies])]);
   }
   const bridges = new Map();
-  function guard(module, imports, owner = primary) {
+  const leave = () => { suspendable = busy = false; next(); }, back = () => { direct = false; suspendable = true; started = performance.now(); };
+  function pausing(signature, call) {
+    const [params, results] = signature.split(':').map(listOf), n = params.length;
+    const ops = [1, 1, 127, 0x10, 1, 0x21, ...uleb(n), 0x10, 2, ...params.flatMap((_, i) => [0x20, ...uleb(i)]), 0x10, 0, 0x20, ...uleb(n), 0x04, 0x40, 0x10, 3, 0x0b, 0x0b];
+    return new Instance(new Compiled(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0,
+      ...section(1, [3, ...typeOf(signature), 0x60, 0, 1, 127, 0x60, 0, 0]),
+      ...section(2, [4, ...['f', 'c', 'l', 'b'].flatMap((name, k) => [...label('e'), ...label(name), 0, [0, 1, 2, 2][k]])]),
+      ...section(3, [1, 0]), ...section(7, [1, ...label('g'), 0, 4]), ...section(10, [1, ...uleb(ops.length), ...ops])])), { e: { f: call, c: can, l: leave, b: back } }).exports.g;
+  }
+  function guard(module, imports, owner) {
     const info = patched.get(module);
     if (!info || !imports) return imports;
     const exported = new Set(Compiled.exports(module).map(entry => entry.name)), env = imports.env ?? {}, late = [];
@@ -407,6 +432,10 @@
     }
     const wrapped = new Map();
     const wrap = (key, value) => {
+      if (value instanceof W.Suspending && info.calls[key]) {
+        if (!wrapped.has(value)) wrapped.set(value, pausing(info.calls[key], value));
+        return wrapped.get(value);
+      }
       if (typeof value !== 'function' || /^\d+$/.test(value.name) && /\[native code\]/.test(Function.prototype.toString.call(value))) return value;
       if (!wrapped.has(value)) {
         const safe = shield(value);
@@ -427,7 +456,7 @@
     const save = exports.emscripten_stack_get_current ?? exports.stackSave, restore = exports._emscripten_stack_restore ?? exports.stackRestore;
     let invoking, pending;
     for (const item of late.late) {
-      if (item.build) { late.slots.set(item.slot, item.build({ table, memory, win: owner.win ?? window, original: shield(env[item.name]), exports, due, pause: own.w })); continue; }
+      if (item.build) { late.slots.set(item.slot, item.build({ table, memory: owner.memory, win: owner.win ?? window, original: shield(env[item.name]), exports, due, pause: own.w })); continue; }
       if (!invoking) {
         const names = Object.keys(invokes).filter(name => typeof env[name] === 'function'), first = listOf(invokes[names[0]].split(':')[0])[0], original = env[names[0]];
         table.set(slot + 2, wasmFunction(':', () => { throw pending; }));
@@ -438,19 +467,20 @@
       late.slots.set(item.slot, invoking[item.name]);
     }
   }
-  function adapt(instance, module, imports, owner = primary) {
+  function adapt(instance, module, imports, owner) {
     const info = patched.get(module);
     if (!info) return instance;
-    const { slot, pointer, proxies } = info;
+    const { slot, pointer, proxies, wide } = info, index = value => wide ? BigInt(value) : value;
     const exports = instance.exports, values = Object.values(exports);
     const table = values.find(value => kind(value) === 'Table');
-    memory ??= Object.values(imports?.env ?? {}).find(value => kind(value) === 'Memory') ?? values.find(value => kind(value) === 'Memory');
-    if (table.grow(3) !== slot) throw Error('Unexpected thread table');
-    const own = helperFor(owner.id, pointer), late = owner.late;
+    owner.memory ??= Object.values(imports?.env ?? {}).find(value => kind(value) === 'Memory') ?? values.find(value => kind(value) === 'Memory');
+    if (Number(table.grow(index(4))) !== slot) throw Error('Unexpected thread table');
+    const own = helperFor(owner, pointer), late = owner.late;
     owner.late = undefined;
-    table.set(slot, own.w);
-    table.set(slot + 1, own.n);
-    if (owner === primary) main ??= imports;
+    table.set(index(slot), own.w);
+    table.set(index(slot + 1), own.n);
+    if (window.threadless.turns) table.set(index(slot + 3), wasmFunction(':127', () => due() ? 1 : 0));
+    if (owner.primary) mains.set(owner.memory, imports);
     if (late) bind(late, instance, imports, info, table, owner, own);
     const get = Object.getPrototypeOf(table).get, wrappers = new Map();
     table.get = function (index) {
@@ -470,9 +500,11 @@
       });
       return wrappers.get(at) ?? fn;
     };
-    if (owner === primary) return instance;
-    const local = { ...exports }, receive = main.env._emscripten_receive_on_main_thread_js;
+    if (owner.primary) return instance;
+    const main = mains.get(owner.memory);
+    const local = { ...exports }, receive = main?.env?._emscripten_receive_on_main_thread_js;
     const native = (name, fn) => wasmFunction(proxies[name], fn);
+    if (proxies._emscripten_run_in_main_runtime_thread_js) local._emscripten_run_in_main_runtime_thread_js = native('_emscripten_run_in_main_runtime_thread_js', main.env.emscripten_receive_on_main_thread_js);
     if (proxies._emscripten_run_js_on_main_thread) local._emscripten_run_js_on_main_thread = native('_emscripten_run_js_on_main_thread', (index, code, count, args) => receive(index, code, exports.pthread_self(), count, args));
     if (proxies._emscripten_run_on_main_thread_js) local._emscripten_run_on_main_thread_js = native('_emscripten_run_on_main_thread_js', (index, count, args) => receive(index, exports.pthread_self(), count, args));
     return Object.create(Object.getPrototypeOf(instance), { exports: { value: local } });
@@ -481,17 +513,18 @@
   W.compile = async source => {
     const out = patch(source);
     const module = await compile(out ? out.bytes : source);
-    if (out) patched.set(module, { slot: out.slot, pointer: out.pointer, proxies: out.proxies, invokes: out.invokes });
+    if (out) patched.set(module, { slot: out.slot, pointer: out.pointer, proxies: out.proxies, invokes: out.invokes, calls: out.calls, wide: out.wide });
     return module;
   };
   W.instantiate = async (source, imports) => {
-    if (source instanceof Compiled) return adapt(await instantiate(source, guard(source, imports)), source, imports);
+    const owner = primary();
+    if (source instanceof Compiled) return adapt(await instantiate(source, guard(source, imports, owner)), source, imports, owner);
     const module = await W.compile(source);
-    return { module, instance: adapt(await instantiate(module, guard(module, imports)), module, imports) };
+    return { module, instance: adapt(await instantiate(module, guard(module, imports, owner)), module, imports, owner) };
   };
   W.compileStreaming = async source => W.compile(await bytesOf(source));
   W.instantiateStreaming = async (source, imports) => W.instantiate(await bytesOf(source), imports);
-  W.Instance = function (module, imports) { return adapt(new Instance(module, guard(module, imports)), module, imports); };
+  W.Instance = function (module, imports) { const owner = primary(); return adapt(new Instance(module, guard(module, imports, owner)), module, imports, owner); };
   W.Instance.prototype = Instance.prototype;
   const notify = Atomics.notify;
   Atomics.notify = (...args) => { const woken = notify(...args); schedule(); return woken; };
@@ -523,6 +556,7 @@
       const thread = this, win = this.win = frame.contentWindow, realm = win.WebAssembly;
       const run = text => { const script = win.document.createElement('script'); script.textContent = text; win.document.head.appendChild(script); script.remove(); };
       this.onmessage = this.onerror = null;
+      this.listeners = {};
       win.name = options?.name || 'em-pthread';
       win.WorkerGlobalScope = function () {};
       win.SharedArrayBuffer ??= Shared;
@@ -530,7 +564,7 @@
       win.postMessage = data => {
         // Asynchronous Emscripten workers announce readiness after instantiation.
         if (data?.cmd === 'loaded') this.loaded();
-        post(() => this.onmessage?.({ data, target: this }));
+        this.emit('message', { data, target: this });
       };
       win.close = () => {};
       win.fetch = (...args) => fetch(...args);
@@ -553,7 +587,7 @@
           return this.data = this.kind === 'blob' ? new Blob([bytes]) : bytes.buffer;
         }
       };
-      win.addEventListener('error', event => this.onerror?.(event));
+      win.addEventListener('error', event => this.emit('error', event));
       const RInstance = realm.Instance, rinstantiate = realm.instantiate, rnotify = win.Atomics.notify;
       for (const name of ['Module', 'Memory', 'Table', 'Global', 'Tag']) if (W[name]) realm[name] = W[name];
       for (const name of ['OffscreenCanvas', 'WebGLRenderingContext', 'WebGL2RenderingContext', 'ImageBitmap', 'OffscreenCanvasRenderingContext2D']) if (window[name]) win[name] = window[name];
@@ -561,6 +595,7 @@
       realm.Instance.prototype = RInstance.prototype;
       realm.instantiate = async (module, imports) => {
         const result = await rinstantiate(module, guard(module, imports, thread));
+        post(thread.loaded);
         return result.instance ? { module: result.module, instance: adapt(result.instance, result.module, imports, thread) } : adapt(result, module, imports, thread);
       };
       const instantiateWasm = (imports, receive) => {
@@ -583,7 +618,9 @@
       const deliver = () => post(() => this.win.onmessage?.({ data }));
       if (data?.wasmModule) { this.module = data.wasmModule; deliver(); } else this.ready.then(deliver);
     }
-    addEventListener(type, listener) { if (type === 'message') this.onmessage = listener; else if (type === 'error') this.onerror = listener; }
+    emit(type, event) { post(() => { this['on' + type]?.(event); for (const listener of this.listeners[type] ?? []) typeof listener === 'function' ? listener.call(this, event) : listener.handleEvent(event); }); }
+    addEventListener(type, listener) { (this.listeners[type] ??= new Set()).add(listener); }
+    removeEventListener(type, listener) { this.listeners[type]?.delete(listener); }
     terminate() { this.frame.remove(); }
   }
   const Native = window.Worker;

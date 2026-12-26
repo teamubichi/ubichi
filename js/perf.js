@@ -8,7 +8,19 @@ function themeColor(name, fallback) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
+const looks = {
+  windows7: {
+    chip: { padding: '3px 8px', border: '1px solid #767676', borderRadius: '3px', background: 'linear-gradient(#fff, #e4e5f0)', boxShadow: '2px 2px 3px #0006', color: '#575757', font: "12px/16px 'Segoe UI', sans-serif" },
+    value: 'font-weight: 400; color: #000',
+  },
+  coverflow: {
+    chip: { padding: '7px 12px', borderRadius: '8px', background: '#000000a6', color: '#ffffffb3', font: "bold 13px/16px 'Helvetica Neue', Helvetica, Arial, sans-serif" },
+    value: 'font-weight: bold; color: #fff',
+  },
+};
+
 function readout(doc, gpu) {
+  const look = looks[document.documentElement.dataset.theme];
   const chip = doc.createElement('div');
   Object.assign(chip.style, {
     position: 'fixed',
@@ -22,15 +34,14 @@ function readout(doc, gpu) {
     background: themeColor('--surface', '#2b212b'),
     color: themeColor('--muted', '#c4b4bf'),
     font: "500 12px/16px 'Google Sans Flex Rounded', system-ui, sans-serif",
-    fontVariantNumeric: 'tabular-nums',
     pointerEvents: 'none',
     userSelect: 'none',
-  });
+  }, look?.chip, { fontVariantNumeric: 'tabular-nums' });
   const values = {};
   for (const [key, unit] of [['fps', 'fps'], ['cpu', 'ms cpu'], ...(gpu ? [['gpu', 'ms gpu']] : [])]) {
     const item = doc.createElement('span');
     const value = doc.createElement('b');
-    value.style.cssText = `font-weight: 600; color: ${themeColor('--text', '#f5ebf1')}`;
+    value.style.cssText = look?.value || `font-weight: 600; color: ${themeColor('--text', '#f5ebf1')}`;
     value.textContent = '0';
     item.append(value, ' ' + unit);
     chip.append(item);

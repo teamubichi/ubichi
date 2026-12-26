@@ -1,0 +1,8 @@
+[package]
+name = "js-sys"
+version = "0.3.999"
+edition = "2024"
+[features]
+default = ["std"]
+std = []
+unsafe-eval = []

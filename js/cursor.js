@@ -37,7 +37,7 @@ export async function applyCursor(settings) {
         if (aero && name === 'text') return { name, value: 'text' };
         const shape = { default: 'arrow', pointer: 'link', 'not-allowed': 'unavail' }[name];
         const asset = aero ? 'aero-' + shape + '.cur' : file + '.webp';
-        const source = new URL(`../assets/cursors/${asset}`, import.meta.url).href;
+        const source = new URL(`../assets/cur/${asset}`, import.meta.url).href;
         if (aero) [x, y] = { arrow: [1, 0], link: [9, 0], unavail: [11, 11] }[shape];
         const color = settings.cursorColor;
         let image = source;

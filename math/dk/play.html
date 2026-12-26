@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dome Keeper</title><link rel="icon" href="../../assets/lib/dk-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}#canvas{display:block;width:100vw;height:100vh;outline:none}</style><script src="../../js/audio.js"></script><script src="../../js/status.js"></script><script src="../../js/bin-files.js"></script><script src="pack.js"></script><script src="../../js/disk-files.js"></script></head><body><canvas id="canvas" tabindex="0" aria-label="Dome Keeper"></canvas><script src="../../js/threadless.js"></script><script src="index.js"></script><script>
+(async()=>{
+const missing=Engine.getMissingFeatures();
+if(missing.length)return ubichiGameUnsupported('This browser is missing features Dome Keeper needs: '+missing.join(', '));
+const engine=new Engine({args:['--main-pack','index.pck'],canvasResizePolicy:2,executable:'index',experimentalVK:false,fileSizes:{'index.wasm':49282035},focusCanvas:true,gdextensionLibs:[]});
+let shown='';
+const disk=await openDiskFiles('dome-keeper',ubichiPack,['index.pck'],value=>{const text='Loading '+Math.round(value*95)+'%';if(text!==shown){shown=text;ubichiGameProgress(text)}});
+await engine.init('index');
+engine.copyToFS('index.pck',{disk,name:'index.pck',size:disk.size('index.pck')});
+await engine.start();
+document.getElementById('canvas').focus();
+ubichiGameReady();
+})().catch(error=>{console.error(error);ubichiGameError(error?.message||String(error))});
+</script></body></html>

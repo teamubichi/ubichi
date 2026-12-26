@@ -1,4 +1,4 @@
-import './preferences.js';
+import './prefs.js';
 import './i18n.js';
 import './panic.js';
 import { prepareLessons } from './boot.js';
@@ -8,7 +8,7 @@ if (window.name !== 'ubichi-player') {
     const response = await fetch(new URL('../json/math.json', import.meta.url));
     const lessons = await response.json();
     const id = location.pathname.split('/').at(-2);
-    const lesson = lessons.find((entry) => entry.id === id);
+    const lesson = lessons.find((entry) => entry.id === id || entry.url.split('/')[1] === id);
     if (lesson) {
       createLoader(document.body, {
         name: lesson.name,

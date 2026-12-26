@@ -1,4 +1,4 @@
-import { library } from '../js/library.js';
+import { library } from '../js/lib.js';
 import { needsMemory64 } from './runtime.js';
 const id = new URLSearchParams(location.search).get('game');
 let memory64 = false;

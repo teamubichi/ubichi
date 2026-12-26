@@ -72,10 +72,11 @@ export function createLoader(element, lesson, { skip, retry, skipId } = {}) {
   const started = performance.now();
   let previous = started;
   const still = stillMotion();
-  if (still) art.pauseAnimations?.();
+  const plain = document.documentElement.classList.contains('plain-controls');
+  if (still || plain) art.pauseAnimations?.();
   function draw(now) {
     frame = 0;
-    if (!active || element.hidden || !element.isConnected) return;
+    if (!active || plain || element.hidden || !element.isConnected) return;
     const time = still ? 900 : now - started;
     const elapsed = Math.min(100, Math.max(0, now - previous));
     previous = now;
@@ -128,14 +129,14 @@ export function createLoader(element, lesson, { skip, retry, skipId } = {}) {
       else spinner.setAttribute('aria-valuenow', String(value));
       if (!frame) frame = requestAnimationFrame(draw);
     },
-    error(text, { retry: allowRetry = true, skip: allowSkip = true } = {}) {
+    error(text, { retry: allowRetry = true, skip: allowSkip = true, exact = false } = {}) {
       if (!active) return;
       stop();
       art.pauseAnimations?.();
       element.classList.add('has-error');
       status.textContent = text === 'WebGL 2 unavailable'
         ? 'WebGL 2 is unavailable. Enable graphics acceleration and restart your browser.'
-        : 'This page could not load.';
+        : exact ? text : 'This page could not load.';
       retryButton.hidden = !retry || !allowRetry;
       skipButton.hidden = !skip || !allowSkip;
     },

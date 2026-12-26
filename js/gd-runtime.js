@@ -2,7 +2,7 @@
   const W = WebAssembly;
   const game = new URL(document.baseURI).pathname.split('/').filter(Boolean).at(-1);
   const disc = game==='pikmin'||game==='pikmin-2', second=game==='pikmin-2';
-  const portal = game === 'portal', godot = game === 'nodebuster', parappa = game === 'parappa-2';
+  const portal = game === 'portal', godot = game === 'nodebuster' || game === 'dk', parappa = game === 'parappa-2';
   if (!W.Suspending || !W.promising) return;
   const { Instance, Module: Compiled } = W;
   const Shared = new W.Memory({ initial: 0, maximum: 0, shared: true }).buffer.constructor;

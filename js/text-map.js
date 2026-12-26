@@ -92,7 +92,7 @@ const observer = new MutationObserver(records => {
   if (dirty.size) schedule(false);
 });
 function sync() {
-  enabled = settings()?.fontMapping !== false;
+  enabled = settings()?.fontMapping !== false && settings()?.theme !== 'coverflow';
   schedule();
   for (const frame of document.querySelectorAll('iframe')) {
     if (!frame.hasAttribute('srcdoc') && !frame.getAttribute('src')) continue;

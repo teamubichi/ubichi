@@ -1,4 +1,4 @@
-import { matchesShortcut } from './shortcut.js';
+import { matchesShortcut } from './keys.js';
 const preferences = window.ubichiPreferences;
 const documents = new WeakSet();
 const frames = new WeakSet();

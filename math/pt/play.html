@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' https://*.googletagmanager.com; connect-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Pizza Tower</title><link rel="icon" href="../../assets/lib/pt-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{display:block;outline:none;touch-action:none;image-rendering:auto}</style><script src="../../js/audio.js"></script><script src="../../js/status.js"></script><script>const leave=Document.prototype.exitFullscreen,enter=Element.prototype.requestFullscreen;Document.prototype.exitFullscreen=function(){return this.fullscreenElement?leave.call(this):Promise.resolve()};Element.prototype.requestFullscreen=function(...options){return enter.apply(this,options).catch(()=>{})}</script></head><body><canvas id="canvas" tabindex="-1" width="960" height="540" oncontextmenu="event.preventDefault()"></canvas><script>
+const canvas=document.getElementById('canvas');let wide=960,tall=540,wadLoaded,asyncMethod=-1,exceptionHandler;
+function ensureAspectRatio(){const scale=Math.min(innerWidth/wide,innerHeight/tall);canvas.style.width=wide*scale+'px';canvas.style.height=tall*scale+'px'}
+Object.defineProperty(document,'title',{get:()=>"Pizza Tower",set(){}});
+var Module={preRun:[],postRun:[],arguments:[],canvas,print(text){if(text==='Entering main loop.'){ensureAspectRatio();canvas.focus();window.ubichiGameReady()}},printErr:console.warn.bind(console),totalDependencies:0,setStatus(text){const part=/([^(]+)\((\d+(?:\.\d+)?)\/(\d+)\)/.exec(text||'');if(part&&+part[3])window.ubichiGameProgress('Loading '+Math.round(part[2]/part[3]*100)+'%')},monitorRunDependencies(left){this.totalDependencies=Math.max(this.totalDependencies,left)}};
+var g_pWadLoadCallback,g_pAddAsyncMethod=-1,g_pJSExceptionHandler;
+function setWadLoadCallback(callback){g_pWadLoadCallback=callback}
+function setAddAsyncMethod(method){g_pAddAsyncMethod=method}
+function setJSExceptionHandler(handler){if(typeof handler==='function')g_pJSExceptionHandler=handler}
+function hasJSExceptionHandler(){return typeof g_pJSExceptionHandler==='function'}
+function doJSExceptionHandler(json){if(hasJSExceptionHandler())g_pJSExceptionHandler(JSON.parse(json))}
+function manifestFiles(){return 'runner.data;runner.js;runner.wasm;audio-worklet.js;game.unx'}
+function manifestFilesMD5(){return ['','','','','']}
+function onFirstFrameRendered(){window.ubichiGameReady()}
+function onGameSetWindowSize(width,height){wide=width;tall=height;ensureAspectRatio()}
+function triggerAd(){}function triggerAdPayment(){}function showRollbackMessage(){}function toggleElement(){}function set_acceptable_rollback(){}function report_stats(){}function log_next_game_state(){}function wallpaper_update_config(){}function wallpaper_reset_config(){}function setAddAsyncMethodCallback(){}
+function pause(){try{GM_pause()}catch{}}function resume(){try{GM_unpause()}catch{}}
+addEventListener('resize',ensureAspectRatio);document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());canvas.addEventListener('pointerdown',()=>{canvas.focus();resume()});ensureAspectRatio();
+</script><script src="runner.js"></script></body></html>

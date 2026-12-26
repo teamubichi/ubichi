@@ -12,13 +12,13 @@
   "id": "./",
   "icons": [
     {
-      "src": "assets/app-192.webp",
+      "src": "assets/a192.webp",
       "sizes": "192x192",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "assets/app-512.webp",
+      "src": "assets/a512.webp",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"

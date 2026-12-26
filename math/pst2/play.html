@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' https://*.googletagmanager.com; connect-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Postal 2</title><link rel="icon" href="../../assets/lib/pst2-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;outline:none;touch-action:none}#overlay,#hud{display:none}</style><script src="../../js/audio.js"></script><script src="../../js/status.js"></script><script>const leave=Document.prototype.exitFullscreen,enter=Element.prototype.requestFullscreen;Document.prototype.exitFullscreen=function(){return this.fullscreenElement?leave.call(this):Promise.resolve()};Element.prototype.requestFullscreen=function(...options){return enter.apply(this,options).catch(()=>{})}</script></head><body><div id="overlay"></div><div id="hud"><button id="bfps"></button><button id="bsound"></button></div><canvas id="canvas" width="1280" height="720" tabindex="0"></canvas><script src="postal2.js"></script><script>(() => {
+const canvas = document.getElementById('canvas');
+const q = new URLSearchParams();
+const GAME_BASE = '';
+let GAME_W = 1280, GAME_H = 720;
+const K = {};
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((ch, i) => { K['Key' + ch] = [65 + i, [0x1E,0x30,0x2E,0x20,0x12,0x21,0x22,0x23,0x17,0x24,0x25,0x26,0x32,0x31,0x18,0x19,0x10,0x13,0x1F,0x14,0x16,0x2F,0x11,0x2D,0x15,0x2C][i], 0]; });
+for (let d = 0; d <= 9; d++) K['Digit' + d] = [48 + d, d === 0 ? 0x0B : d + 1, 0];
+Object.assign(K, { Escape: [0x1B, 0x01, 0], Minus: [0xBD, 0x0C, 0], Equal: [0xBB, 0x0D, 0], Backspace: [0x08, 0x0E, 0], Tab: [0x09, 0x0F, 0], BracketLeft: [0xDB, 0x1A, 0], BracketRight: [0xDD, 0x1B, 0],
+Enter: [0x0D, 0x1C, 0], ControlLeft: [0x11, 0x1D, 0], Semicolon: [0xBA, 0x27, 0], Quote: [0xDE, 0x28, 0], Backquote: [0xC0, 0x29, 0], ShiftLeft: [0x10, 0x2A, 0], Backslash: [0xDC, 0x2B, 0],
+Comma: [0xBC, 0x33, 0], Period: [0xBE, 0x34, 0], Slash: [0xBF, 0x35, 0], ShiftRight: [0x10, 0x36, 0], NumpadMultiply: [0x6A, 0x37, 0], AltLeft: [0x12, 0x38, 0], Space: [0x20, 0x39, 0],
+CapsLock: [0x14, 0x3A, 0], F1: [0x70, 0x3B, 0], F2: [0x71, 0x3C, 0], F3: [0x72, 0x3D, 0], F4: [0x73, 0x3E, 0], F5: [0x74, 0x3F, 0], F6: [0x75, 0x40, 0], F7: [0x76, 0x41, 0], F10: [0x79, 0x44, 0],
+F12: [0x7B, 0x58, 0], Numpad7: [0x67, 0x47, 0], Numpad8: [0x68, 0x48, 0], Numpad9: [0x69, 0x49, 0], NumpadSubtract: [0x6D, 0x4A, 0], Numpad4: [0x64, 0x4B, 0], Numpad5: [0x65, 0x4C, 0],
+Numpad6: [0x66, 0x4D, 0], NumpadAdd: [0x6B, 0x4E, 0], Numpad1: [0x61, 0x4F, 0], Numpad2: [0x62, 0x50, 0], Numpad3: [0x63, 0x51, 0], Numpad0: [0x60, 0x52, 0], NumpadDecimal: [0x6E, 0x53, 0],
+NumpadEnter: [0x0D, 0x1C, 1], ControlRight: [0x11, 0x1D, 1], AltRight: [0x12, 0x38, 1], ArrowUp: [0x26, 0x48, 1], ArrowLeft: [0x25, 0x4B, 1], ArrowRight: [0x27, 0x4D, 1], ArrowDown: [0x28, 0x50, 1],
+Insert: [0x2D, 0x52, 1], Delete: [0x2E, 0x53, 1], Home: [0x24, 0x47, 1], End: [0x23, 0x4F, 1], PageUp: [0x21, 0x49, 1], PageDown: [0x22, 0x51, 1] });
+let M = null, started = false;
+let transferred = false;
+const fit = () => { const w = GAME_W, h = GAME_H;
+if (M) { M.canvasW = w; M.canvasH = h; } if (!transferred && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; } };
+addEventListener('resize', fit); fit();
+const cap = 60;
+const ev = (name, ...a) => { if (M && M['_' + name]) M['_' + name](...a); };
+const pos = e => { const r = canvas.getBoundingClientRect();
+return [Math.round((e.clientX - r.left) * GAME_W / r.width), Math.round((e.clientY - r.top) * GAME_H / r.height)]; };
+addEventListener('keydown', e => {
+if (!started) return;
+if (e.code === 'F11') return;
+const k = K[e.code]; if (!k) return;
+ev('rxc_ev_key', 1, k[0], k[1], (e.repeat ? 1 : 0) | (k[2] ? 2 : 0));
+if (e.key.length === 1 && !e.ctrlKey && !e.altKey) ev('rxc_ev_char', e.key.charCodeAt(0));
+else if (e.code === 'Enter' || e.code === 'Backspace' || e.code === 'Escape') ev('rxc_ev_char', k[0]);
+e.preventDefault();
+});
+addEventListener('keyup', e => { if (!started) return; const k = K[e.code]; if (!k) return; ev('rxc_ev_key', 0, k[0], k[1], k[2] ? 2 : 0); e.preventDefault(); });
+let mouseDown = false;
+const tid = e => (e.pointerId % 1000000) + 2;
+canvas.addEventListener('pointerdown', e => {
+canvas.focus(); e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+const [x, y] = pos(e);
+if (e.pointerType === 'mouse') { mouseDown = true; ev('rxc_ev_mouse', 0, x, y, 0, 0); ev('rxc_ev_mouse', 1, x, y, e.button, 0); }
+else ev('rxc_ev_touch', 0, tid(e), x, y);
+});
+canvas.addEventListener('pointermove', e => {
+const [x, y] = pos(e);
+if (e.pointerType === 'mouse') ev('rxc_ev_mouse', 0, x, y, 0, 0); else ev('rxc_ev_touch', 1, tid(e), x, y);
+});
+const up = e => {
+const [x, y] = pos(e);
+if (e.pointerType === 'mouse') { if (mouseDown) { mouseDown = false; ev('rxc_ev_mouse', 2, x, y, e.button, 0); } }
+else ev('rxc_ev_touch', 2, tid(e), x, y);
+};
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('focus', () => ev('rxc_ev_focus', 1)); addEventListener('blur', () => ev('rxc_ev_focus', 0));
+canvas.addEventListener('webglcontextlost', () => window.ubichiGameError('The graphics stopped. Try again.'));
+const WORKLET = `class RexcompOut extends AudioWorkletProcessor {
+constructor() { super(); this.q = []; this.off = 0; this.queued = 0;
+this.port.onmessage = e => { this.q.push(e.data); this.queued += e.data.length / 2;
+while (this.queued > sampleRate * 0.2 && this.q.length > 1) { const b = this.q.shift(); this.queued -= b.length / 2 - this.off; this.off = 0; } }; }
+process(inputs, outputs) { const out = outputs[0], L = out[0], R = out[1] || out[0], n = L.length; let i = 0;
+while (i < n && this.q.length) { const b = this.q[0], frames = b.length / 2, take = Math.min(n - i, frames - this.off);
+for (let k = 0; k < take; k++) { L[i + k] = b[(this.off + k) * 2]; R[i + k] = b[(this.off + k) * 2 + 1]; }
+i += take; this.off += take; this.queued -= take; if (this.off >= frames) { this.q.shift(); this.off = 0; } }
+for (; i < n; i++) { L[i] = 0; R[i] = 0; }
+return true; } }
+registerProcessor('rexcomp-out', RexcompOut);`;
+async function startAudio(M) {
+try {
+const ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
+await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+const node = new AudioWorkletNode(ctx, 'rexcomp-out', { numberOfInputs: 0, outputChannelCount: [2] });
+node.connect(ctx.destination); M.audioContext = ctx; M.audioNode = node;
+addEventListener('pointerdown', () => ctx.resume()); addEventListener('keydown', () => ctx.resume());
+} catch (e) { console.warn('[audio] unavailable:', e); }
+}
+const seen = new Set;
+const dataFetch = async (input, init) => {
+  const range = init && init.headers && init.headers.Range;
+  if (range && !document.getElementById('overlay').classList.contains('hidden')) { seen.add(range); window.ubichiGameProgress('Loading ' + Math.min(99, Math.round(seen.size / 16.4)) + '%'); }
+  const name = (input.url || String(input)).split('/').pop(), find = path => new URL(path, document.baseURI).href;
+  if (name !== 'postal2.data' || !range) return fetch(find(name), init);
+  const size = 4797986023, step = 1048576, [from, last] = range.slice(6).split('-').map(Number), to = Math.min(last, size - 1), body = new Uint8Array(to - from + 1);
+  const first = Math.floor(from / step), blocks = await Promise.all(Array.from({ length: Math.floor(to / step) - first + 1 }, (_, i) => fetch(find('data/' + (first + i)), { cache: init.cache })));
+  for (const [i, block] of blocks.entries()) {
+    if (!block.ok) return block;
+    const start = (first + i) * step, bytes = new Uint8Array(await block.arrayBuffer());
+    body.set(bytes.subarray(Math.max(0, from - start), to - start + 1), Math.max(0, start - from));
+  }
+  return new Response(body, { status: 206, headers: { 'Content-Range': `bytes ${from}-${to}/${size}`, 'Content-Length': String(body.length) } });
+};
+(async () => {
+  if (!('Suspending' in WebAssembly)) return window.ubichiGameUnsupported?.('This game needs Chrome or Edge 137 or newer.');
+  started = true;
+  M = {
+    canvas, vsync: false, dataFetch, fileCacheMB: 96, gameBase: '', programList: '', saveNamespace: 'rexcomp-postal2',
+    preRun: [m => { m.ENV.REXCOMP_FPS = String(cap); m.ENV.REXCOMP_ARGS = '-nosteam -windowed -nosplash'; }],
+    print() {}, printErr: s => console.warn(s),
+    onStatus() {},
+    onMenuCursor: (visible, x, y) => window.postal2MenuCursor?.(visible, x, y),
+    onFps() {},
+    onGameSize: (w, h) => { GAME_W = w; GAME_H = h; fit(); },
+    onFirstFrame() { document.getElementById('overlay').classList.add('hidden'); canvas.focus(); window.ubichiGameReady(); }
+  };
+  window.rexcomp = M; fit();
+  await startAudio(M);
+  Rexcomp(M).catch(error => window.ubichiGameError(String(error && error.message || error)));
+})();
+})();
+</script><script src="controls.js"></script></body></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Gang Beasts</title><link rel="icon" href="../../assets/lib/gb-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}</style><script src="../../js/status.js"></script><script src="../../js/audio.js"></script><script src="../../js/bin-files.js"></script><script src="pack.js"></script><script src="../../js/disk-files.js"></script></head><body><canvas id="unity-canvas" tabindex="0" aria-label="Gang Beasts"></canvas><script>
+(async()=>{
+const canvas=document.getElementById('unity-canvas'),names=Object.keys(ubichiPack.files).filter(name=>name.startsWith('data/'));
+let shown='';const progress=value=>{const text='Loading '+Math.round(value*100)+'%';if(text!==shown){shown=text;window.ubichiGameProgress?.(text)}};
+const disk=await openDiskFiles('gang-beasts',ubichiPack,[...names,'shaders.bin'],value=>progress(value*.8));
+const head=new Uint32Array(2);disk.readInto('shaders.bin',0,new Uint8Array(head.buffer),0,8);
+const sizes=new Uint32Array(head[0]+head[1]);disk.readInto('shaders.bin',8,new Uint8Array(sizes.buffer),0,sizes.byteLength);
+const starts=new Uint32Array(head[0]+1),packed=new Uint32Array(head[1]+1),CHUNK=262144,open=new Map;for(let i=0;i<head[0];i++)starts[i+1]=starts[i]+sizes[i];for(let i=0;i<head[1];i++)packed[i+1]=packed[i]+sizes[head[0]+i];
+const chunk=n=>{let out=open.get(n);if(out)return out;const size=packed[n+1]-packed[n],data=new Uint8Array(size);disk.readInto('shaders.bin',8+sizes.byteLength+packed[n],data,0,size);out=new Uint8Array(Math.min(CHUNK,starts[head[0]]-n*CHUNK));
+for(let i=0,o=0;i<size;){const token=data[i++];let length=token>>4,more=length===15;while(more){const x=data[i++];length+=x;more=x===255}out.set(data.subarray(i,i+length),o);i+=length;o+=length;if(i>=size)break;const back=data[i]|data[i+1]<<8;i+=2;length=(token&15)+4;more=length===19;while(more){const x=data[i++];length+=x;more=x===255}for(let from=o-back;length--;)out[o++]=out[from++]}
+open.set(n,out);if(open.size>24)open.delete(open.keys().next().value);return out};
+window.gangShader=n=>{const text=new Uint8Array(starts[n+1]-starts[n]);for(let done=0;done<text.length;){const at=starts[n]+done,from=at%CHUNK,bytes=chunk(Math.floor(at/CHUNK)).subarray(from,from+text.length-done);text.set(bytes,done);done+=bytes.length}return new TextDecoder().decode(text)};
+const empty=new Uint8Array(20);empty.set(new TextEncoder().encode('UnityWebData1.0'));empty[16]=20;
+const config={dataUrl:URL.createObjectURL(new Blob([empty])),frameworkUrl:window.portScriptURLs?.['Build/game.framework.js']||'Build/game.framework.js',codeUrl:new URL('Build/game.wasm',document.baseURI).href,streamingAssetsUrl:new URL('StreamingAssets',document.baseURI).href,companyName:'Boneloaf',productName:'Gang Beasts',productVersion:'1.0',devicePixelRatio:Math.min(1,1280/innerWidth,720/innerHeight),matchWebGLToCanvasSize:true};
+config.preRun=[()=>{for(const name of names){const path='/'+name.slice(5);let parent='/';for(const part of path.split('/').slice(1,-1)){window.gangModule.FS_createPath(parent,part,true,true);parent+=part+'/'}window.gangModule.FS_createDataFile(path,null,{disk,name,size:disk.size(name)},true,true,true)}}];
+const script=document.createElement('script');
+script.src=window.portScriptURLs?.['Build/game.loader.js']||'Build/game.loader.js';
+script.onload=async()=>{try{window.unityInstance=await createUnityInstance(canvas,config,value=>progress(.8+value*.2));canvas.focus();window.ubichiGameReady?.()}catch(error){console.error(error);window.ubichiGameError?.(error.message||String(error))}};
+script.onerror=()=>window.ubichiGameError?.('Gang Beasts could not load. Reload to try again.');
+document.head.append(script);
+})().catch(error=>{console.error(error);window.ubichiGameError?.(error.message||String(error))});
+</script></body></html>

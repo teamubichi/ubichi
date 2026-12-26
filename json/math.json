@@ -1,5 +1,125 @@
 [
   {
+    "id": "cookie-run-kingdom",
+    "name": "Cookie Run: Kingdom",
+    "url": "math/crk/play.html",
+    "cover": "assets/lib/crk-a.webp",
+    "card": "assets/lib/crk-b.webp",
+    "loader": true,
+    "packed": true,
+    "singleFile": true,
+    "jspi": true
+  },
+  {
+    "id": "dome-keeper",
+    "name": "Dome Keeper",
+    "url": "math/dk/play.html",
+    "cover": "assets/lib/dk-a.webp",
+    "card": "assets/lib/dk-b.webp",
+    "loader": true,
+    "packed": true,
+    "threads": true
+  },
+  {
+    "id": "gang-beasts",
+    "name": "Gang Beasts",
+    "url": "math/gb/play.html",
+    "cover": "assets/lib/gb-a.webp",
+    "card": "assets/lib/gb-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "angry-birds",
+    "name": "Angry Birds",
+    "url": "math/ab/play.html",
+    "cover": "assets/lib/ab-a.webp",
+    "card": "assets/lib/ab-b.webp",
+    "loader": true,
+    "packed": true,
+    "singleFile": true,
+    "jspi": true
+  },
+  {
+    "id": "angry-birds-seasons",
+    "name": "Angry Birds Seasons",
+    "url": "math/abs/play.html",
+    "cover": "assets/lib/abs-a.webp",
+    "card": "assets/lib/abs-b.webp",
+    "loader": true,
+    "packed": true,
+    "singleFile": true,
+    "jspi": true
+  },
+  {
+    "id": "angry-birds-rio",
+    "name": "Angry Birds Rio",
+    "url": "math/abr/play.html",
+    "cover": "assets/lib/abr-a.webp",
+    "card": "assets/lib/abr-b.webp",
+    "loader": true,
+    "packed": true,
+    "singleFile": true,
+    "jspi": true
+  },
+  {
+    "id": "angry-birds-space",
+    "name": "Angry Birds Space",
+    "url": "math/abs-x/play.html",
+    "cover": "assets/lib/abs-x-a.webp",
+    "card": "assets/lib/abs-x-b.webp",
+    "loader": true,
+    "packed": true,
+    "singleFile": true,
+    "jspi": true
+  },
+  {
+    "id": "animal-crossing",
+    "name": "Animal Crossing",
+    "url": "math/ac/play.html",
+    "cover": "assets/lib/ac-a.webp",
+    "card": "assets/lib/ac-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "choicer-voicer",
+    "name": "The Choicer Voicer",
+    "url": "math/cv/play.html",
+    "cover": "assets/lib/cv-a.webp",
+    "card": "assets/lib/cv-b.webp",
+    "loader": true,
+    "packed": true,
+    "microphone": true
+  },
+  {
+    "id": "angry-birds-star-wars",
+    "name": "Angry Birds Star Wars",
+    "url": "math/absw/play.html",
+    "cover": "assets/lib/absw-a.webp",
+    "card": "assets/lib/absw-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "angry-birds-star-wars-ii",
+    "name": "Angry Birds Star Wars II",
+    "url": "math/abswi/play.html",
+    "cover": "assets/lib/abswi-a.webp",
+    "card": "assets/lib/abswi-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "angry-birds-slingshot-frenzy",
+    "name": "Angry Birds Slingshot Frenzy",
+    "url": "math/absf/play.html",
+    "cover": "assets/lib/absf-a.webp",
+    "card": "assets/lib/absf-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
     "id": "pjsk",
     "name": "Hatsune Miku: Colorful Stage!",
     "url": "math/pjsk/index.html?v=fit2",
@@ -12,8 +132,8 @@
     "id": "beatblock",
     "name": "Beatblock",
     "url": "math/beatblock/play.html",
-    "cover": "assets/library/beatblock-cover.png",
-    "card": "assets/library/beatblock-card.png",
+    "cover": "assets/lib/btbl-a.webp",
+    "card": "assets/lib/btbl-b.webp",
     "loader": true,
     "packed": true
   },
@@ -21,8 +141,8 @@
     "id": "pixel-gun-3d",
     "name": "Pixel Gun 3D",
     "url": "math/pixel-gun-3d/play.html",
-    "cover": "assets/library/pixel-gun-3d-cover.jpg",
-    "card": "assets/library/pixel-gun-3d-card.jpg",
+    "cover": "assets/lib/pg3-a.webp",
+    "card": "assets/lib/pg3-b.webp",
     "loader": true,
     "packed": true
   },
@@ -30,104 +150,105 @@
     "id": "hiveswap-act-1",
     "name": "HIVESWAP ACT 1",
     "url": "math/hiveswap-act-1/play.html",
-    "cover": "assets/library/hiveswap-act-1-cover.webp",
-    "card": "assets/library/hiveswap-act-1-card.webp",
+    "cover": "assets/lib/ha1-a.webp",
+    "card": "assets/lib/ha1-b.webp",
     "loader": true
   },
   {
     "id": "beach-buggy-racing-2",
     "name": "Beach Buggy Racing 2",
     "url": "math/beach-buggy-racing-2/index.html",
-    "cover": "assets/library/beach-buggy-racing-2-cover.webp",
-    "card": "assets/library/beach-buggy-racing-2-card.webp",
-    "loader": true
+    "cover": "assets/lib/bbr2-a.webp",
+    "card": "assets/lib/bbr2-b.webp",
+    "loader": true,
+    "jspi": true
   },
   {
     "id": "candy-crush-saga",
     "name": "Candy Crush Saga",
     "url": "math/candy-crush-saga/index.html",
-    "cover": "assets/library/candy-crush-saga-cover.webp",
-    "card": "assets/library/candy-crush-saga-card.webp",
+    "cover": "assets/lib/ccs-a.webp",
+    "card": "assets/lib/ccs-b.webp",
     "loader": true
   },
   {
     "id": "my-talking-tom-2",
     "name": "My Talking Tom 2",
     "url": "math/my-talking-tom-2/index.html",
-    "cover": "assets/library/my-talking-tom-2-cover.webp",
-    "card": "assets/library/my-talking-tom-2-card.webp",
+    "cover": "assets/lib/mtt2-a.webp",
+    "card": "assets/lib/mtt2-b.webp",
     "loader": true
   },
   {
     "id": "the-battle-cats",
     "name": "The Battle Cats",
     "url": "math/the-battle-cats/play.html",
-    "cover": "assets/library/the-battle-cats-cover.webp",
-    "card": "assets/library/the-battle-cats-card.webp",
+    "cover": "assets/lib/tbc-a.webp",
+    "card": "assets/lib/tbc-b.webp",
     "loader": true
   },
   {
     "id": "casualties-unknown",
     "name": "Casualties Unknown",
     "url": "math/casualties-unknown/play.html",
-    "cover": "assets/library/casualties-unknown-cover.webp",
-    "card": "assets/library/casualties-unknown-card.webp",
+    "cover": "assets/lib/cu-a.webp",
+    "card": "assets/lib/cu-b.webp",
     "loader": true
   },
   {
     "id": "just-volleyball",
     "name": "Just Volleyball",
     "url": "math/just-volleyball/play.html",
-    "cover": "assets/library/just-volleyball-cover.webp",
-    "card": "assets/library/just-volleyball-card.webp",
+    "cover": "assets/lib/jv-a.webp",
+    "card": "assets/lib/jv-b.webp",
     "loader": true
   },
   {
     "id": "super-meat-boy",
     "name": "Super Meat Boy",
     "url": "math/super-meat-boy/play.html",
-    "cover": "assets/library/super-meat-boy-cover.webp",
-    "card": "assets/library/super-meat-boy-card.webp",
+    "cover": "assets/lib/smb-a.webp",
+    "card": "assets/lib/smb-b.webp",
     "loader": true
   },
   {
     "id": "township",
     "name": "Township",
     "url": "math/township/play.html",
-    "cover": "assets/library/township-cover.webp",
-    "card": "assets/library/township-card.webp",
+    "cover": "assets/lib/twns-a.webp",
+    "card": "assets/lib/twns-b.webp",
     "loader": true
   },
   {
     "id": "raft",
     "name": "Raft",
     "url": "math/raft/play.html",
-    "cover": "assets/library/raft-cover.webp",
-    "card": "assets/library/raft-card.webp",
+    "cover": "assets/lib/rft-a.webp",
+    "card": "assets/lib/rft-b.webp",
     "loader": true
   },
   {
     "id": "subnautica",
     "name": "Subnautica",
     "url": "math/subnautica/play.html",
-    "cover": "assets/library/subnautica-cover.webp",
-    "card": "assets/library/subnautica-card.webp",
+    "cover": "assets/lib/sbnt-a.webp",
+    "card": "assets/lib/sbnt-b.webp",
     "loader": true
   },
   {
     "id": "ultrakill",
     "name": "ULTRAKILL",
     "url": "math/ultrakill/play.html",
-    "cover": "assets/library/ultrakill-cover.webp",
-    "card": "assets/library/ultrakill-card.webp",
+    "cover": "assets/lib/ultr-a.webp",
+    "card": "assets/lib/ultr-b.webp",
     "loader": true
   },
   {
     "id": "beamng",
     "name": "BeamNG.drive",
     "url": "math/beamng/play.html",
-    "cover": "assets/library/beamng-cover.webp",
-    "card": "assets/library/beamng-card.webp",
+    "cover": "assets/lib/bmng-a.webp",
+    "card": "assets/lib/bmng-b.webp",
     "singleFile": true,
     "useFrameUrl": true
   },
@@ -135,61 +256,62 @@
     "id": "pikmin",
     "name": "Pikmin",
     "url": "math/pikmin/play.html",
-    "cover": "assets/library/pikmin-cover.webp",
-    "card": "assets/library/pikmin-card.webp"
+    "cover": "assets/lib/pkmn-a.webp",
+    "card": "assets/lib/pkmn-b.webp",
+    "jspi": true
   },
   {
     "id": "pikmin-2",
     "name": "Pikmin 2",
     "url": "math/pikmin-2/play.html",
-    "cover": "assets/library/pikmin-2-cover.webp",
-    "card": "assets/library/pikmin-2-card.webp"
+    "cover": "assets/lib/pkm2-a.webp",
+    "card": "assets/lib/pkm2-b.webp"
   },
   {
     "id": "rain-world",
     "name": "Rain World",
     "url": "math/rain-world/play.html",
-    "cover": "assets/library/rain-world-cover.webp",
-    "card": "assets/library/rain-world-card.webp"
+    "cover": "assets/lib/rw-a.webp",
+    "card": "assets/lib/rw-b.webp"
   },
   {
     "id": "gilla",
     "name": "Gilla",
     "url": "math/gilla/play.html",
-    "cover": "assets/library/gilla-cover.webp",
-    "card": "assets/library/gilla-card.webp",
+    "cover": "assets/lib/gll-a.webp",
+    "card": "assets/lib/gll-b.webp",
     "loader": true
   },
   {
     "id": "fnf-vslice",
     "name": "Friday Night Funkin'",
     "url": "math/fnf-vslice/play.html",
-    "cover": "assets/library/fnf-vslice-cover.webp",
-    "card": "assets/library/fnf-vslice-card.webp",
+    "cover": "assets/lib/fv-a.webp",
+    "card": "assets/lib/fv-b.webp",
     "loader": true
   },
   {
     "id": "drive-mad",
     "name": "Drive Mad",
     "url": "math/drive-mad/play.html",
-    "cover": "assets/library/drive-mad-cover.webp",
-    "card": "assets/library/drive-mad-card.webp",
+    "cover": "assets/lib/dm-a.webp",
+    "card": "assets/lib/dm-b.webp",
     "loader": true
   },
   {
     "id": "flowfree",
     "name": "Flow Free",
     "url": "math/flowfree/play.html",
-    "cover": "assets/library/flowfree-cover.webp",
-    "card": "assets/library/flowfree-card.webp",
+    "cover": "assets/lib/flwf-a.webp",
+    "card": "assets/lib/flwf-b.webp",
     "loader": true
   },
   {
     "id": "geometry-dash-world",
     "name": "Geometry Dash World",
     "url": "math/geometry-dash-world/play.html",
-    "cover": "assets/library/geometry-dash-world-cover.webp",
-    "card": "assets/library/geometry-dash-world-card.webp",
+    "cover": "assets/lib/gdw-a.webp",
+    "card": "assets/lib/gdw-b.webp",
     "loader": true,
     "jspi": true
   },
@@ -197,8 +319,8 @@
     "id": "geometry-dash-subzero",
     "name": "Geometry Dash SubZero",
     "url": "math/geometry-dash-subzero/play.html",
-    "cover": "assets/library/geometry-dash-subzero-cover.webp",
-    "card": "assets/library/geometry-dash-subzero-card.webp",
+    "cover": "assets/lib/gds-a.webp",
+    "card": "assets/lib/gds-b.webp",
     "loader": true,
     "jspi": true
   },
@@ -206,8 +328,8 @@
     "id": "geometry-dash-meltdown",
     "name": "Geometry Dash Meltdown",
     "url": "math/geometry-dash-meltdown/play.html",
-    "cover": "assets/library/geometry-dash-meltdown-cover.webp",
-    "card": "assets/library/geometry-dash-meltdown-card.webp",
+    "cover": "assets/lib/gdm-a.webp",
+    "card": "assets/lib/gdm-b.webp",
     "loader": true,
     "jspi": true
   },
@@ -215,24 +337,24 @@
     "id": "nathanrun",
     "name": "Nathan Run",
     "url": "math/nathanrun/play.html",
-    "cover": "assets/library/nathanrun-cover.webp",
-    "card": "assets/library/nathanrun-card.webp",
+    "cover": "assets/lib/nthn-a.webp",
+    "card": "assets/lib/nthn-b.webp",
     "loader": true
   },
   {
     "id": "simulacra",
     "name": "SIMULACRA",
     "url": "math/simulacra/index.html",
-    "cover": "assets/library/simulacra-cover.webp",
-    "card": "assets/library/simulacra-card.webp",
+    "cover": "assets/lib/smlc-a.webp",
+    "card": "assets/lib/smlc-b.webp",
     "loader": true
   },
   {
     "id": "megabonk",
     "name": "Megabonk",
     "url": "math/megabonk/index.html",
-    "cover": "assets/library/megabonk-cover.webp",
-    "card": "assets/library/megabonk-card.webp",
+    "cover": "assets/lib/mgbn-a.webp",
+    "card": "assets/lib/mgbn-b.webp",
     "loader": true,
     "jspi": true,
     "packed": true
@@ -241,8 +363,8 @@
     "id": "shrek-kart",
     "name": "Shrek Kart",
     "url": "math/shrek-kart/index.html",
-    "cover": "assets/library/shrek-kart-cover.webp",
-    "card": "assets/library/shrek-kart-card.webp",
+    "cover": "assets/lib/sk-a.webp",
+    "card": "assets/lib/sk-b.webp",
     "loader": true,
     "packed": true
   },
@@ -250,8 +372,8 @@
     "id": "beach-buggy-racing",
     "name": "Beach Buggy Racing",
     "url": "math/beach-buggy-racing/index.html",
-    "cover": "assets/library/beach-buggy-racing-cover.webp",
-    "card": "assets/library/beach-buggy-racing-card.webp",
+    "cover": "assets/lib/bbr-a.webp",
+    "card": "assets/lib/bbr-b.webp",
     "loader": true,
     "developer": "Vector Unit",
     "packed": true
@@ -260,8 +382,8 @@
     "id": "bitlife",
     "name": "BitLife",
     "url": "math/bitlife/index.html",
-    "cover": "assets/library/bitlife-cover.webp",
-    "card": "assets/library/bitlife-card.webp",
+    "cover": "assets/lib/btlf-a.webp",
+    "card": "assets/lib/btlf-b.webp",
     "loader": true,
     "developer": "Candywriter",
     "packed": true
@@ -270,8 +392,8 @@
     "id": "chuchel",
     "name": "CHUCHEL",
     "url": "math/chuchel/index.html",
-    "cover": "assets/library/chuchel-cover.webp",
-    "card": "assets/library/chuchel-card.webp",
+    "cover": "assets/lib/chch-a.webp",
+    "card": "assets/lib/chch-b.webp",
     "loader": true,
     "developer": "Amanita Design",
     "packed": true
@@ -280,8 +402,8 @@
     "id": "henry-stickmin-collection",
     "name": "The Henry Stickmin Collection",
     "url": "math/henry-stickmin-collection/index.html",
-    "cover": "assets/library/henry-stickmin-collection-cover.webp",
-    "card": "assets/library/henry-stickmin-collection-card.webp",
+    "cover": "assets/lib/hsc-a.webp",
+    "card": "assets/lib/hsc-b.webp",
     "loader": true,
     "developer": "PuffballsUnited / Innersloth",
     "packed": true
@@ -290,8 +412,8 @@
     "id": "minion-rush",
     "name": "Minion Rush",
     "url": "math/minion-rush/index.html",
-    "cover": "assets/library/minion-rush-cover.webp",
-    "card": "assets/library/minion-rush-card.webp",
+    "cover": "assets/lib/mr-x-a.webp",
+    "card": "assets/lib/mr-x-b.webp",
     "loader": true,
     "developer": "Gameloft",
     "packed": true
@@ -300,8 +422,8 @@
     "id": "my-talking-tom",
     "name": "My Talking Tom",
     "url": "math/my-talking-tom/index.html",
-    "cover": "assets/library/my-talking-tom-cover.webp",
-    "card": "assets/library/my-talking-tom-card.webp",
+    "cover": "assets/lib/mtt-a.webp",
+    "card": "assets/lib/mtt-b.webp",
     "loader": true,
     "developer": "Outfit7",
     "packed": true
@@ -310,8 +432,8 @@
     "id": "talking-john-dog",
     "name": "Talking John Dog",
     "url": "math/talking-john-dog/index.html",
-    "cover": "assets/library/talking-john-dog-cover.webp",
-    "card": "assets/library/talking-john-dog-card.webp",
+    "cover": "assets/lib/tjd-a.webp",
+    "card": "assets/lib/tjd-b.webp",
     "loader": true,
     "packed": true
   },
@@ -319,8 +441,8 @@
     "id": "wheres-my-water",
     "name": "Where’s My Water?",
     "url": "math/wheres-my-water/index.html",
-    "cover": "assets/library/wheres-my-water-cover.webp",
-    "card": "assets/library/wheres-my-water-card.webp",
+    "cover": "assets/lib/wmw-a.webp",
+    "card": "assets/lib/wmw-b.webp",
     "loader": true,
     "developer": "Disney",
     "packed": true
@@ -329,8 +451,8 @@
     "id": "your-only-move-is-hustle",
     "name": "Your Only Move Is HUSTLE",
     "url": "math/your-only-move-is-hustle/index.html",
-    "cover": "assets/library/your-only-move-is-hustle-cover.webp",
-    "card": "assets/library/your-only-move-is-hustle-card.webp",
+    "cover": "assets/lib/yomih-a.webp",
+    "card": "assets/lib/yomih-b.webp",
     "loader": true,
     "developer": "Ivy Sly",
     "packed": true
@@ -339,17 +461,17 @@
     "id": "pocket-mortys",
     "name": "Pocket Mortys",
     "url": "math/pocket-mortys/play.html",
-    "cover": "assets/library/pocket-mortys-cover.webp",
+    "cover": "assets/lib/pm-a.webp",
     "loader": true,
-    "card": "assets/library/pocket-mortys-card.webp"
+    "card": "assets/lib/pm-b.webp"
   },
   {
     "id": "retro-bowl",
     "name": "Retro Bowl",
     "url": "math/retro-bowl/index.html",
-    "cover": "assets/library/retro-bowl-cover.webp",
+    "cover": "assets/lib/rb-a.webp",
     "loader": true,
-    "card": "assets/library/retro-bowl-card.webp"
+    "card": "assets/lib/rb-b.webp"
   },
   {
     "id": "retro-bowl-college",
@@ -357,7 +479,7 @@
     "url": "math/retro-bowl-college/index.html",
     "cover": "math/retro-bowl-college/cover.webp",
     "loader": true,
-    "card": "assets/library/retro-bowl-college-card.webp"
+    "card": "assets/lib/rbc-b.webp"
   },
   {
     "id": "smash-hit",
@@ -365,345 +487,347 @@
     "url": "math/smash-hit/play.html",
     "cover": "math/smash-hit/cover.webp",
     "loader": true,
-    "card": "assets/library/smash-hit-card.webp"
+    "card": "assets/lib/sh-b.webp"
   },
   {
     "id": "block-blast",
     "name": "Block Blast",
     "url": "math/block-blast/play.html",
-    "cover": "assets/library/block-blast-cover.webp",
+    "cover": "assets/lib/bb-a.webp",
     "loader": true,
-    "card": "assets/library/block-blast-card.webp"
+    "card": "assets/lib/bb-b.webp"
   },
   {
     "id": "btd6",
     "name": "Bloons TD 6",
     "url": "math/btd6/play.html",
-    "cover": "assets/library/btd6-cover.webp",
+    "cover": "assets/lib/btd6-a.webp",
     "loader": true,
-    "card": "assets/library/btd6-card.webp"
+    "card": "assets/lib/btd6-b.webp"
   },
   {
     "id": "octodad",
     "name": "Octodad: Dadliest Catch",
     "url": "math/octodad/play.html",
-    "cover": "assets/library/octodad-cover.webp",
+    "cover": "assets/lib/octd-a.webp",
     "loader": true,
     "jspi": true,
-    "card": "assets/library/octodad-card.webp"
+    "card": "assets/lib/octd-b.webp"
   },
   {
     "id": "rhythia",
     "name": "Rhythia",
     "url": "math/rhythia/play.html",
-    "cover": "assets/library/rhythia-cover.webp",
+    "cover": "assets/lib/rhyt-a.webp",
     "loader": true,
-    "card": "assets/library/rhythia-card.webp"
+    "card": "assets/lib/rhyt-b.webp"
   },
   {
     "id": "msm",
     "name": "My Singing Monsters",
     "url": "math/msm/play.html",
-    "cover": "assets/library/msm-cover.webp",
+    "cover": "assets/lib/msm-x-a.webp",
     "loader": true,
-    "card": "assets/library/msm-card.webp"
+    "card": "assets/lib/msm-x-b.webp"
   },
   {
     "id": "ddlc",
     "name": "Doki Doki Literature Club",
     "url": "math/ddlc/play.html",
-    "cover": "assets/library/ddlc-cover.webp",
+    "cover": "assets/lib/ddlc-a.webp",
     "loader": true,
-    "card": "assets/library/ddlc-card.webp"
+    "card": "assets/lib/ddlc-b.webp"
   },
   {
     "id": "draw-a-stickman-epic",
     "name": "Draw a Stickman: EPIC",
     "url": "math/draw-a-stickman-epic/play.html",
-    "cover": "assets/library/draw-a-stickman-epic-cover.webp",
+    "cover": "assets/lib/dase-a.webp",
     "loader": true,
-    "card": "assets/library/draw-a-stickman-epic-card.webp"
+    "card": "assets/lib/dase-b.webp"
   },
   {
     "id": "escapists2",
     "name": "The Escapists 2",
     "url": "math/escapists2/play.html",
-    "cover": "assets/library/escapists2-cover.webp",
+    "cover": "assets/lib/escp-a.webp",
     "loader": true,
-    "card": "assets/library/escapists2-card.webp"
+    "card": "assets/lib/escp-b.webp"
   },
   {
     "id": "hcr",
     "name": "Hill Climb Racing",
     "url": "math/hcr/play.html",
-    "cover": "assets/library/hcr-cover.webp",
+    "cover": "assets/lib/hcr-a.webp",
     "loader": true,
     "jspi": true,
-    "card": "assets/library/hcr-card.webp"
+    "card": "assets/lib/hcr-b.webp"
   },
   {
     "id": "bpac",
     "name": "Brotato",
     "url": "math/bpac/play.html",
-    "cover": "assets/library/bpac-cover.webp",
+    "cover": "assets/lib/bpc-a.webp",
     "loader": true,
-    "card": "assets/library/bpac-card.webp"
+    "card": "assets/lib/bpc-b.webp"
   },
   {
     "id": "ting-wd",
     "name": "There Is No Game: Wrong Dimension",
     "url": "math/ting-wd/play.html",
-    "cover": "assets/library/ting-wd-cover.webp",
+    "cover": "assets/lib/tw-a.webp",
     "loader": true,
-    "card": "assets/library/ting-wd-card.webp"
+    "card": "assets/lib/tw-b.webp"
   },
   {
     "id": "plauge",
     "name": "Plague Inc: Evolved",
     "url": "math/plauge/play.html",
-    "cover": "assets/library/plauge-cover.webp",
+    "cover": "assets/lib/plg-a.webp",
     "loader": true,
-    "card": "assets/library/plauge-card.webp"
+    "card": "assets/lib/plg-b.webp"
   },
   {
     "id": "oneshot-wme",
     "name": "OneShot: World Machine Edition",
     "url": "math/oneshot-wme/play.html",
-    "cover": "assets/library/oneshot-wme-cover.webp",
+    "cover": "assets/lib/ow-a.webp",
     "loader": true,
-    "card": "assets/library/oneshot-wme-card.webp"
+    "card": "assets/lib/ow-b.webp"
   },
   {
     "id": "ksp",
     "name": "Kerbal Space Program",
     "url": "math/ksp/play.html",
-    "cover": "assets/library/ksp-cover.webp",
+    "cover": "assets/lib/ksp-a.webp",
     "loader": true,
-    "card": "assets/library/ksp-card.webp"
+    "card": "assets/lib/ksp-b.webp"
   },
   {
     "id": "BATIM",
     "name": "Bendy and the Ink Machine",
     "url": "math/BATIM/play.html",
-    "cover": "assets/library/BATIM-cover.webp",
+    "cover": "assets/lib/btm-a.webp",
     "loader": true,
-    "card": "assets/library/BATIM-card.webp"
+    "card": "assets/lib/btm-b.webp"
   },
   {
     "id": "amongus",
     "name": "Among Us",
     "url": "math/amongus/play.html",
-    "cover": "assets/library/amongus-cover.webp",
+    "cover": "assets/lib/amng-a.webp",
     "loader": true,
-    "card": "assets/library/amongus-card.webp"
+    "card": "assets/lib/amng-b.webp"
   },
   {
     "id": "cuphead",
     "name": "Cuphead",
     "url": "math/cuphead/play.html",
-    "cover": "assets/library/cuphead-cover.webp",
+    "cover": "assets/lib/cphd-a.webp",
     "loader": true,
-    "card": "assets/library/cuphead-card.webp"
+    "card": "assets/lib/cphd-b.webp"
   },
   {
     "id": "lethal",
     "name": "Lethal Company",
     "url": "math/lethal/play.html",
-    "cover": "assets/library/lethal-cover.webp",
+    "cover": "assets/lib/lthl-a.webp",
     "loader": true,
-    "card": "assets/library/lethal-card.webp"
+    "card": "assets/lib/lthl-b.webp"
   },
   {
     "id": "rimworld",
     "name": "RimWorld",
     "url": "math/rimworld/play.html",
-    "cover": "assets/library/rimworld-cover.webp",
+    "cover": "assets/lib/rmwr-a.webp",
     "loader": true,
-    "card": "assets/library/rimworld-card.webp"
+    "card": "assets/lib/rmwr-b.webp"
   },
   {
     "id": "mouthwashing",
     "name": "Mouthwashing",
     "url": "math/mouthwashing/play.html",
-    "cover": "assets/library/mouthwashing-cover.webp",
+    "cover": "assets/lib/mthw-a.webp",
     "loader": true,
-    "card": "assets/library/mouthwashing-card.webp"
+    "card": "assets/lib/mthw-b.webp"
   },
   {
     "id": "fnf-suicide-mouse",
     "name": "FNF Vs. Suicide Mouse",
     "url": "math/fnf-suicide-mouse/play.html",
-    "cover": "assets/library/fnf-suicide-mouse-cover.webp",
-    "card": "assets/library/fnf-suicide-mouse-card.webp",
+    "cover": "assets/lib/fsm-a.webp",
+    "card": "assets/lib/fsm-b.webp",
     "loader": true
   },
   {
     "id": "stanley",
     "name": "The Stanley Parable: Ultra Deluxe",
     "url": "math/stanley/play.html",
-    "cover": "assets/library/stanley-cover.webp",
+    "cover": "assets/lib/stnl-a.webp",
     "loader": true,
-    "card": "assets/library/stanley-card.webp"
+    "card": "assets/lib/stnl-b.webp"
   },
   {
     "id": "meccha-chameleon",
     "name": "Meccha Chameleon",
     "url": "math/meccha-chameleon/play.html",
-    "cover": "assets/library/meccha-chameleon-cover.webp",
+    "cover": "assets/lib/mc-a.webp",
     "loader": true,
     "jspi": true,
-    "card": "assets/library/meccha-chameleon-card.webp"
+    "card": "assets/lib/mc-b.webp"
   },
   {
     "id": "ddlc-plus",
     "name": "Doki Doki Literature Club Plus!",
     "url": "math/ddlc-plus/play.html",
-    "cover": "assets/library/ddlc-plus-cover.webp",
-    "card": "assets/library/ddlc-plus-card.webp",
+    "cover": "assets/lib/dp-a.webp",
+    "card": "assets/lib/dp-b.webp",
     "loader": true
   },
   {
     "id": "balatro",
     "name": "Balatro",
     "url": "math/balatro/play.html",
-    "cover": "assets/library/balatro-cover.webp",
+    "cover": "assets/lib/bltr-a.webp",
     "loader": true,
-    "card": "assets/library/balatro-card.webp"
+    "card": "assets/lib/bltr-b.webp"
   },
   {
     "id": "geometry-dash",
     "name": "Geometry Dash",
     "url": "math/geometry-dash/play.html",
-    "cover": "assets/library/geometry-dash-cover.webp",
+    "cover": "assets/lib/gd-c.webp",
     "loader": true,
-    "card": "assets/library/geometry-dash-card.webp"
+    "card": "assets/lib/gd-b.webp",
+    "jspi": true
   },
   {
     "id": "moto-x3m",
     "name": "Moto X3M",
     "url": "math/moto-x3m/play.html",
-    "cover": "assets/library/moto-x3m-cover.webp",
+    "cover": "assets/lib/mx-a.webp",
     "loader": true,
-    "card": "assets/library/moto-x3m-card.webp"
+    "card": "assets/lib/mx-b.webp"
   },
   {
     "id": "terraria",
     "name": "Terraria",
     "url": "math/terraria/play.html",
-    "cover": "assets/library/terraria-cover.webp",
+    "cover": "assets/lib/trrr-a.webp",
     "loader": true,
-    "card": "assets/library/terraria-card.webp"
+    "card": "assets/lib/trrr-b.webp"
   },
   {
     "id": "miside",
     "name": "MiSide",
     "url": "math/miside/play.html",
-    "cover": "assets/library/miside-cover.webp",
+    "cover": "assets/lib/msd-a.webp",
     "loader": true,
-    "card": "assets/library/miside-card.webp"
+    "card": "assets/lib/msd-b.webp"
   },
   {
     "id": "nubby-s-number-factory",
     "name": "Nubby's Number Factory",
     "url": "math/nubby-s-number-factory/play.html",
-    "cover": "assets/library/nubby-s-number-factory-cover.webp",
+    "cover": "assets/lib/nsnf-a.webp",
     "loader": true,
-    "card": "assets/library/nubby-s-number-factory-card.webp"
+    "card": "assets/lib/nsnf-b.webp"
   },
   {
     "id": "crossy-road",
     "name": "Crossy Road",
     "url": "math/crossy-road/play.html",
-    "cover": "assets/library/crossy-road-cover.webp",
+    "cover": "assets/lib/cr-a.webp",
     "loader": true,
-    "card": "assets/library/crossy-road-card.webp"
+    "card": "assets/lib/cr-b.webp"
   },
   {
     "id": "1-on-1-soccer",
     "name": "1 On 1 Soccer",
     "url": "math/1-on-1-soccer/play.html",
-    "cover": "assets/library/1-on-1-soccer-cover.webp",
+    "cover": "assets/lib/1o1s-a.webp",
     "loader": true,
-    "card": "assets/library/1-on-1-soccer-card.webp"
+    "card": "assets/lib/1o1s-b.webp"
   },
   {
     "id": "celeste",
     "name": "Celeste",
     "url": "math/celeste/play.html",
-    "cover": "assets/library/celeste-cover.webp",
-    "card": "assets/library/celeste-card.webp",
+    "cover": "assets/lib/clst-a.webp",
+    "card": "assets/lib/clst-b.webp",
     "loader": true
   },
   {
     "id": "hollow-knight",
     "name": "Hollow Knight",
     "url": "math/hollow-knight/play.html",
-    "cover": "assets/library/hollow-knight-cover.webp",
-    "card": "assets/library/hollow-knight-card.webp",
+    "cover": "assets/lib/hk-a.webp",
+    "card": "assets/lib/hk-b.webp",
     "loader": true
   },
   {
     "id": "needy-streamer-overload",
     "name": "NEEDY STREAMER OVERLOAD",
     "url": "math/needy-streamer-overload/play.html",
-    "cover": "assets/library/needy-streamer-overload-cover.webp",
-    "card": "assets/library/needy-streamer-overload-card.webp",
+    "cover": "assets/lib/nso-a.webp",
+    "card": "assets/lib/nso-b.webp",
     "loader": true
   },
   {
     "id": "omori",
     "name": "OMORI",
     "url": "math/omori/play.html",
-    "cover": "assets/library/omori-card.webp",
-    "card": "assets/library/omori-card.webp",
+    "cover": "assets/lib/omr-b.webp",
+    "card": "assets/lib/omr-b.webp",
     "loader": true
   },
   {
     "id": "class-of-09",
     "name": "Class of '09",
     "url": "math/class-of-09/play.html",
-    "cover": "assets/library/class-of-09-cover.webp",
-    "card": "assets/library/class-of-09-card.webp",
+    "cover": "assets/lib/co09-a.webp",
+    "card": "assets/lib/co09-b.webp",
     "loader": true
   },
   {
     "id": "yandere-simulator",
     "name": "Yandere Simulator",
     "url": "math/yandere-simulator/play.html",
-    "cover": "assets/library/yandere-simulator-cover.webp",
-    "card": "assets/library/yandere-simulator-card.webp",
+    "cover": "assets/lib/ys-a.webp",
+    "card": "assets/lib/ys-b.webp",
     "loader": true
   },
   {
     "id": "class-of-09-re-up",
     "name": "Class of '09: The Re-Up",
     "url": "math/class-of-09-re-up/play.html",
-    "cover": "assets/library/class-of-09-re-up-cover.webp",
-    "card": "assets/library/class-of-09-re-up-card.webp",
+    "cover": "assets/lib/co09ru-a.webp",
+    "card": "assets/lib/co09ru-b.webp",
     "loader": true
   },
   {
     "id": "class-of-09-flip-side",
     "name": "Class of '09: The Flip Side",
     "url": "math/class-of-09-flip-side/play.html",
-    "cover": "assets/library/class-of-09-flip-side-cover.webp",
-    "card": "assets/library/class-of-09-flip-side-card.webp",
+    "cover": "assets/lib/co09fs-a.webp",
+    "card": "assets/lib/co09fs-b.webp",
     "loader": true
   },
   {
     "id": "isaac-rebirth",
     "name": "The Binding of Isaac: Rebirth",
     "url": "math/isaac-rebirth/play.html",
-    "cover": "assets/library/isaac-rebirth-cover.webp",
-    "card": "assets/library/isaac-rebirth-card.webp",
-    "loader": true
+    "cover": "assets/lib/ir-a.webp",
+    "card": "assets/lib/ir-b.webp",
+    "loader": true,
+    "jspi": true
   },
   {
     "id": "castle-crashers",
     "name": "Castle Crashers",
     "url": "math/castle-crashers/play.html",
-    "cover": "assets/library/castle-crashers-cover.webp",
-    "card": "assets/library/castle-crashers-card.webp",
+    "cover": "assets/lib/cc-a.webp",
+    "card": "assets/lib/cc-b.webp",
     "loader": true,
     "jspi": true
   },
@@ -711,137 +835,137 @@
     "id": "deltarune",
     "name": "DELTARUNE",
     "url": "math/deltarune/play.html",
-    "cover": "assets/library/deltarune-cover.webp",
-    "card": "assets/library/deltarune-card.webp",
+    "cover": "assets/lib/dltr-a.webp",
+    "card": "assets/lib/dltr-b.webp",
     "loader": true
   },
   {
     "id": "endacopia",
     "name": "Endacopia",
     "url": "math/endacopia/play.html",
-    "cover": "assets/library/endacopia-cover.webp",
-    "card": "assets/library/endacopia-card.webp",
+    "cover": "assets/lib/endc-a.webp",
+    "card": "assets/lib/endc-b.webp",
     "loader": true
   },
   {
     "id": "baldis-plus",
     "name": "Baldi's Basics Plus",
     "url": "math/baldis-plus/play.html",
-    "cover": "assets/library/baldis-plus-cover.webp",
-    "card": "assets/library/baldis-plus-card.webp",
+    "cover": "assets/lib/bp-a.webp",
+    "card": "assets/lib/bp-b.webp",
     "loader": true
   },
   {
     "id": "yume-nikki",
     "name": "Yume Nikki",
     "url": "math/yume-nikki/play.html",
-    "cover": "assets/library/yume-nikki-cover.webp",
-    "card": "assets/library/yume-nikki-card.webp",
+    "cover": "assets/lib/yn-a.webp",
+    "card": "assets/lib/yn-b.webp",
     "loader": true
   },
   {
     "id": "granny",
     "name": "Granny",
     "url": "math/granny/play.html",
-    "cover": "assets/library/granny-cover.webp",
-    "card": "assets/library/granny-card.webp",
+    "cover": "assets/lib/grnn-a.webp",
+    "card": "assets/lib/grnn-b.webp",
     "loader": true
   },
   {
     "id": "granny-2",
     "name": "Granny: Chapter Two",
     "url": "math/granny-2/play.html",
-    "cover": "assets/library/granny-2-cover.webp",
-    "card": "assets/library/granny-2-card.webp",
+    "cover": "assets/lib/grn2-a.webp",
+    "card": "assets/lib/grn2-b.webp",
     "loader": true
   },
   {
     "id": "granny-3",
     "name": "Granny 3",
     "url": "math/granny-3/play.html",
-    "cover": "assets/library/granny-3-cover.webp",
-    "card": "assets/library/granny-3-card.webp",
+    "cover": "assets/lib/grn3-a.webp",
+    "card": "assets/lib/grn3-b.webp",
     "loader": true
   },
   {
     "id": "half-life",
     "name": "Half-Life",
     "url": "math/half-life/play.html",
-    "cover": "assets/library/half-life-cover.webp",
-    "card": "assets/library/half-life-card.webp",
+    "cover": "assets/lib/hl-a.webp",
+    "card": "assets/lib/hl-b.webp",
     "loader": true
   },
   {
     "id": "happy-wheels",
     "name": "Happy Wheels",
     "url": "math/happy-wheels/play.html",
-    "cover": "assets/library/happy-wheels-cover.webp",
-    "card": "assets/library/happy-wheels-card.webp",
+    "cover": "assets/lib/hw-a.webp",
+    "card": "assets/lib/hw-b.webp",
     "loader": true
   },
   {
     "id": "raldis",
     "name": "Raldi's Crackhouse",
     "url": "math/raldis/play.html",
-    "cover": "assets/library/raldis-cover.webp",
-    "card": "assets/library/raldis-card.webp",
+    "cover": "assets/lib/rlds-a.webp",
+    "card": "assets/lib/rlds-b.webp",
     "loader": true
   },
   {
     "id": "repo",
     "name": "R.E.P.O.",
     "url": "math/repo/play.html",
-    "cover": "assets/library/repo-cover.webp",
-    "card": "assets/library/repo-card.webp",
+    "cover": "assets/lib/rp-a.webp",
+    "card": "assets/lib/rp-b.webp",
     "loader": true
   },
   {
     "id": "stardew-valley",
     "name": "Stardew Valley",
     "url": "math/stardew-valley/play.html",
-    "cover": "assets/library/stardew-valley-cover.webp",
-    "card": "assets/library/stardew-valley-card.webp",
+    "cover": "assets/lib/sv-a.webp",
+    "card": "assets/lib/sv-b.webp",
     "loader": true
   },
   {
     "id": "undertale",
     "name": "UNDERTALE",
     "url": "math/undertale/play.html",
-    "cover": "assets/library/undertale-cover.webp",
-    "card": "assets/library/undertale-card.webp",
+    "cover": "assets/lib/undr-a.webp",
+    "card": "assets/lib/undr-b.webp",
     "loader": true
   },
   {
     "id": "wobbledogs",
     "name": "Wobbledogs",
     "url": "math/wobbledogs/play.html",
-    "cover": "assets/library/wobbledogs-cover.webp",
-    "card": "assets/library/wobbledogs-card.webp",
+    "cover": "assets/lib/wbbl-a.webp",
+    "card": "assets/lib/wbbl-b.webp",
     "loader": true
   },
   {
     "id": "earthbound",
     "name": "EarthBound",
     "url": "math/earthbound/play.html",
-    "cover": "assets/library/earthbound-cover.webp",
-    "card": "assets/library/earthbound-card.webp",
+    "cover": "assets/lib/erth-a.webp",
+    "card": "assets/lib/erth-b.webp",
     "loader": true
   },
   {
     "id": "nodebuster",
     "name": "Nodebuster",
     "url": "math/nodebuster/play.html",
-    "cover": "assets/library/nodebuster-cover.webp",
-    "card": "assets/library/nodebuster-card.webp",
+    "cover": "assets/lib/ndbs-a.webp",
+    "card": "assets/lib/ndbs-b.webp",
     "loader": true,
-    "jspi": true
+    "threads": true
   },
   {
     "id": "parappa-2",
     "name": "PaRappa the Rapper 2",
     "url": "math/parappa-2/play.html",
-    "cover": "assets/library/parappa-2-cover.webp",
-    "card": "assets/library/parappa-2-card.webp",
+    "cover": "assets/lib/prp2-a.webp",
+    "card": "assets/lib/prp2-b.webp",
     "loader": true,
     "jspi": true
   },
@@ -849,17 +973,1353 @@
     "id": "portal",
     "name": "Portal",
     "url": "math/portal/play.html",
-    "cover": "assets/library/portal-cover.webp",
-    "card": "assets/library/portal-card.webp",
+    "cover": "assets/lib/prtl-a.webp",
+    "card": "assets/lib/prtl-b.webp",
     "loader": true,
-    "jspi": true
+    "threads": true
   },
   {
     "id": "osu",
     "name": "osu!",
     "url": "math/osu/play.html",
-    "cover": "assets/library/osu-cover.webp",
-    "card": "assets/library/osu-card.webp",
+    "cover": "assets/lib/os-a.webp",
+    "card": "assets/lib/os-b.webp",
     "loader": true
+  },
+  {
+    "id": "vex",
+    "name": "Vex",
+    "url": "math/vx/play.html",
+    "cover": "assets/lib/vx-a.webp",
+    "card": "assets/lib/vx-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-2",
+    "name": "Vex 2",
+    "url": "math/vx2/play.html",
+    "cover": "assets/lib/vx2-a.webp",
+    "card": "assets/lib/vx2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-3",
+    "name": "Vex 3",
+    "url": "math/vx3/play.html",
+    "cover": "assets/lib/vx3-a.webp",
+    "card": "assets/lib/vx3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-3-xmas",
+    "name": "Vex 3 Xmas",
+    "url": "math/v3x/play.html",
+    "cover": "assets/lib/v3x-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-4",
+    "name": "Vex 4",
+    "url": "math/vx4/play.html",
+    "cover": "assets/lib/vx4-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-5",
+    "name": "Vex 5",
+    "url": "math/vx5/play.html",
+    "cover": "assets/lib/vx5-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-6",
+    "name": "Vex 6",
+    "url": "math/vx6/play.html",
+    "cover": "assets/lib/vx6-a.webp",
+    "card": "assets/lib/vx6-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-7",
+    "name": "Vex 7",
+    "url": "math/vx7/play.html",
+    "cover": "assets/lib/vx7-a.webp",
+    "card": "assets/lib/vx7-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-8",
+    "name": "Vex 8",
+    "url": "math/vx8/play.html",
+    "cover": "assets/lib/vx8-a.webp",
+    "card": "assets/lib/vx8-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "vex-challenges",
+    "name": "Vex Challenges",
+    "url": "math/vc/play.html",
+    "cover": "assets/lib/vc-a.webp",
+    "card": "assets/lib/vc-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fireboy-and-watergirl",
+    "name": "Fireboy & Watergirl: The Forest Temple",
+    "url": "math/faw/play.html",
+    "cover": "assets/lib/faw-a.webp",
+    "card": "assets/lib/faw-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fireboy-and-watergirl-2",
+    "name": "Fireboy & Watergirl 2: The Light Temple",
+    "url": "math/faw2/play.html",
+    "cover": "assets/lib/faw2-a.webp",
+    "card": "assets/lib/faw2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fireboy-and-watergirl-3",
+    "name": "Fireboy & Watergirl 3: The Ice Temple",
+    "url": "math/faw3/play.html",
+    "cover": "assets/lib/faw3-a.webp",
+    "card": "assets/lib/faw3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fireboy-and-watergirl-4",
+    "name": "Fireboy & Watergirl 4: The Crystal Temple",
+    "url": "math/faw4/play.html",
+    "cover": "assets/lib/faw4-a.webp",
+    "card": "assets/lib/faw4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf",
+    "name": "Five Nights at Freddy's",
+    "url": "math/fnf/play.html",
+    "cover": "assets/lib/fnf-a.webp",
+    "card": "assets/lib/fnf-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-2",
+    "name": "Five Nights at Freddy's 2",
+    "url": "math/fnf2/play.html",
+    "cover": "assets/lib/fnf2-a.webp",
+    "card": "assets/lib/fnf2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-3",
+    "name": "Five Nights at Freddy's 3",
+    "url": "math/fnf3/play.html",
+    "cover": "assets/lib/fnf3-a.webp",
+    "card": "assets/lib/fnf3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-4",
+    "name": "Five Nights at Freddy's 4",
+    "url": "math/fnf4/play.html",
+    "cover": "assets/lib/fnf4-a.webp",
+    "card": "assets/lib/fnf4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-4-halloween",
+    "name": "Five Nights at Freddy's 4: Halloween Edition",
+    "url": "math/f4h/play.html",
+    "cover": "assets/lib/f4h-a.webp",
+    "card": "assets/lib/f4h-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-world",
+    "name": "FNaF World",
+    "url": "math/fw/play.html",
+    "cover": "assets/lib/fw-a.webp",
+    "card": "assets/lib/fw-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-world-refreshed",
+    "name": "FNaF World: Refreshed",
+    "url": "math/fwr/play.html",
+    "cover": "assets/lib/fwr-a.webp",
+    "card": "assets/lib/fwr-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-sister-location",
+    "name": "Five Nights at Freddy's: Sister Location",
+    "url": "math/fsl/play.html",
+    "cover": "assets/lib/fsl-a.webp",
+    "card": "assets/lib/fsl-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-pizzeria-simulator",
+    "name": "Freddy Fazbear's Pizzeria Simulator",
+    "url": "math/fps/play.html",
+    "cover": "assets/lib/fps-a.webp",
+    "card": "assets/lib/fps-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "ultimate-custom-night",
+    "name": "Ultimate Custom Night",
+    "url": "math/ucn/play.html",
+    "cover": "assets/lib/ucn-a.webp",
+    "card": "assets/lib/ucn-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "fnaf-into-the-pit",
+    "name": "Five Nights at Freddy's: Into the Pit",
+    "url": "math/fitp/play.html",
+    "cover": "assets/lib/fitp-a.webp",
+    "card": "assets/lib/fitp-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "five-nights-at-candys",
+    "name": "Five Nights at Candy's",
+    "url": "math/fnac/play.html",
+    "cover": "assets/lib/fnac-a.webp",
+    "card": "assets/lib/fnac-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "five-nights-at-candys-2",
+    "name": "Five Nights at Candy's 2",
+    "url": "math/fnac2/play.html",
+    "cover": "assets/lib/fnac2-a.webp",
+    "card": "assets/lib/fnac2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "five-nights-at-candys-3",
+    "name": "Five Nights at Candy's 3",
+    "url": "math/fnac3/play.html",
+    "cover": "assets/lib/fnac3-a.webp",
+    "card": "assets/lib/fnac3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "five-nights-at-winstons",
+    "name": "Five Nights at Winston's",
+    "url": "math/fnaw/play.html",
+    "cover": "assets/lib/fnaw-a.webp",
+    "card": "assets/lib/fnaw-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "five-nights-at-frickbears-3",
+    "name": "Five Nights at Frickbear's 3",
+    "url": "math/fnaf3/play.html",
+    "cover": "assets/lib/fnaf3-a.webp",
+    "card": "assets/lib/fnaf3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo",
+    "name": "Hobo",
+    "url": "math/hb/play.html",
+    "cover": "assets/lib/hb-a.webp",
+    "card": "assets/lib/hb-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo-2",
+    "name": "Hobo 2: Prison Brawl",
+    "url": "math/hb2/play.html",
+    "cover": "assets/lib/hb2-a.webp",
+    "card": "assets/lib/hb2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo-3",
+    "name": "Hobo 3: Wanted",
+    "url": "math/hb3/play.html",
+    "cover": "assets/lib/hb3-a.webp",
+    "card": "assets/lib/hb3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo-4",
+    "name": "Hobo 4: Total War",
+    "url": "math/hb4/play.html",
+    "cover": "assets/lib/hb4-a.webp",
+    "card": "assets/lib/hb4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo-5",
+    "name": "Hobo 5: Space Brawls",
+    "url": "math/hb5/play.html",
+    "cover": "assets/lib/hb5-a.webp",
+    "card": "assets/lib/hb5-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo-6",
+    "name": "Hobo 6: Hell",
+    "url": "math/hb6/play.html",
+    "cover": "assets/lib/hb6-a.webp",
+    "card": "assets/lib/hb6-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "hobo-7",
+    "name": "Hobo 7: Heaven",
+    "url": "math/hb7/play.html",
+    "cover": "assets/lib/hb7-a.webp",
+    "card": "assets/lib/hb7-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "learn-to-fly",
+    "name": "Learn to Fly",
+    "url": "math/ltf/play.html",
+    "cover": "assets/lib/ltf-a.webp",
+    "card": "assets/lib/ltf-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "learn-to-fly-2",
+    "name": "Learn to Fly 2",
+    "url": "math/ltf2/play.html",
+    "cover": "assets/lib/ltf2-a.webp",
+    "card": "assets/lib/ltf2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "learn-to-fly-3",
+    "name": "Learn to Fly 3",
+    "url": "math/ltf3/play.html",
+    "cover": "assets/lib/ltf3-a.webp",
+    "card": "assets/lib/ltf3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "learn-to-fly-idle",
+    "name": "Learn to Fly Idle",
+    "url": "math/ltfi/play.html",
+    "cover": "assets/lib/ltfi-a.webp",
+    "card": "assets/lib/ltfi-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "mario-kart-64",
+    "name": "Mario Kart 64",
+    "url": "math/mk64/play.html",
+    "cover": "assets/lib/mk64-a.webp",
+    "card": "assets/lib/mk64-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "mario-kart-double-dash",
+    "name": "Mario Kart: Double Dash!!",
+    "url": "math/mkdd/play.html",
+    "loader": true,
+    "cover": "assets/lib/mkdd-a.webp",
+    "card": "assets/lib/mkdd-b.webp",
+    "packed": true
+  },
+  {
+    "id": "mario-kart-ds",
+    "name": "Mario Kart DS",
+    "url": "math/mkd/play.html",
+    "cover": "assets/lib/mkd-a.webp",
+    "card": "assets/lib/mkd-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "mario-kart-wii",
+    "name": "Mario Kart Wii",
+    "url": "math/mkw/play.html",
+    "loader": true,
+    "cover": "assets/lib/mkw-a.webp",
+    "card": "assets/lib/mkw-b.webp",
+    "packed": true,
+    "jspi": true
+  },
+  {
+    "id": "mario-kart-7",
+    "name": "Mario Kart 7",
+    "url": "math/mk7/play.html",
+    "cover": "assets/lib/mk7-a.webp",
+    "card": "assets/lib/mk7-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-interactive",
+    "name": "Madness Interactive",
+    "url": "math/mi/play.html",
+    "cover": "assets/lib/mi-a.webp",
+    "card": "assets/lib/mi-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-combat-defense",
+    "name": "Madness Combat Defense",
+    "url": "math/mcd/play.html",
+    "cover": "assets/lib/mcd-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-project-nexus",
+    "name": "Madness: Project Nexus",
+    "url": "math/mpn/play.html",
+    "cover": "assets/lib/mpn-a.webp",
+    "card": "assets/lib/mpn-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-accelerant",
+    "name": "Madness Accelerant",
+    "url": "math/ma/play.html",
+    "cover": "assets/lib/ma-a.webp",
+    "card": "assets/lib/ma-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-ambulation",
+    "name": "Madness Ambulation",
+    "url": "math/ma-x/play.html",
+    "cover": "assets/lib/ma-x-a.webp",
+    "card": "assets/lib/ma-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-gemini",
+    "name": "Madness Gemini",
+    "url": "math/mg/play.html",
+    "cover": "assets/lib/mg-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-hydraulic",
+    "name": "Madness Hydraulic",
+    "url": "math/mh/play.html",
+    "cover": "assets/lib/mh-a.webp",
+    "card": "assets/lib/mh-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-premeditation",
+    "name": "Madness Premeditation",
+    "url": "math/mp/play.html",
+    "cover": "assets/lib/mp-a.webp",
+    "card": "assets/lib/mp-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-retaliation",
+    "name": "Madness Retaliation",
+    "url": "math/mr/play.html",
+    "cover": "assets/lib/mr-a.webp",
+    "card": "assets/lib/mr-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-combat-hot-dogs",
+    "name": "Madness Combat: Fueled by Hot Dogs",
+    "url": "math/mchd/play.html",
+    "cover": "assets/lib/mchd-a.webp",
+    "card": "assets/lib/mchd-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-off-color",
+    "name": "Madness: Off-Color",
+    "url": "math/moc/play.html",
+    "cover": "assets/lib/moc-a.webp",
+    "card": "assets/lib/moc-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "madness-melee",
+    "name": "Madness Melee",
+    "url": "math/mm/play.html",
+    "cover": "assets/lib/mm-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life",
+    "name": "Duck Life",
+    "url": "math/dl/play.html",
+    "cover": "assets/lib/dl-a.webp",
+    "card": "assets/lib/dl-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-2",
+    "name": "Duck Life 2: World Champion",
+    "url": "math/dl2/play.html",
+    "cover": "assets/lib/dl2-a.webp",
+    "card": "assets/lib/dl2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-3",
+    "name": "Duck Life 3: Evolution",
+    "url": "math/dl3/play.html",
+    "cover": "assets/lib/dl3-a.webp",
+    "card": "assets/lib/dl3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-4",
+    "name": "Duck Life 4",
+    "url": "math/dl4/play.html",
+    "cover": "assets/lib/dl4-a.webp",
+    "card": "assets/lib/dl4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-space",
+    "name": "Duck Life: Space",
+    "url": "math/dls/play.html",
+    "cover": "assets/lib/dls-a.webp",
+    "card": "assets/lib/dls-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-battle",
+    "name": "Duck Life: Battle",
+    "url": "math/dlb/play.html",
+    "cover": "assets/lib/dlb-a.webp",
+    "card": "assets/lib/dlb-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-adventure",
+    "name": "Duck Life: Adventure",
+    "url": "math/dla/play.html",
+    "cover": "assets/lib/dla-a.webp",
+    "card": "assets/lib/dla-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "duck-life-9",
+    "name": "Duck Life 9: The Flock",
+    "url": "math/dl9/play.html",
+    "cover": "assets/lib/dl9-a.webp",
+    "card": "assets/lib/dl9-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "papas-freezeria",
+    "name": "Papa's Freezeria",
+    "url": "math/pf/play.html",
+    "cover": "assets/lib/pf-a.webp",
+    "card": "assets/lib/pf-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "papas-burgeria",
+    "name": "Papa's Burgeria",
+    "url": "math/pb-x/play.html",
+    "cover": "assets/lib/pb-x-a.webp",
+    "card": "assets/lib/pb-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "papas-pizzeria",
+    "name": "Papa's Pizzeria",
+    "url": "math/pp/play.html",
+    "cover": "assets/lib/pp-a.webp",
+    "card": "assets/lib/pp-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "papas-cheeseria",
+    "name": "Papa's Cheeseria",
+    "url": "math/pc/play.html",
+    "cover": "assets/lib/pc-a.webp",
+    "card": "assets/lib/pc-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "papas-donuteria",
+    "name": "Papa's Donuteria",
+    "url": "math/pd/play.html",
+    "cover": "assets/lib/pd-a.webp",
+    "card": "assets/lib/pd-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "papas-bakeria",
+    "name": "Papa's Bakeria",
+    "url": "math/pb/play.html",
+    "cover": "assets/lib/pb-a.webp",
+    "card": "assets/lib/pb-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-school",
+    "name": "Riddle School",
+    "url": "math/rs/play.html",
+    "cover": "assets/lib/rs-a.webp",
+    "card": "assets/lib/rs-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-school-2",
+    "name": "Riddle School 2",
+    "url": "math/rs2/play.html",
+    "cover": "assets/lib/rs2-a.webp",
+    "card": "assets/lib/rs2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-school-3",
+    "name": "Riddle School 3",
+    "url": "math/rs3/play.html",
+    "cover": "assets/lib/rs3-a.webp",
+    "card": "assets/lib/rs3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-school-4",
+    "name": "Riddle School 4",
+    "url": "math/rs4/play.html",
+    "cover": "assets/lib/rs4-a.webp",
+    "card": "assets/lib/rs4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-school-5",
+    "name": "Riddle School 5",
+    "url": "math/rs5/play.html",
+    "cover": "assets/lib/rs5-a.webp",
+    "card": "assets/lib/rs5-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-transfer",
+    "name": "Riddle Transfer",
+    "url": "math/rt/play.html",
+    "cover": "assets/lib/rt-a.webp",
+    "card": "assets/lib/rt-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "riddle-transfer-2",
+    "name": "Riddle Transfer 2",
+    "url": "math/rt2/play.html",
+    "cover": "assets/lib/rt2-a.webp",
+    "card": "assets/lib/rt2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "impossible-quiz",
+    "name": "The Impossible Quiz",
+    "url": "math/iq/play.html",
+    "cover": "assets/lib/iq-a.webp",
+    "card": "assets/lib/iq-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "impossible-quiz-2",
+    "name": "The Impossible Quiz 2",
+    "url": "math/iq2/play.html",
+    "cover": "assets/lib/iq2-a.webp",
+    "card": "assets/lib/iq2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "binding-of-isaac",
+    "name": "The Binding of Isaac",
+    "url": "math/boi/play.html",
+    "cover": "assets/lib/boi-a.webp",
+    "card": "assets/lib/boi-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "isaac-eternal",
+    "name": "The Binding of Isaac: Eternal Edition",
+    "url": "math/ie/play.html",
+    "cover": "assets/lib/ie-a.webp",
+    "card": "assets/lib/ie-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "run-1",
+    "name": "Run",
+    "url": "math/rn1/play.html",
+    "cover": "assets/lib/rn1-a.webp",
+    "card": "assets/lib/rn1-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "run-2",
+    "name": "Run 2",
+    "url": "math/rn2/play.html",
+    "cover": "assets/lib/rn2-a.webp",
+    "card": "assets/lib/rn2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "run-3",
+    "name": "Run 3",
+    "url": "math/rn3/play.html",
+    "cover": "assets/lib/rn3-a.webp",
+    "card": "assets/lib/rn3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "ovo",
+    "name": "OvO",
+    "url": "math/ov/play.html",
+    "cover": "assets/lib/ov-a.webp",
+    "card": "assets/lib/ov-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "ovo-2",
+    "name": "OvO 2",
+    "url": "math/ov2/play.html",
+    "cover": "assets/lib/ov2-a.webp",
+    "card": "assets/lib/ov2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "ovo-dimensions",
+    "name": "OvO Dimensions",
+    "url": "math/od/play.html",
+    "cover": "assets/lib/od-a.webp",
+    "card": "assets/lib/od-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "time-shooter",
+    "name": "Time Shooter",
+    "url": "math/ts/play.html",
+    "cover": "assets/lib/ts-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "time-shooter-2",
+    "name": "Time Shooter 2",
+    "url": "math/ts2/play.html",
+    "cover": "assets/lib/ts2-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "time-shooter-3",
+    "name": "Time Shooter 3: SWAT",
+    "url": "math/ts3/play.html",
+    "cover": "assets/lib/ts3-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "mario-party",
+    "name": "Mario Party",
+    "url": "math/mp-x/play.html",
+    "cover": "assets/lib/mp-x-a.webp",
+    "card": "assets/lib/mp-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "mario-party-2",
+    "name": "Mario Party 2",
+    "url": "math/mp2/play.html",
+    "cover": "assets/lib/mp2-a.webp",
+    "card": "assets/lib/mp2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "mario-party-3",
+    "name": "Mario Party 3",
+    "url": "math/mp3/play.html",
+    "cover": "assets/lib/mp3-a.webp",
+    "card": "assets/lib/mp3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-red",
+    "name": "Pokémon Red",
+    "url": "math/pr/play.html",
+    "cover": "assets/lib/pr-a.webp",
+    "card": "assets/lib/pr-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-blue",
+    "name": "Pokémon Blue",
+    "url": "math/pb-y/play.html",
+    "cover": "assets/lib/pb-y-a.webp",
+    "card": "assets/lib/pb-y-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-yellow",
+    "name": "Pokémon Yellow",
+    "url": "math/py/play.html",
+    "cover": "assets/lib/py-a.webp",
+    "card": "assets/lib/py-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-gold",
+    "name": "Pokémon Gold",
+    "url": "math/pg/play.html",
+    "cover": "assets/lib/pg-a.webp",
+    "card": "assets/lib/pg-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-silver",
+    "name": "Pokémon Silver",
+    "url": "math/ps/play.html",
+    "cover": "assets/lib/ps-a.webp",
+    "card": "assets/lib/ps-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-crystal",
+    "name": "Pokémon Crystal",
+    "url": "math/pc-x/play.html",
+    "cover": "assets/lib/pc-x-a.webp",
+    "card": "assets/lib/pc-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-emerald",
+    "name": "Pokémon Emerald",
+    "url": "math/pe-x/play.html",
+    "cover": "assets/lib/pe-x-a.webp",
+    "card": "assets/lib/pe-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-firered",
+    "name": "Pokémon FireRed",
+    "url": "math/pf-x/play.html",
+    "cover": "assets/lib/pf-x-a.webp",
+    "card": "assets/lib/pf-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-stadium",
+    "name": "Pokémon Stadium",
+    "url": "math/ps-x/play.html",
+    "cover": "assets/lib/ps-x-a.webp",
+    "card": "assets/lib/ps-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-stadium-2",
+    "name": "Pokémon Stadium 2",
+    "url": "math/ps2/play.html",
+    "cover": "assets/lib/ps2-a.webp",
+    "card": "assets/lib/ps2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pokemon-academy",
+    "name": "Pokémon Academy Life Forever",
+    "url": "math/pa/play.html",
+    "cover": "assets/lib/pa-a.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic",
+    "name": "Sonic the Hedgehog",
+    "url": "math/snc/play.html",
+    "cover": "assets/lib/snc-a.webp",
+    "card": "assets/lib/snc-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-2",
+    "name": "Sonic the Hedgehog 2",
+    "url": "math/snc2/play.html",
+    "cover": "assets/lib/snc2-a.webp",
+    "card": "assets/lib/snc2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-3",
+    "name": "Sonic the Hedgehog 3 & Knuckles",
+    "url": "math/snc3/play.html",
+    "cover": "assets/lib/snc3-a.webp",
+    "card": "assets/lib/snc3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-cd",
+    "name": "Sonic CD",
+    "url": "math/sc/play.html",
+    "cover": "assets/lib/sc-a.webp",
+    "card": "assets/lib/sc-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-4",
+    "name": "Sonic the Hedgehog 4: Episode I",
+    "url": "math/snc4/play.html",
+    "cover": "assets/lib/snc4-a.webp",
+    "card": "assets/lib/snc4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-mania",
+    "name": "Sonic Mania",
+    "url": "math/sm/play.html",
+    "cover": "assets/lib/sm-a.webp",
+    "card": "assets/lib/sm-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-worlds-next",
+    "name": "Sonic Worlds Next",
+    "url": "math/swn/play.html",
+    "cover": "assets/lib/swn-a.webp",
+    "card": "assets/lib/swn-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-robo-blast-2",
+    "name": "Sonic Robo Blast 2",
+    "url": "math/srb2/play.html",
+    "cover": "assets/lib/srb2-a.webp",
+    "card": "assets/lib/srb2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "sonic-exe",
+    "name": "Sonic.exe",
+    "url": "math/se/play.html",
+    "cover": "assets/lib/se-a.webp",
+    "card": "assets/lib/se-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "peggle",
+    "name": "Peggle",
+    "url": "math/pggl/play.html",
+    "cover": "assets/lib/pggl-a.webp",
+    "card": "assets/lib/pggl-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "peggle-deluxe",
+    "name": "Peggle Deluxe",
+    "url": "math/pd-x/play.html",
+    "cover": "assets/lib/pd-x-a.webp",
+    "card": "assets/lib/pd-x-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "peggle-extreme",
+    "name": "Peggle Extreme",
+    "url": "math/pe/play.html",
+    "cover": "assets/lib/pe-a.webp",
+    "card": "assets/lib/pe-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "peggle-nights",
+    "name": "Peggle Nights",
+    "url": "math/pn/play.html",
+    "cover": "assets/lib/pn-a.webp",
+    "card": "assets/lib/pn-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "peggle-wow",
+    "name": "Peggle: World of Warcraft Edition",
+    "url": "math/pw/play.html",
+    "cover": "assets/lib/pw-a.webp",
+    "card": "assets/lib/pw-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "minecraft",
+    "name": "Minecraft 1.8.8",
+    "url": "math/mncr/play.html",
+    "cover": "assets/lib/mncr-a.webp",
+    "card": "assets/lib/mncr-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "minecraft-1-12",
+    "name": "Minecraft 1.12.2",
+    "url": "math/m112/play.html",
+    "cover": "assets/lib/m112-a.webp",
+    "card": "assets/lib/m112-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "minecraft-pocket-edition",
+    "name": "Minecraft: Pocket Edition",
+    "url": "math/mpe/play.html",
+    "cover": "assets/lib/mpe-a.webp",
+    "card": "assets/lib/mpe-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "touhou-1",
+    "name": "Touhou 1: Highly Responsive to Prayers",
+    "url": "math/th1/play.html",
+    "cover": "assets/lib/th1-a.webp",
+    "card": "assets/lib/th1-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "touhou-2",
+    "name": "Touhou 2: Story of Eastern Wonderland",
+    "url": "math/th2/play.html",
+    "cover": "assets/lib/th2-a.webp",
+    "card": "assets/lib/th2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "touhou-3",
+    "name": "Touhou 3: Phantasmagoria of Dim.Dream",
+    "url": "math/th3/play.html",
+    "cover": "assets/lib/th3-a.webp",
+    "card": "assets/lib/th3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "touhou-4",
+    "name": "Touhou 4: Lotus Land Story",
+    "url": "math/th4/play.html",
+    "cover": "assets/lib/th4-a.webp",
+    "card": "assets/lib/th4-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "touhou-5",
+    "name": "Touhou 5: Mystic Square",
+    "url": "math/th5/play.html",
+    "cover": "assets/lib/th5-a.webp",
+    "card": "assets/lib/th5-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "touhou-mother",
+    "name": "Touhou Mother",
+    "url": "math/tm/play.html",
+    "cover": "assets/lib/tm-a.webp",
+    "card": "assets/lib/tm-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "undertale-yellow",
+    "name": "Undertale Yellow",
+    "url": "math/uy/play.html",
+    "cover": "assets/lib/uy-a.webp",
+    "card": "assets/lib/uy-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "undertale-10th",
+    "name": "Undertale: 10th Anniversary",
+    "url": "math/u1/play.html",
+    "cover": "assets/lib/u1-a.webp",
+    "card": "assets/lib/u1-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pizza-tower",
+    "name": "Pizza Tower",
+    "url": "math/pt/play.html",
+    "cover": "assets/lib/pt-a.webp",
+    "card": "assets/lib/pt-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "pizza-tower-scoutdigo",
+    "name": "Pizza Tower: Scoutdigo",
+    "url": "math/pts/play.html",
+    "cover": "assets/lib/pts-a.webp",
+    "card": "assets/lib/pts-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "quake",
+    "name": "Quake",
+    "url": "math/qk/play.html",
+    "cover": "assets/lib/qk-a.webp",
+    "card": "assets/lib/qk-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "quake-2",
+    "name": "Quake II",
+    "url": "math/qk2/play.html",
+    "cover": "assets/lib/qk2-a.webp",
+    "card": "assets/lib/qk2-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "quake-3",
+    "name": "Quake III Arena",
+    "url": "math/qk3/play.html",
+    "cover": "assets/lib/qk3-a.webp",
+    "card": "assets/lib/qk3-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "postal",
+    "name": "Postal",
+    "url": "math/pstl/play.html",
+    "cover": "assets/lib/pstl-a.webp",
+    "card": "assets/lib/pstl-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "postal-2",
+    "name": "Postal 2",
+    "url": "math/pst2/play.html",
+    "cover": "assets/lib/pst2-a.webp",
+    "card": "assets/lib/pst2-b.webp",
+    "loader": true,
+    "packed": true,
+    "jspi": true
+  },
+  {
+    "id": "slay-the-spire",
+    "name": "Slay the Spire",
+    "url": "math/sts/play.html",
+    "cover": "assets/lib/sts-a.webp",
+    "card": "assets/lib/sts-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "wall-kickers",
+    "name": "Wall Kickers",
+    "url": "math/wk/play.html",
+    "cover": "assets/lib/wk-a.webp",
+    "card": "assets/lib/wk-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "windowkill",
+    "name": "Windowkill",
+    "url": "math/wndw/play.html",
+    "cover": "assets/lib/wndw-a.webp",
+    "card": "assets/lib/wndw-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "filestudio",
+    "name": "FileStudio",
+    "url": "math/art/filestudio/index.html",
+    "cover": "math/art/filestudio/cover.webp",
+    "card": "math/art/filestudio/card.webp",
+    "app": true
+  },
+  {
+    "id": "cemu",
+    "name": "Cemu",
+    "url": "math/art/cemu/index.html",
+    "cover": "math/art/cemu/cover.webp",
+    "card": "math/art/cemu/card.webp",
+    "app": true
+  },
+  {
+    "id": "animal-crossing-new-leaf",
+    "name": "Animal Crossing: New Leaf",
+    "url": "math/acnl/play.html",
+    "cover": "assets/lib/acnl-a.webp",
+    "card": "assets/lib/acnl-b.webp",
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "blender",
+    "name": "Blender",
+    "url": "math/blnd/play.html",
+    "cover": "assets/lib/blnd-a.webp",
+    "card": "assets/lib/blnd-b.webp",
+    "app": true,
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "eden",
+    "name": "Eden",
+    "url": "math/edn/play.html",
+    "cover": "assets/lib/edn-a.webp",
+    "card": "assets/lib/edn-b.webp",
+    "app": true,
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "godot",
+    "name": "Godot",
+    "url": "math/gdt/play.html",
+    "cover": "assets/lib/gdt-a.webp",
+    "card": "assets/lib/gdt-b.webp",
+    "app": true,
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "azahar",
+    "name": "Azahar",
+    "url": "math/azhr/play.html",
+    "cover": "assets/lib/azhr-a.webp",
+    "card": "assets/lib/azhr-b.webp",
+    "app": true,
+    "loader": true,
+    "packed": true
+  },
+  {
+    "id": "dolphin",
+    "name": "Dolphin",
+    "url": "math/dlph/play.html",
+    "cover": "assets/lib/dlph-a.webp",
+    "card": "assets/lib/dlph-b.webp",
+    "app": true,
+    "loader": true,
+    "packed": true
   }
 ]

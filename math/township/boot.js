@@ -118,6 +118,7 @@ async function loadImageBytes(onProgress) {
 cfg.instantiateWasm = (imports, receive) => {
   (async () => {
     const onProgress = progressFor('Downloading game code', 0.02, 0.55);
+    if (window.threadless) window.threadless.turns = ['hle_pthread_mutex_lock'];
     const wasmBytes = await loadGameWasmBytes(onProgress);
     UI.progress(0.58, 'Compiling game code…');
     const { instance, module } = await WebAssembly.instantiate(wasmBytes, imports);

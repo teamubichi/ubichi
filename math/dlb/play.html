@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Duck Life: Battle</title><link rel="icon" href="../../assets/lib/dlb-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}#game{position:fixed!important;inset:0;width:100%;height:100%}canvas{display:block;width:100%!important;height:100%!important;outline:none;touch-action:none}</style><script src="../../js/audio.js"></script><script src="../../js/status.js"></script><script src="Build/UnityLoader.js"></script></head><body><div id="game"></div><script>
+window.unityInstance=UnityLoader.instantiate('game','Build/game.json',{
+compatibilityCheck(instance,start){if(UnityLoader.SystemInfo.hasWebGL)start();else window.ubichiGameUnsupported('This game needs WebGL.')},
+onProgress(instance,progress){if(progress===1){window.ubichiGameReady();instance.Module.canvas.focus()}else window.ubichiGameProgress('Loading '+Math.round(progress*100)+'%')}
+});
+</script></body></html>

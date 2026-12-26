@@ -1,0 +1,781 @@
+diff --git a/backend/gb-core/src/apu.rs b/backend/gb-core/src/apu.rs
+index cb2fdff..cdd539c 100644
+--- a/backend/gb-core/src/apu.rs
++++ b/backend/gb-core/src/apu.rs
+@@ -198,6 +198,7 @@ impl Apu {
+         if !self.enabled {
+             // If APU is disabled, output constant 0s
+             self.resampler.collect_sample(0.0, 0.0);
++            self.resampler.collect_sample(0.0, 0.0);
+             return;
+         }
+ 
+diff --git a/backend/gb-core/src/audio.rs b/backend/gb-core/src/audio.rs
+index e2c9a2e..30c2832 100644
+--- a/backend/gb-core/src/audio.rs
++++ b/backend/gb-core/src/audio.rs
+@@ -13,7 +13,7 @@ use jgenesis_proc_macros::MatchEachVariantMacro;
+ pub const GB_APU_FREQUENCY: f64 = (1 << 21) as f64;
+ 
+ fn new_dc_offset_filter() -> FirstOrderIirFilter {
+-    dsp::design::butterworth(5.0, GB_APU_FREQUENCY, FilterType::HighPass)
++    dsp::design::butterworth(5.0, GB_APU_FREQUENCY / 8.0, FilterType::HighPass)
+ }
+ 
+ #[derive(Debug, Clone, Encode, Decode)]
+@@ -61,6 +61,8 @@ pub struct GameBoyResampler {
+     dc_offset_r: FirstOrderIirFilter,
+     resampler: ResamplerImpl,
+     output_frequency: u64,
++    sum: [f64; 2],
++    count: u32,
+ }
+ 
+ impl GameBoyResampler {
+@@ -71,12 +73,22 @@ impl GameBoyResampler {
+             dc_offset_r: new_dc_offset_filter(),
+             resampler: create_resampler(config, output_frequency),
+             output_frequency,
++            sum: [0.0; 2],
++            count: 0,
+         }
+     }
+ 
+     pub fn collect_sample(&mut self, sample_l: f64, sample_r: f64) {
+-        self.resampler
+-            .collect([self.dc_offset_l.filter(sample_l), self.dc_offset_r.filter(sample_r)]);
++        self.sum = [self.sum[0] + sample_l, self.sum[1] + sample_r];
++        self.count += 1;
++        if self.count == 8 {
++            let [l, r] = std::mem::take(&mut self.sum);
++            self.count = 0;
++            self.resampler.collect([
++                self.dc_offset_l.filter(l * 0.125),
++                self.dc_offset_r.filter(r * 0.125),
++            ]);
++        }
+     }
+ 
+     pub fn output_samples<A: AudioOutput>(&mut self, audio_output: &mut A) -> Result<(), A::Err> {
+@@ -103,10 +115,10 @@ impl GameBoyResampler {
+ fn create_resampler(config: &GameBoyEmulatorConfig, output_frequency: u64) -> ResamplerImpl {
+     match config.audio_resampler {
+         GbAudioResampler::LowPassNearestNeighbor => ResamplerImpl::LowPassNearestNeighbor(
+-            GbFirResampler::new(GB_APU_FREQUENCY, output_frequency),
++            GbFirResampler::new(GB_APU_FREQUENCY / 8.0, output_frequency),
+         ),
+         GbAudioResampler::WindowedSinc => ResamplerImpl::WindowedSinc(
+-            PerformanceSincResampler::new(GB_APU_FREQUENCY, output_frequency as f64),
++            PerformanceSincResampler::new(GB_APU_FREQUENCY / 8.0, output_frequency as f64),
+         ),
+     }
+ }
+diff --git a/backend/gb-core/src/bus.rs b/backend/gb-core/src/bus.rs
+index 0b502e2..886402c 100644
+--- a/backend/gb-core/src/bus.rs
++++ b/backend/gb-core/src/bus.rs
+@@ -144,9 +144,7 @@ impl Bus<'_> {
+                 self.dma_unit.vram_dma_copy_byte(self.cartridge, self.memory, self.ppu);
+             }
+ 
+-            for _ in 0..4 {
+-                self.ppu.tick_dot(*self.cgb_registers, self.dma_unit, self.interrupt_registers);
+-            }
++            self.ppu.tick_dots(*self.cgb_registers, self.dma_unit, self.interrupt_registers);
+ 
+             self.apu.tick_m_cycle(self.timer, self.cgb_registers.speed);
+ 
+diff --git a/backend/gb-core/src/ppu.rs b/backend/gb-core/src/ppu.rs
+index 77ea3df..4692d05 100644
+--- a/backend/gb-core/src/ppu.rs
++++ b/backend/gb-core/src/ppu.rs
+@@ -195,7 +195,37 @@ impl Ppu {
+         }
+     }
+ 
+-    pub fn tick_dot(
++    #[inline]
++    pub fn tick_dots(
++        &mut self,
++        cgb_registers: CgbRegisters,
++        dma_unit: &DmaUnit,
++        interrupt_registers: &mut InterruptRegisters,
++    ) {
++        if self.registers.ppu_enabled
++            && self.state.previously_enabled
++            && !self.state.stat_interrupt_pending
++            && self.state.dot >= 16
++        {
++            let end = match self.state.mode {
++                PpuMode::ScanningOam => OAM_SCAN_DOTS,
++                PpuMode::HBlank | PpuMode::VBlank => DOTS_PER_LINE,
++                _ => 0,
++            };
++            if self.state.dot + 4 < end
++                && self.stat_interrupt_line(cgb_registers.speed) == self.state.prev_stat_interrupt_line
++            {
++                self.state.dot += 4;
++                self.state.dots_since_last_frame += 4;
++                return;
++            }
++        }
++        for _ in 0..4 {
++            self.tick_dot(cgb_registers, dma_unit, interrupt_registers);
++        }
++    }
++
++    fn tick_dot(
+         &mut self,
+         cgb_registers: CgbRegisters,
+         dma_unit: &DmaUnit,
+diff --git a/backend/gba-core/src/api.rs b/backend/gba-core/src/api.rs
+index 9acfacc..baed771 100644
+--- a/backend/gba-core/src/api.rs
++++ b/backend/gba-core/src/api.rs
+@@ -324,7 +324,11 @@ impl EmulatorTrait for GameBoyAdvanceEmulator {
+         // mid-instruction
+         if !self.bus.interrupts.cpu_halted() {
+             self.cpu.execute_instruction(&mut self.bus);
++            if self.cpu.idle(&mut self.bus.state.busy) {
++                self.bus.skip_idle(self.last_apu_sync_cycles + u64::from(ppu::DOTS_PER_LINE));
++            }
+         } else {
++            self.bus.skip_idle(self.last_apu_sync_cycles + u64::from(ppu::DOTS_PER_LINE));
+             self.bus.internal_cycles(1);
+             if !self.bus.interrupts.cpu_halted() {
+                 // 1-cycle delay when CPU unhalts
+diff --git a/backend/gba-core/src/bus.rs b/backend/gba-core/src/bus.rs
+index f5a60c6..bb5378d 100644
+--- a/backend/gba-core/src/bus.rs
++++ b/backend/gba-core/src/bus.rs
+@@ -26,6 +26,7 @@ pub(crate) struct BusState {
+     pub iwram_open_bus: u32,
+     pub active_dma_channel: Option<u8>,
+     pub locked: bool,
++    pub busy: bool,
+ }
+ 
+ impl BusState {
+@@ -38,6 +39,7 @@ impl BusState {
+             iwram_open_bus: 0,
+             active_dma_channel: None,
+             locked: false,
++            busy: false,
+         }
+     }
+ }
+@@ -99,7 +101,10 @@ impl Bus {
+             0x00000000..=0x00003FFF => self.read_bios_rom::<SIZE>(address),
+             0x02000000..=0x02FFFFFF => self.read_ewram::<SIZE>(address),
+             0x03000000..=0x03FFFFFF => self.read_iwram::<SIZE>(address),
+-            0x04000000..=0x04FFFFFF => self.read_io_register::<SIZE>(address),
++            0x04000000..=0x04FFFFFF => {
++                self.state.busy = true;
++                self.read_io_register::<SIZE>(address)
++            }
+             0x05000000..=0x05FFFFFF => self.read_palette_ram::<SIZE>(address),
+             0x06000000..=0x06FFFFFF => self.read_vram::<SIZE>(address),
+             0x07000000..=0x07FFFFFF => self.read_oam::<SIZE>(address),
+@@ -117,6 +122,7 @@ impl Bus {
+         cycle: MemoryCycle,
+     ) {
+         if CTX != AccessCtx::DMA {
++            self.state.busy = true;
+             self.try_progress_dma();
+             self.end_rom_burst_if_not_accessed(address);
+             self.interrupts.cpu_bus_cycle(self.state.cycles);
+@@ -934,6 +940,17 @@ impl Bus {
+         );
+     }
+ 
++    pub fn skip_idle(&mut self, limit: u64) {
++        if self.dma.any_active() || self.interrupts.busy() {
++            return;
++        }
++        let target = self.scheduler.next_cycles().min(limit);
++        if target > self.state.cycles {
++            let skipped = target - self.state.cycles;
++            self.increment_cycles_with_prefetch(skipped);
++        }
++    }
++
+     pub fn process_scheduler_events(&mut self) {
+         if !self.scheduler.is_event_ready(self.state.cycles) {
+             return;
+diff --git a/backend/gba-core/src/dma.rs b/backend/gba-core/src/dma.rs
+index 3f45f47..db4ad9a 100644
+--- a/backend/gba-core/src/dma.rs
++++ b/backend/gba-core/src/dma.rs
+@@ -319,6 +319,10 @@ impl DmaState {
+         }
+     }
+ 
++    pub fn any_active(&self) -> bool {
++        self.any_active
++    }
++
+     pub fn next_transfer(
+         &mut self,
+         interrupts: &mut InterruptRegisters,
+diff --git a/backend/gba-core/src/interrupts.rs b/backend/gba-core/src/interrupts.rs
+index d87e9ad..53a2ad5 100644
+--- a/backend/gba-core/src/interrupts.rs
++++ b/backend/gba-core/src/interrupts.rs
+@@ -109,6 +109,11 @@ impl InterruptRegisters {
+         }
+     }
+ 
++    pub fn busy(&self) -> bool {
++        !self.pending_writes.is_empty() || self.irq_pending || self.irq_synchronized.pending
++    }
++
++    #[inline]
+     pub fn cpu_bus_cycle(&mut self, cycles: u64) {
+         self.apply_pending_writes(cycles);
+         self.irq_pending = self.irq_synchronized.pending;
+diff --git a/backend/gba-core/src/ppu.rs b/backend/gba-core/src/ppu.rs
+index 3ce36f5..68100ac 100644
+--- a/backend/gba-core/src/ppu.rs
++++ b/backend/gba-core/src/ppu.rs
+@@ -622,7 +622,7 @@ impl Ppu {
+     }
+ 
+     fn render_current_line(&mut self) {
+-        if self.state.scanline >= SCREEN_HEIGHT {
++        if self.state.scanline >= SCREEN_HEIGHT || jgenesis_common::skipping() {
+             return;
+         }
+ 
+diff --git a/backend/gba-core/src/scheduler.rs b/backend/gba-core/src/scheduler.rs
+index 6e49007..714c994 100644
+--- a/backend/gba-core/src/scheduler.rs
++++ b/backend/gba-core/src/scheduler.rs
+@@ -108,6 +108,10 @@ impl Scheduler {
+         }
+     }
+ 
++    pub fn next_cycles(&self) -> u64 {
++        self.heap[0].cycles
++    }
++
+     pub fn is_event_ready(&self, cycles: u64) -> bool {
+         cycles >= self.heap[0].cycles
+     }
+diff --git a/backend/genesis-components/src/vdp/render.rs b/backend/genesis-components/src/vdp/render.rs
+index 0a801ed..48691bc 100644
+--- a/backend/genesis-components/src/vdp/render.rs
++++ b/backend/genesis-components/src/vdp/render.rs
+@@ -233,6 +233,9 @@ impl Vdp {
+         }
+ 
+         let Some(frame_buffer_row) = frame_buffer_row else { return };
++        if jgenesis_common::skipping() {
++            return;
++        }
+ 
+         if raster_line.in_v_border && !self.state.v_border_forgotten && raster_line.line != 511 {
+             self.render_vertical_border_line(scanline, frame_buffer_row, starting_pixel);
+diff --git a/backend/genesis-core/src/api.rs b/backend/genesis-core/src/api.rs
+index b9f0e15..15b14d5 100644
+--- a/backend/genesis-core/src/api.rs
++++ b/backend/genesis-core/src/api.rs
+@@ -248,7 +248,15 @@ impl GenesisEmulator {
+             let mut debug_bus = Debug68000Bus::new(&mut self.bus, &mut self.z80, debugger);
+             self.m68k.execute_instruction(&mut debug_bus)
+         } else {
+-            self.m68k.execute_instruction(&mut self.bus)
++            let cycles = self.m68k.execute_instruction(&mut self.bus);
++            if self.m68k.idle(&mut self.bus.m68k_busy)
++                && self.bus.sega_cd.is_none()
++                && self.bus.sega_32x.is_none()
++                && self.bus.cycles.m68k_wait_cpu_cycles == 0
++            {
++                self.bus.cycles.m68k_wait_cpu_cycles = 48;
++            }
++            cycles
+         };
+ 
+         let elapsed_mclk_cycles = self.bus.cycles.record_68k_instruction(
+diff --git a/backend/genesis-core/src/bus.rs b/backend/genesis-core/src/bus.rs
+index 592669c..16ae51d 100644
+--- a/backend/genesis-core/src/bus.rs
++++ b/backend/genesis-core/src/bus.rs
+@@ -173,6 +173,7 @@ pub struct GenesisBus {
+     pub open_bus: u16,
+     pub m68k_opcode: u16,
+     pub m68k_reset: bool,
++    pub m68k_busy: bool,
+ }
+ 
+ impl GenesisBus {
+@@ -224,6 +225,7 @@ impl GenesisBus {
+             open_bus: 0,
+             m68k_opcode: 0,
+             m68k_reset: true,
++            m68k_busy: true,
+         }
+     }
+ 
+@@ -764,21 +766,25 @@ impl m68000_emu::BusInterface for GenesisBus {
+ 
+     #[inline]
+     fn read_byte(&mut self, address: u32) -> u8 {
++        self.m68k_busy |= (address >> 20 & 0xF).wrapping_sub(0xA) < 4;
+         self.m68k_read::<false>(address) as u8
+     }
+ 
+     #[inline]
+     fn read_word(&mut self, address: u32) -> u16 {
++        self.m68k_busy |= (address >> 20 & 0xF).wrapping_sub(0xA) < 4;
+         self.m68k_read::<true>(address)
+     }
+ 
+     #[inline]
+     fn write_byte(&mut self, address: u32, value: u8) {
++        self.m68k_busy = true;
+         self.pending_writes.byte.push((address, value));
+     }
+ 
+     #[inline]
+     fn write_word(&mut self, address: u32, value: u16) {
++        self.m68k_busy = true;
+         self.pending_writes.word.push((address, value));
+     }
+ 
+diff --git a/backend/nes-core/src/audio.rs b/backend/nes-core/src/audio.rs
+index dc7fb8d..d811ae3 100644
+--- a/backend/nes-core/src/audio.rs
++++ b/backend/nes-core/src/audio.rs
+@@ -58,11 +58,11 @@ fn compute_source_frequency(timing_mode: TimingMode, apply_refresh_rate_adjustme
+         1.0
+     };
+ 
+-    timing_mode.nes_audio_frequency() * refresh_rate_multiplier
++    timing_mode.nes_audio_frequency() * refresh_rate_multiplier / 8.0
+ }
+ 
+ fn new_dc_offset_filter(timing_mode: TimingMode) -> FirstOrderIirFilter {
+-    dsp::design::butterworth(5.0, timing_mode.nes_audio_frequency(), FilterType::HighPass)
++    dsp::design::butterworth(5.0, timing_mode.nes_audio_frequency() / 8.0, FilterType::HighPass)
+ }
+ 
+ #[derive(Debug, Clone, Encode, Decode)]
+@@ -114,6 +114,8 @@ pub struct AudioResampler {
+     dc_offset_filter: FirstOrderIirFilter,
+     resampler: ResamplerImpl,
+     output_frequency: u64,
++    sum: f64,
++    count: u32,
+ }
+ 
+ impl AudioResampler {
+@@ -129,11 +131,18 @@ impl AudioResampler {
+             dc_offset_filter: new_dc_offset_filter(timing_mode),
+             resampler,
+             output_frequency,
++            sum: 0.0,
++            count: 0,
+         }
+     }
+ 
+     pub fn collect_sample(&mut self, sample: f64) {
+-        self.resampler.collect(self.dc_offset_filter.filter(sample));
++        self.sum += sample;
++        self.count += 1;
++        if self.count == 8 {
++            self.resampler.collect(self.dc_offset_filter.filter(self.sum * 0.125));
++            (self.sum, self.count) = (0.0, 0);
++        }
+     }
+ 
+     pub fn output_samples<A: AudioOutput>(&mut self, audio_output: &mut A) -> Result<(), A::Err> {
+diff --git a/backend/snes-core/src/ppu.rs b/backend/snes-core/src/ppu.rs
+index 3bb6ed2..34f7eb8 100644
+--- a/backend/snes-core/src/ppu.rs
++++ b/backend/snes-core/src/ppu.rs
+@@ -554,6 +554,9 @@ impl Ppu {
+     fn render_current_line(&mut self, from_pixel: u16) {
+         let scanline = self.state.scanline;
+         self.state.last_rendered_scanline = Some(scanline);
++        if jgenesis_common::skipping() {
++            return;
++        }
+ 
+         if self.registers.forced_blanking {
+             // Forced blanking always draws black
+diff --git a/common/cdrom/Cargo.toml b/common/cdrom/Cargo.toml
+index 852fdf2..852f60d 100644
+--- a/common/cdrom/Cargo.toml
++++ b/common/cdrom/Cargo.toml
+@@ -9,7 +9,8 @@ edition = "2024"
+ jgenesis-proc-macros = { workspace = true }
+ 
+ bincode = { workspace = true, features = ["derive"] }
+-chd = { workspace = true, features = ["fast_zstd", "unstable_lending_iterators"] }
++chd = { workspace = true, features = ["unstable_lending_iterators"] }
++lewton = "0.10.2"
+ log = { workspace = true }
+ regex = { workspace = true }
+ thiserror = { workspace = true }
+diff --git a/common/cdrom/src/reader.rs b/common/cdrom/src/reader.rs
+index c29b679..7ef8c1b 100644
+--- a/common/cdrom/src/reader.rs
++++ b/common/cdrom/src/reader.rs
+@@ -2,11 +2,13 @@
+ 
+ mod chd;
+ mod cuebin;
++mod packed;
+ 
+ use crate::cdtime::CdTime;
+ use crate::cue::{CueSheet, TrackMode, TrackType};
+ use crate::reader::chd::ChdFile;
+ use crate::reader::cuebin::CdBinFiles;
++use crate::reader::packed::PackedDisc;
+ use crate::{CdRomError, CdRomResult};
+ use bincode::{Decode, Encode};
+ use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+@@ -30,6 +32,7 @@ enum CdRomReader {
+     CueBinMemory(CdBinMemoryFiles),
+     ChdFs(ChdFsFile),
+     ChdMemory(ChdMemoryFile),
++    Packed(PackedDisc),
+ }
+ 
+ impl Default for CdRomReader {
+@@ -59,6 +62,9 @@ impl CdRomReader {
+             Self::ChdMemory(chd_file) => {
+                 chd_file.read_sector(track_number, absolute_time, relative_sector_number, out)
+             }
++            Self::Packed(disc) => {
++                disc.read_sector(track_number, absolute_time, relative_sector_number, out)
++            }
+         }
+     }
+ }
+@@ -167,6 +173,10 @@ impl CdRom {
+     ///
+     /// Will return an error if the CHD or CD-ROM metadata appears invalid.
+     pub fn open_chd_in_memory(chd_bytes: Vec<u8>) -> CdRomResult<Self> {
++        if chd_bytes.starts_with(b"UBCD") {
++            let (disc, cue_sheet) = PackedDisc::open(chd_bytes)?;
++            return Ok(Self { cue_sheet, reader: CdRomReader::Packed(disc) });
++        }
+         let (chd_file, cue_sheet) = ChdFile::open(Cursor::new(chd_bytes))?;
+ 
+         Ok(Self { cue_sheet, reader: CdRomReader::ChdMemory(chd_file) })
+diff --git a/common/cdrom/src/reader/packed.rs b/common/cdrom/src/reader/packed.rs
+new file mode 100644
+index 0000000..9a87dae
+--- /dev/null
++++ b/common/cdrom/src/reader/packed.rs
+@@ -0,0 +1,169 @@
++use crate::cdtime::CdTime;
++use crate::cue::{self, CueSheet, Track, TrackMode};
++use crate::reader::{SECTOR_HEADER_LEN, synthesize_data_header};
++use crate::{BYTES_PER_SECTOR, CdRomError, CdRomResult};
++use lewton::inside_ogg::OggStreamReader;
++use std::fmt::{self, Debug, Formatter};
++use std::io::Cursor;
++use std::sync::Arc;
++
++const SECTOR: usize = BYTES_PER_SECTOR as usize;
++const FRAMES: u64 = 588;
++
++type Stream = OggStreamReader<Cursor<Arc<[u8]>>>;
++
++struct Music {
++    data: Arc<[u8]>,
++    stream: Option<Stream>,
++    pending: Vec<i16>,
++    position: u64,
++}
++
++impl Music {
++    fn read(&mut self, sector: u32, out: &mut [u8]) {
++        out.fill(0);
++        let target = u64::from(sector) * FRAMES;
++        if self.stream.is_none() || target < self.position {
++            self.stream = OggStreamReader::new(Cursor::new(Arc::clone(&self.data))).ok();
++            self.pending.clear();
++            self.position = 0;
++        }
++        let Some(stream) = &mut self.stream else { return };
++        let mono = stream.ident_hdr.audio_channels == 1;
++        let want = FRAMES as usize * 2;
++        loop {
++            let skip = ((target - self.position) * 2).min(self.pending.len() as u64);
++            self.pending.drain(..skip as usize);
++            self.position += skip / 2;
++            if self.position == target && self.pending.len() >= want {
++                break;
++            }
++            match stream.read_dec_packet_itl() {
++                Ok(Some(samples)) if mono => {
++                    self.pending.extend(samples.iter().flat_map(|&sample| [sample, sample]));
++                }
++                Ok(Some(samples)) => self.pending.extend(samples),
++                _ => break,
++            }
++        }
++        if self.position != target {
++            return;
++        }
++        let count = self.pending.len().min(want);
++        for (bytes, sample) in out.chunks_exact_mut(2).zip(self.pending.drain(..count)) {
++            bytes.copy_from_slice(&sample.to_le_bytes());
++        }
++        self.position += count as u64 / 2;
++    }
++}
++
++enum Source {
++    Data(usize),
++    Music(Box<Music>),
++}
++
++pub struct PackedDisc {
++    data: Vec<u8>,
++    tracks: Vec<(TrackMode, Source)>,
++}
++
++impl Debug for PackedDisc {
++    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
++        f.debug_struct("PackedDisc").field("tracks", &self.tracks.len()).finish_non_exhaustive()
++    }
++}
++
++fn invalid() -> CdRomError {
++    CdRomError::CueParse("This disc image is not valid".into())
++}
++
++fn ogg_sectors(data: &[u8]) -> Option<u32> {
++    let last = data.windows(4).rposition(|window| window == b"OggS")?;
++    let samples = u64::from_le_bytes(data.get(last + 6..last + 14)?.try_into().ok()?);
++    u32::try_from(samples.div_ceil(FRAMES)).ok()
++}
++
++impl PackedDisc {
++    pub fn open(data: Vec<u8>) -> CdRomResult<(Self, CueSheet)> {
++        let word = |at: usize| {
++            data.get(at..at + 4)
++                .map(|bytes| u32::from_le_bytes(bytes.try_into().unwrap()))
++                .ok_or_else(invalid)
++        };
++        let count = word(4)?;
++        if !(1..=99).contains(&count) {
++            return Err(invalid());
++        }
++        let mut sheet = Vec::new();
++        let mut tracks = Vec::new();
++        let mut start_time = CdTime::ZERO;
++        for i in 0..count {
++            let at = 8 + i as usize * 16;
++            let (kind, pause, offset, len) =
++                (word(at)?, word(at + 4)?, word(at + 8)? as usize, word(at + 12)? as usize);
++            let end = offset.checked_add(len).ok_or_else(invalid)?;
++            let bytes = data.get(offset..end).ok_or_else(invalid)?;
++            let (mode, sectors, source) = match kind {
++                0 => (TrackMode::Mode1, (len / SECTOR) as u32, Source::Data(offset)),
++                1 => (TrackMode::Mode1DataOnly, (len / 2048) as u32, Source::Data(offset)),
++                2 => (TrackMode::Audio, (len / SECTOR) as u32, Source::Data(offset)),
++                3 => (
++                    TrackMode::Audio,
++                    ogg_sectors(bytes).ok_or_else(invalid)?,
++                    Source::Music(Box::new(Music {
++                        data: bytes.into(),
++                        stream: None,
++                        pending: Vec::new(),
++                        position: 0,
++                    })),
++                ),
++                _ => return Err(invalid()),
++            };
++            let pregap_len = if i == 0 { CdTime::SECTOR_0_START } else { CdTime::ZERO };
++            let length = CdTime::from_sector_number_checked(sectors).ok_or_else(invalid)?;
++            let pause_len = CdTime::from_sector_number_checked(pause).ok_or_else(invalid)?;
++            let end_time = start_time + pregap_len + length;
++            sheet.push(Track {
++                number: i as u8 + 1,
++                mode,
++                track_type: mode.to_type(),
++                start_time,
++                end_time,
++                pregap_len,
++                pause_len,
++                postgap_len: CdTime::ZERO,
++            });
++            tracks.push((mode, source));
++            start_time = end_time;
++        }
++        cue::finalize_track_list(&mut sheet);
++        Ok((Self { data, tracks }, CueSheet::new(sheet)))
++    }
++
++    pub fn read_sector(
++        &mut self,
++        track_number: u8,
++        absolute_time: CdTime,
++        relative_sector_number: u32,
++        out: &mut [u8],
++    ) -> CdRomResult<()> {
++        let (mode, source) = &mut self.tracks[(track_number - 1) as usize];
++        match source {
++            Source::Music(music) => music.read(relative_sector_number, &mut out[..SECTOR]),
++            Source::Data(offset) => {
++                let size = mode.bytes_per_sector() as usize;
++                let at = *offset + relative_sector_number as usize * size;
++                let sector = self.data.get(at..at + size).ok_or_else(invalid)?;
++                if *mode == TrackMode::Mode1DataOnly {
++                    let header = SECTOR_HEADER_LEN as usize;
++                    out[..SECTOR].fill(0);
++                    out[..header].copy_from_slice(&synthesize_data_header(*mode, absolute_time));
++                    out[header..header + size].copy_from_slice(sector);
++                } else {
++                    out[..SECTOR].copy_from_slice(sector);
++                }
++            }
++        }
++        Ok(())
++    }
++}
+diff --git a/common/jgenesis-common/src/lib.rs b/common/jgenesis-common/src/lib.rs
+index 9381279..732c513 100644
+--- a/common/jgenesis-common/src/lib.rs
++++ b/common/jgenesis-common/src/lib.rs
+@@ -12,6 +12,15 @@ pub mod rom;
+ pub mod sync;
+ pub mod timeutils;
+ 
++static SKIP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++#[inline]
++pub fn skipping() -> bool {
++    SKIP.load(std::sync::atomic::Ordering::Relaxed)
++}
++pub fn skip_frame(skip: bool) {
++    SKIP.store(skip, std::sync::atomic::Ordering::Relaxed);
++}
++
+ pub use paths::{determine_emulator_dir, fix_appimage_relative_path, is_appimage_build};
+ 
+ pub const DEFAULT_LOG_FILTER: &str =
+diff --git a/cpu/arm7tdmi-emu/src/lib.rs b/cpu/arm7tdmi-emu/src/lib.rs
+index a813712..c49d9d5 100644
+--- a/cpu/arm7tdmi-emu/src/lib.rs
++++ b/cpu/arm7tdmi-emu/src/lib.rs
+@@ -63,7 +63,7 @@ impl CpuMode {
+     }
+ }
+ 
+-#[derive(Debug, Clone, Copy, Default, Encode, Decode)]
++#[derive(Debug, Clone, Copy, Default, Encode, Decode, PartialEq)]
+ struct StatusRegister {
+     sign: bool,
+     zero: bool,
+@@ -103,7 +103,7 @@ impl From<u32> for StatusRegister {
+     }
+ }
+ 
+-#[derive(Debug, Clone, Default, Encode, Decode)]
++#[derive(Debug, Clone, Default, Encode, Decode, PartialEq)]
+ struct Registers {
+     // "General-purpose" registers; R15 is the program counter
+     r: [u32; 16],
+@@ -183,6 +183,8 @@ pub struct Arm7Tdmi<Bus: BusInterface> {
+     prefetch: [u32; 2],
+     fetch_cycle: MemoryCycle,
+     prev_r15: u32,
++    last_pc: u32,
++    snapshot: Registers,
+     irq_disabled_latch: bool,
+     arm_op_table: ArmOpTable<Bus>,
+     thumb_op_table: ThumbOpTable<Bus>,
+@@ -211,12 +213,27 @@ impl<Bus: BusInterface> Arm7Tdmi<Bus> {
+             prefetch: [0, 0],
+             fetch_cycle: MemoryCycle::N,
+             prev_r15: 0,
++            last_pc: 0,
++            snapshot: Registers::default(),
+             irq_disabled_latch: false,
+             arm_op_table: ArmOpTable::default(),
+             thumb_op_table: ThumbOpTable::default(),
+         }
+     }
+ 
++    #[inline]
++    pub fn idle(&mut self, busy: &mut bool) -> bool {
++        let (now, before) = (self.registers.r[15], std::mem::replace(&mut self.last_pc, self.registers.r[15]));
++        if now > before || before - now > 64 {
++            return false;
++        }
++        let same = !std::mem::take(busy) && self.registers == self.snapshot;
++        if !same {
++            self.snapshot = self.registers.clone();
++        }
++        same
++    }
++
+     pub fn reset(&mut self, bus: &mut Bus) {
+         self.handle_exception(Exception::Reset, bus);
+     }
+diff --git a/cpu/m68000-emu/src/core.rs b/cpu/m68000-emu/src/core.rs
+index cec4207..631f392 100644
+--- a/cpu/m68000-emu/src/core.rs
++++ b/cpu/m68000-emu/src/core.rs
+@@ -9,7 +9,7 @@ use std::fmt::{Display, Formatter};
+ use crate::debug::{BusDebugExt, M68000Debugger};
+ pub use instructions::cycles_if_move_btst_cmp;
+ 
+-#[derive(Debug, Clone, Copy)]
++#[derive(Debug, Clone, Copy, PartialEq)]
+ #[cfg_attr(feature = "bincode", derive(bincode::Encode, bincode::Decode))]
+ struct ConditionCodes {
+     carry: bool,
+@@ -41,7 +41,7 @@ impl From<ConditionCodes> for u8 {
+     }
+ }
+ 
+-#[derive(Debug, Clone)]
++#[derive(Debug, Clone, PartialEq)]
+ #[cfg_attr(feature = "bincode", derive(bincode::Encode, bincode::Decode))]
+ struct Registers {
+     data: [u32; 8],
+@@ -1083,6 +1083,8 @@ impl M68000Builder {
+     pub fn build(self) -> M68000 {
+         M68000 {
+             registers: Registers::new(),
++            last_pc: 0,
++            snapshot: Registers::new(),
+             halted: false,
+             allow_tas_writes: self.allow_tas_writes,
+             name: self.name.unwrap_or_default(),
+@@ -1096,6 +1098,8 @@ const RESET_CYCLES: u32 = 132;
+ #[cfg_attr(feature = "bincode", derive(bincode::Encode, bincode::Decode))]
+ pub struct M68000 {
+     registers: Registers,
++    last_pc: u32,
++    snapshot: Registers,
+     halted: bool,
+     allow_tas_writes: bool,
+     // Used only for trace logging
+@@ -1192,6 +1196,20 @@ impl M68000 {
+         self.registers.pc
+     }
+ 
++    #[inline]
++    pub fn idle(&mut self, busy: &mut bool) -> bool {
++        let (now, before) = (self.registers.pc, std::mem::replace(&mut self.last_pc, self.registers.pc));
++        if now > before || before - now > 64 {
++            return false;
++        }
++        let same = !std::mem::take(busy) && self.registers == self.snapshot;
++        if !same {
++            self.snapshot = self.registers.clone();
++        }
++        same
++    }
++
++
+     pub fn set_pc(&mut self, pc: u32, bus: &mut impl BusInterface) {
+         self.registers.pc = pc;
+         self.populate_prefetch(bus);

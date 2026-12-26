@@ -1,5 +1,5 @@
-import { cancelRipples } from './effects.js';
-import { buzz } from './haptics.js';
+import { cancelRipples } from './fx.js';
+import { buzz } from './hap.js';
 import { gamesScroller } from './scroll.js';
 export function mergeLessonOrder(allIds, stored, visible) {
   const known = new Set(allIds);

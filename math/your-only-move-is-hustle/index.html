@@ -98,8 +98,8 @@ var readyCheck=setInterval(function(){
     if(typeof failure==='function')failure(message);
   }
   async function isolate(){
-    if(self.crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined')return true;
-    if(!self.isSecureContext||!navigator.serviceWorker){if(window.threadless)return true;throw new Error('Open this game over HTTPS in an up-to-date browser.');}
+    if(window.threadless||self.crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined')return true;
+    if(!self.isSecureContext||!navigator.serviceWorker)throw new Error('Open this game over HTTPS in an up-to-date browser.');
     await navigator.serviceWorker.register(new URL('coi-sw.js',root));
     await navigator.serviceWorker.ready;
     var key='isolation-reload:'+root.pathname;

@@ -1,11 +1,11 @@
-import { setupMaterialEffects } from './effects.js';
+import { setupMaterialEffects } from './fx.js';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let readMotionSetting = () => true;
 function motionEnabled() {
   return readMotionSetting() && !reducedMotion.matches;
 }
 export function updateSelectionIndicators(animate = true) {
-  if (document.documentElement.dataset.theme === 'windows7') return;
+  if (document.documentElement.classList.contains('plain-controls')) return;
   const changes = [];
   for (const group of document.querySelectorAll(".site-nav, .lesson-filters")) {
     if (group.classList.contains('is-swiping')) continue;
@@ -115,7 +115,7 @@ function attachHover(group, itemSelector, surfaceSelector, signal) {
 }
 let hover;
 export function setupHover(root = document) {
-  if (document.documentElement.dataset.theme === 'windows7') {
+  if (document.documentElement.classList.contains('plain-controls')) {
     hover?.abort();
     hover = undefined;
     for (const group of root.querySelectorAll('.has-indicator')) group.classList.remove('has-indicator');

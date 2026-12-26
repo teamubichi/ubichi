@@ -1,9 +1,11 @@
 
-import { flushLessonSaves } from './persistence.js';
+import { flushLessonSaves } from './save.js';
 import { exportLessonSaves, importLessonSaves, validateLessonSaves } from './backup.js';
-import { validateCollections } from './collections.js';
+import { validateCollections } from './colls.js';
+import { readPlaytime, validatePlaytime } from './time.js';
+import './stats.js';
 import { loadSites } from './sites.js';
-import { shortcutFromEvent, shortcutLabel } from './shortcut.js';
+import { shortcutFromEvent, shortcutLabel } from './keys.js';
 const sites = await loadSites().catch(() => []);
 for (const [id, extra] of [['panic-site', []], ['tab-cloak', [{ id: 'none', name: 'ubichi' }, { id: 'google', name: 'Google' }]]]) {
   const select = document.getElementById(id);
@@ -28,6 +30,7 @@ function showSettings() {
     ["lesson-size", 'gameSize'],
     ["lesson-layout", 'gameLayout'],
     ["lesson-sort-setting", 'gameSort'],
+    ['break-reminder', 'breakReminder'],
     ['background-color', 'customBackground'],
     ['accent-color', 'customAccent'],
     ['tab-cloak', 'tabCloak'],
@@ -52,6 +55,7 @@ function showSettings() {
     ['favorites-first', 'favoritesFirst'],
     ['keep-awake', 'keepAwake'],
     ['save-recent', 'saveRecent'],
+    ['play-stats', 'playStats'],
     ['swipe-pages', 'swipePages'],
     ['vibration', 'vibration'],
     ['game-new-tab', 'gameNewTab'],
@@ -116,6 +120,7 @@ async function saveData() {
         settings: getSettings(),
         favorites: readStorage('ubichi:favorites', []),
         recent: readStorage('ubichi:recent', []),
+        playtime: readPlaytime(),
       },
       null,
       2,
@@ -162,7 +167,9 @@ async function loadData(file) {
           )
           .slice(0, 100),
       );
+    if (data.playtime) saveStorage('ubichi:playtime', validatePlaytime(data.playtime));
     replaceSettings(data.settings);
+    window.dispatchEvent(new Event('ubichi:playtime-change'));
     window.dispatchEvent(new Event('ubichi:recent-change'));
     window.dispatchEvent(new Event('ubichi:favorites-change'));
     window.dispatchEvent(new Event('ubichi:backup-restored'));
@@ -189,6 +196,7 @@ for (const [id, key] of [
     ['favorites-first', 'favoritesFirst'],
     ['keep-awake', 'keepAwake'],
     ['save-recent', 'saveRecent'],
+    ['play-stats', 'playStats'],
     ['swipe-pages', 'swipePages'],
     ['vibration', 'vibration'],
     ['game-new-tab', 'gameNewTab'],
@@ -211,6 +219,7 @@ for (const [id, key] of [
   ["lesson-size", 'gameSize'],
   ["lesson-layout", 'gameLayout'],
   ["lesson-sort-setting", 'gameSort'],
+  ['break-reminder', 'breakReminder'],
 ]) {
   document
     .getElementById(id)
@@ -327,14 +336,14 @@ document.getElementById("reset-lesson-order").addEventListener('click', () => {
 const settingsPage = document.querySelector('.settings-page');
 let disposeControls;
 async function syncControls() {
-  if (document.documentElement.dataset.theme === 'windows7') {
+  if (document.documentElement.classList.contains('plain-controls')) {
     disposeControls?.();
     disposeControls = undefined;
     return;
   }
   if (disposeControls) return;
   const { upgradeSettings } = await import('./vendor/controls.js');
-  if (disposeControls || document.documentElement.dataset.theme === 'windows7') return;
+  if (disposeControls || document.documentElement.classList.contains('plain-controls')) return;
   const mount = () => { disposeControls = upgradeSettings(settingsPage); };
   if (window.ubichiTextMap) window.ubichiTextMap.plain(settingsPage, mount);
   else mount();

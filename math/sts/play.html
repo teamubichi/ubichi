@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' https://*.googletagmanager.com; connect-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Slay the Spire</title><link rel="icon" href="../../assets/lib/sts-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}#game{position:absolute;visibility:hidden;outline:none;touch-action:none}</style><script src="../../js/audio.js"></script><script src="../../js/status.js"></script></head><body><canvas id="game" tabindex="0"></canvas><script>
+const load=src=>new Promise((done,no)=>document.body.append(Object.assign(document.createElement('script'),{src,async:false,onload:done,onerror:()=>no(Error('A game file could not load.'))})));
+(window.ubichiImport?Promise.resolve():fetch('pack.json').then(response=>response.json()).then(pack=>{window.packRead=name=>{
+ const file=pack.files[name];if(!file)return null;
+ const data=new Uint8Array(file[1]);
+ for(let done=0;done<file[1];){
+  const at=file[0]+done,part=Math.floor(at/pack.partSize),from=at-part*pack.partSize,count=Math.min(file[1]-done,pack.partSize-from),request=new XMLHttpRequest;
+  request.open('GET','parts/'+String(part).padStart(4,'0')+'.bin',false);request.setRequestHeader('Range','bytes='+from+'-'+(from+count-1));request.overrideMimeType('text/plain; charset=x-user-defined');request.send();
+  const text=request.responseText,skip=text.length===count?0:from;if(request.status>206||text.length<skip+count)return null;
+  for(let i=0;i<count;i++)data[done+i]=text.charCodeAt(skip+i);
+  done+=count;
+ }
+ return data;
+}})).then(()=>Promise.all(['gl','pix','stsn','classes','sts'].map(name=>load(name+'.js')))).catch(error=>window.ubichiGameError(error.message));
+</script></body></html>

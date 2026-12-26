@@ -5,11 +5,11 @@ if (parent === window) {
   sessionStorage.setItem('ubichi:last-page', JSON.stringify('science'));
   location.replace(new URL('../', location.href));
 }
-import { configureBrowseRelay, defaultRelay, getScienceTransport, normalizeRelay, pingRelay } from '../js/transport.js';
+import { configureBrowseRelay, defaultRelay, getScienceTransport, normalizeRelay, pingRelay } from '../js/trans.js';
 import { prepareLessons } from '../js/boot.js';
 import { applyCursor } from '../js/cursor.js';
 import { setupToolbar } from './toolbar.js';
-import { setupAutocomplete } from '../js/autocomplete.js';
+import { setupAutocomplete } from '../js/acomp.js';
 import { setupBlocker } from './blocker.js';
 import { setupMotion } from '../js/motion.js';
 import { setupPageLoading } from './loading.js';

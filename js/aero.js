@@ -462,7 +462,7 @@ function screen(name, ...content) {
   power.replaceChildren(el('div', {}, ...content));
 }
 const busy = text => el('p', { className: 'power-busy' }, el('i'), el('span', { textContent: text }));
-const portrait = () => el('img', { className: 'power-user', src: 'assets/app-192.webp', alt: '' });
+const portrait = () => el('img', { className: 'power-user', src: 'assets/a192.webp', alt: '' });
 function ask(build) {
   return new Promise(resolve => { wake = undefined; build(resolve); power.querySelector('button')?.focus(); });
 }

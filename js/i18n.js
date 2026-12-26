@@ -1,7 +1,7 @@
-import { createTranslator, validateMessages } from './i18n-core.js';
+import { createTranslator, validateMessages } from './i18n-c.js';
 
 const preferences = window.ubichiPreferences;
-const directory = new URL('../json/locales/', import.meta.url);
+const directory = new URL('../json/loc/', import.meta.url);
 const attributes = ['aria-label', 'title', 'placeholder', 'alt'];
 const excluded = "script, style, noscript, code, pre, textarea, [translate=\"no\"], .lesson-name, .loading-name, .collection-title, .collection-choice span, #player-title, .search-suggestions";
 const originals = new WeakMap();

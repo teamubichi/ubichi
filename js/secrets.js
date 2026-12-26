@@ -1,32 +1,14 @@
 const achievements = {
-  windows7: { title: 'Windows 7', detail: 'Clicked the player bar 7 times', icon: new URL('../assets/windows7.webp', import.meta.url).href },
-  ddlc: { title: 'Just Monika', detail: 'Clicked Monika 5 times', icon: new URL('../assets/library/ddlc-cover.webp', import.meta.url).href },
+  windows7: { title: 'Windows 7', detail: 'Clicked the player bar 7 times', icon: new URL('../assets/w7.webp', import.meta.url).href },
+  ddlc: { title: 'Just Monika', detail: 'Clicked Monika 5 times', icon: new URL('../assets/lib/ddlc-a.webp', import.meta.url).href },
+  coverflow: { title: 'iOS 4', detail: 'Flipped through Featured 3 times', icon: new URL('../assets/ios4.webp', import.meta.url).href },
 };
-let sound;
+const sound = new URL('../assets/ach.mp3', import.meta.url).href;
 
 function chime() {
-  try {
-    sound ||= new AudioContext();
-    sound.resume();
-    const start = sound.currentTime + .02;
-    const level = sound.createGain();
-    level.gain.value = .22;
-    level.connect(sound.destination);
-    for (const [offset, pitch] of [[0, 1046.5], [.09, 1568], [.18, 2093]]) {
-      for (const [type, volume] of [['sine', 1], ['triangle', .35]]) {
-        const tone = sound.createOscillator();
-        const fade = sound.createGain();
-        tone.type = type;
-        tone.frequency.value = pitch;
-        fade.gain.setValueAtTime(0, start + offset);
-        fade.gain.linearRampToValueAtTime(volume, start + offset + .012);
-        fade.gain.exponentialRampToValueAtTime(.0001, start + offset + .9);
-        tone.connect(fade).connect(level);
-        tone.start(start + offset);
-        tone.stop(start + offset + 1);
-      }
-    }
-  } catch {}
+  const audio = new Audio(sound);
+  audio.volume = .6;
+  audio.play().catch(() => {});
 }
 
 function showAchievement({ title, detail, icon }) {
@@ -63,12 +45,12 @@ export function unlockTheme(name) {
   showAchievement(achievements[name]);
 }
 
-export function countClicks(needed, onDone) {
+export function countClicks(needed, onDone, pause = 1500) {
   let count = 0;
   let timer;
   return () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { count = 0; }, 1500);
+    timer = setTimeout(() => { count = 0; }, pause);
     if (++count < needed) return;
     count = 0;
     onDone();

@@ -1,0 +1,36 @@
+[package]
+name = "ubichi-emu"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+jgenesis-common = { path = "../jgenesis/common/jgenesis-common" }
+cdrom = { path = "../jgenesis/common/cdrom" }
+nes-core = { path = "../jgenesis/backend/nes-core" }
+snes-core = { path = "../jgenesis/backend/snes-core" }
+genesis-core = { path = "../jgenesis/backend/genesis-core" }
+segacd-core = { path = "../jgenesis/backend/segacd-core" }
+smsgg-core = { path = "../jgenesis/backend/smsgg-core" }
+gb-core = { path = "../jgenesis/backend/gb-core" }
+gba-core = { path = "../jgenesis/backend/gba-core" }
+pce-core = { path = "../jgenesis/backend/pce-core" }
+nes-config = { path = "../jgenesis/config/nes-config" }
+snes-config = { path = "../jgenesis/config/snes-config" }
+genesis-config = { path = "../jgenesis/config/genesis-config" }
+smsgg-config = { path = "../jgenesis/config/smsgg-config" }
+gb-config = { path = "../jgenesis/config/gb-config" }
+gba-config = { path = "../jgenesis/config/gba-config" }
+pce-config = { path = "../jgenesis/config/pce-config" }
+bincode = "2"
+getrandom = "0.4"
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+[workspace]
+[patch.crates-io]
+js-sys = { path = "clock" }

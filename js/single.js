@@ -20,18 +20,18 @@ async function text(path){
   return r.text()
 }
 const blob=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
-const aliases={'js/unity-game.js':'js/unity.js','js/game-status.js':'js/status.js','js/game-audio.js':'js/audio.js','css/loading.css':'css/progress.css'}
+const aliases={'js/unity-game.js':'js/unity.js','js/game-status.js':'js/status.js','js/game-audio.js':'js/audio.js','css/loading.css':'css/progress.css','css/game.css':'css/page.css'}
 const modules=new Map()
 async function moduleFile(url){
   if(modules.has(url))return
   modules.set(url,null)
-  if(url===root+'js/programs.js'){
+  if(url===root+'js/progs.js'){
     modules.set(url,blob("export function setYourLessonsFilter(filter){document.getElementById('your-lessons').hidden=filter!=='all'&&filter!=='your-lessons'}",'text/javascript'))
     return
   }
   let code=await text(url)
   if(url.endsWith('/loading.js'))code=code.replace("status.textContent = text === 'WebGL 2 unavailable'", "status.textContent = text === 'This game requires an isolated HTTPS page.' ? 'This build uses shared memory and cannot run from a local HTML file.' : text === 'WebGL 2 unavailable'")
-  if(url.endsWith('/player.js')){
+  if(url.endsWith('/view.js')){
     code=code.replace('if (lesson.useFrameUrl) {','if (lesson.useFrameUrl && !lesson.singleFile) {')
     code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'')
       .replace('frame.src = lesson.url;', 'if(lesson.local||(lesson.useFrameUrl&&!lesson.singleFile)) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;if(html===null)frame.src=lesson.url;else launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
@@ -40,7 +40,7 @@ async function moduleFile(url){
       .replaceAll('location.origin,',"location.protocol==='file:'?'*':location.origin,")
       .replace('child.src =','child.removeAttribute("srcdoc");child.src =')
   }
-  if(url.endsWith('/lessons.js'))code=code.replace('new URL(path, location.href)','new URL(path, "'+root+'")')
+  if(url.endsWith('/lsn.js'))code=code.replace('new URL(path, location.href)','new URL(path, "'+root+'")')
   if(url.endsWith('/text-map.js'))code=code.replace('}, location.origin);','}, "*");')
   if(url.endsWith('/pages.js'))code=code.replace("const aria = source.getAttribute('aria-hidden');","if(source.contains(document.activeElement))document.activeElement.blur();").replace("source.setAttribute('aria-hidden', 'true');",'').replace(/if \(aria === null\).*?;/g,'').replace("else source.setAttribute('aria-hidden', aria);",'')
   if(url.endsWith('/app.js'))code=code.replace('  location.pathname,','  location.href,')
@@ -64,7 +64,7 @@ async function moduleFile(url){
 }
 async function boot(){
 
-  const [html,icons,prefs]=await Promise.all(['app.html','assets/symbols.svg','js/preferences.js'].map(text))
+  const [html,icons,prefs]=await Promise.all(['app.html','assets/symbols.svg','js/prefs.js'].map(text))
   const doc=new DOMParser().parseFromString(html,'text/html')
   for(const link of doc.querySelectorAll('link[rel=stylesheet],link[rel=icon]')){
     const path=link.getAttribute('href')
@@ -85,7 +85,7 @@ async function boot(){
     document.head.append(link)
   }
   document.body.dataset.page='home'
-  document.body.innerHTML=icons.replace('<svg ','<svg id="ubichi-symbols" hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replace('src="assets/cursors/', 'src="'+root+'assets/cursors/')
+  document.body.innerHTML=icons.replace('<svg ','<svg id="ubichi-symbols" hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replace('src="assets/cur/', 'src="'+root+'assets/cur/')
   const message=(element,subject)=>element.replaceChildren(subject+' doesnt seem to work on single file :c',document.createElement('br'),'try on a domain or self host to make this work!')
   const proxy=document.createElement('p')
   proxy.style.cssText='position:absolute;inset:0;top:50%;bottom:auto;transform:translateY(-50%);text-align:center;padding:24px;line-height:1.6;color:var(--muted)'
@@ -256,7 +256,7 @@ function reader(base,pack){
   async function read(url,options={}){
     const entry=lookup(url)
     if(!entry)return load(url,options)
-    const [offset,length,size,method]=entry
+    const [offset,length,size,method,patchAt,patch]=entry
     const range=new Headers(options.headers).get('range')?.match(/^bytes=(\d+)-(\d*)$/)
     const partial=pack.blocks&&range&&!method
     const first=partial?Number(range[1]):0,last=partial&&range[2]?Math.min(size-1,Number(range[2])):size-1
@@ -293,6 +293,18 @@ function reader(base,pack){
       if(at>=offset+length)controller.close()
     }},{highWaterMark:0})
     if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+    if(patch&&!partial){
+      let seen=0
+      stream=stream.pipeThrough(new TransformStream({transform(chunk,controller){
+        const from=seen
+        seen+=chunk.length
+        if(from<patchAt+patch.length&&seen>patchAt){
+          chunk=chunk.slice()
+          patch.forEach((byte,i)=>{const at=patchAt+i-from;if(at>=0&&at<chunk.length)chunk[at]=byte})
+        }
+        controller.enqueue(chunk)
+      }}))
+    }
     const ext=url.split(/[?#]/)[0].split('.').pop()
     const mime={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webm:'video/webm',mp4:'video/mp4',json:'application/json',png:'image/png',webp:'image/webp',jpg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',css:'text/css'}[ext]||'application/octet-stream'
     const headers={'Content-Type':mime,'Content-Length':String(size)}
@@ -327,6 +339,10 @@ function reader(base,pack){
 function attach(){
   const {read,lookup,readSync,base,root}=parent.ubichiAssets
   if(parent.ubichiAssets.portScriptURLs)window.portScriptURLs=parent.ubichiAssets.portScriptURLs
+  if(window.ServiceWorkerContainer){
+    ServiceWorkerContainer.prototype.getRegistration=async()=>undefined
+    ServiceWorkerContainer.prototype.getRegistrations=async()=>[]
+  }
   if(/\/(rain-world|pikmin|pikmin-2)\/$/.test(base)){
     const assets=parent.ubichiAssets
     addEventListener('pagehide',()=>{
@@ -389,7 +405,7 @@ function attach(){
     jobs.delete(this)
     if(!async&&parent.ubichiAssets.local?.has(url))return open.call(this,method,parent.ubichiAssets.local.get(url),false,...args)
     if(!async&&method==='GET'&&lookup(url))jobs.set(this,{url,headers:{},sync:true})
-    if(async&&method==='GET'&&(lookup(url)||url.startsWith(base)&&/\.(ogg|mp3|wav|txt)$/i.test(url)))jobs.set(this,{url,headers:{}})
+    if(async&&/^(GET|HEAD)$/i.test(method)&&(lookup(url)||url.startsWith(base)&&/\.(ogg|mp3|wav|txt)$/i.test(url)))jobs.set(this,{url,headers:{}})
     return open.call(this,method,url,async,...args)
   }
   XMLHttpRequest.prototype.setRequestHeader=function(k,v){
@@ -456,6 +472,7 @@ function attach(){
   for(const cls of [HTMLScriptElement,HTMLImageElement,HTMLMediaElement,HTMLSourceElement]){
     const proto=cls.prototype,prop=Object.getOwnPropertyDescriptor(proto,'src')
     const targets=new WeakMap()
+    proto.setAttribute=function(name,value){if(String(name).toLowerCase()==='src'&&lookup(absolute(value)))this.src=value;else Element.prototype.setAttribute.call(this,name,value)}
     Object.defineProperty(proto,'src',{...prop,set(path){
       const url=absolute(path)
       targets.set(this,url)
@@ -578,6 +595,7 @@ window.gamePage=async lesson=>{
   }
   if(!window.ubichiInflateSync)await import(root+'js/vendor/inflate.js')
   const base=address('.',lesson.url)
+  if(lesson.app&&!lesson.packed)return (await text(lesson.url)).replace('<meta ','<base href="'+base+'"><meta ').replaceAll('location.assign(location.pathname)','location.reload()')
   const retro=lesson.id.startsWith('retro-bowl')
   const simple=retro||['gilla','fnf-vslice','osu','simulacra','silksong','pikuniku','1v1-lol'].includes(lesson.id)
   let pack=null
@@ -690,14 +708,14 @@ window.gamePage=async lesson=>{
       return r
     }
   }
-  const cooperative=!crossOriginIsolated&&['nodebuster','portal','parappa-2'].includes(lesson.id)
+  const cooperative=!crossOriginIsolated&&['nodebuster','dome-keeper','portal','parappa-2'].includes(lesson.id)
   if(cooperative){
     if(!WebAssembly.Suspending||!WebAssembly.promising)throw Error('This game needs a browser with WebAssembly JSPI.')
     html=html.replace('../../js/threadless.js','../../js/gd-runtime.js')
     if(lesson.id==='portal')html=html.replace(/if \(!window.crossOriginIsolated\) \{[^}]*\}/,'')
-    const filename={'portal':'index.js','parappa-2':'parappa2.js','nodebuster':'Nodebuster.js'}[lesson.id]
+    const filename={'portal':'index.js','parappa-2':'parappa2.js','nodebuster':'Nodebuster.js','dome-keeper':'index.js'}[lesson.id]
     let source=await (await assets.read(base+filename)).text()
-    if(lesson.id==='nodebuster'){
+    if(lesson.id==='nodebuster'||lesson.id==='dome-keeper'){
       source=source.replace('var unexportedSymbols =', 'Module["FS"]=FS;var unexportedSymbols =')
         .replaceAll('navigator.hardwareConcurrency','2')
         .replace('navigator["hardwareConcurrency"]','2')
@@ -747,13 +765,14 @@ window.gamePage=async lesson=>{
   if(lesson.id==='geometry-dash')html=html.replace('return window.__gdDataUrl;', "return 'gd_web.data';")
   if(lesson.id==='yandere-simulator')html=html.replace('document.querySelector("#loading-text").textContent', '(document.querySelector("#loading-text")||{}).textContent')
   const doc=new DOMParser().parseFromString(html,'text/html')
-  if(lesson.id==='crossy-road')doc.querySelector('script[src="ytgame.js"]')?.remove()
+  if(lesson.id==='crossy-road')doc.querySelector('script[src="yt.js"]')?.remove()
   if(lesson.id==='moto-x3m'){
     if(!doc.getElementById('content'))doc.body.insertAdjacentHTML('afterbegin','<div id="content"></div>')
     if(!doc.getElementById('orientation'))doc.body.insertAdjacentHTML('afterbegin','<div id="orientation" aria-hidden="true"></div>')
   }
   doc.body.dataset.game ||= lesson.id
   doc.querySelectorAll('base,link[rel=manifest]').forEach(e=>e.remove())
+  for(const rule of doc.querySelectorAll('meta[http-equiv=Content-Security-Policy]'))rule.content=rule.content.replaceAll("'self'","'self' "+[...new Set([root,raw])].join(' '))
   const tag=doc.createElement('base')
   tag.href=base
   const init=doc.createElement('script')
@@ -789,6 +808,13 @@ window.gamePage=async lesson=>{
       s.textContent=s.textContent.replace("import('../../js/verified.js')","import('"+helper+"')")
     }
     if(s!==init)s.textContent=s.textContent.replaceAll('location.href','document.baseURI').replaceAll(', location.origin)',', location.origin==="file://"||location.origin==="null"?"*":location.origin)')
+  }
+  for(const style of doc.querySelectorAll('style'))for(const [match,,path] of [...style.textContent.matchAll(/url\((['"]?)(?!data:|blob:)([^)'"]+)\1\)/g)]){
+    const file=address(path,base)
+    if(!assets.lookup(file))continue
+    const uri=blob(await (await assets.read(file)).blob(),'')
+    gameURLs.push(uri)
+    style.textContent=style.textContent.replaceAll(match,'url("'+uri+'")')
   }
   await Promise.all([...doc.querySelectorAll('script[src],link[rel=stylesheet]')].map(async el=>{
     const attr=el.tagName==='SCRIPT'?'src':'href'

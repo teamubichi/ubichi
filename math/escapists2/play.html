@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>The Escapists 2</title>
 <link rel="stylesheet" href="../../css/loading.css" data-game-loading>
-<script src="../../js/game-audio.js"></script>
-    <script src="../../js/game-status.js"></script>
+<script src="../../js/audio.js"></script>
+    <script src="../../js/status.js"></script>
      <script>
       var FILES_URL = new URL("./", location.href).href.replace(/\/$/, "");
       var baseOverride = new URLSearchParams(location.search).get("base");
@@ -24,7 +24,7 @@
     </script>
     <script>
       window.__portRepo = (function () {
-        var base = null, manifest = null;
+        var base = null, manifest = null, held = {};
         var origFetch = window.fetch.bind(window);
         var WAITS = [0, 1000, 2000, 4000, 8000, 15000];
 
@@ -74,6 +74,7 @@
 
         async function fetchFile(rel, hooks) {
           hooks = hooks || {};
+          if (held[rel]) { var kept = held[rel]; delete held[rel]; return kept; }
           var e = manifest && manifest[rel];
           if (!e || !(e.partCount > 1)) {
             var whole = await fetchOne(urlFor(rel), rel, hooks.onProgress && function (loaded, total) {
@@ -184,7 +185,8 @@
           init: function (b) { base = b; },
           setManifest: function (m) { manifest = m; },
           prefetch: function (rel) { if (manifest && manifest[rel]) mediaUrl(rel, "low").catch(function () {}); },
-          fetchFile: fetchFile
+          fetchFile: fetchFile,
+          hold: function (name, buf) { held["held/" + name] = buf; return urlFor("held/" + name); }
         };
       })();
     </script>
@@ -520,12 +522,12 @@
         }
         if (!split) logDone(filename, buf.byteLength);
         if (onProgress) onProgress(1);
-        var blob = new Blob([buf]);
         var head = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
         if (entry.gzip && head[0] === 0x1f && head[1] === 0x8b) {
-          blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+          buf = await new Response(new Response(buf).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
         }
-        return URL.createObjectURL(mimeType ? new Blob([blob], { type: mimeType }) : blob);
+        if (mimeType !== "application/javascript") return window.__portRepo.hold(filename.replace(/\.gz$/, ""), buf);
+        return URL.createObjectURL(new Blob([buf], { type: mimeType }));
       }
 
       async function boot() {

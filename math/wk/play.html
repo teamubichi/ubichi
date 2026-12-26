@@ -1,0 +1,360 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' https://*.googletagmanager.com; connect-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' data: blob: https://*.googletagmanager.com https://*.google-analytics.com"><script defer data-analytics src="../../js/analytics.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Wall Kickers</title><link rel="icon" href="../../assets/lib/wk-a.webp"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}html,body{user-select:none;touch-action:none}#stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }canvas { display: block; background: #000; outline: none; }#dialog { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); z-index: 10; padding: 16px; }#dialog .box { background: #ff8f00; color: #2b1400; border-radius: 10px; padding: 18px; max-width: 360px; width: 100%; }#dialog h2 { margin: 0 0 8px; font-size: 22px; font-weight: 400; }#dialog p { margin: 0 0 16px; color: #5a2e00; white-space: pre-wrap; }#dialog .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }#dialog button { font: inherit; padding: 8px 16px; border: 0; border-radius: 6px; cursor: pointer; background: #c96a00; color: #fff; }#dialog button.primary { background: #fff; color: #2b1400; }</style><script src="../../js/audio.js"></script><script src="../../js/status.js"></script></head><body><div id="stage"><canvas id="canvas" tabindex="0"></canvas></div>
+<div id="dialog"><div class="box"><h2 id="dlgTitle"></h2><p id="dlgText"></p><div class="row" id="dlgButtons"></div></div></div>
+<script>
+'use strict';
+const PKG_FILES = '/data/data/com.kumobius.android.walljumper/files';
+const USERDATA = PKG_FILES + '/userdata';
+const canvas = document.getElementById('canvas');
+let M = null, running = false, crashed = false;
+function fail(err) {
+  crashed = true; running = false;
+  console.error(err);
+  window.ubichiGameError(String(err && err.message || err));
+}
+const zip = { bytes: null, entries: new Map() };
+function indexZip(bytes) {
+  zip.bytes = bytes;
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = bytes.length - 22;
+  while (eocd >= 0 && dv.getUint32(eocd, true) !== 0x06054b50) eocd--;
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  for (let i = 0; i < count; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const local = dv.getUint32(p + 42, true);
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nlen));
+    zip.entries.set(name, { method, csize, local });
+    p += 46 + nlen + xlen + clen;
+  }
+}
+async function zipRead(path) {
+  path = path.replace(/^\/app\/base\.apk\//, '').replace(/^\/+/, '');
+  const e = zip.entries.get(path) || zip.entries.get('assets/' + path);
+  if (!e) throw new Error('missing asset ' + path);
+  const dv = new DataView(zip.bytes.buffer, zip.bytes.byteOffset);
+  const start = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
+  const data = zip.bytes.slice(start, start + e.csize);
+  if (e.method === 0) return data;
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+const AC = window.AudioContext || window.webkitAudioContext;
+const audio = new AC();
+const master = audio.createGain(); master.connect(audio.destination);
+const sounds = new Map();
+const streams = new Map();
+let nextStream = 1;
+const music = { el: null, url: null, enabled: true, volume: 1, path: null };
+function loadSound(name, path) {
+  if (sounds.has(name)) return;
+  const p = zipRead(path).then((b) => audio.decodeAudioData(b.buffer)).then((buf) => { sounds.set(name, buf); return buf; })
+    .catch((e) => { console.warn('sound', name, path, e); sounds.delete(name); });
+  sounds.set(name, p);
+}
+function playSound(name, volume, pitch, loop) {
+  const buf = sounds.get(name);
+  if (!(buf instanceof AudioBuffer) || volume <= 0) return 0;
+  const src = audio.createBufferSource(), gain = audio.createGain();
+  src.buffer = buf;
+  src.playbackRate.value = pitch > 0 ? pitch : 1;
+  src.loop = loop !== 0;
+  gain.gain.value = volume;
+  src.connect(gain).connect(master);
+  const id = nextStream++;
+  const st = { src, gain, volume, pitch, playing: true };
+  if (loop > 0) { src.loop = true; setTimeout(() => { try { src.loop = false; } catch (e) {} }, buf.duration * 1000 * (loop + 1) / src.playbackRate.value); }
+  src.onended = () => { st.playing = false; streams.delete(id); };
+  streams.set(id, st);
+  src.start();
+  return id;
+}
+function playMusic(path, loop, enabled) {
+  stopMusic();
+  music.path = path;
+  music.enabled = !!enabled;
+  zipRead(path).then((b) => {
+    if (music.path !== path) return;
+    music.url = URL.createObjectURL(new Blob([b], { type: 'audio/mp4' }));
+    const el = new Audio(music.url);
+    el.loop = loop < 0 || loop > 1;
+    el.volume = Math.max(0, Math.min(1, music.volume));
+    music.el = el;
+    if (music.enabled) el.play().catch(() => {});
+  }).catch((e) => console.warn('music', path, e));
+}
+function stopMusic() {
+  if (music.el) { music.el.pause(); music.el = null; }
+  if (music.url) { URL.revokeObjectURL(music.url); music.url = null; }
+  music.path = null;
+}
+const prompts = new Map();
+let nextPrompt = 1;
+function showDialog(title, text, buttons) {
+  const d = document.getElementById('dialog');
+  document.getElementById('dlgTitle').textContent = title || '';
+  document.getElementById('dlgText').textContent = text || '';
+  const row = document.getElementById('dlgButtons');
+  row.innerHTML = '';
+  for (const [label, primary, action] of buttons) {
+    if (!label) continue;
+    const b = document.createElement('button');
+    b.textContent = label;
+    if (primary) b.className = 'primary';
+    b.onclick = () => { d.style.display = 'none'; action(); canvas.focus(); };
+    row.appendChild(b);
+  }
+  d.style.display = 'flex';
+}
+let saveDirty = false;
+const responder = {
+  loadSound, unloadSound: (n) => sounds.delete(n),
+  playSound, stopSound: (id) => { const s = streams.get(id); if (s) { try { s.src.stop(); } catch (e) {} streams.delete(id); } },
+  setSoundVolume: (id, v) => { const s = streams.get(id); if (s) { s.volume = v; s.gain.gain.value = v; } },
+  setSoundPitch: (id, p) => { const s = streams.get(id); if (s) { s.pitch = p; s.src.playbackRate.value = p > 0 ? p : 1; } },
+  getSoundPlaying: (id) => !!(streams.get(id) && streams.get(id).playing),
+  getSoundVolume: (id) => (streams.get(id) ? streams.get(id).volume : 1),
+  getSoundPitch: (id) => (streams.get(id) ? streams.get(id).pitch : 1),
+  playMusic: playMusic, stopMusic,
+  setMusicEnabled: (e) => { music.enabled = !!e; if (music.el) { if (music.enabled) music.el.play().catch(() => {}); else music.el.pause(); } },
+  setMusicVolume: (v) => { music.volume = v; if (music.el) music.el.volume = Math.max(0, Math.min(1, v)); },
+  getMusicSyncTime: () => -1,
+  playVoice: (path) => { zipRead(path).then((b) => audio.decodeAudioData(b.buffer)).then((buf) => {
+    const src = audio.createBufferSource(); src.buffer = buf; src.connect(master); src.start(); }).catch(() => {}); },
+  prompt: (title, text, yes, no) => {
+    const id = nextPrompt++;
+    prompts.set(id, -1);
+    showDialog(title, text, [[no, false, () => prompts.set(id, 0)], [yes, true, () => prompts.set(id, 1)]]);
+    return id;
+  },
+  checkPrompt: (id) => (prompts.has(id) ? prompts.get(id) : -2),
+  promptOpenURL: (title, text, yes, no, url) => showDialog(title, text, [[no, false, () => {}], [yes, true, () => window.open(url, '_blank')]]),
+  canOpenUrl: (u) => /^https?:/.test(u),
+  openUrl: (u) => { if (/^https?:/.test(u)) window.open(u, '_blank'); },
+  isAppInstalled: () => false,
+  isPlayingVideo: () => false,
+  playVideo: () => {},
+  exitGame: () => {},
+  adsGetSystemName: () => 'none',
+  adsGetIncentivisedAdsEnabled: () => false, adsGetIncentivisedAdReady: () => false, adsGetIncentivisedAdPlaying: () => false,
+  adsGetVideoAdsEnabled: () => false, adsGetVideoAdReady: () => false, adsGetVideoAdPlaying: () => false,
+  iapGetStatus: () => 0, iapGetError: () => '', iapCanPurchase: () => false,
+  iapGetName: () => '', iapGetDescription: () => '', iapGetPrice: () => '',
+  scoreIsLoggedIn: () => false, scoreCanLogInOut: () => false,
+};
+function wkJava(name, sig, args) {
+  const f = responder[name];
+  if (f) return f(...args);
+  if (window.WK_DEBUG) console.debug('java (unhandled)', name, sig, args);
+  const ret = sig.slice(sig.indexOf(')') + 1);
+  return ret === 'Z' ? false : ret === 'V' ? undefined : ret[0] === 'L' ? null : 0;
+}
+let viewW = 0, viewH = 0;
+function layout() {
+  const w = window.innerWidth, h = window.innerHeight;
+  let cw = w, ch = h;
+  if (w / h > 10 / 16) cw = Math.round(h * 9 / 16);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width = cw + 'px';
+  canvas.style.height = ch + 'px';
+  const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+  if (pw !== viewW || ph !== viewH) {
+    viewW = canvas.width = pw;
+    viewH = canvas.height = ph;
+    if (running) call(() => M._wk_native_resized(viewW, viewH, 0, 0, 0, 0));
+  }
+}
+function call(fn) {
+  if (crashed) return;
+  try { fn(); M._wk_jni_release_locals(); } catch (e) { fail(e); }
+}
+let frameCount = 0;
+const downFrame = new Map(), heldUps = [];
+function pointerAt(kind, id, x, y) { call(() => M._wk_native_pointer(kind, id, x, y, 1)); }
+function pointer(kind, e) {
+  if (!running) return;
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * canvas.width / r.width, y = (e.clientY - r.top) * canvas.height / r.height;
+  const id = e.pointerId & 0x7fffffff;
+  if (kind === 0) downFrame.set(id, frameCount);
+  if ((kind === 1 || kind === 3) && downFrame.get(id) === frameCount) { heldUps.push([kind, id, x, y]); return; }
+  if (kind === 1 || kind === 3) downFrame.delete(id);
+  pointerAt(kind, id, x, y);
+}
+function afterFrame() {
+  frameCount++;
+  while (heldUps.length) { const [k, id, x, y] = heldUps.shift(); downFrame.delete(id); pointerAt(k, id, x, y); }
+}
+function unlockAudio() {
+  audio.resume();
+  if (music.el && music.enabled && music.el.paused) music.el.play().catch(() => {});
+}
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pointer(0, e); unlockAudio(); e.preventDefault(); });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') pointer(2, e); });
+canvas.addEventListener('pointerup', (e) => pointer(1, e));
+canvas.addEventListener('pointercancel', (e) => pointer(3, e));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+const keyDown = new Set();
+window.addEventListener('keydown', (e) => {
+  unlockAudio();
+  if (!running || e.repeat) return;
+  if (e.code === 'Escape' || e.code === 'Backspace') { call(() => M._wk_native_key(4, 1)); e.preventDefault(); }
+  else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
+    keyDown.add(e.code);
+    call(() => M._wk_native_pointer(0, 1000, viewW / 2, viewH * 0.6, 1));
+    e.preventDefault();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (!running) return;
+  if (e.code === 'Escape' || e.code === 'Backspace') call(() => M._wk_native_key(4, 0));
+  else if (keyDown.delete(e.code)) call(() => M._wk_native_pointer(1, 1000, viewW / 2, viewH * 0.6, 1));
+});
+window.addEventListener('resize', layout);
+const SAVE_KEY = 'wallkickers-saves';
+let syncing = false, syncAgain = false, saveTimer = 0;
+function syncSaves() {
+  if (!M || !saveDirty) return;
+  if (syncing) { syncAgain = true; return; }
+  saveDirty = false;
+  syncing = true;
+  M.FS.syncfs(false, (err) => {
+    syncing = false;
+    if (err) console.warn('save sync', err);
+    if (syncAgain) { syncAgain = false; saveDirty = true; syncSaves(); }
+  });
+}
+function backupSaves() {
+  if (!M) return;
+  try {
+    const files = {};
+    for (const name of M.FS.readdir(USERDATA)) {
+      if (name === '.' || name === '..') continue;
+      const data = M.FS.readFile(USERDATA + '/' + name);
+      let bin = '';
+      for (let i = 0; i < data.length; i += 0x8000) bin += String.fromCharCode.apply(null, data.subarray(i, i + 0x8000));
+      files[name] = btoa(bin);
+    }
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ t: Date.now(), files }));
+  } catch (e) { console.warn('save backup', e); }
+}
+function restoreBackup(m) {
+  let backup = null;
+  try { backup = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
+  if (!backup || !backup.files) return;
+  let newest = 0;
+  try {
+    for (const name of m.FS.readdir(USERDATA)) {
+      if (name !== '.' && name !== '..') newest = Math.max(newest, +m.FS.stat(USERDATA + '/' + name).mtime);
+    }
+  } catch (e) {}
+  if (backup.t <= newest) return;
+  for (const [name, b64] of Object.entries(backup.files)) {
+    const bin = atob(b64), data = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+    m.FS.writeFile(USERDATA + '/' + name, data);
+  }
+  saveDirty = true;
+}
+function savesChanged() {
+  saveDirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = 0; backupSaves(); syncSaves(); }, 250);
+}
+function watchSaves(m) {
+  const write = m.FS.write;
+  m.FS.write = function (stream) {
+    if (stream && stream.path && stream.path.startsWith(PKG_FILES)) savesChanged();
+    return write.apply(this, arguments);
+  };
+}
+function flushSaves() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; backupSaves(); } saveDirty = true; syncSaves(); }
+window.addEventListener('pagehide', flushSaves);
+window.addEventListener('beforeunload', flushSaves);
+setInterval(() => { saveDirty = true; syncSaves(); }, 10000);
+document.addEventListener('visibilitychange', () => {
+  if (!running) return;
+  if (document.hidden) { call(() => M._wk_native_deactivate()); flushSaves(); if (music.el) music.el.pause(); }
+  else { call(() => M._wk_native_activate()); if (music.el && music.enabled) music.el.play().catch(() => {}); }
+});
+let lastFrame = 0, frameDt = 1 / 60;
+function frame(now) {
+  if (!running) return;
+  if (lastFrame) {
+    const dt = (now - lastFrame) / 1000;
+    if (dt > 0.002 && dt < 0.1) frameDt += (dt - frameDt) * 0.1;
+  }
+  lastFrame = now;
+  call(() => M._wk_native_render(frameDt, 0));
+  afterFrame();
+  requestAnimationFrame(frame);
+}
+function createContext() {
+  const attrs = { alpha: false, depth: true, stencil: true, antialias: false, premultipliedAlpha: false,
+    preserveDrawingBuffer: false, powerPreference: 'high-performance',
+    desynchronized: new URLSearchParams(location.search).get('desync') === '1' };
+  return canvas.getContext('webgl2', attrs) || canvas.getContext('webgl', attrs);
+}
+function start() {
+  audio.resume();
+  layout();
+  setTimeout(() => {
+    try {
+      createContext();
+      if (!M._wk_gl_init()) throw new Error('WebGL is not available');
+      if (M._wk_start()) throw new Error('startup failed (see console)');
+      const lang = (navigator.language || 'en-US').replace('-', '_');
+      M.ccall('wk_native_init', null,
+        ['string', 'string', 'number', 'number', 'number', 'number', 'number', 'number', 'string', 'string', 'number'],
+        ['/app/base.apk/assets', USERDATA, viewW, viewH, 0, 0, 0, 0, lang, ',touch,mobile,phone', 0]);
+      M._wk_jni_release_locals();
+      M._wk_native_resized(viewW, viewH, 0, 0, 0, 0);
+      M._wk_native_activate();
+      M._wk_jni_release_locals();
+      running = true;
+      window.ubichiGameReady();
+      canvas.focus();
+      requestAnimationFrame(frame);
+    } catch (e) { fail(e); }
+  }, 30);
+}
+const script = document.createElement('script');
+script.src = 'app.js';
+script.onload = () => {
+  createPEModule({
+    canvas,
+    wkJava,
+    print: (t) => console.log(t),
+    printErr: (t) => console.warn(t),
+    setStatus: (t) => {
+      const m = /\((\d+(?:\.\d+)?)\/(\d+)\)/.exec(t);
+      if (m) window.ubichiGameProgress('Loading ' + Math.floor(100 * m[1] / m[2]) + '%');
+    },
+    monitorRunDependencies: () => {},
+    locateFile: (p) => p,
+    preRun: [(m) => {
+      m.FS.mkdirTree(PKG_FILES);
+      m.FS.mount(m.IDBFS, {}, PKG_FILES);
+      m.addRunDependency('saves');
+      m.FS.syncfs(true, (err) => {
+        if (err) console.warn('save load', err);
+        try { m.FS.mkdirTree(USERDATA); } catch (e) {}
+        try { restoreBackup(m); } catch (e) { console.warn('save restore', e); }
+        watchSaves(m);
+        m.removeRunDependency('saves');
+      });
+    }],
+    onAbort: (what) => fail(what),
+  }).then((m) => {
+    M = m;
+    window.M = m;
+    indexZip(m.FS.readFile('/app/base.apk'));
+    start(); 
+  }).catch(fail);
+};
+script.onerror = () => fail('could not load app.js');
+layout();
+document.body.appendChild(script);
+</script>
+</body></html>

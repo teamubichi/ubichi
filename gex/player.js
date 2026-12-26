@@ -4,7 +4,7 @@ import { needsMemory64 } from './runtime.js';
 import { t as runtimeInternal } from './w64/assets/internal-r2-e93e5e9c9c.js';
 import { installedShortcuts, shortcutApplication } from './installer.js';
 import { lessonArchive } from '../js/archive.js';
-import { library } from '../js/library.js';
+import { library } from '../js/lib.js';
 import { prepareLessons } from '../js/boot.js';
 import { createLoader } from '../js/loading.js';
 import { setupFileDrop } from './drop.js';

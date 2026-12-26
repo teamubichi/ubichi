@@ -1,5 +1,5 @@
 // gfx_worker.js can only be started as a classic worker from the page's own origin. When the page itself is served
-// from a CDN (jsDelivr and friends) its runtime is on that CDN too, so this rebuilds the worker from its source with
+// from another origin its runtime is on that origin too, so this rebuilds the worker from its source with
 // every relative URL made absolute and starts it from a blob: URL, which is allowed - the graphics stay on a worker
 // thread instead of falling back to WebGL on the engine thread. A same-origin page just gets the plain file.
 (() => {

@@ -1,4 +1,4 @@
-import { library } from '../js/library.js';
+import { library } from '../js/lib.js';
 import { prepareLessons } from '../js/boot.js';
 import { createLoader } from '../js/loading.js';
 import { lessonCompatibility, inspectUnityLesson } from './compatibility.js';

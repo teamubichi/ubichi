@@ -158,7 +158,7 @@ for (const event of ['pointerup','keydown']) {
 async function loadEngine(){
 
  try {
-  if (navigator.serviceWorker) {
+  if (navigator.serviceWorker && !window.threadless) {
     const reg = await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => {

@@ -1,4 +1,3 @@
-.windows-color, .windows-power:not([open]) { display:none; }
 html[data-theme=windows7] {
   .windows-desktop { position:fixed; inset:0 0 40px; -webkit-user-select:none; user-select:none; }
   .desktop-icons { position:absolute; inset:8px auto 8px 6px; display:grid; grid-auto-flow:column; grid-template-rows:repeat(auto-fill,var(--cell,88px)); grid-auto-columns:78px; }
@@ -15,7 +14,7 @@ html[data-theme=windows7] {
   }
   :is(.desktop-icon,.windows-menu,.windows-thumb) [data-open=art] { --icon:none; position:relative; }
   .windows-menu button > [data-open=art] { position:absolute; }
-  :is(.desktop-icon,.windows-menu,.windows-thumb) [data-open=art]::before { content:""; position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px; background:url('../assets/paint-view.webp') -8px -7px no-repeat; }
+  :is(.desktop-icon,.windows-menu,.windows-thumb) [data-open=art]::before { content:""; position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px; background:url('../assets/pv.webp') -8px -7px no-repeat; }
   .desktop-icon [data-open=art]::before, .thumb-view [data-open=art]::before { scale:2.5; }
   &.windows-narrow #page-lessons { --featured-columns:4; --list-columns:2; #collections-grid:not(:empty):not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   &.windows-slim #page-lessons { --featured-columns:3; --list-columns:1; }
@@ -217,7 +216,7 @@ html[data-theme=windows7] {
   .power-actions { display:flex; gap:10px; margin-top:8px; }
   .power-busy { display:flex; align-items:center; gap:10px; font-size:19px; i { width:19px; height:19px; border-radius:50%; background:conic-gradient(#7fd0ff00,#d4f1ff); -webkit-mask:radial-gradient(closest-side,transparent 58%,#000 62%); mask:radial-gradient(closest-side,transparent 58%,#000 62%); } }
   &:not(.reduce-motion) .power-busy i { animation:aero-spin .9s linear infinite; }
-  .boot-orb { width:112px; height:112px; margin-bottom:22px; background:url('../assets/start-orb.webp') center/contain no-repeat; filter:drop-shadow(0 0 18px #57b7ff); }
+  .boot-orb { width:112px; height:112px; margin-bottom:22px; background:url('../assets/orb.webp') center/contain no-repeat; filter:drop-shadow(0 0 18px #57b7ff); }
   &:not(.reduce-motion) .boot-orb { animation:aero-boot 2.2s ease-out both; }
   @media (max-width:560px) {
     .windows-tray :is(.tray-network,.tray-volume) { display:none; }

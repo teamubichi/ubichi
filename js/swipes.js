@@ -1,5 +1,5 @@
 import { pageOrder } from './pages.js';
-import { buzz } from './haptics.js';
+import { buzz } from './hap.js';
 export function setupTrackpadNavigation({ getPage, navigate, busy = () => false, prepare = () => Promise.resolve(), drag, cancel = () => Promise.resolve(), frames = [], target = document, swipes = () => true }) {
   const documents = new WeakSet();
   let last = -Infinity, triggered = -Infinity, axis, distance = 0, locked = false;

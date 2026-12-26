@@ -1,5 +1,10 @@
 import(new URL('text-map.js', document.currentScript.src).href).catch(() => {});
 (() => {
+  const openDatabase = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (name, version) {
+    if (name === 'UnityCache' && version < 4) name += version;
+    return version === undefined ? openDatabase.call(this, name) : openDatabase.call(this, name, version);
+  };
   const port = document.documentElement.dataset.port;
   if (port) return setupPort(port);
   const create = window.createUnityInstance;
@@ -28,7 +33,7 @@ import(new URL('text-map.js', document.currentScript.src).href).catch(() => {});
     return getContext.apply(this, arguments);
   };
   const source = document.currentScript.src;
-  import(new URL('persistence.js', source).href).then(({ installLessonSaving }) => installLessonSaving());
+  import(new URL('save.js', source).href).then(({ installLessonSaving }) => installLessonSaving());
   const embedded = window.parent !== window && window.name === 'ubichi-player';
   let loader;
   let ready = false;
@@ -147,7 +152,7 @@ import(new URL('text-map.js', document.currentScript.src).href).catch(() => {});
           fetch(new URL('../json/math.json', source)),
         ]);
         const lessons = await response.json();
-        const lesson = lessons.find((entry) => entry.id === lessonId);
+        const lesson = lessons.find((entry) => entry.id === lessonId || entry.url.split('/')[1] === lessonId);
         if (lesson && !ready) {
           const element = document.createElement('div');
           element.className = 'standalone-loader';

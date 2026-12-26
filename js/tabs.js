@@ -20,7 +20,7 @@ function apply() {
   for (const target of new Set([document, rootDocument])) {
     let icon = target.querySelector('link[data-tab-icon]');
     if (!icon) { icon = target.createElement('link'); icon.rel = 'icon'; icon.dataset.tabIcon = ''; target.head.append(icon); }
-    icon.href = preset.icon ? new URL(preset.icon, new URL('../assets/tabs/', import.meta.url)).href : 'data:,';
+    icon.href = preset.icon ? new URL(preset.icon, new URL('../assets/tab/', import.meta.url)).href : 'data:,';
   }
 }
 try {

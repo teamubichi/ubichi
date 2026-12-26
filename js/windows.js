@@ -25,7 +25,7 @@ shell.innerHTML = `
     </div>
     <div class="jump-list"><h3>Favorites</h3><div class="pinned"></div><h3>Recent</h3><div class="recent"></div></div>
     <input type="search" placeholder="Search programs and games" aria-label="Search programs and games">
-    <img class="start-user" src="assets/app-192.webp" alt="">
+    <img class="start-user" src="assets/a192.webp" alt="">
     <footer class="start-power"><button type="button" data-power="shutdown">Shut down</button><button type="button" data-power="menu" aria-label="More power options"></button></footer>
   </section>
   <footer class="windows-taskbar">
@@ -188,7 +188,7 @@ function finishDrag(commit) {
   if (!commit) { setBounds(original); setPlace(before, true); }
   else if (target) { setBounds(original); setPlace(target); }
 }
-async function launch(id) { (await import('./lessons.js')).launchById(id); }
+async function launch(id) { (await import('./lsn.js')).launchById(id); }
 shell.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
