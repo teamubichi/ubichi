@@ -9,11 +9,12 @@ async function load(path,options){
   if(!r?.ok&&!options?.signal?.aborted)r=await nativeFetch(raw+url.slice(root.length),options)
   if(r?.ok&&url===root+'json/math.json'){
     const games=await r.json()
+    for(const game of games)for(const key of ['cover','card'])if(game[key])game[key]=address(game[key])
     return Response.json(games.filter(game=>!['rocket-league','hello-neighbor'].includes(game.id)))
   }
   return r
 }
-window.fetch=(path,options)=>typeof path==='string'?load(path,options):nativeFetch(path,options)
+window.fetch=(path,options)=>typeof path==='string'||path instanceof URL?load(String(path),options):nativeFetch(path,options)
 async function text(path){
   const r=await load(path)
   if(!r.ok)throw Error('Unable to download '+path)
@@ -21,6 +22,46 @@ async function text(path){
 }
 const blob=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
 const aliases={'js/unity-game.js':'js/unity.js','js/game-status.js':'js/status.js','js/game-audio.js':'js/audio.js','css/loading.css':'css/progress.css','css/game.css':'css/page.css'}
+const mirrored=url=>raw+url.slice(root.length)
+const sheet=(css,url)=>css.replace(/url\(\s*(['"]?)(?!data:|blob:|#|https?:)([^'")]+)\1\s*\)/g,(_,quote,path)=>'url("'+address(path,mirrored(url))+'")')
+const spares=new Map()
+function spare(url){
+  if(!spares.has(url))spares.set(url,(async()=>{
+    const code=(await text(url)).replaceAll('import.meta.url',JSON.stringify(url))
+    const links=/((?:\bfrom\s*|\bimport\s*)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g
+    const files=new Map(await Promise.all([...new Set([...code.matchAll(links)].map(match=>match[2]))].map(async path=>[path,await spare(address(path,url))])))
+    return blob(code.replace(links,(_,start,path,end)=>start+files.get(path)+end),'text/javascript')
+  })())
+  return spares.get(url)
+}
+window.ubichiSpare=spare
+const guard=code=>code.replaceAll('import(new URL(','(url=>import(url).catch(async()=>import(await parent.ubichiSpare(url))))(new URL(')
+window.ubichiModule=url=>import(url).catch(async()=>import(await spare(url)))
+function mirror(element){
+  const art=element instanceof SVGImageElement
+  const url=art?element.href.baseVal:element.src||element.href||''
+  if(raw===root||!url.startsWith?.(root))return false
+  if(element instanceof HTMLLinkElement){
+    if(element.rel!=='stylesheet')return false
+    text(url).then(css=>{element.href=blob(sheet(css,url),'text/css')}).catch(console.error)
+  }
+  else if(art)element.setAttribute('href',mirrored(url))
+  else if(element instanceof HTMLImageElement)element.src=mirrored(url)
+  else return false
+  return true
+}
+const recover=event=>{if(mirror(event.target))event.stopImmediatePropagation()}
+const PlainImage=window.Image
+window.Image=function(...size){
+  const image=new PlainImage(...size),decode=image.decode
+  image.addEventListener('error',recover)
+  image.decode=()=>decode.call(image).catch(error=>{
+    if(!mirror(image)&&(raw===root||!image.src.startsWith(raw)))throw error
+    return decode.call(image)
+  })
+  return image
+}
+window.Image.prototype=PlainImage.prototype
 const modules=new Map()
 async function moduleFile(url){
   if(modules.has(url))return
@@ -33,7 +74,7 @@ async function moduleFile(url){
   if(url.endsWith('/loading.js'))code=code.replace("status.textContent = text === 'WebGL 2 unavailable'", "status.textContent = text === 'This game requires an isolated HTTPS page.' ? 'This build uses shared memory and cannot run from a local HTML file.' : text === 'WebGL 2 unavailable'")
   if(url.endsWith('/view.js')){
     code=code.replace('if (lesson.useFrameUrl) {','if (lesson.useFrameUrl && !lesson.singleFile) {')
-    code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'')
+    code=code.replace(/  if \(!lesson\.external && "serviceWorker"[\s\S]*?(?=  if \(lesson\.local && desktopFrame)/,'  if (lesson.threads && !globalThis.crossOriginIsolated && jspiMissing()) return unsupported();\n')
       .replace('frame.src = lesson.url;', 'if(lesson.local||(lesson.useFrameUrl&&!lesson.singleFile)) frame.src=lesson.url;else {try{const html=await window.gamePage(lesson);if(request!==launchId)return;if(html===null)frame.src=lesson.url;else launchedFrame.srcdoc=html}catch(e){console.error(e);loader.error(e.message,{skip:false,retry:!e.message.includes("isolated HTTPS")});return}}')
       .replace('gamepad; cross-origin-isolated','gamepad *; cross-origin-isolated')
       .replaceAll('event.origin !== location.origin ||', "event.origin !== location.origin && !(location.protocol==='file:' && event.origin==='null') ||")
@@ -48,6 +89,9 @@ async function moduleFile(url){
     .replaceAll(/if \(!frame\.getAttribute\('src'\)\) frame\.src = (?:browseURL|'science\/');/g, "if (!frame.contentWindow.scienceOpenPage) frame.contentWindow.scienceOpenPage=()=>sessionStorage.removeItem('ubichi:science-search');")
     .replace("form.action = 'science/';","form.action = location.href;")
   code=code.replace(/new URL\('\.\.\/assets\/symbols\.svg#([\w-]+)', import\.meta\.url\)\.href/g,"'#$1'").replaceAll('assets/symbols.svg#','#');
+  if(url.endsWith('/text-map.js'))code=code.replace('url("${new URL(config.font, base).href}")',match=>match+', url("'+raw+'${config.font}")')
+  if(url.endsWith('/credits.js'))code=code.replace(/\b(license|url): '(?=(?:assets|js|gex|rust|science)\/)/g,"$1: '"+raw)
+  code=code.replace(/(['"`(])assets\//g,'$1'+root+'assets/')
   if(url.endsWith('/glass.js')){
     const worker=blob(code.replaceAll('import.meta.url','self.location.href'),'text/javascript')
     code=code.replace('new Worker(import.meta.url,{type:"module"})','new Worker('+JSON.stringify(worker)+')')
@@ -57,6 +101,7 @@ async function moduleFile(url){
   code=code.replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"])(\.\.?\/[^'"]+\.m?js)(['"])/g,(_,start,path,end)=>{
     const full=address(path,url)
     if(full.startsWith(root+'js/')&&!full.includes('/vendor/'))deps.push(full)
+    else start=start.replace(/\bimport\s*\(/,'window.ubichiModule(')
     return start+full+end
   })
   modules.set(url,blob(code,'text/javascript'))
@@ -85,7 +130,7 @@ async function boot(){
     document.head.append(link)
   }
   document.body.dataset.page='home'
-  document.body.innerHTML=icons.replace('<svg ','<svg id="ubichi-symbols" hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replace('src="assets/cur/', 'src="'+root+'assets/cur/')
+  document.body.innerHTML=icons.replace('<svg ','<svg id="ubichi-symbols" hidden style="display:none" ')+doc.body.innerHTML.replaceAll('assets/symbols.svg#','#').replaceAll('src="assets/','src="'+root+'assets/')
   const message=(element,subject)=>element.replaceChildren(subject+' doesnt seem to work on single file :c',document.createElement('br'),'try on a domain or self host to make this work!')
   const proxy=document.createElement('p')
   proxy.style.cssText='position:absolute;inset:0;top:50%;bottom:auto;transform:translateY(-50%);text-align:center;padding:24px;line-height:1.6;color:var(--muted)'
@@ -100,8 +145,13 @@ async function boot(){
   document.querySelector('.lesson-import-actions')?.remove()
   const entry=root+'js/app.js'
   const script=document.createElement('script')
-  script.textContent=prefs.replaceAll('assets/symbols.svg#','#')
+  script.textContent=prefs.replaceAll('assets/symbols.svg#','#').replace('document.write(`<link rel="stylesheet" href="${file}"','document.head.insertAdjacentHTML("beforeend",`<link rel="stylesheet" href="${window.ubichiBase}${file}"')
   document.head.append(script)
+  for(const inline of doc.querySelectorAll('script:not([src])')){
+    const call=document.createElement('script')
+    call.textContent=inline.textContent
+    document.head.append(call)
+  }
   await moduleFile(entry)
   const map=document.createElement('script')
   map.type='importmap'
@@ -109,14 +159,7 @@ async function boot(){
   document.head.append(map)
   await import(entry)
 }
-document.addEventListener('error',event=>{
-  const img=event.target
-  if(raw!==root&&img instanceof HTMLImageElement&&img.src.startsWith(root)){
-    // Let the mirror finish before the card's error handler tries another image.
-    event.stopImmediatePropagation()
-    img.src=raw+img.src.slice(root.length)
-  }
-},true)
+document.addEventListener('error',recover,true)
 function reader(base,pack){
   const cache=new Map()
   const pending=new Map()
@@ -579,7 +622,7 @@ window.gamePage=async lesson=>{
     const uri=blob(source,'text/javascript')
     gameURLs.push(uri)
     const {build}=await import(uri)
-    return build({entry:lesson.url,root,raw,text,makeURL(data,type='text/javascript'){
+    return build({entry:lesson.url,root,raw,text:async path=>path.endsWith('js/status.js')?guard(await text(path)):text(path),makeURL(data,type='text/javascript'){
       const url=blob(data,type)
       gameURLs.push(url)
       return url
@@ -593,7 +636,7 @@ window.gamePage=async lesson=>{
     }
     if(!WebAssembly.Suspending||!WebAssembly.promising)throw Error('This game needs WebAssembly JSPI.')
   }
-  if(!window.ubichiInflateSync)await import(root+'js/vendor/inflate.js')
+  if(!window.ubichiInflateSync)await window.ubichiModule(root+'js/vendor/inflate.js')
   const base=address('.',lesson.url)
   if(lesson.app&&!lesson.packed)return (await text(lesson.url)).replace('<meta ','<base href="'+base+'"><meta ').replaceAll('location.assign(location.pathname)','location.reload()')
   const retro=lesson.id.startsWith('retro-bowl')
@@ -881,6 +924,7 @@ window.gamePage=async lesson=>{
         content=content.replace(/  if\(!\('serviceWorker'in navigator\)\).*?;/,'').replace(/  await navigator.serviceWorker.register[\s\S]*?(?=  const manifest=)/,'')
       }
     }
+    if(url.endsWith('/status.js'))content=guard(content)
     if(content.includes("import('../../js/verified.js')")){
       const helper=blob(await text('js/verified.js'),'text/javascript')
       gameURLs.push(helper)
